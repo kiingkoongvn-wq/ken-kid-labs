@@ -1,0 +1,309 @@
+'use client';
+// Science Quiz (SCI-13..22): chọn chủ đề và tầng → trạm 10 câu (giải thích sau mỗi câu, câu sai hỏi lại một lần) → kết quả.
+// Kết quả vào hàng đợi rồi gửi /api/attempts khi trạm kết thúc. Đọc to bằng speechSynthesis của trình duyệt, chỉ khi bé bấm.
+// Tầng đã mở và sao chỉ lưu trong localStorage.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, type Profile } from './api.ts';
+import ScienceChoices from './ScienceChoices.tsx';
+import { createQueue } from '@/lib/game/queue.ts';
+import {
+  TOPICS,
+  isTopic,
+  buildStation,
+  start,
+  current,
+  feedback,
+  answer,
+  next,
+  isDone,
+  help5050,
+  eliminated,
+  canHelp,
+  finish,
+  loadProgress,
+  saveProgress,
+  afterStation,
+  toAttempts,
+  type Progress,
+  type SciTier,
+  type State,
+  type StationResult,
+  type Topic,
+} from '@/lib/game/science.ts';
+
+const TOPIC_INFO: Record<Topic, { name: string; ja: string; emoji: string }> = {
+  life: { name: 'Living Things', ja: '生き物', emoji: '🌱' },
+  matter: { name: 'Matter', ja: '物質', emoji: '🧪' },
+  earth_space: { name: 'Earth & Space', ja: '地球と宇宙', emoji: '🌏' },
+  body: { name: 'Human Body', ja: '人体', emoji: '🧠' },
+  energy: { name: 'Energy', ja: 'エネルギー', emoji: '⚡' },
+};
+const TIER_NAME: Record<SciTier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
+const TIERS: SciTier[] = [1, 2, 3];
+const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
+
+type Attempt = Record<string, unknown>;
+type Play = { topic: Topic; tier: SciTier; state: State };
+type Done = { result: StationResult; unlocked: SciTier | null };
+
+const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
+
+export default function Science() {
+  const [me, setMe] = useState<Profile | null>(null);
+  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play' | 'result'>('loading');
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [play, setPlay] = useState<Play | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [canSpeak, setCanSpeak] = useState(false);
+  const shownAt = useRef(Date.now());
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+
+  const begin = useCallback((topic: Topic, tier: SciTier, seed: number) => {
+    setDone(null);
+    setPlay({ topic, tier, state: start(buildStation(topic, tier, seed)) });
+    shownAt.current = Date.now();
+    setView('play');
+  }, []);
+
+  useEffect(() => {
+    setCanSpeak(!!synth());
+    (async () => {
+      const r = await api.me().catch(() => null);
+      if (!r?.ok || !r.data) return setView('signin');
+      const profile = r.data as unknown as Profile;
+      setMe(profile);
+      setProgress(loadProgress(window.localStorage, profile.id));
+      // /science?topic=…&tier=…&seed=… bỏ qua màn chọn chủ đề (SCI-14); thiếu hay sai thì hiện màn chọn.
+      const q = new URLSearchParams(window.location.search);
+      const topic = q.get('topic');
+      const tier = q.get('tier') ?? '';
+      const s = Number(q.get('seed'));
+      if (isTopic(topic) && /^[123]$/.test(tier)) begin(topic, Number(tier) as SciTier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      else setView('pick');
+    })();
+  }, [begin]);
+
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+
+  // Tắt tiếng thì dừng luôn câu đang đọc.
+  useEffect(() => {
+    if (muted) synth()?.cancel();
+  }, [muted]);
+
+  // Sau khi trả lời, nút Next nhận focus (SCI-16).
+  const answered = play ? feedback(play.state) !== null : false;
+  useEffect(() => {
+    if (answered) nextRef.current?.focus();
+  }, [answered, play?.state.pos]);
+
+  const speak = (texts: string[]) => {
+    if (muted) return;
+    const s = synth();
+    const Utterance = window.SpeechSynthesisUtterance;
+    if (!s || typeof Utterance !== 'function') return;
+    try {
+      s.cancel?.();
+      for (const t of texts) {
+        const u = new Utterance(t);
+        u.lang = 'en-US';
+        s.speak(u);
+      }
+    } catch {
+      // Trình duyệt không đọc được: vẫn chơi bình thường.
+    }
+  };
+
+  const onPick = (i: number) => {
+    if (!play) return;
+    const state = answer(play.state, i, Date.now() - shownAt.current);
+    if (state === play.state) return;
+    setPlay({ ...play, state });
+    // Trạm kết thúc: gửi kết quả, cập nhật tầng và sao (SCI-10, SCI-12, SCI-20).
+    const result = finish(state);
+    if (!result || !me || !progress) return;
+    queue?.add(toAttempts(state));
+    flush();
+    const after = afterStation(progress, play.topic, play.tier, result);
+    saveProgress(window.localStorage, me.id, after);
+    setProgress(after);
+    setDone({ result, unlocked: after[play.topic].unlocked > progress[play.topic].unlocked ? after[play.topic].unlocked : null });
+  };
+
+  const onNext = () => {
+    if (!play) return;
+    synth()?.cancel?.();
+    if (isDone(play.state)) return setView('result');
+    setPlay({ ...play, state: next(play.state) });
+    shownAt.current = Date.now();
+  };
+
+  if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (view === 'signin')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">Science Quiz</h1>
+        <p className="text-lilac">Please choose your player first.</p>
+        <a href="/" className="mt-4 inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
+          Go to start
+        </a>
+      </Shell>
+    );
+
+  if (view === 'pick' || !play || !progress)
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">
+          Science Quiz <span className="ja block text-lg text-sun">理科クイズ</span>
+        </h1>
+        <p className="text-lilac">Pick a topic and a level. Get 6 or more right to unlock the next level.</p>
+        {TOPICS.map((t) => {
+          const p = progress?.[t] ?? { unlocked: 1 as SciTier, stars: [0, 0, 0] };
+          return (
+            <section key={t} data-testid={`topic-${t}`} className="rounded-3xl bg-night-2 p-4">
+              <h2 className="mb-2 text-xl font-extrabold">
+                <span aria-hidden="true" className="mr-2">
+                  {TOPIC_INFO[t].emoji}
+                </span>
+                {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
+              </h2>
+              <div className="grid grid-cols-3 gap-2">
+                {TIERS.map((tier) => {
+                  const open = tier <= p.unlocked;
+                  return (
+                    <button
+                      key={tier}
+                      type="button"
+                      disabled={!open}
+                      onClick={() => begin(t, tier, randomSeed())}
+                      className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-1 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+                    >
+                      <span className="text-lg">{TIER_NAME[tier]}</span>{' '}
+                      <span className="text-sm font-bold">{open ? starsText(p.stars[tier - 1]) : 'Locked'}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
+      </Shell>
+    );
+
+  const info = TOPIC_INFO[play.topic];
+  if (view === 'result' && done) {
+    const { result, unlocked } = done;
+    return (
+      <Shell>
+        <section data-testid="science-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+          <h1 className="text-2xl font-extrabold">
+            Station complete! <span className="ja text-sun">よくできました！</span>
+          </h1>
+          <p className="text-xl font-bold">{result.correct} of 10 correct </p>
+          <p className="text-xl font-bold">
+            <span aria-hidden="true" className="mr-2 text-sun">
+              {'★'.repeat(result.stars)}
+              {'☆'.repeat(3 - result.stars)}
+            </span>
+            <span>{starsText(result.stars)}</span>{' '}
+          </p>
+          {unlocked && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">{TIER_NAME[unlocked]} unlocked</p>}
+          {result.stars === 0 && <p className="text-lg text-lilac">Good try! Read the answers again and play one more time. You can do it!</p>}
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button type="button" onClick={() => begin(play.topic, play.tier, randomSeed())} className="h-12 rounded-full bg-sun px-5 text-lg font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+              Play again
+            </button>
+            <button type="button" onClick={() => setView('pick')} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
+              Choose topic
+            </button>
+          </div>
+        </section>
+      </Shell>
+    );
+  }
+
+  const cur = current(play.state);
+  const fb = feedback(play.state);
+  const gone = eliminated(play.state);
+  const q = cur.question;
+  const btn = 'h-11 shrink-0 rounded-full border-2 px-4 font-bold';
+  return (
+    <Shell>
+      <h1 className="text-2xl font-extrabold">
+        {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
+      </h1>
+      <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {canSpeak && (
+          <button
+            type="button"
+            onClick={() => speak(fb ? [fb.explanation] : [q.question, ...q.choices.filter((_, i) => !gone.includes(i))])}
+            className={`${btn} border-lilac text-lilac`}
+          >
+            <span aria-hidden="true">🔈 </span>Read aloud
+          </button>
+        )}
+        <button type="button" disabled={!canHelp(play.state)} onClick={() => setPlay({ ...play, state: help5050(play.state) })} className={`${btn} min-w-11 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
+          50:50
+        </button>
+        {canSpeak && (
+          <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)} className={`${btn} ml-auto ${muted ? 'border-sun bg-sun text-night' : 'border-lilac text-lilac'}`}>
+            <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
+          </button>
+        )}
+      </div>
+
+      <p data-testid="science-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
+        {q.question}
+      </p>
+      <ScienceChoices choices={q.choices} answer={q.answer} picked={fb ? fb.pick : null} gone={gone} onPick={onPick} />
+
+      <div aria-live="polite" className="min-h-12">
+        {fb && (
+          <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+            <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
+            <p className="mt-1 text-white">{fb.explanation}</p>
+          </div>
+        )}
+      </div>
+      {fb && (
+        <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+          Next
+        </button>
+      )}
+    </Shell>
+  );
+}
+
+function synth(): SpeechSynthesis | undefined {
+  if (typeof window === 'undefined') return undefined;
+  const s = (window as { speechSynthesis?: SpeechSynthesis }).speechSynthesis;
+  return s && typeof s.speak === 'function' ? s : undefined;
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      {children}
+    </main>
+  );
+}

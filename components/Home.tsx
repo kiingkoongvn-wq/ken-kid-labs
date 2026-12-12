@@ -1,9 +1,11 @@
 'use client';
-// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04).
+// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08).
 // Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
 import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
+import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
+import { addDays } from '@/lib/game/schedule.ts';
 
 type View = { name: 'loading' } | { name: 'code' } | { name: 'pick'; profiles: Profile[] } | { name: 'pin'; profiles: Profile[]; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
@@ -190,8 +192,21 @@ function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onD
   );
 }
 
+// Huy hiệu Daily (HUB-08): đọc localStorage của máy, theo ngày giờ Nhật; không gọi API.
+type Badge = { kind: 'done' } | { kind: 'streak'; streak: number } | null;
+function dailyBadge(profileId: string): Badge {
+  const rec = loadDaily(window.localStorage, profileId);
+  const today = dailyKey();
+  if (!rec) return null;
+  if (rec.lastDate === today) return { kind: 'done' };
+  if (rec.lastDate === addDays(today, -1) && rec.streak >= 1) return { kind: 'streak', streak: rec.streak };
+  return null;
+}
+
 function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch: () => void }) {
   const color = profileColor(me.color);
+  const [badge, setBadge] = useState<Badge>(null);
+  useEffect(() => setBadge(dailyBadge(me.id)), [me.id]);
   return (
     <section className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
@@ -217,18 +232,29 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Flip cards, find pairs, learn science words</span>
       </a>
 
-      <div className="grid grid-cols-2 gap-4">
-        {[
-          { name: 'Science Quiz', ja: '理科クイズ' },
-          { name: 'Daily Challenge', ja: '今日のチャレンジ' },
-        ].map((g) => (
-          <div key={g.name} aria-disabled="true" className="rounded-3xl bg-night-2 p-4 text-lilac">
-            <span className="block text-xl font-extrabold">{g.name}</span>
-            <span className="ja block text-sm">{g.ja}</span>
-            <span className="mt-2 inline-block rounded-full bg-night-3 px-3 py-1 text-sm font-bold text-white">Coming soon</span>
-          </div>
-        ))}
-      </div>
+      <a href="/science" className="block rounded-3xl bg-sky p-5 text-night shadow-[0_6px_0_#2f86c9]">
+        <span className="block text-3xl font-extrabold">Science Quiz</span>
+        <span className="ja block text-lg font-bold">理科クイズ</span>
+        <span className="mt-1 block font-bold">10-question stations on life, matter, Earth, body and energy</span>
+      </a>
+
+      <a href="/daily" className="block rounded-3xl bg-orange p-5 text-night shadow-[0_6px_0_#c27a12]">
+        <span className="block text-3xl font-extrabold">Daily Challenge</span>
+        <span className="ja block text-lg font-bold">今日のチャレンジ</span>
+        <span className="mt-1 block font-bold">5 new questions every day</span>
+        {badge && (
+          <span className="mt-2 inline-block rounded-full bg-night px-3 py-1 text-base font-extrabold text-sun">
+            {badge.kind === 'done' ? (
+              'Done today ✓'
+            ) : (
+              <>
+                <span aria-hidden="true">🔥 {badge.streak}</span>
+                <span className="sr-only">{badge.streak} day streak</span>
+              </>
+            )}
+          </span>
+        )}
+      </a>
 
       <div className="mt-4 flex items-center justify-between">
         <button type="button" onClick={onSwitch} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">

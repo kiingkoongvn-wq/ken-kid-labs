@@ -87,6 +87,58 @@ describe('không lộ khóa bí mật', () => {
   });
 });
 
+describe('nội dung và dữ liệu trên máy của Science Quiz, Daily Challenge', () => {
+  it('SEC-09: không file nào trong content/ (mọi *.json) chứa liên kết hay mã: http, www., ://, <, >', () => {
+    const dir = new URL('content/', ROOT);
+    const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
+    expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json'])); // Giai đoạn 3a có thêm science.json
+    const bad = /http|www\.|:\/\/|[<>]/i;
+    const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
+    const hits = files.flatMap((f) => strings(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))).filter((s) => bad.test(s)).map((s) => `${f}: ${s}`));
+    expect(hits).toEqual([]);
+    expect(['<script>', 'http://x', 'www.x', 'a://b', 'x > y'].every((s) => bad.test(s))).toBe(true);
+  });
+
+  it('SEC-10: localStorage của Science Quiz và Daily chỉ có số, ngày YYYY-MM-DD, khóa chủ đề cố định; khóa chỉ có mã hồ sơ', async () => {
+    const sci = await import('../../lib/game/science.ts');
+    const dly = await import('../../lib/game/daily.ts');
+    const m = new Map();
+    const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+    const kid = '11111111-2222-4333-8444-555555555555';
+    let p = sci.loadProgress(st, kid);
+    p = sci.afterStation(p, 'life', 1, { correct: 9, total: 10, stars: 2, wrongIds: ['life_1_x'] });
+    sci.saveProgress(st, kid, p);
+    dly.saveDaily(st, kid, { lastDate: '2026-03-04', streak: 3, best: 7, correct: 4, stars: 2 });
+    expect([...m.keys()].sort()).toEqual([`kl_daily_${kid}`, `kl_science_${kid}`]);
+    const topics = new Set(['life', 'matter', 'earth_space', 'body', 'energy']);
+    const sciVal = JSON.parse(m.get(`kl_science_${kid}`));
+    for (const [topic, v] of Object.entries(sciVal)) {
+      expect(topics.has(topic), topic).toBe(true);
+      expect(Object.keys(v).sort()).toEqual(['stars', 'unlocked']);
+      expect(Number.isInteger(v.unlocked)).toBe(true);
+      expect(v.stars.every((x) => Number.isInteger(x))).toBe(true);
+    }
+    const dlyVal = JSON.parse(m.get(`kl_daily_${kid}`));
+    expect(Object.keys(dlyVal).sort()).toEqual(['best', 'correct', 'lastDate', 'stars', 'streak']);
+    for (const [k, v] of Object.entries(dlyVal)) {
+      if (k === 'lastDate') expect(v).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      else expect(Number.isInteger(v), k).toBe(true);
+    }
+    // Không có tên bé, mã gia đình hay PIN trong khóa hay giá trị.
+    const all = [...m.entries()].flat().join('\n');
+    for (const s of ['Ken', 'Aya', 'fake-family-code', '2468', 'display_name', 'pin']) expect(all.toLowerCase(), s).not.toContain(s.toLowerCase());
+    // Khóa gồm tiền tố cố định và đúng một mã hồ sơ (UUID).
+    for (const k of m.keys()) expect(k).toMatch(/^kl_(science|daily)_[0-9a-f-]{36}$/);
+  });
+
+  it('SEC-10: code của hai game không ghi tên bé hay PIN vào localStorage (đọc nguồn lib/game/science.ts, daily.ts, components)', () => {
+    for (const f of ['lib/game/science.ts', 'lib/game/daily.ts']) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/display_name|\bpin\b|family/i);
+    }
+  });
+});
+
 describe('quyền trong database (supabase/migrations)', () => {
   const dir = new URL('supabase/migrations/', ROOT);
   const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
@@ -119,12 +171,15 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
   });
 
-  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0003) khớp PRG-02: math và memory', () => {
+  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0004) khớp PRG-02: math, memory, science, daily', () => {
     const withGame = files.filter((f) => /check\s*\(\s*game\s+in\s*\(/i.test(readFileSync(new URL(f, dir), 'utf8')));
     expect(withGame[0]).toBe('0001_init.sql');
-    expect(withGame.at(-1)).toBe('0003_memory_game.sql');
+    expect(withGame.at(-1)).toBe('0004_science_daily.sql');
     const last = readFileSync(new URL(withGame.at(-1), dir), 'utf8').toLowerCase();
-    expect(last).toContain("check (game in ('math', 'memory'))");
+    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily'))");
+    // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory.
+    expect(readFileSync(new URL('0001_init.sql', dir), 'utf8').toLowerCase()).toMatch(/check\s*\(\s*game\s+in\s*\(\s*'math'\s*\)\s*\)/);
+    expect(readFileSync(new URL('0003_memory_game.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory'))");
   });
 
   it('PRG-13: 0003_memory_game.sql chỉ thay ràng buộc game của kid_attempts, giữ RLS và quyền', () => {
@@ -142,6 +197,25 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(tables.filter((t) => t !== 'public.kid_attempts')).toEqual([]);
     expect(code).not.toMatch(/kid_profiles|kid_reviews/);
     expect(code).not.toMatch(/\b(add|drop)\s+column\b/);
+  });
+
+  it('PRG-14: 0004_science_daily.sql bỏ rồi tạo lại ràng buộc game của kid_attempts, giữ RLS và quyền, không đổi bảng hay cột khác', () => {
+    expect(files).toContain('0004_science_daily.sql');
+    const m = readFileSync(new URL('0004_science_daily.sql', dir), 'utf8').toLowerCase();
+    const code = m.replace(/--[^\n]*/g, '');
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+drop constraint (if exists )?kid_attempts_game_check/);
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+add constraint kid_attempts_game_check\s+check \(game in \('math', 'memory', 'science', 'daily'\)\)/);
+    expect(code).not.toMatch(/disable row level security|no force row level security/);
+    expect(code).not.toContain('create policy');
+    expect(code).not.toMatch(/\bgrant\b[^;]*\bto\b[^;]*\b(anon|authenticated|public)\b/);
+    const tables = [...code.matchAll(/\b(?:alter|create|drop|truncate)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?([\w.]+)/g)].map((x) => x[1]);
+    expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter((t) => t !== 'public.kid_attempts')).toEqual([]);
+    expect(code).not.toMatch(/kid_profiles|kid_reviews/);
+    expect(code).not.toMatch(/\b(add|drop|alter)\s+column\b/);
+    // Không còn cho phép giá trị ngoài danh sách: không có game khác trong ràng buộc.
+    const list = code.match(/check \(game in \(([^)]*)\)\)/)[1].split(',').map((x) => x.trim());
+    expect(list).toEqual(["'math'", "'memory'", "'science'", "'daily'"]);
   });
 });
 

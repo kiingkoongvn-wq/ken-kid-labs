@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Dành cho bố mẹ · Kids Lab' };
 
-// HUB-02, HUB-05: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
+// HUB-02, HUB-05, HUB-09: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
 export default function Parents() {
   return (
     <main lang="vi" className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-8 leading-relaxed">
@@ -28,6 +28,18 @@ export default function Parents() {
           <li>
             Mỗi ván Memory Match (lật thẻ tìm cặp): chủ đề, tầng, số cặp, số lượt, số sao, thời gian chơi và đạt hay chưa; không ghi chữ nào của
             thẻ hay chữ do bé nhập. Còn tầng hiện tại của từng chủ đề chỉ lưu trên máy của bé, không gửi lên máy chủ.
+          </li>
+          <li>
+            Mỗi câu Science Quiz (câu hỏi khoa học bằng tiếng Anh): chủ đề, tầng, vị trí câu trong danh sách, lựa chọn bé đã chọn, đúng hay sai,
+            thời gian trả lời và có dùng 50:50 hay không; không ghi chữ nào của câu hỏi hay chữ do bé nhập.
+          </li>
+          <li>
+            Daily Challenge (5 câu mỗi ngày): bé chơi một lần mỗi ngày và hệ thống ghi 5 kết quả, mỗi kết quả gồm loại câu, đáp án dạng số, đúng
+            hay sai và thời gian; không ghi chữ nào do bé nhập tự do.
+          </li>
+          <li>
+            Còn tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
+            trình duyệt thì các thông tin này mất.
           </li>
         </ul>
       </section>

@@ -1,0 +1,2194 @@
+{
+  "life": {
+    "1": [
+      {
+        "id": "life_1_01",
+        "question": "Which part of a plant takes in water from the soil?",
+        "choices": [
+          "Leaves",
+          "Flowers",
+          "Roots",
+          "Seeds"
+        ],
+        "answer": 2,
+        "explanation": "Roots take in water and also hold the plant in the soil."
+      },
+      {
+        "id": "life_1_02",
+        "question": "Which of these do plants need to make food?",
+        "choices": [
+          "Plastic",
+          "Candy",
+          "Metal",
+          "Sunlight"
+        ],
+        "answer": 3,
+        "explanation": "Plants use sunlight, water and air to make their own food."
+      },
+      {
+        "id": "life_1_03",
+        "question": "A baby frog that lives in water is called a what?",
+        "choices": [
+          "Tadpole",
+          "Chick",
+          "Puppy",
+          "Caterpillar"
+        ],
+        "answer": 0,
+        "explanation": "A tadpole lives in water. It grows legs and becomes a frog."
+      },
+      {
+        "id": "life_1_04",
+        "question": "Which animal is a mammal?",
+        "choices": [
+          "Shark",
+          "Dolphin",
+          "Frog",
+          "Eagle"
+        ],
+        "answer": 1,
+        "explanation": "Dolphins breathe air and feed milk to their babies, so they are mammals."
+      },
+      {
+        "id": "life_1_05",
+        "question": "Which group of animals has feathers?",
+        "choices": [
+          "Fish",
+          "Cats",
+          "Birds",
+          "Snakes"
+        ],
+        "answer": 2,
+        "explanation": "Birds are the only living animals with feathers."
+      },
+      {
+        "id": "life_1_06",
+        "question": "What do we call animals that eat only plants?",
+        "choices": [
+          "Herbivores",
+          "Carnivores",
+          "Predators"
+        ],
+        "answer": 0,
+        "explanation": "Herbivores, such as cows and rabbits, eat only plants."
+      },
+      {
+        "id": "life_1_07",
+        "question": "What does a caterpillar grow into?",
+        "choices": [
+          "A butterfly",
+          "A bee",
+          "A frog",
+          "A spider"
+        ],
+        "answer": 0,
+        "explanation": "A caterpillar changes into a butterfly or a moth."
+      },
+      {
+        "id": "life_1_08",
+        "question": "What do fish use to breathe in water?",
+        "choices": [
+          "Lungs",
+          "Gills",
+          "Wings",
+          "Fur"
+        ],
+        "answer": 1,
+        "explanation": "Gills take oxygen out of the water."
+      },
+      {
+        "id": "life_1_09",
+        "question": "Which of these is a living thing?",
+        "choices": [
+          "A rock",
+          "A cloud",
+          "A tree",
+          "A spoon"
+        ],
+        "answer": 2,
+        "explanation": "Living things grow, need food and water, and can make new living things."
+      },
+      {
+        "id": "life_1_10",
+        "question": "What do bees collect from flowers to make honey?",
+        "choices": [
+          "Sand",
+          "Seeds",
+          "Leaves",
+          "Nectar"
+        ],
+        "answer": 3,
+        "explanation": "Bees collect sweet nectar from flowers and turn it into honey."
+      },
+      {
+        "id": "life_1_11",
+        "question": "Which animal lays eggs?",
+        "choices": [
+          "A chicken",
+          "A dog",
+          "A horse",
+          "A cow"
+        ],
+        "answer": 0,
+        "explanation": "A hen lays eggs. Dogs, horses and cows give birth to live babies."
+      },
+      {
+        "id": "life_1_12",
+        "question": "Which part of a plant makes seeds?",
+        "choices": [
+          "The root",
+          "The flower",
+          "The stem",
+          "The leaf"
+        ],
+        "answer": 1,
+        "explanation": "Seeds grow inside the flower, and often inside the fruit."
+      }
+    ],
+    "2": [
+      {
+        "id": "life_2_01",
+        "question": "What is the main job of the green leaves of a plant?",
+        "choices": [
+          "To make food for the plant",
+          "To hold the plant in the soil",
+          "To make seeds",
+          "To drink water from the soil"
+        ],
+        "answer": 0,
+        "explanation": "Leaves use sunlight, air and water to make food. This is called photosynthesis."
+      },
+      {
+        "id": "life_2_02",
+        "question": "Which gas do plants take in from the air to make food?",
+        "choices": [
+          "Oxygen",
+          "Carbon dioxide",
+          "Nitrogen",
+          "Helium"
+        ],
+        "answer": 1,
+        "explanation": "Plants take in carbon dioxide and give out oxygen."
+      },
+      {
+        "id": "life_2_03",
+        "question": "Which animal is an insect?",
+        "choices": [
+          "A spider",
+          "A snail",
+          "An ant",
+          "A worm"
+        ],
+        "answer": 2,
+        "explanation": "Insects have six legs. A spider has eight legs, so it is not an insect."
+      },
+      {
+        "id": "life_2_04",
+        "question": "What do we call an animal that hunts other animals for food?",
+        "choices": [
+          "A prey animal",
+          "A producer",
+          "A seed",
+          "A predator"
+        ],
+        "answer": 3,
+        "explanation": "A predator hunts and eats other animals. The hunted animal is the prey."
+      },
+      {
+        "id": "life_2_05",
+        "question": "Which living thing is a producer, because it makes its own food?",
+        "choices": [
+          "Grass",
+          "A rabbit",
+          "A fox",
+          "A hawk"
+        ],
+        "answer": 0,
+        "explanation": "Grass makes food from sunlight. Animals must eat other living things."
+      },
+      {
+        "id": "life_2_06",
+        "question": "What is it called when an animal sleeps deeply through the cold winter?",
+        "choices": [
+          "Migration",
+          "Hibernation",
+          "Camouflage",
+          "Pollination"
+        ],
+        "answer": 1,
+        "explanation": "Ground squirrels and bats hibernate. They save energy while food is hard to find."
+      },
+      {
+        "id": "life_2_07",
+        "question": "What is it called when birds fly far away to a warmer place for the winter?",
+        "choices": [
+          "Hibernation",
+          "Camouflage",
+          "Migration",
+          "Digestion"
+        ],
+        "answer": 2,
+        "explanation": "Many birds migrate to find food and warmer weather."
+      },
+      {
+        "id": "life_2_08",
+        "question": "Why do many flowers have bright petals?",
+        "choices": [
+          "To take in water",
+          "To block the wind",
+          "To make the stem strong",
+          "To attract insects"
+        ],
+        "answer": 3,
+        "explanation": "Colorful petals attract insects. Insects carry pollen from flower to flower."
+      },
+      {
+        "id": "life_2_09",
+        "question": "How do most baby mammals get their first food?",
+        "choices": [
+          "They drink their mother's milk",
+          "They catch insects",
+          "They eat leaves",
+          "They make food in the sun"
+        ],
+        "answer": 0,
+        "explanation": "Mammal mothers make milk to feed their babies."
+      },
+      {
+        "id": "life_2_10",
+        "question": "A butterfly grows from egg to caterpillar to pupa to adult. What hatches from the egg?",
+        "choices": [
+          "A pupa",
+          "A caterpillar",
+          "A small butterfly",
+          "A tadpole"
+        ],
+        "answer": 1,
+        "explanation": "A caterpillar hatches from the egg. Later it becomes a pupa."
+      },
+      {
+        "id": "life_2_11",
+        "question": "Which gas do green plants give out that we need to breathe?",
+        "choices": [
+          "Carbon dioxide",
+          "Hydrogen",
+          "Oxygen",
+          "Smoke"
+        ],
+        "answer": 2,
+        "explanation": "Plants make oxygen when they make food, and we breathe it in."
+      },
+      {
+        "id": "life_2_12",
+        "question": "Which animal is a vertebrate, which means it has a backbone?",
+        "choices": [
+          "A butterfly",
+          "A snail",
+          "An octopus",
+          "A fish"
+        ],
+        "answer": 3,
+        "explanation": "Fish, birds, reptiles and mammals have backbones. Insects and snails do not."
+      }
+    ],
+    "3": [
+      {
+        "id": "life_3_01",
+        "question": "A plant is kept in a dark cupboard for two weeks. What will most likely happen?",
+        "choices": [
+          "It grows greener",
+          "It makes many flowers",
+          "It turns pale and grows weak",
+          "Nothing changes"
+        ],
+        "answer": 2,
+        "explanation": "Without light the plant cannot make food, so its leaves lose their green color."
+      },
+      {
+        "id": "life_3_02",
+        "question": "Rabbits eat grass and foxes eat rabbits. If all the foxes went away, what might happen first?",
+        "choices": [
+          "There will be no rabbits",
+          "The rabbits will eat less grass",
+          "There may be more rabbits"
+        ],
+        "answer": 2,
+        "explanation": "With no foxes to hunt them, more rabbits can survive and have babies."
+      },
+      {
+        "id": "life_3_03",
+        "question": "Why do arctic hares grow white fur in winter?",
+        "choices": [
+          "It helps them hide in the snow",
+          "It makes them heavier",
+          "It helps them swim faster",
+          "It makes them smell nice"
+        ],
+        "answer": 0,
+        "explanation": "White fur is camouflage. Hunters find it hard to see a white hare on snow."
+      },
+      {
+        "id": "life_3_04",
+        "question": "Which body feature helps a camel live in the desert?",
+        "choices": [
+          "It has gills",
+          "It stores fat in its hump",
+          "It has webbed feet to swim",
+          "It sleeps all winter"
+        ],
+        "answer": 1,
+        "explanation": "A camel's hump stores fat, which gives energy when food is hard to find."
+      },
+      {
+        "id": "life_3_05",
+        "question": "Which seed is most likely to travel far on the wind?",
+        "choices": [
+          "A heavy seed with a hard shell",
+          "A seed inside a big fruit",
+          "A light seed with fluffy hairs",
+          "A seed with sharp hooks"
+        ],
+        "answer": 2,
+        "explanation": "Light seeds with fluff or wings, like a dandelion seed, float on the wind."
+      },
+      {
+        "id": "life_3_06",
+        "question": "Which food chain in a pond is in the right order?",
+        "choices": [
+          "heron → small fish → algae",
+          "small fish → algae → heron",
+          "algae → heron → small fish",
+          "algae → small fish → heron"
+        ],
+        "answer": 3,
+        "explanation": "Each arrow points to the animal that eats the one before it. Small fish eat algae, and the heron eats small fish."
+      },
+      {
+        "id": "life_3_07",
+        "question": "Why does a plant on a windowsill bend toward the window?",
+        "choices": [
+          "It grows toward the light it needs",
+          "It is trying to get away from the glass",
+          "Water pulls it that way",
+          "The soil is tilted"
+        ],
+        "answer": 0,
+        "explanation": "Plants grow toward light because they need it to make food."
+      },
+      {
+        "id": "life_3_08",
+        "question": "What do decomposers, like mushrooms, do?",
+        "choices": [
+          "Make food from sunlight",
+          "Break down dead plants and animals",
+          "Hunt small animals",
+          "Carry pollen between flowers"
+        ],
+        "answer": 1,
+        "explanation": "Decomposers break dead things into tiny parts that go back into the soil."
+      },
+      {
+        "id": "life_3_09",
+        "question": "An owl hunts at night. Which body part helps it most?",
+        "choices": [
+          "Bright colored feathers",
+          "Webbed feet",
+          "Large eyes that see in dim light",
+          "A long, sticky tongue"
+        ],
+        "answer": 2,
+        "explanation": "An owl's big eyes collect lots of light, so it can see prey in the dark."
+      },
+      {
+        "id": "life_3_10",
+        "question": "Which description fits a reptile, such as a lizard?",
+        "choices": [
+          "Smooth, wet skin and lives only in water",
+          "Feathers and a beak",
+          "Fur and drinks milk as a baby",
+          "Dry, scaly skin and lays eggs on land"
+        ],
+        "answer": 3,
+        "explanation": "Reptiles, like lizards and snakes, have dry scales. Most lay eggs on land."
+      },
+      {
+        "id": "life_3_11",
+        "question": "A bean seed stays dry in a drawer and does not sprout. What does it need most?",
+        "choices": [
+          "Water",
+          "Bright sunlight",
+          "More dry air",
+          "A bigger seed"
+        ],
+        "answer": 0,
+        "explanation": "A seed needs water and warmth to start growing. Sunlight is needed later, when leaves grow."
+      },
+      {
+        "id": "life_3_12",
+        "question": "Why do water plants help the fish in a pond?",
+        "choices": [
+          "They make the water salty",
+          "They give out oxygen into the water",
+          "They keep the pond frozen",
+          "They eat the fish"
+        ],
+        "answer": 1,
+        "explanation": "Water plants make oxygen when they have light. Fish breathe it with their gills."
+      }
+    ]
+  },
+  "matter": {
+    "1": [
+      {
+        "id": "matter_1_01",
+        "question": "What are the three common states of matter?",
+        "choices": [
+          "Hot, warm and cold",
+          "Big, small and tiny",
+          "Heavy, light and soft",
+          "Solid, liquid and gas"
+        ],
+        "answer": 3,
+        "explanation": "Matter is usually a solid, a liquid or a gas. Water can be all three."
+      },
+      {
+        "id": "matter_1_02",
+        "question": "What do we get when ice melts?",
+        "choices": [
+          "Water",
+          "Steam",
+          "Smoke",
+          "Sand"
+        ],
+        "answer": 0,
+        "explanation": "Melting changes ice, a solid, into liquid water."
+      },
+      {
+        "id": "matter_1_03",
+        "question": "Which of these is a gas?",
+        "choices": [
+          "Milk",
+          "Air",
+          "Wood",
+          "Ice"
+        ],
+        "answer": 1,
+        "explanation": "Air is a mix of gases. It has no fixed shape."
+      },
+      {
+        "id": "matter_1_04",
+        "question": "What happens to water when it gets cold enough to freeze?",
+        "choices": [
+          "It turns into steam",
+          "It disappears",
+          "It turns into ice",
+          "It turns into sand"
+        ],
+        "answer": 2,
+        "explanation": "Water freezes into ice, a solid, at 0 degrees Celsius."
+      },
+      {
+        "id": "matter_1_05",
+        "question": "Which material is hard and can break if you drop it?",
+        "choices": [
+          "Rubber",
+          "Cotton",
+          "A sponge",
+          "Glass"
+        ],
+        "answer": 3,
+        "explanation": "Glass is hard but it breaks easily. Rubber bends and bounces."
+      },
+      {
+        "id": "matter_1_06",
+        "question": "Which one floats on water?",
+        "choices": [
+          "A cork",
+          "A coin",
+          "A rock",
+          "A key"
+        ],
+        "answer": 0,
+        "explanation": "A cork is light for its size, so it floats. A coin, a rock and a key sink."
+      },
+      {
+        "id": "matter_1_07",
+        "question": "What is water called when it is a gas?",
+        "choices": [
+          "Ice",
+          "Water vapor",
+          "Mud",
+          "Dew"
+        ],
+        "answer": 1,
+        "explanation": "Water vapor is water as an invisible gas."
+      },
+      {
+        "id": "matter_1_08",
+        "question": "Which of these is a liquid?",
+        "choices": [
+          "A brick",
+          "A rock",
+          "Juice",
+          "Air"
+        ],
+        "answer": 2,
+        "explanation": "A liquid flows and takes the shape of its container."
+      },
+      {
+        "id": "matter_1_09",
+        "question": "You stir sugar into a glass of water. What happens to the sugar?",
+        "choices": [
+          "It turns into salt",
+          "It turns into ice",
+          "It turns into a gas",
+          "It dissolves in the water"
+        ],
+        "answer": 3,
+        "explanation": "The sugar breaks into tiny bits that spread through the water. This is called dissolving."
+      },
+      {
+        "id": "matter_1_10",
+        "question": "Which of these will a magnet pick up?",
+        "choices": [
+          "An iron nail",
+          "A plastic spoon",
+          "A wooden stick",
+          "A glass marble"
+        ],
+        "answer": 0,
+        "explanation": "A magnet pulls on iron and steel."
+      },
+      {
+        "id": "matter_1_11",
+        "question": "What shape does a liquid take?",
+        "choices": [
+          "Always a ball",
+          "The shape of its container",
+          "Always a cube",
+          "A shape it keeps by itself"
+        ],
+        "answer": 1,
+        "explanation": "A liquid has no shape of its own. It fills the bottom of its container."
+      },
+      {
+        "id": "matter_1_12",
+        "question": "Which of these is a solid?",
+        "choices": [
+          "Orange juice",
+          "Steam",
+          "A pencil",
+          "Oxygen"
+        ],
+        "answer": 2,
+        "explanation": "A solid keeps its own shape."
+      }
+    ],
+    "2": [
+      {
+        "id": "matter_2_01",
+        "question": "At sea level, at what temperature does pure water boil?",
+        "choices": [
+          "0 degrees Celsius",
+          "100 degrees Celsius",
+          "50 degrees Celsius",
+          "200 degrees Celsius"
+        ],
+        "answer": 1,
+        "explanation": "Pure water boils at 100 degrees Celsius at sea level."
+      },
+      {
+        "id": "matter_2_02",
+        "question": "What is it called when water vapor cools and turns into drops of liquid water?",
+        "choices": [
+          "Evaporation",
+          "Melting",
+          "Condensation",
+          "Freezing"
+        ],
+        "answer": 2,
+        "explanation": "Water drops on a cold glass come from water vapor in the air that condenses."
+      },
+      {
+        "id": "matter_2_03",
+        "question": "What is it called when a liquid turns into a gas?",
+        "choices": [
+          "Condensation",
+          "Freezing",
+          "Melting",
+          "Evaporation"
+        ],
+        "answer": 3,
+        "explanation": "A puddle dries up because the water evaporates into the air."
+      },
+      {
+        "id": "matter_2_04",
+        "question": "What forms on an iron nail that stays in wet air for a long time?",
+        "choices": [
+          "Rust",
+          "Paint",
+          "Glass",
+          "Wax"
+        ],
+        "answer": 0,
+        "explanation": "Iron reacts with water and air to make rust, a new substance."
+      },
+      {
+        "id": "matter_2_05",
+        "question": "Which material lets heat move through it easily?",
+        "choices": [
+          "Wood",
+          "Metal",
+          "Plastic",
+          "Foam"
+        ],
+        "answer": 1,
+        "explanation": "Metals conduct heat well. A metal spoon in hot soup gets hot quickly."
+      },
+      {
+        "id": "matter_2_06",
+        "question": "How can you separate sand from water?",
+        "choices": [
+          "Freeze it",
+          "Stir it faster",
+          "Pour it through filter paper",
+          "Add salt"
+        ],
+        "answer": 2,
+        "explanation": "The filter paper traps the sand and lets the water pass through."
+      },
+      {
+        "id": "matter_2_07",
+        "question": "Which one is a mixture?",
+        "choices": [
+          "A bar of pure gold",
+          "A glass of pure water",
+          "A fruit salad"
+        ],
+        "answer": 2,
+        "explanation": "A mixture has different things together. You can often pick them apart."
+      },
+      {
+        "id": "matter_2_08",
+        "question": "A full bottle of water is put in the freezer. Why might it crack?",
+        "choices": [
+          "Water takes up more space as it freezes",
+          "Ice is heavier than water",
+          "Water gets hotter in the freezer",
+          "Air disappears from the bottle"
+        ],
+        "answer": 0,
+        "explanation": "Water expands when it turns into ice, so it can crack a full bottle."
+      },
+      {
+        "id": "matter_2_09",
+        "question": "What are all things made of?",
+        "choices": [
+          "Only air",
+          "Tiny particles called atoms",
+          "Only water",
+          "Light"
+        ],
+        "answer": 1,
+        "explanation": "All matter is made of atoms (or groups of atoms). They are too small to see."
+      },
+      {
+        "id": "matter_2_10",
+        "question": "Which state of matter has a fixed volume but no fixed shape?",
+        "choices": [
+          "A solid",
+          "A gas",
+          "A liquid"
+        ],
+        "answer": 2,
+        "explanation": "A liquid keeps its volume but takes the shape of its container."
+      },
+      {
+        "id": "matter_2_11",
+        "question": "Which of these changes only the shape of a thing, and makes nothing new?",
+        "choices": [
+          "Burning paper",
+          "Baking bread",
+          "Rusting an iron nail",
+          "Crushing a can"
+        ],
+        "answer": 3,
+        "explanation": "Crushing only changes the shape. Burning, baking and rusting make new substances."
+      },
+      {
+        "id": "matter_2_12",
+        "question": "Why does a balloon get bigger when you blow air into it?",
+        "choices": [
+          "Air takes up space",
+          "Air makes the rubber hot",
+          "Air turns into water",
+          "Air pulls on the rubber"
+        ],
+        "answer": 0,
+        "explanation": "Air is matter. It takes up space and pushes outward on the balloon."
+      }
+    ],
+    "3": [
+      {
+        "id": "matter_3_01",
+        "question": "Ice cubes float in a glass of water. What does this tell you about ice?",
+        "choices": [
+          "It is heavier than water",
+          "It is a gas",
+          "It has no mass",
+          "It is less dense than liquid water"
+        ],
+        "answer": 3,
+        "explanation": "Ice floats because it is less dense than water."
+      },
+      {
+        "id": "matter_3_02",
+        "question": "A pot of water boils on a stove. Why does its temperature stay at 100 degrees Celsius?",
+        "choices": [
+          "The heat changes water into gas",
+          "The pot is too cold",
+          "The water is freezing",
+          "The thermometer is broken"
+        ],
+        "answer": 0,
+        "explanation": "While water boils, the heat is used to turn water into vapor, so the temperature stays the same."
+      },
+      {
+        "id": "matter_3_03",
+        "question": "How can you get salt back from salty water?",
+        "choices": [
+          "Pour it through filter paper",
+          "Stir it with a magnet",
+          "Let the water evaporate"
+        ],
+        "answer": 2,
+        "explanation": "The water leaves as vapor and the salt stays behind. Filter paper cannot catch dissolved salt."
+      },
+      {
+        "id": "matter_3_04",
+        "question": "Why do water drops form on the outside of a cold glass of lemonade?",
+        "choices": [
+          "The water leaks through the glass",
+          "The glass makes water",
+          "Water vapor in the air cools and condenses",
+          "The lemonade evaporates"
+        ],
+        "answer": 2,
+        "explanation": "Water vapor in the air touches the cold glass, cools and turns into drops."
+      },
+      {
+        "id": "matter_3_05",
+        "question": "Which mixture can you separate with a magnet?",
+        "choices": [
+          "Sugar mixed with salt",
+          "Salt dissolved in water",
+          "Sand mixed with water",
+          "Iron nails mixed with sand"
+        ],
+        "answer": 3,
+        "explanation": "A magnet pulls out the iron and leaves the sand."
+      },
+      {
+        "id": "matter_3_06",
+        "question": "Why does a metal spoon feel colder than a wooden spoon in the same room?",
+        "choices": [
+          "Metal carries heat away from your hand faster",
+          "Metal really is colder",
+          "Wood makes its own heat",
+          "Metal is always wet"
+        ],
+        "answer": 0,
+        "explanation": "Both are at room temperature, but metal moves heat from your hand quickly, so it feels cold."
+      },
+      {
+        "id": "matter_3_07",
+        "question": "Which property can you measure with a ruler?",
+        "choices": [
+          "Mass",
+          "Length",
+          "Temperature",
+          "The volume of a liquid"
+        ],
+        "answer": 1,
+        "explanation": "A ruler measures length. We use a scale for mass and a thermometer for temperature."
+      },
+      {
+        "id": "matter_3_08",
+        "question": "Baking soda and vinegar are mixed and bubbles appear. What does this show?",
+        "choices": [
+          "The vinegar is boiling",
+          "The baking soda is melting",
+          "A chemical change made a new gas",
+          "Nothing new was made"
+        ],
+        "answer": 2,
+        "explanation": "The bubbles are carbon dioxide gas. A new gas means a chemical change."
+      },
+      {
+        "id": "matter_3_09",
+        "question": "Why can a gas be squeezed into a smaller space more easily than a solid?",
+        "choices": [
+          "Gas particles are bigger",
+          "Solids are lighter",
+          "Gases are frozen",
+          "Gas particles are far apart"
+        ],
+        "answer": 3,
+        "explanation": "Gas particles have a lot of empty space between them, so they can be pushed closer."
+      },
+      {
+        "id": "matter_3_10",
+        "question": "One kilogram of feathers and one kilogram of iron are weighed. Which is true?",
+        "choices": [
+          "Same mass, but feathers fill more space",
+          "Iron has more mass",
+          "Feathers have more mass",
+          "They fill the same space"
+        ],
+        "answer": 0,
+        "explanation": "Both are 1 kilogram. Feathers are less dense, so they spread over more space."
+      },
+      {
+        "id": "matter_3_11",
+        "question": "Which change is easy to reverse?",
+        "choices": [
+          "Wood burning to ash",
+          "Water freezing into ice",
+          "An egg being fried",
+          "Bread being toasted"
+        ],
+        "answer": 1,
+        "explanation": "Ice can melt back into water. Burning, frying and toasting make new substances."
+      },
+      {
+        "id": "matter_3_12",
+        "question": "Which cup keeps a hot drink warm the longest?",
+        "choices": [
+          "A thin copper cup",
+          "A thin iron cup",
+          "A foam cup"
+        ],
+        "answer": 2,
+        "explanation": "Foam is an insulator, so heat leaves slowly. Metals let heat escape fast."
+      }
+    ]
+  },
+  "earth_space": {
+    "1": [
+      {
+        "id": "earth_space_1_01",
+        "question": "What is the star at the center of our solar system?",
+        "choices": [
+          "The Sun",
+          "The Moon",
+          "Mars",
+          "Earth"
+        ],
+        "answer": 0,
+        "explanation": "The Sun is a star. Its light and heat make life on Earth possible."
+      },
+      {
+        "id": "earth_space_1_02",
+        "question": "Which planet do we live on?",
+        "choices": [
+          "Mars",
+          "Earth",
+          "Venus",
+          "Jupiter"
+        ],
+        "answer": 1,
+        "explanation": "We live on Earth, the third planet from the Sun."
+      },
+      {
+        "id": "earth_space_1_03",
+        "question": "What goes around the Earth about once a month?",
+        "choices": [
+          "The Sun",
+          "Mars",
+          "The Moon",
+          "A star"
+        ],
+        "answer": 2,
+        "explanation": "The Moon orbits the Earth. It takes about a month to go around once."
+      },
+      {
+        "id": "earth_space_1_04",
+        "question": "Why do we have day and night?",
+        "choices": [
+          "The Sun goes out at night",
+          "The Moon covers the Sun",
+          "The Earth moves closer to the Sun",
+          "The Earth spins"
+        ],
+        "answer": 3,
+        "explanation": "The Earth spins once about every 24 hours. The side facing the Sun has daytime."
+      },
+      {
+        "id": "earth_space_1_05",
+        "question": "What is the name of the galaxy where our solar system is?",
+        "choices": [
+          "The Milky Way",
+          "Andromeda",
+          "The Big Dipper",
+          "Orion"
+        ],
+        "answer": 0,
+        "explanation": "Our Sun is one of billions of stars in the Milky Way galaxy."
+      },
+      {
+        "id": "earth_space_1_06",
+        "question": "Which planet is called the Red Planet?",
+        "choices": [
+          "Venus",
+          "Mars",
+          "Jupiter",
+          "Saturn"
+        ],
+        "answer": 1,
+        "explanation": "Mars looks red because its soil has a lot of rusty iron."
+      },
+      {
+        "id": "earth_space_1_07",
+        "question": "We live on the outer layer of the Earth. What is it called?",
+        "choices": [
+          "The core",
+          "The mantle",
+          "The crust",
+          "The ocean"
+        ],
+        "answer": 2,
+        "explanation": "The crust is the thin, hard outer layer of rock. The mantle and core are under it."
+      },
+      {
+        "id": "earth_space_1_08",
+        "question": "Which tool do we use to measure temperature?",
+        "choices": [
+          "A ruler",
+          "A clock",
+          "A scale",
+          "A thermometer"
+        ],
+        "answer": 3,
+        "explanation": "A thermometer shows how hot or cold something is."
+      },
+      {
+        "id": "earth_space_1_09",
+        "question": "Which planet has big, bright rings?",
+        "choices": [
+          "Saturn",
+          "Mars",
+          "Earth",
+          "Mercury"
+        ],
+        "answer": 0,
+        "explanation": "Saturn has rings made of ice and rock."
+      },
+      {
+        "id": "earth_space_1_10",
+        "question": "The Earth goes around the Sun. What is this path called?",
+        "choices": [
+          "A river",
+          "An orbit",
+          "A shadow",
+          "A tide"
+        ],
+        "answer": 1,
+        "explanation": "An orbit is the path of one object around another. Earth takes one year to orbit the Sun."
+      },
+      {
+        "id": "earth_space_1_11",
+        "question": "Which is the largest ocean on Earth?",
+        "choices": [
+          "The Atlantic Ocean",
+          "The Indian Ocean",
+          "The Pacific Ocean",
+          "The Arctic Ocean"
+        ],
+        "answer": 2,
+        "explanation": "The Pacific Ocean covers almost a third of the Earth's surface."
+      },
+      {
+        "id": "earth_space_1_12",
+        "question": "What are clouds made of?",
+        "choices": [
+          "Smoke",
+          "Cotton",
+          "Dust only",
+          "Tiny drops of water and ice"
+        ],
+        "answer": 3,
+        "explanation": "Clouds form when water vapor cools into tiny drops or bits of ice."
+      }
+    ],
+    "2": [
+      {
+        "id": "earth_space_2_01",
+        "question": "How long does the Earth take to go around the Sun once?",
+        "choices": [
+          "One day",
+          "One week",
+          "One year",
+          "One month"
+        ],
+        "answer": 2,
+        "explanation": "The Earth takes about 365 days, which is one year, to go around the Sun."
+      },
+      {
+        "id": "earth_space_2_02",
+        "question": "Which planet is the biggest in our solar system?",
+        "choices": [
+          "Saturn",
+          "Earth",
+          "Neptune",
+          "Jupiter"
+        ],
+        "answer": 3,
+        "explanation": "Jupiter is the largest planet. More than 1,000 Earths could fit inside it."
+      },
+      {
+        "id": "earth_space_2_03",
+        "question": "Why do we have seasons on Earth?",
+        "choices": [
+          "The Earth is tilted as it goes around the Sun",
+          "The Moon changes its size",
+          "The Sun gets bigger and smaller",
+          "Clouds block the Sun in winter"
+        ],
+        "answer": 0,
+        "explanation": "The tilt changes how directly sunlight hits each part of the Earth during the year."
+      },
+      {
+        "id": "earth_space_2_04",
+        "question": "Why can we see the Moon in the sky?",
+        "choices": [
+          "It makes its own light",
+          "It reflects sunlight",
+          "It is a star",
+          "It is lit by the Earth"
+        ],
+        "answer": 1,
+        "explanation": "The Moon does not make light. It reflects light from the Sun."
+      },
+      {
+        "id": "earth_space_2_05",
+        "question": "Which layer of the Earth is the hottest?",
+        "choices": [
+          "The crust",
+          "The soil",
+          "The core",
+          "The ocean"
+        ],
+        "answer": 2,
+        "explanation": "The core at the center of the Earth is hotter than 5,000 degrees Celsius."
+      },
+      {
+        "id": "earth_space_2_06",
+        "question": "Which kind of rock forms when melted rock cools and hardens?",
+        "choices": [
+          "Sedimentary rock",
+          "Fossil rock",
+          "Water rock",
+          "Igneous rock"
+        ],
+        "answer": 3,
+        "explanation": "Igneous rocks, like granite and basalt, form from melted rock that cools."
+      },
+      {
+        "id": "earth_space_2_07",
+        "question": "What is a fossil?",
+        "choices": [
+          "A print or part of a plant or animal from long ago",
+          "A kind of volcano",
+          "A new kind of plant",
+          "A kind of metal"
+        ],
+        "answer": 0,
+        "explanation": "Fossils are found in rock. They show us what lived long ago."
+      },
+      {
+        "id": "earth_space_2_08",
+        "question": "What mainly causes the tides in the ocean?",
+        "choices": [
+          "Wind",
+          "The pull of the Moon",
+          "Fish",
+          "Earthquakes"
+        ],
+        "answer": 1,
+        "explanation": "The Moon's gravity pulls on the ocean, so the sea level rises and falls."
+      },
+      {
+        "id": "earth_space_2_09",
+        "question": "What is hot melted rock called when it flows out of a volcano onto the ground?",
+        "choices": [
+          "Ash",
+          "Gravel",
+          "Lava",
+          "Steam"
+        ],
+        "answer": 2,
+        "explanation": "Lava is melted rock that has come out of a volcano."
+      },
+      {
+        "id": "earth_space_2_10",
+        "question": "Which gas makes up most of the air around the Earth?",
+        "choices": [
+          "Oxygen",
+          "Carbon dioxide",
+          "Hydrogen",
+          "Nitrogen"
+        ],
+        "answer": 3,
+        "explanation": "About 78 percent of the air is nitrogen. About 21 percent is oxygen."
+      },
+      {
+        "id": "earth_space_2_11",
+        "question": "A small space rock burns up in the sky and makes a bright streak. What is the streak called?",
+        "choices": [
+          "A meteor",
+          "A comet",
+          "A planet",
+          "A satellite"
+        ],
+        "answer": 0,
+        "explanation": "A meteor is the streak of light made by a space rock burning up in our air."
+      },
+      {
+        "id": "earth_space_2_12",
+        "question": "In the water cycle, what happens when water vapor rises high into the sky and cools?",
+        "choices": [
+          "It turns into soil",
+          "It condenses into clouds",
+          "It freezes the ocean",
+          "It sinks as a gas"
+        ],
+        "answer": 1,
+        "explanation": "Cooling vapor turns into tiny drops that make clouds. Later the water falls as rain or snow."
+      }
+    ],
+    "3": [
+      {
+        "id": "earth_space_3_01",
+        "question": "It is summer in Japan. What season is it in Australia, in the southern half of the world?",
+        "choices": [
+          "Winter",
+          "Summer",
+          "Spring",
+          "Autumn"
+        ],
+        "answer": 0,
+        "explanation": "The two halves of the Earth lean toward the Sun at different times, so their seasons are opposite."
+      },
+      {
+        "id": "earth_space_3_02",
+        "question": "Why does the Moon seem to change shape during the month?",
+        "choices": [
+          "The Earth's shadow covers it",
+          "We see more or less of its sunlit side",
+          "Clouds cover it",
+          "The Moon shrinks and grows"
+        ],
+        "answer": 1,
+        "explanation": "Half of the Moon is always lit by the Sun. As it orbits, we see different amounts of that half."
+      },
+      {
+        "id": "earth_space_3_03",
+        "question": "Venus is farther from the Sun than Mercury, but it is hotter. Why?",
+        "choices": [
+          "It is bigger",
+          "It has oceans",
+          "Its thick air traps heat",
+          "It spins faster"
+        ],
+        "answer": 2,
+        "explanation": "Venus has very thick air full of carbon dioxide that traps heat. It is the hottest planet."
+      },
+      {
+        "id": "earth_space_3_04",
+        "question": "What causes a solar eclipse?",
+        "choices": [
+          "The Earth passes between the Sun and the Moon",
+          "A planet hides the Sun",
+          "Clouds cover the Sun",
+          "The Moon passes between the Sun and the Earth"
+        ],
+        "answer": 3,
+        "explanation": "The Moon blocks the sunlight for a short time when it is between the Sun and the Earth."
+      },
+      {
+        "id": "earth_space_3_05",
+        "question": "Why do astronauts seem to float inside the space station?",
+        "choices": [
+          "They and the station fall around Earth together",
+          "There is no gravity in space",
+          "Gravity is turned off inside",
+          "The air pushes them up"
+        ],
+        "answer": 0,
+        "explanation": "Gravity still pulls on them. They are in free fall with the station, so they seem to float."
+      },
+      {
+        "id": "earth_space_3_06",
+        "question": "Which clue suggests that South America and Africa were once joined?",
+        "choices": [
+          "They are both warm",
+          "Their coastlines fit like puzzle pieces",
+          "They have the same capital cities",
+          "They are the same size"
+        ],
+        "answer": 1,
+        "explanation": "The coasts fit together, and the same kinds of fossils are found on both sides of the ocean."
+      },
+      {
+        "id": "earth_space_3_07",
+        "question": "Which tool measures wind speed?",
+        "choices": [
+          "A barometer",
+          "A thermometer",
+          "An anemometer",
+          "A rain gauge"
+        ],
+        "answer": 2,
+        "explanation": "An anemometer has cups that spin faster when the wind blows harder."
+      },
+      {
+        "id": "earth_space_3_08",
+        "question": "Why does the sky look blue during the day?",
+        "choices": [
+          "The sky reflects the ocean",
+          "Clouds are blue",
+          "The Sun is blue",
+          "Air scatters blue light more than other colors"
+        ],
+        "answer": 3,
+        "explanation": "Sunlight has many colors. The air scatters blue light the most, so the sky looks blue."
+      },
+      {
+        "id": "earth_space_3_09",
+        "question": "Wind, water and ice slowly break rocks into smaller pieces. What is this called?",
+        "choices": [
+          "Weathering",
+          "Evaporation",
+          "Pollination",
+          "Digestion"
+        ],
+        "answer": 0,
+        "explanation": "Weathering breaks rock into pieces such as gravel, sand and soil."
+      },
+      {
+        "id": "earth_space_3_10",
+        "question": "Why is it hotter near the equator than near the poles?",
+        "choices": [
+          "It is much closer to the Sun",
+          "Sunlight hits the ground more directly",
+          "It has no clouds",
+          "It is higher up"
+        ],
+        "answer": 1,
+        "explanation": "Near the equator sunlight comes straight down. Near the poles it is slanted and spreads out."
+      },
+      {
+        "id": "earth_space_3_11",
+        "question": "Why do we always see the same side of the Moon from Earth?",
+        "choices": [
+          "It does not spin at all",
+          "It spins very fast",
+          "It spins once each time it goes around the Earth",
+          "Clouds hide the other side"
+        ],
+        "answer": 2,
+        "explanation": "The Moon's spin and its orbit take the same time, so the same side always faces us."
+      },
+      {
+        "id": "earth_space_3_12",
+        "question": "Which two planets are made mostly of gas?",
+        "choices": [
+          "Earth and Mars",
+          "Mercury and Venus",
+          "Mars and Mercury",
+          "Jupiter and Saturn"
+        ],
+        "answer": 3,
+        "explanation": "Jupiter and Saturn are huge planets made mostly of hydrogen and helium. They have no solid ground."
+      }
+    ]
+  },
+  "body": {
+    "1": [
+      {
+        "id": "body_1_01",
+        "question": "Which organ pumps blood around your body?",
+        "choices": [
+          "The lungs",
+          "The heart",
+          "The stomach",
+          "The brain"
+        ],
+        "answer": 1,
+        "explanation": "The heart is a strong muscle that pushes blood all around your body."
+      },
+      {
+        "id": "body_1_02",
+        "question": "Which part of your body do you use to hear?",
+        "choices": [
+          "Your eyes",
+          "Your nose",
+          "Your ears",
+          "Your tongue"
+        ],
+        "answer": 2,
+        "explanation": "Your ears pick up sounds and send messages about them to your brain."
+      },
+      {
+        "id": "body_1_03",
+        "question": "What do your lungs do?",
+        "choices": [
+          "Pump blood",
+          "Digest food",
+          "Make bones",
+          "Take in oxygen from the air"
+        ],
+        "answer": 3,
+        "explanation": "When you breathe in, your lungs take oxygen from the air."
+      },
+      {
+        "id": "body_1_04",
+        "question": "What is one job of your skeleton?",
+        "choices": [
+          "To support your body",
+          "To digest food",
+          "To pump blood",
+          "To hear sounds"
+        ],
+        "answer": 0,
+        "explanation": "Bones hold your body up, protect your organs and help you move."
+      },
+      {
+        "id": "body_1_05",
+        "question": "Which food has calcium that helps build strong bones?",
+        "choices": [
+          "Candy",
+          "Milk",
+          "Soda",
+          "Potato chips"
+        ],
+        "answer": 1,
+        "explanation": "Milk has calcium. Your body uses calcium to make bones and teeth strong."
+      },
+      {
+        "id": "body_1_06",
+        "question": "What is the largest organ of the human body?",
+        "choices": [
+          "The heart",
+          "The brain",
+          "The skin",
+          "The stomach"
+        ],
+        "answer": 2,
+        "explanation": "Your skin covers your whole body. It protects you and keeps water in."
+      },
+      {
+        "id": "body_1_07",
+        "question": "Which organ controls your body and helps you think?",
+        "choices": [
+          "The heart",
+          "The lungs",
+          "The stomach",
+          "The brain"
+        ],
+        "answer": 3,
+        "explanation": "The brain sends and receives messages all over your body."
+      },
+      {
+        "id": "body_1_08",
+        "question": "Which of these is one of the five senses?",
+        "choices": [
+          "Touch",
+          "Thinking",
+          "Growing",
+          "Walking"
+        ],
+        "answer": 0,
+        "explanation": "The five senses are sight, hearing, smell, taste and touch."
+      },
+      {
+        "id": "body_1_09",
+        "question": "What is the main job of your teeth?",
+        "choices": [
+          "To hear sounds",
+          "To chew food",
+          "To breathe",
+          "To pump blood"
+        ],
+        "answer": 1,
+        "explanation": "Teeth break food into small pieces so it is easier to swallow."
+      },
+      {
+        "id": "body_1_10",
+        "question": "Why should you wash your hands before you eat?",
+        "choices": [
+          "To make them warm",
+          "To make your nails grow",
+          "To wash away germs",
+          "To get taller"
+        ],
+        "answer": 2,
+        "explanation": "Soap and water wash away germs that could make you sick."
+      },
+      {
+        "id": "body_1_11",
+        "question": "Which habit helps keep your muscles and heart strong?",
+        "choices": [
+          "Watching TV all day",
+          "Skipping breakfast",
+          "Staying up very late",
+          "Playing and exercising every day"
+        ],
+        "answer": 3,
+        "explanation": "Exercise makes your muscles and your heart stronger."
+      },
+      {
+        "id": "body_1_12",
+        "question": "Which gas do you breathe out more than you breathe in?",
+        "choices": [
+          "Carbon dioxide",
+          "Oxygen",
+          "Helium",
+          "Hydrogen"
+        ],
+        "answer": 0,
+        "explanation": "Your body makes carbon dioxide, and you breathe it out."
+      }
+    ],
+    "2": [
+      {
+        "id": "body_2_01",
+        "question": "Which organ mixes food with strong juices to break it down?",
+        "choices": [
+          "The heart",
+          "The lungs",
+          "The brain",
+          "The stomach"
+        ],
+        "answer": 3,
+        "explanation": "The stomach churns food with juices and turns it into a thick liquid."
+      },
+      {
+        "id": "body_2_02",
+        "question": "Which blood cells carry oxygen around the body?",
+        "choices": [
+          "Red blood cells",
+          "White blood cells",
+          "Platelets",
+          "Skin cells"
+        ],
+        "answer": 0,
+        "explanation": "Red blood cells carry oxygen. White blood cells fight germs."
+      },
+      {
+        "id": "body_2_03",
+        "question": "How do muscles move your bones?",
+        "choices": [
+          "They fill with air",
+          "They tighten and pull on the bone",
+          "They melt",
+          "They push by getting longer"
+        ],
+        "answer": 1,
+        "explanation": "Muscles can only pull. They work in pairs to bend and straighten a joint."
+      },
+      {
+        "id": "body_2_04",
+        "question": "Where do most nutrients from food pass into your blood?",
+        "choices": [
+          "The mouth",
+          "The windpipe",
+          "The small intestine",
+          "The heart"
+        ],
+        "answer": 2,
+        "explanation": "The small intestine has tiny finger-like parts that take in nutrients from food."
+      },
+      {
+        "id": "body_2_05",
+        "question": "Which bones protect your brain?",
+        "choices": [
+          "The ribs",
+          "The spine",
+          "The pelvis",
+          "The skull"
+        ],
+        "answer": 3,
+        "explanation": "The skull is a hard case that protects the soft brain."
+      },
+      {
+        "id": "body_2_06",
+        "question": "Which organs are protected by your ribs?",
+        "choices": [
+          "The brain and ears",
+          "The feet and hands",
+          "The heart and lungs"
+        ],
+        "answer": 2,
+        "explanation": "The ribs form a cage around the heart and lungs."
+      },
+      {
+        "id": "body_2_07",
+        "question": "Which muscle under the lungs helps you breathe?",
+        "choices": [
+          "The biceps",
+          "The diaphragm",
+          "The heart",
+          "The tongue"
+        ],
+        "answer": 1,
+        "explanation": "When the diaphragm moves down, air is pulled into your lungs."
+      },
+      {
+        "id": "body_2_08",
+        "question": "Your skin can make vitamin D with the help of what?",
+        "choices": [
+          "Moonlight",
+          "Cold air",
+          "Sunlight",
+          "Salt"
+        ],
+        "answer": 2,
+        "explanation": "Skin makes vitamin D in sunlight. Vitamin D helps your bones stay strong."
+      },
+      {
+        "id": "body_2_09",
+        "question": "What is the main job of white blood cells?",
+        "choices": [
+          "To carry oxygen",
+          "To make bones",
+          "To help you see",
+          "To fight germs"
+        ],
+        "answer": 3,
+        "explanation": "White blood cells find and fight germs that get into your body."
+      },
+      {
+        "id": "body_2_10",
+        "question": "How does your body cool down when you get hot?",
+        "choices": [
+          "You sweat",
+          "You shiver",
+          "Your hair grows",
+          "Your bones get shorter"
+        ],
+        "answer": 0,
+        "explanation": "Sweat takes heat away from your skin as it dries."
+      },
+      {
+        "id": "body_2_11",
+        "question": "What do nerves do?",
+        "choices": [
+          "Carry blood",
+          "Carry messages between your brain and body",
+          "Digest food",
+          "Hold bones together"
+        ],
+        "answer": 1,
+        "explanation": "Nerves send signals so your brain can feel things and move your body."
+      },
+      {
+        "id": "body_2_12",
+        "question": "When you feel your pulse at your wrist, what are you feeling?",
+        "choices": [
+          "Your bones moving",
+          "Your lungs filling",
+          "Your heart pushing blood along",
+          "Your muscles sleeping"
+        ],
+        "answer": 2,
+        "explanation": "Each heartbeat pushes blood along your arteries, and you can feel it as a pulse."
+      }
+    ],
+    "3": [
+      {
+        "id": "body_3_01",
+        "question": "Why does your heart beat faster when you run?",
+        "choices": [
+          "Your heart is getting tired and stopping",
+          "Muscles need more oxygen, so blood moves faster",
+          "Your bones are growing",
+          "Your stomach is empty"
+        ],
+        "answer": 1,
+        "explanation": "Moving muscles use more oxygen. The heart pumps faster to bring it in the blood."
+      },
+      {
+        "id": "body_3_02",
+        "question": "Which is the correct path of food through the body?",
+        "choices": [
+          "mouth → intestines → stomach → esophagus",
+          "stomach → mouth → esophagus → intestines",
+          "mouth → esophagus → stomach → intestines",
+          "esophagus → mouth → intestines → stomach"
+        ],
+        "answer": 2,
+        "explanation": "Food is chewed in the mouth, goes down the esophagus to the stomach, then on to the intestines."
+      },
+      {
+        "id": "body_3_03",
+        "question": "What do two eyes help you do better than one eye?",
+        "choices": [
+          "See in the dark",
+          "See through walls",
+          "Hear better",
+          "Judge how far away things are"
+        ],
+        "answer": 3,
+        "explanation": "Each eye sees a slightly different picture. The brain uses both to judge distance."
+      },
+      {
+        "id": "body_3_04",
+        "question": "What happens in the tiny air sacs of the lungs?",
+        "choices": [
+          "Oxygen goes into blood, carbon dioxide goes out",
+          "Food is broken down",
+          "Blood is made",
+          "Germs are cooked"
+        ],
+        "answer": 0,
+        "explanation": "The air sacs swap gases with the blood: oxygen goes in and carbon dioxide comes out."
+      },
+      {
+        "id": "body_3_05",
+        "question": "Why is drinking water important for your body?",
+        "choices": [
+          "It turns into bones",
+          "It carries nutrients and helps you cool down",
+          "It turns into oxygen",
+          "It makes you taller at once"
+        ],
+        "answer": 1,
+        "explanation": "Water is a big part of blood and sweat. It helps carry nutrients and cool the body."
+      },
+      {
+        "id": "body_3_06",
+        "question": "Which joint moves in the most directions?",
+        "choices": [
+          "Your elbow",
+          "Your knee",
+          "Your shoulder",
+          "Your finger"
+        ],
+        "answer": 2,
+        "explanation": "The shoulder is a ball-and-socket joint, so your arm can swing in a circle."
+      },
+      {
+        "id": "body_3_07",
+        "question": "What is a reflex, like pulling your hand away from a hot pan?",
+        "choices": [
+          "A decision after long thought",
+          "A kind of bone",
+          "A kind of food",
+          "A fast reaction that happens without thinking"
+        ],
+        "answer": 3,
+        "explanation": "Reflexes use quick signals through the spinal cord to protect you from danger."
+      },
+      {
+        "id": "body_3_08",
+        "question": "Which nutrient is the body's main source of quick energy?",
+        "choices": [
+          "Carbohydrates",
+          "Vitamins",
+          "Minerals",
+          "Fiber"
+        ],
+        "answer": 0,
+        "explanation": "Foods like rice, bread and fruit have carbohydrates, which give your body quick energy."
+      },
+      {
+        "id": "body_3_09",
+        "question": "What does protein in food help your body do?",
+        "choices": [
+          "Make light",
+          "Build and repair muscles",
+          "Dissolve bones",
+          "Clean the air"
+        ],
+        "answer": 1,
+        "explanation": "Meat, fish, eggs and beans have protein. Your body uses it to build and repair muscles."
+      },
+      {
+        "id": "body_3_10",
+        "question": "Which blood vessels carry blood away from the heart?",
+        "choices": [
+          "Veins",
+          "Nerves",
+          "Arteries",
+          "Tendons"
+        ],
+        "answer": 2,
+        "explanation": "Arteries carry blood away from the heart. Veins bring blood back to it."
+      },
+      {
+        "id": "body_3_11",
+        "question": "Why can't a person breathe underwater like a fish?",
+        "choices": [
+          "Water has no oxygen at all",
+          "Humans do not need oxygen",
+          "Humans have gills that are closed",
+          "Human lungs cannot take oxygen out of water"
+        ],
+        "answer": 3,
+        "explanation": "Fish gills take oxygen that is dissolved in water. Human lungs are made for air."
+      },
+      {
+        "id": "body_3_12",
+        "question": "Why is sleep important for growing kids?",
+        "choices": [
+          "The body grows and repairs itself during sleep",
+          "Sleep replaces all food",
+          "Sleep stops the heart to rest",
+          "Sleep makes the eyes bigger"
+        ],
+        "answer": 0,
+        "explanation": "While you sleep, your body grows and repairs itself, and your brain rests."
+      }
+    ]
+  },
+  "energy": {
+    "1": [
+      {
+        "id": "energy_1_01",
+        "question": "What is the main source of light and heat for the Earth?",
+        "choices": [
+          "The Moon",
+          "The wind",
+          "The Sun",
+          "The clouds"
+        ],
+        "answer": 2,
+        "explanation": "The Sun gives the Earth light and heat."
+      },
+      {
+        "id": "energy_1_02",
+        "question": "A sound is made when something does what?",
+        "choices": [
+          "It stays very still",
+          "It gets cold",
+          "It gets heavy",
+          "It vibrates, or shakes back and forth"
+        ],
+        "answer": 3,
+        "explanation": "Sound comes from vibrations. A drum makes sound because its skin shakes."
+      },
+      {
+        "id": "energy_1_03",
+        "question": "Which of these makes its own light?",
+        "choices": [
+          "The Sun",
+          "The Moon",
+          "A mirror",
+          "A white wall"
+        ],
+        "answer": 0,
+        "explanation": "The Sun makes light. The Moon and a mirror only reflect light."
+      },
+      {
+        "id": "energy_1_04",
+        "question": "Which ends of two magnets pull toward each other?",
+        "choices": [
+          "A north pole and a south pole",
+          "Two north poles",
+          "Two south poles"
+        ],
+        "answer": 0,
+        "explanation": "Opposite poles attract. The same poles push each other away."
+      },
+      {
+        "id": "energy_1_05",
+        "question": "What happens to a bulb when it is part of a complete circuit with a battery?",
+        "choices": [
+          "It melts",
+          "It floats",
+          "It lights up",
+          "It freezes"
+        ],
+        "answer": 2,
+        "explanation": "In a complete circuit, electricity flows through the bulb and makes it light up."
+      },
+      {
+        "id": "energy_1_06",
+        "question": "What force pulls a ball down to the ground when you drop it?",
+        "choices": [
+          "Sound",
+          "Light",
+          "Heat",
+          "Gravity"
+        ],
+        "answer": 3,
+        "explanation": "Gravity pulls things toward the Earth."
+      },
+      {
+        "id": "energy_1_07",
+        "question": "What pushes a sailboat across a lake?",
+        "choices": [
+          "The wind",
+          "The Moon",
+          "A rainbow",
+          "A shadow"
+        ],
+        "answer": 0,
+        "explanation": "Moving air has energy. A sail catches the wind and the boat moves."
+      },
+      {
+        "id": "energy_1_08",
+        "question": "How can you make a shadow?",
+        "choices": [
+          "Turn on more lights",
+          "Block the light with an object",
+          "Turn on a fan",
+          "Look at a mirror"
+        ],
+        "answer": 1,
+        "explanation": "A shadow is a dark area where an object blocks the light."
+      },
+      {
+        "id": "energy_1_09",
+        "question": "Which of these gives off both heat and light?",
+        "choices": [
+          "A mirror",
+          "An ice cube",
+          "A candle flame",
+          "A rock"
+        ],
+        "answer": 2,
+        "explanation": "A burning candle gives off heat and light."
+      },
+      {
+        "id": "energy_1_10",
+        "question": "Which of these do many cars use as fuel?",
+        "choices": [
+          "Sand",
+          "Water from the sink",
+          "Paper",
+          "Gasoline"
+        ],
+        "answer": 3,
+        "explanation": "Many cars burn gasoline. The burning fuel gives energy to move the car."
+      },
+      {
+        "id": "energy_1_11",
+        "question": "What does a switch do in an electric circuit?",
+        "choices": [
+          "It turns the flow of electricity on or off",
+          "It makes electricity",
+          "It stores heat",
+          "It makes light"
+        ],
+        "answer": 0,
+        "explanation": "A switch opens or closes the circuit. A closed circuit lets electricity flow."
+      },
+      {
+        "id": "energy_1_12",
+        "question": "What do solar panels use to make electricity?",
+        "choices": [
+          "Coal",
+          "Sunlight",
+          "Snow",
+          "Sound"
+        ],
+        "answer": 1,
+        "explanation": "Solar panels change the light from the Sun into electricity."
+      }
+    ],
+    "2": [
+      {
+        "id": "energy_2_01",
+        "question": "Which of these is a renewable source of energy?",
+        "choices": [
+          "Wind",
+          "Coal",
+          "Oil",
+          "Natural gas"
+        ],
+        "answer": 0,
+        "explanation": "Wind will not run out. Coal, oil and gas took millions of years to form."
+      },
+      {
+        "id": "energy_2_02",
+        "question": "What energy change happens in a light bulb?",
+        "choices": [
+          "Sound changes into heat",
+          "Electrical energy changes into light and heat",
+          "Heat changes into sound",
+          "Light changes into electricity"
+        ],
+        "answer": 1,
+        "explanation": "A bulb uses electrical energy and gives out light and some heat."
+      },
+      {
+        "id": "energy_2_03",
+        "question": "What do we call a material that lets electricity flow through it easily?",
+        "choices": [
+          "An insulator",
+          "A magnet",
+          "A conductor",
+          "A fuel"
+        ],
+        "answer": 2,
+        "explanation": "Copper wire is a conductor. Plastic is an insulator."
+      },
+      {
+        "id": "energy_2_04",
+        "question": "What happens when two rough surfaces rub together?",
+        "choices": [
+          "They speed up",
+          "They disappear",
+          "They turn into magnets",
+          "Friction slows them down and can make heat"
+        ],
+        "answer": 3,
+        "explanation": "Rub your hands together. They get warm because of friction."
+      },
+      {
+        "id": "energy_2_05",
+        "question": "What does a mirror do to light?",
+        "choices": [
+          "It bounces it back",
+          "It absorbs all of it",
+          "It makes more light",
+          "It turns it into sound"
+        ],
+        "answer": 0,
+        "explanation": "A smooth, shiny surface reflects light."
+      },
+      {
+        "id": "energy_2_06",
+        "question": "Where can sound NOT travel?",
+        "choices": [
+          "Through water",
+          "Through empty space",
+          "Through air",
+          "Through a wall"
+        ],
+        "answer": 1,
+        "explanation": "Sound needs air, water or a solid to travel through. Empty space has none."
+      },
+      {
+        "id": "energy_2_07",
+        "question": "What do we call how high or low a sound is?",
+        "choices": [
+          "Volume",
+          "Echo",
+          "Pitch",
+          "Speed"
+        ],
+        "answer": 2,
+        "explanation": "Pitch is how high or low a sound is. Volume is how loud it is."
+      },
+      {
+        "id": "energy_2_08",
+        "question": "What happens when white light goes through a glass prism?",
+        "choices": [
+          "It turns black",
+          "It becomes sound",
+          "It gets cold",
+          "It splits into many colors"
+        ],
+        "answer": 3,
+        "explanation": "White light is a mix of colors. A prism spreads them out like a rainbow."
+      },
+      {
+        "id": "energy_2_09",
+        "question": "You touch a hot cup and your hand gets hot. How did the heat travel to your hand?",
+        "choices": [
+          "By conduction, which means by touching",
+          "By evaporation",
+          "By condensation",
+          "By gravity"
+        ],
+        "answer": 0,
+        "explanation": "Conduction is heat moving from a hot thing to a cooler thing that it touches."
+      },
+      {
+        "id": "energy_2_10",
+        "question": "What kind of energy is stored in food?",
+        "choices": [
+          "Sound energy",
+          "Chemical energy",
+          "Light energy",
+          "Magnetic energy"
+        ],
+        "answer": 1,
+        "explanation": "Food has chemical energy. Your body uses it to move, grow and keep warm."
+      },
+      {
+        "id": "energy_2_11",
+        "question": "Which of these is a simple machine?",
+        "choices": [
+          "A shadow",
+          "A rainbow",
+          "A ramp",
+          "A battery"
+        ],
+        "answer": 2,
+        "explanation": "A ramp makes it easier to lift a heavy thing up to a higher place."
+      },
+      {
+        "id": "energy_2_12",
+        "question": "A bulb does not light because there is a gap in the wire. What should you do?",
+        "choices": [
+          "Use a thicker bulb",
+          "Turn the bulb upside down",
+          "Wrap the wire in plastic",
+          "Close the gap so the circuit is complete"
+        ],
+        "answer": 3,
+        "explanation": "Electricity needs a complete loop to flow."
+      }
+    ],
+    "3": [
+      {
+        "id": "energy_3_01",
+        "question": "A cyclist rolls down a hill and goes faster. Which energy change happens?",
+        "choices": [
+          "Motion energy changes into stored energy",
+          "Heat changes into light",
+          "Stored energy changes into motion energy",
+          "Sound changes into heat"
+        ],
+        "answer": 2,
+        "explanation": "At the top, the bike has stored energy because of its height. Going down, it turns into motion."
+      },
+      {
+        "id": "energy_3_02",
+        "question": "Why is plastic put around electric wires?",
+        "choices": [
+          "It makes electricity move faster",
+          "It is a conductor",
+          "It stores energy",
+          "It is an insulator that keeps us safe"
+        ],
+        "answer": 3,
+        "explanation": "Plastic does not let electricity pass, so it keeps the electricity inside the wire."
+      },
+      {
+        "id": "energy_3_03",
+        "question": "Which of these is NOT a fossil fuel?",
+        "choices": [
+          "Sunlight",
+          "Coal",
+          "Oil",
+          "Natural gas"
+        ],
+        "answer": 0,
+        "explanation": "Fossil fuels formed from ancient plants and animals. Sunlight is a renewable source of energy."
+      },
+      {
+        "id": "energy_3_04",
+        "question": "Why do dark clothes feel hotter than white clothes in the sun?",
+        "choices": [
+          "Dark colors make their own heat",
+          "Dark colors take in more light as heat",
+          "White clothes are heavier",
+          "Dark colors block the wind"
+        ],
+        "answer": 1,
+        "explanation": "Dark things absorb more sunlight. Light colors reflect more of it."
+      },
+      {
+        "id": "energy_3_05",
+        "question": "Why do we see lightning before we hear thunder?",
+        "choices": [
+          "Sound travels faster than light",
+          "Thunder happens far from the lightning",
+          "Light travels much faster than sound",
+          "Our ears are slower to open"
+        ],
+        "answer": 2,
+        "explanation": "Light is far faster than sound, so the flash reaches us first."
+      },
+      {
+        "id": "energy_3_06",
+        "question": "You stretch a rubber band and let it go. What energy was stored in the stretched band?",
+        "choices": [
+          "Sound energy",
+          "Light energy",
+          "Chemical energy",
+          "Elastic energy"
+        ],
+        "answer": 3,
+        "explanation": "A stretched rubber band stores energy. When it is let go, the energy changes into motion."
+      },
+      {
+        "id": "energy_3_07",
+        "question": "How can you feel that sound is made by vibrations?",
+        "choices": [
+          "Touch your throat while you hum",
+          "Look at the Sun",
+          "Hold an ice cube",
+          "Smell a flower"
+        ],
+        "answer": 0,
+        "explanation": "When you hum, your throat shakes. That shaking is the vibration that makes sound."
+      },
+      {
+        "id": "energy_3_08",
+        "question": "Which is an advantage of solar power?",
+        "choices": [
+          "It works best at night",
+          "It makes electricity without burning fuel",
+          "It needs coal",
+          "It makes a lot of smoke"
+        ],
+        "answer": 1,
+        "explanation": "Solar panels use sunlight, so they make electricity without burning fuel."
+      },
+      {
+        "id": "energy_3_09",
+        "question": "You push two magnets together and they push apart. What does this tell you?",
+        "choices": [
+          "They are both made of wood",
+          "They have no poles",
+          "The same poles are facing each other",
+          "A north and south pole are facing"
+        ],
+        "answer": 2,
+        "explanation": "Same poles repel. Opposite poles attract."
+      },
+      {
+        "id": "energy_3_10",
+        "question": "Why is it easier to slide a box on a smooth floor than on a carpet?",
+        "choices": [
+          "Gravity is weaker on the floor",
+          "The floor is warmer",
+          "The carpet is heavier",
+          "There is less friction on the floor"
+        ],
+        "answer": 3,
+        "explanation": "A rough surface has more friction, so it slows a sliding box more."
+      },
+      {
+        "id": "energy_3_11",
+        "question": "A wind turbine spins a generator. Which energy change happens?",
+        "choices": [
+          "Motion energy becomes electrical energy",
+          "Light becomes sound",
+          "Heat becomes wind",
+          "Sound becomes motion"
+        ],
+        "answer": 0,
+        "explanation": "The spinning blades turn the generator, which makes electricity."
+      },
+      {
+        "id": "energy_3_12",
+        "question": "A rolling ball slows down and stops. Where did most of its motion energy go?",
+        "choices": [
+          "It was destroyed",
+          "Into heat, because of friction",
+          "Into light",
+          "Into the Moon"
+        ],
+        "answer": 1,
+        "explanation": "Energy is not lost. Friction changes motion energy into a little heat."
+      }
+    ]
+  }
+}

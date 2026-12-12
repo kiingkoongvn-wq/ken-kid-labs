@@ -1,0 +1,259 @@
+'use client';
+// Daily Challenge (DLY-13..19): 5 câu giống nhau cho mọi bé trong ngày (2 toán, 2 khoa học, 1 dãy số), chơi một lần mỗi ngày.
+// Kết quả vào hàng đợi rồi gửi /api/attempts một lần sau câu 5. Chuỗi ngày và kết quả hôm nay chỉ lưu trong localStorage.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, type Profile } from './api.ts';
+import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
+import ScienceChoices from './ScienceChoices.tsx';
+import { createQueue } from '@/lib/game/queue.ts';
+import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
+import { fmt } from '@/lib/game/templates.ts';
+
+type Attempt = Record<string, unknown>;
+type Fb = { ok: boolean; reveal?: string; note?: string; pick?: number };
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// ?date=YYYY-MM-DD thay cho ngày hôm nay (DLY-17); không hợp lệ thì dùng hôm nay.
+function pickDate(): string {
+  const d = new URLSearchParams(window.location.search).get('date');
+  if (d) {
+    try {
+      buildDaily(d);
+      return d;
+    } catch {
+      // ngày không hợp lệ: dùng hôm nay
+    }
+  }
+  return dailyKey();
+}
+
+export default function Daily() {
+  const [me, setMe] = useState<Profile | null>(null);
+  const [view, setView] = useState<'loading' | 'signin' | 'intro' | 'play' | 'result'>('loading');
+  const [today, setToday] = useState('');
+  const [record, setRecord] = useState<DailyRecord | null>(null);
+  const [deck, setDeck] = useState<DailyQuestion[]>([]);
+  const [index, setIndex] = useState(0);
+  const [answers, setAnswers] = useState<DailyAnswer[]>([]);
+  const [fb, setFb] = useState<Fb | null>(null);
+  const [typed, setTyped] = useState('');
+  const shownAt = useRef(Date.now());
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+
+  useEffect(() => {
+    (async () => {
+      const r = await api.me().catch(() => null);
+      if (!r?.ok || !r.data) return setView('signin');
+      const profile = r.data as unknown as Profile;
+      setMe(profile);
+      const day = pickDate();
+      const rec = loadDaily(window.localStorage, profile.id);
+      setToday(day);
+      setRecord(rec);
+      setView(canPlay(rec, day) ? 'intro' : 'result'); // đã chơi hôm nay: hiện ngay kết quả đã lưu (DLY-16)
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+
+  // Sau khi trả lời, nút Next/Finish nhận focus (DLY-14).
+  useEffect(() => {
+    if (fb) nextRef.current?.focus();
+  }, [fb]);
+
+  const q = deck[index];
+  const numeric = view === 'play' && !!q && q.type !== 'science' && !fb;
+
+  const record5 = (given: string, correct: boolean, reveal?: Fb['reveal'], note?: string, pick?: number) => {
+    const a: DailyAnswer = { given, correct, time_ms: Date.now() - shownAt.current };
+    const all = [...answers, a];
+    setAnswers(all);
+    setFb({ ok: correct, reveal, note, pick });
+    // Xong câu 5: gửi 5 kết quả một lần và lưu chuỗi ngày (DLY-15, DLY-18).
+    const res = finishDaily(all);
+    if (res && me) {
+      queue?.add(toAttempts(deck, all));
+      flush();
+      const s = streakAfter(record, today);
+      const rec: DailyRecord = { ...s, correct: res.correct, stars: res.stars };
+      saveDaily(window.localStorage, me.id, rec);
+      setRecord(rec);
+    }
+  };
+
+  const submit = () => {
+    if (!q || fb || q.type === 'science' || !/^-?\d+$/.test(typed)) return;
+    const ok = Number(typed) === q.answer;
+    record5(typed, ok, ok ? undefined : fmt(q.answer), q.type === 'logic' ? q.explain : undefined);
+  };
+
+  const onKey = (k: KeyName | 'Backspace' | 'Enter') => {
+    if (k === 'Enter') return submit();
+    if (k === '/') return;
+    setTyped((v) => applyKey(v, k));
+  };
+  useKeyboard(onKey, numeric);
+
+  const onNext = () => {
+    if (index >= 4) return setView('result');
+    setIndex(index + 1);
+    setFb(null);
+    setTyped('');
+    shownAt.current = Date.now();
+  };
+
+  const begin = () => {
+    setDeck(buildDaily(today));
+    setIndex(0);
+    setAnswers([]);
+    setFb(null);
+    setTyped('');
+    shownAt.current = Date.now();
+    setView('play');
+  };
+
+  if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (view === 'signin')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">Daily Challenge</h1>
+        <p className="text-lilac">Please choose your player first.</p>
+        <a href="/" className="mt-4 inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
+          Go to start
+        </a>
+      </Shell>
+    );
+  if (view === 'intro')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">
+          Daily Challenge <span className="ja block text-lg text-sun">今日のチャレンジ</span>
+        </h1>
+        <p className="text-lg text-lilac">5 questions</p>
+        <p className="text-lilac">Math, science and a number pattern. Everyone gets the same questions today. One try per day!</p>
+        <button type="button" onClick={begin} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+          Start
+        </button>
+      </Shell>
+    );
+  if (view === 'result' && record) {
+    return (
+      <Shell>
+        <ResultCard record={record} />
+        <a href="/" className="inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+          Back to lobby
+        </a>
+      </Shell>
+    );
+  }
+  if (!q) return <Shell><p className="text-lilac">Loading…</p></Shell>;
+
+  return (
+    <Shell>
+      <p className="font-bold text-lilac">Question {q.n} of 5</p>
+      {q.type === 'science' ? (
+        <>
+          <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
+            {q.question}
+          </p>
+          <ScienceChoices
+            choices={q.choices}
+            answer={q.answer}
+            picked={fb ? fb.pick ?? null : null}
+            onPick={(i) => {
+              if (fb) return;
+              record5(String(i), i === q.answer, undefined, q.explanation, i);
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <p className="text-lg font-bold text-lilac">{q.type === 'logic' ? 'What number comes next?' : 'Work it out:'}</p>
+          <p data-testid="daily-question" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${(q.type === 'math' ? q.prompt.length : 20) > 24 ? 'text-xl' : 'text-3xl'}`}>
+            {q.type === 'logic' ? `${q.seq.join(', ')}, ?` : q.prompt}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl font-extrabold">
+            <span>=</span>
+            <AnswerInput label="Answer" value={typed} active={!fb} onSelect={() => {}} width="w-32" />
+            <DeleteButton onClick={() => !fb && onKey('Backspace')} />
+          </div>
+          {!fb && <Keypad onKey={onKey} fraction={false} />}
+          {!fb && (
+            <button
+              type="button"
+              disabled={!/^-?\d+$/.test(typed)}
+              onClick={submit}
+              className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-50"
+            >
+              Submit
+            </button>
+          )}
+        </>
+      )}
+
+      <div aria-live="polite" className="min-h-12">
+        {fb && (
+          <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+            <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
+            {fb.reveal && <p className="mt-1 text-white">Answer: {fb.reveal}</p>}
+            {fb.note && <p className="mt-1 text-white">{fb.note}</p>}
+          </div>
+        )}
+      </div>
+      {fb && (
+        <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+          {index >= 4 ? 'Finish' : 'Next'}
+        </button>
+      )}
+    </Shell>
+  );
+}
+
+// Màn kết quả (DLY-15, DLY-16). Có cả ngay sau câu 5, cạnh nút Finish. Các dòng cách nhau bằng khoảng trắng cho trình đọc màn hình.
+function ResultCard({ record }: { record: DailyRecord }) {
+  return (
+    <section data-testid="daily-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+      <h1 className="text-2xl font-extrabold">
+        Today&apos;s challenge is done! <span className="ja text-sun">よくできました！</span>
+      </h1>
+      <p className="text-xl font-bold">{record.correct} of 5 correct </p>
+      <p className="text-xl font-bold">
+        <span aria-hidden="true" className="mr-2 text-sun">
+          {'★'.repeat(record.stars)}
+          {'☆'.repeat(3 - record.stars)}
+        </span>
+        <span>{plural(record.stars, 'star')}</span>{' '}
+      </p>
+      {record.stars === 0 && <p className="text-lg text-lilac">Good effort! Every day you practice, your brain gets stronger. </p>}
+      <p className="text-lg font-bold">Streak: {plural(record.streak, 'day')} </p>
+      <p className="text-lilac">Best: {plural(record.best, 'day')} </p>
+      <p className="mt-1 text-lg font-extrabold text-sun">Come back tomorrow</p>
+    </section>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      {children}
+    </main>
+  );
+}
