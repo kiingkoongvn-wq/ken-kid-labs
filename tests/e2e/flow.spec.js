@@ -1,4 +1,4 @@
-// PRF-15, HUB-01..03, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
+// PRF-15, HUB-01..05, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import { mockApi } from './api-mock.js';
@@ -28,14 +28,43 @@ test('PRF-15: mã gia đình sai thì báo lỗi, không hiện hồ sơ', async
   await expect(page.getByRole('button', { name: /Ken/ })).toHaveCount(0);
 });
 
-test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, game khác Coming soon', async ({ page }) => {
+test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, Science Quiz và Daily Challenge Coming soon', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Hi, Ken!' })).toBeVisible();
   await expect(page.getByText('2 to review today')).toBeVisible();
   await expect(page.getByRole('link', { name: /Math Dojo/ })).toHaveAttribute('href', '/math');
-  await expect(page.getByRole('link', { name: /Memory Match|Science Quiz/ })).toHaveCount(0);
+  await expect(page.getByText('Science Quiz')).toBeVisible();
+  await expect(page.getByText('Daily Challenge')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Science Quiz|Daily Challenge/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Science Quiz|Daily Challenge/ })).toHaveCount(0);
   await expect(page.getByText('Coming soon')).toHaveCount(2);
+});
+
+test('HUB-04: thẻ Memory Match là liên kết /memory, không Coming soon, mở được bằng bàn phím', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hi, Ken!' })).toBeVisible();
+  const card = page.getByRole('link', { name: /Memory Match/ });
+  await expect(card).toHaveCount(1);
+  await expect(card).toHaveAttribute('href', '/memory');
+  await expect(card).not.toContainText('Coming soon');
+  await expect(card).not.toHaveAttribute('aria-disabled', 'true');
+  // Tới được bằng Tab rồi Enter.
+  for (let i = 0; i < 30 && !(await card.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(card).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/memory$/);
+});
+
+test('HUB-05: trang bố mẹ nói rõ Memory Match ghi gì và tầng chỉ lưu trên máy', async ({ page }) => {
+  await page.goto('/parents');
+  const blocks = await page.locator('main p, main li').filter({ hasText: 'Memory Match' }).allInnerTexts();
+  expect(blocks.length).toBeGreaterThan(0);
+  const text = blocks.join('\n');
+  for (const s of ['chủ đề', 'tầng', 'số lượt', 'số sao', 'thời gian']) expect(text, s).toContain(s);
+  expect(text).toMatch(/không ghi (chữ|từ)/);
+  expect(text).toMatch(/tầng[^.]*chỉ lưu trên máy/);
 });
 
 test('HUB-02: trang bố mẹ nói rõ dữ liệu; trang của bé không có liên kết ra ngoài', async ({ page }) => {

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Dành cho bố mẹ · Kids Lab' };
 
-// HUB-02: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
+// HUB-02, HUB-05: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
 export default function Parents() {
   return (
     <main lang="vi" className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-8 leading-relaxed">
@@ -25,6 +25,10 @@ export default function Parents() {
             sau này.
           </li>
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
+          <li>
+            Mỗi ván Memory Match (lật thẻ tìm cặp): chủ đề, tầng, số cặp, số lượt, số sao, thời gian chơi và đạt hay chưa; không ghi chữ nào của
+            thẻ hay chữ do bé nhập. Còn tầng hiện tại của từng chủ đề chỉ lưu trên máy của bé, không gửi lên máy chủ.
+          </li>
         </ul>
       </section>
 

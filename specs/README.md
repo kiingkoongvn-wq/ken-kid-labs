@@ -17,6 +17,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 |---|---|---|
 | [profiles.md](profiles.md) | Hồ sơ từng bé, mã gia đình, PIN, phiên, trang admin | `PRF-xx` |
 | [math-dojo.md](math-dojo.md) | Game toán 中1: sinh đề, chấm từng bước, chẩn đoán lỗi, khởi động 百ます | `MTH-xx` |
+| [memory-match.md](memory-match.md) | Memory Match: lật thẻ rèn trí nhớ, từ vựng khoa học tiếng Anh | `MEM-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
