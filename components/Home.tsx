@@ -1,5 +1,5 @@
 'use client';
-// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03).
+// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04).
 // Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
@@ -210,10 +210,17 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Signed numbers and equations, step by step</span>
       </a>
 
+      {/* Liên kết thường (không next/link), giống thẻ Math Dojo (HUB-04). */}
+      <a href="/memory" className="block rounded-3xl bg-mint p-5 text-night shadow-[0_6px_0_#1f9e7a]">
+        <span className="block text-3xl font-extrabold">Memory Match</span>
+        <span className="ja block text-lg font-bold">記憶ゲーム</span>
+        <span className="mt-1 block font-bold">Flip cards, find pairs, learn science words</span>
+      </a>
+
       <div className="grid grid-cols-2 gap-4">
         {[
-          { name: 'Memory Match', ja: '記憶ゲーム' },
           { name: 'Science Quiz', ja: '理科クイズ' },
+          { name: 'Daily Challenge', ja: '今日のチャレンジ' },
         ].map((g) => (
           <div key={g.name} aria-disabled="true" className="rounded-3xl bg-night-2 p-4 text-lilac">
             <span className="block text-xl font-extrabold">{g.name}</span>

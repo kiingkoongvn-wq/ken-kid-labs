@@ -1,10 +1,10 @@
-// Đọc câu trả lời, chấm từng bước và chẩn đoán lỗi (MTH-03..06).
+// Đọc câu trả lời, chấm từng bước và chẩn đoán lỗi (MTH-03..06, MTH-14..16).
 import type { Problem } from './templates.ts';
 
 export type Rational = { n: number; d: number };
 export type Check = { correct: boolean; error: ErrorCode | null };
 
-export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'other'] as const;
+export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'other'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
@@ -16,6 +16,9 @@ export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
   transpose_sign_x: { en: 'When an x-term moves across =, its sign changes too.', ja: 'x の項も移項すると符号が変わる' },
   distribute: { en: 'Multiply every term inside the brackets.', ja: '分配法則：かっこの中のすべての項にかける' },
   divide_wrong: { en: 'Last step: divide both sides by the number in front of x.', ja: '両辺を x の係数でわる' },
+  combine_like: { en: 'Only like terms can be combined: x-terms with x-terms, numbers with numbers.', ja: '同類項をまとめる' },
+  subst_sign: { en: 'When you put a negative number in for x, use brackets: 3 × (−4).', ja: '負の数を代入するときはかっこをつける' },
+  prop_mixup: { en: 'Direct proportion: y = ax (a = y ÷ x). Inverse proportion: y = a ÷ x (a = x × y).', ja: '比例と反比例を区別する' },
   other: { en: 'Not quite. Look at the worked example and try again.', ja: '例題を見なおそう' },
 };
 
@@ -60,6 +63,21 @@ function valueMistakes(p: Problem, answer: number): [number, ErrorCode][] {
       return [[(a + b) * c, 'order_of_ops'], [-answer, 'sign']];
     case 'neg.pow':
       return [[-answer, 'pow_sign']];
+    case 'expr.subst': {
+      const n = p.params.n ?? 0;
+      if (n >= 0) return [];
+      const m = -n; // quên dấu: tính như thể x = |n|
+      const form = p.params.form ?? 1;
+      if (form === 2) return [[-a * n * n + b, 'subst_sign']];
+      if (form === 3) return [[a - b * m, 'subst_sign']];
+      return [[a * m + b, 'subst_sign']];
+    }
+    case 'prop.direct':
+    case 'prop.inverse': {
+      // Dùng nhầm quan hệ kia: 比例 tính như 反比例 và ngược lại.
+      const { p: P = 0, q = 1, r = 1 } = p.params;
+      return [[p.template === 'prop.direct' ? (P * q) / r : (P * r) / q, 'prop_mixup']];
+    }
     default:
       return [];
   }
@@ -110,4 +128,40 @@ export function checkStep2(p: Problem, input: string): Check {
   if (eq(r, C * K) || (C !== 0 && r.n * C === K * r.d)) return wrong('divide_wrong');
   if (x !== 0 && eq(r, -x)) return wrong('sign');
   return wrong('other');
+}
+
+// Ô của khung linear: chỉ số nguyên có dấu (- hoặc −), tối đa 12 ký tự; phân số không nhận (MTH-14).
+function parseInteger(input: unknown): number | null {
+  if (typeof input !== 'string') return null;
+  const s = input.trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  if (!s || s.length > 12 || !/^-?\d+$/.test(s)) return null;
+  const v = Number(s);
+  return Number.isSafeInteger(v) ? v + 0 : null;
+}
+
+// Khung □x + □: đúng khi cả hệ số và hằng số bằng đáp số; sai một ô là sai cả bài.
+export function checkLinear(p: Problem, coefInput: string, constInput: string): Check {
+  if (p.kind !== 'linear') return wrong('other');
+  const k = parseInteger(coefInput);
+  const c = parseInteger(constInput);
+  if (k === null || c === null) return wrong('other');
+  const { coef: K, constant: C } = p.solution;
+  if (k === K && c === C) return ok;
+  const { a = 0, b = 0, c: pc = 0, d = 0 } = p.params;
+  const candidates: [number, number, ErrorCode][] = [];
+  if (p.template === 'expr.simplify') {
+    // Gộp hằng số với hạng tử chứa x.
+    candidates.push([a + pc + b, d, 'combine_like'], [a + pc + d, b, 'combine_like'], [a + pc + b + d, 0, 'combine_like'], [a, b + pc + d, 'combine_like'], [pc, a + b + d, 'combine_like']);
+  } else if (p.template === 'expr.distribute') {
+    // Chỉ nhân hạng tử đầu trong ngoặc.
+    candidates.push([a * b, pc, 'distribute']);
+  }
+  const hit = candidates.find(([K2, C2]) => k === K2 && c === C2);
+  return wrong(hit ? hit[2] : 'other');
+}
+
+// Chuỗi ghi vào `answer` của kết quả linear: "<ô 1>x+<ô 2>" (tối đa 12 + 2 + 12 ký tự).
+export function linearAnswer(coefInput: string, constInput: string): string {
+  const clean = (v: string) => String(v).trim().replace(/[−–]/g, '-').replace(/\s+/g, '').slice(0, 12);
+  return `${clean(coefInput)}x+${clean(constInput)}`;
 }

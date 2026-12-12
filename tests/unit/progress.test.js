@@ -1,4 +1,4 @@
-// PRG-01..04, PRG-06, PRG-07, PRG-09: ghi kết quả và lịch ôn qua API.
+// PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12: ghi kết quả và lịch ôn qua API.
 import { describe, it, expect, vi } from 'vitest';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
 import { handleAttempts, handleReviews } from '../../lib/server/progress.ts';
@@ -19,6 +19,21 @@ const attempt = (over = {}) => ({
   error_code: 'transpose_sign',
   time_ms: 41000,
   hint_used: false,
+  ...over,
+});
+
+// Kết quả một ván Memory Match (MEM-15).
+const memory = (over = {}) => ({
+  game: 'memory',
+  skill: 'memory.planets',
+  template: 'memory.pairs',
+  tier: 1,
+  params: { pairs: 6, turns: 9, stars: 2 },
+  answer: '9',
+  correct: true,
+  error_code: null,
+  step: null,
+  time_ms: 45000,
   ...over,
 });
 
@@ -69,6 +84,32 @@ describe('ghi kết quả', () => {
     const empty = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [] }, cookie }), FAKE_ENV);
     expect(empty.status).toBe(400);
     expect(f).not.toHaveBeenCalled();
+  });
+
+  it('PRG-02: game là math hoặc memory; kết quả memory hợp lệ được ghi với game memory', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt(), memory()] }, cookie }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    const rows = JSON.parse(insert[1].body);
+    expect(rows.map((r) => r.game)).toEqual(['math', 'memory']);
+    expect(rows[1]).toMatchObject({ profile_id: KID_ID, skill: 'memory.planets', template: 'memory.pairs', answer: '9', step: null, error_code: null });
+  });
+
+  it('PRG-12: game khác math và memory (quiz, Memory, rỗng, thiếu) thì 400, không gọi Supabase', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    for (const game of ['quiz', 'Memory', 'MEMORY', '', ' memory', 'memory ', '<script>', null, 1]) {
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [memory({ game })] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(game)).toBe(400);
+    }
+    const { game: _omit, ...noGame } = memory();
+    expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [noGame] }, cookie }), FAKE_ENV)).status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
+    // Danh sách cho phép đúng là math và memory: memory hợp lệ thì được nhận.
+    const ok = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [memory()] }, cookie }), FAKE_ENV);
+    expect(ok.status).toBe(200);
   });
 
   it('PRG-03: không có phiên bé thì 401, không gọi Supabase', async () => {
@@ -123,6 +164,30 @@ describe('ghi kết quả', () => {
     expect(res.status).toBe(200);
     const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
     expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 3, due_on: addDays(today, 7) }]);
+  });
+
+  it('PRG-11: lô chỉ có memory thì ghi kid_attempts, không request nào tới kid_reviews', async () => {
+    const f = supabase();
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [memory(), memory({ skill: 'memory.animals', correct: false })] }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    expect(f.mock.calls.filter(([url]) => url.includes('/rest/v1/kid_attempts'))).toHaveLength(1);
+    expect(f.mock.calls.filter(([url]) => url.includes('kid_reviews'))).toEqual([]);
+  });
+
+  it('PRG-11: lô trộn math và memory thì chỉ skill của math được đọc và upsert vào kid_reviews', async () => {
+    const today = tokyoToday();
+    const f = supabase({ reviews: [] });
+    const attempts = [memory(), attempt({ correct: true, error_code: null }), memory({ skill: 'memory.body', correct: false })];
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    expect(JSON.parse(insert[1].body)).toHaveLength(3);
+    const reads = f.mock.calls.filter(([url, init]) => url.includes('kid_reviews?') && (init.method ?? 'GET') === 'GET');
+    expect(reads).toHaveLength(1);
+    expect(decodeURIComponent(reads[0][0])).toContain('eq.both');
+    expect(decodeURIComponent(reads[0][0])).not.toContain('memory');
+    const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
+    expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 1, due_on: addDays(today, 1) }]);
   });
 
   it('PRG-09: Supabase lỗi thì 502, không lộ nội dung lỗi', async () => {

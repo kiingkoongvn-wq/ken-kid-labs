@@ -1,8 +1,24 @@
-// Mẫu đề toán 中1 (MTH-01, MTH-02): 正負の数 và 一次方程式.
+// Mẫu đề toán 中1 (MTH-01, MTH-02, MTH-12, MTH-13): 正負の数, 文字の式, 一次方程式 và 比例と反比例.
 // Đề sinh từ (mẫu, tầng, seed) nên tái tạo được; lời giải mẫu viết theo cách trình bày của sách giáo khoa Nhật.
 import { rng, nonZero, type Rng } from './rng.ts';
 
-export const TEMPLATES = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'eq.basic', 'eq.both', 'eq.paren'] as const;
+// Mẫu mới thêm vào cuối: vị trí trong mảng là một phần của seed, đổi thứ tự sẽ đổi đề của mẫu cũ.
+export const TEMPLATES = [
+  'neg.add',
+  'neg.sub',
+  'neg.mul',
+  'neg.div',
+  'neg.order',
+  'neg.pow',
+  'eq.basic',
+  'eq.both',
+  'eq.paren',
+  'expr.simplify',
+  'expr.distribute',
+  'expr.subst',
+  'prop.direct',
+  'prop.inverse',
+] as const;
 export type Template = (typeof TEMPLATES)[number];
 export type Tier = 1 | 2 | 3;
 export type Params = Record<string, number>;
@@ -17,7 +33,9 @@ export type EquationProblem = {
   solution: { coef: number; constant: number; x: number };
   params: Params;
 };
-export type Problem = (ValueProblem | EquationProblem) & { tier?: Tier; seed?: number };
+// 文字の式 rút gọn: đáp số là biểu thức coef·x + constant, nhập vào khung hai ô □x + □ (MTH-14).
+export type LinearProblem = { template: Template; kind: 'linear'; prompt: string; steps: string[]; solution: { coef: number; constant: number }; params: Params };
+export type Problem = (ValueProblem | EquationProblem | LinearProblem) & { tier?: Tier; seed?: number };
 
 // Tên dạng hiển thị: tiếng Anh kèm thuật ngữ Nhật.
 export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
@@ -30,6 +48,11 @@ export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
   'eq.basic': { en: 'Linear equations: ax + b = c', ja: '一次方程式（移項）' },
   'eq.both': { en: 'Linear equations: x on both sides', ja: '一次方程式（両辺に x）' },
   'eq.paren': { en: 'Linear equations with brackets', ja: 'かっこのある方程式' },
+  'expr.simplify': { en: 'Simplify: collect like terms', ja: '文字の式（同類項をまとめる）' },
+  'expr.distribute': { en: 'Expand the brackets', ja: '文字の式（分配法則）' },
+  'expr.subst': { en: 'Substitute a number for x', ja: '式の値（代入）' },
+  'prop.direct': { en: 'Direct proportion: y = ax', ja: '比例' },
+  'prop.inverse': { en: 'Inverse proportion: y = a/x', ja: '反比例' },
 };
 
 export const TIER_LIMIT: Record<Tier, number> = { 1: 9, 2: 20, 3: 50 };
@@ -45,6 +68,12 @@ const lin = (a: number) => (a === 1 ? 'x' : a === -1 ? `${M}x` : `${fmt(a)}x`);
 const absLin = (a: number) => (Math.abs(a) === 1 ? 'x' : `${Math.abs(a)}x`);
 const plus = (n: number) => (n < 0 ? `${M} ${-n}` : `+ ${n}`);
 const sup2 = '²';
+// Hạng tử chứa x đứng sau một hạng tử khác: "+ 3x", "− x".
+const xTerm = (k: number) => `${k < 0 ? M : '+'} ${absLin(k)}`;
+// Biểu thức kx + c viết gọn (c = 0 thì bỏ hằng số).
+export const linText = (k: number, c: number) => (c === 0 ? lin(k) : `${lin(k)} ${plus(c)}`);
+// Hệ số đứng trước ngoặc: 1 thì bỏ, −1 thì chỉ còn dấu.
+const lead = (a: number) => (a === 1 ? '' : a === -1 ? M : fmt(a));
 
 // Giải thích phép cộng hai số có dấu theo cách 同符号 / 異符号.
 function addSteps(a: number, b: number, lead: string): string[] {
@@ -127,6 +156,54 @@ export function makeProblem(template: Template, params: Params): Problem {
         `x = ${fmt(x)}`,
       ];
       return { template, kind: 'equation', prompt, steps, solution: { coef, constant, x }, params };
+    }
+    case 'expr.simplify': {
+      const prompt = `${lin(a)} ${plus(b)} ${xTerm(c)} ${plus(d)}`;
+      const coef = a + c;
+      const constant = b + d;
+      // 同類項: gom các hạng tử chứa x, rồi gom hằng số.
+      const steps = [`${prompt} = ${lin(a)} ${xTerm(c)} ${plus(b)} ${plus(d)}`, `= (${fmt(a)} ${plus(c)})x + (${fmt(b)} ${plus(d)})`, `= ${linText(coef, constant)}`];
+      return { template, kind: 'linear', prompt, steps, solution: { coef, constant }, params };
+    }
+    case 'expr.distribute': {
+      const prompt = `${lead(a)}(${lin(b)} ${plus(c)})`;
+      const bx = b < 0 ? `(${lin(b)})` : lin(b);
+      const steps = [`${prompt} = ${par(a)} × ${bx} + ${par(a)} × ${par(c)}`, `= ${linText(a * b, a * c)}`];
+      return { template, kind: 'linear', prompt, steps, solution: { coef: a * b, constant: a * c }, params };
+    }
+    case 'expr.subst': {
+      const n = params.n ?? 1;
+      const form = params.form ?? 1;
+      const expr = form === 2 ? `${lead(a)}x${sup2} ${plus(b)}` : form === 3 ? `${fmt(a)} ${xTerm(-b)}` : `${lin(a)} ${plus(b)}`;
+      const prompt = `When x = ${fmt(n)}, find the value of ${expr}`;
+      let answer: number;
+      let steps: string[];
+      // Số âm thay vào x luôn đặt trong ngoặc (負の数を代入するときはかっこをつける).
+      if (form === 2) {
+        answer = a * n * n + b;
+        steps = [`${expr} = ${fmt(a)} × ${par(n)}${sup2} ${plus(b)}`, `= ${fmt(a)} × ${n * n} ${plus(b)}`, `= ${fmt(a * n * n)} ${plus(b)}`, `= ${fmt(answer)}`];
+      } else if (form === 3) {
+        answer = a - b * n;
+        steps = [`${expr} = ${fmt(a)} ${M} ${par(b)} × ${par(n)}`, `= ${fmt(a)} ${plus(-b * n)}`, `= ${fmt(answer)}`];
+      } else {
+        answer = a * n + b;
+        steps = [`${expr} = ${fmt(a)} × ${par(n)} ${plus(b)}`, `= ${fmt(a * n)} ${plus(b)}`, `= ${fmt(answer)}`];
+      }
+      return { template, kind: 'value', prompt, answer, steps, params };
+    }
+    case 'prop.direct': {
+      const { p = 0, q = 1, r = 1 } = params;
+      const k = p / q;
+      const prompt = `y is proportional to x. When x = ${fmt(q)}, y = ${fmt(p)}. Find y when x = ${fmt(r)}.`;
+      const steps = [`y = ax, so ${fmt(p)} = a × ${par(q)}`, `a = ${fmt(p)} ÷ ${par(q)} = ${fmt(k)}`, `y = ${fmt(k)} × ${par(r)} = ${fmt(k * r)}`];
+      return { template, kind: 'value', prompt, answer: k * r, steps, params };
+    }
+    case 'prop.inverse': {
+      const { p = 0, q = 1, r = 1 } = params;
+      const k = p * q;
+      const prompt = `y is inversely proportional to x. When x = ${fmt(q)}, y = ${fmt(p)}. Find y when x = ${fmt(r)}.`;
+      const steps = [`y = a / x, so a = x × y`, `a = ${par(q)} × ${par(p)} = ${fmt(k)}`, `y = ${fmt(k)} ÷ ${par(r)} = ${fmt(k / r)}`];
+      return { template, kind: 'value', prompt, answer: k / r, steps, params };
     }
   }
 }
@@ -230,6 +307,60 @@ function paramsFor(template: Template, tier: Tier, r: Rng): Params {
           return { a, b, c };
         },
         { a: 3, b: 2, c: 21 },
+      );
+    case 'expr.simplify':
+      return sample(
+        r,
+        () => {
+          const a = nonZero(r, K);
+          const c = nonZero(r, K);
+          if (a + c === 0) return null;
+          return { a, b: nonZero(r, L), c, d: nonZero(r, L) };
+        },
+        { a: 3, b: 4, c: -5, d: 2 },
+      );
+    case 'expr.distribute':
+      return sample(
+        r,
+        () => {
+          const a = nonZero(r, K);
+          if (a === 1) return null;
+          return { a, b: nonZero(r, K), c: nonZero(r, L) };
+        },
+        { a: 3, b: 2, c: -4 },
+      );
+    case 'expr.subst': {
+      // Tầng 1, 2: ax + b. Tầng 3: ax² + b (|n| ≤ 12) hoặc a − bx.
+      const n = nonZero(r, Math.min(L, 12));
+      if (tier < 3) return { a: nonZero(r, K), b: nonZero(r, L), n, form: 1 };
+      if (r.next() < 0.5) return { a: nonZero(r, 5), b: nonZero(r, L), n: nonZero(r, 9), form: 2 };
+      return { a: nonZero(r, L), b: r.int(2, K), n, form: 3 };
+    }
+    case 'prop.direct':
+      return sample(
+        r,
+        () => {
+          const a = nonZero(r, K);
+          const q = nonZero(r, L);
+          const p = a * q;
+          const x = nonZero(r, L);
+          if (Math.abs(a) < 2 || x === q || !within(L, p)) return null;
+          return { p, q, r: x };
+        },
+        { p: 6, q: 2, r: 3 },
+      );
+    case 'prop.inverse':
+      return sample(
+        r,
+        () => {
+          const q = nonZero(r, L);
+          const p = nonZero(r, L);
+          const x = nonZero(r, L);
+          // a = p·q phải chia hết cho r để đáp số nguyên.
+          if (x === q || (p * q) % x !== 0 || Math.abs(x) < 2) return null;
+          return { p, q, r: x };
+        },
+        { p: 6, q: 2, r: 3 },
       );
   }
 }

@@ -1,0 +1,453 @@
+{
+  "planets": [
+    {
+      "id": "sun",
+      "word": "Sun",
+      "emoji": "☀️",
+      "fact": "The Sun is a star. Its light takes about 8 minutes to reach Earth.",
+      "clue": "The hot glowing ball our planet goes around"
+    },
+    {
+      "id": "moon",
+      "word": "Moon",
+      "emoji": "🌙",
+      "fact": "The Moon has no wind, so astronaut footprints there can last a very long time.",
+      "clue": "It circles Earth and seems to change shape"
+    },
+    {
+      "id": "earth",
+      "word": "Earth",
+      "emoji": "🌍",
+      "fact": "About 71% of our planet's surface is covered by water.",
+      "clue": "Our home planet, the third from the Sun"
+    },
+    {
+      "id": "mars",
+      "word": "Mars",
+      "emoji": "🔴",
+      "fact": "Mars looks red because its soil has lots of iron oxide, which is rust.",
+      "clue": "The red planet, fourth from the Sun"
+    },
+    {
+      "id": "saturn",
+      "word": "Saturn",
+      "emoji": "🪐",
+      "fact": "Saturn's rings are made of countless pieces of ice and rock.",
+      "clue": "A gas giant with bright rings of ice"
+    },
+    {
+      "id": "comet",
+      "word": "Comet",
+      "emoji": "☄️",
+      "fact": "A comet is a ball of ice and dust. Near the Sun it grows a glowing tail.",
+      "clue": "An icy visitor with a long tail"
+    },
+    {
+      "id": "star",
+      "word": "Star",
+      "emoji": "⭐",
+      "fact": "Stars are giant balls of hot gas. The closest one to us is the Sun.",
+      "clue": "It twinkles in the night sky"
+    },
+    {
+      "id": "rocket",
+      "word": "Rocket",
+      "emoji": "🚀",
+      "fact": "A rocket pushes hot gas out the back, and that pushes the rocket forward.",
+      "clue": "It blasts off to carry people into space"
+    },
+    {
+      "id": "astronaut",
+      "word": "Astronaut",
+      "emoji": "🧑‍🚀",
+      "fact": "Astronauts on the space station see about 16 sunrises every day.",
+      "clue": "A person trained to travel in space"
+    },
+    {
+      "id": "telescope",
+      "word": "Telescope",
+      "emoji": "🔭",
+      "fact": "A telescope gathers light to make faraway things look bigger and brighter.",
+      "clue": "A tube that helps you see faraway stars"
+    },
+    {
+      "id": "galaxy",
+      "word": "Galaxy",
+      "emoji": "🌌",
+      "fact": "Our galaxy, the Milky Way, has hundreds of billions of stars.",
+      "clue": "A huge family of billions of stars"
+    },
+    {
+      "id": "meteor",
+      "word": "Meteor",
+      "emoji": "🌠",
+      "fact": "A shooting star is really a space rock burning up in our air.",
+      "clue": "A space rock that streaks across the sky"
+    },
+    {
+      "id": "satellite",
+      "word": "Satellite",
+      "emoji": "🛰️",
+      "fact": "Satellites circle Earth and help us with weather forecasts and maps.",
+      "clue": "A machine that orbits Earth"
+    }
+  ],
+  "animals": [
+    {
+      "id": "octopus",
+      "word": "Octopus",
+      "emoji": "🐙",
+      "fact": "An octopus has three hearts and blue blood.",
+      "clue": "Eight arms and three hearts"
+    },
+    {
+      "id": "penguin",
+      "word": "Penguin",
+      "emoji": "🐧",
+      "fact": "Penguins cannot fly, but they are excellent swimmers.",
+      "clue": "A bird that swims but cannot fly"
+    },
+    {
+      "id": "elephant",
+      "word": "Elephant",
+      "emoji": "🐘",
+      "fact": "Elephants are the largest land animals on Earth.",
+      "clue": "A big gray animal with a long trunk"
+    },
+    {
+      "id": "giraffe",
+      "word": "Giraffe",
+      "emoji": "🦒",
+      "fact": "A giraffe's neck has seven bones, the same number as yours.",
+      "clue": "The tallest animal, with a very long neck"
+    },
+    {
+      "id": "bat",
+      "word": "Bat",
+      "emoji": "🦇",
+      "fact": "Bats are the only mammals that can truly fly.",
+      "clue": "It flies at night and uses echoes to find food"
+    },
+    {
+      "id": "shark",
+      "word": "Shark",
+      "emoji": "🦈",
+      "fact": "Sharks have no bones. Their skeletons are made of cartilage.",
+      "clue": "An ocean hunter with rows of sharp teeth"
+    },
+    {
+      "id": "butterfly",
+      "word": "Butterfly",
+      "emoji": "🦋",
+      "fact": "Butterflies taste with their feet.",
+      "clue": "It starts life as a caterpillar"
+    },
+    {
+      "id": "owl",
+      "word": "Owl",
+      "emoji": "🦉",
+      "fact": "An owl can turn its head about 270 degrees.",
+      "clue": "A night bird that can turn its head far"
+    },
+    {
+      "id": "frog",
+      "word": "Frog",
+      "emoji": "🐸",
+      "fact": "Frogs can soak up water through their skin.",
+      "clue": "It starts as a tadpole and loves to hop"
+    },
+    {
+      "id": "snail",
+      "word": "Snail",
+      "emoji": "🐌",
+      "fact": "A snail's shell grows bigger as the snail grows.",
+      "clue": "A slow animal that carries its house"
+    },
+    {
+      "id": "whale",
+      "word": "Whale",
+      "emoji": "🐋",
+      "fact": "The blue whale is the largest animal that has ever lived.",
+      "clue": "The biggest animal in the ocean"
+    },
+    {
+      "id": "bee",
+      "word": "Bee",
+      "emoji": "🐝",
+      "fact": "Honeybees dance to tell other bees where to find flowers.",
+      "clue": "A buzzing insect that makes honey"
+    },
+    {
+      "id": "kangaroo",
+      "word": "Kangaroo",
+      "emoji": "🦘",
+      "fact": "A baby kangaroo, called a joey, grows in its mother's pouch.",
+      "clue": "It hops and carries its baby in a pouch"
+    }
+  ],
+  "body": [
+    {
+      "id": "heart",
+      "word": "Heart",
+      "emoji": "❤️",
+      "fact": "Your heart beats about 100,000 times a day.",
+      "clue": "It pumps blood all around your body"
+    },
+    {
+      "id": "brain",
+      "word": "Brain",
+      "emoji": "🧠",
+      "fact": "Your brain uses about one fifth of your body's energy.",
+      "clue": "It does your thinking and remembering"
+    },
+    {
+      "id": "lungs",
+      "word": "Lungs",
+      "emoji": "🫁",
+      "fact": "Your left lung is a bit smaller to leave room for your heart.",
+      "clue": "You use them to breathe in and out"
+    },
+    {
+      "id": "bone",
+      "word": "Bone",
+      "emoji": "🦴",
+      "fact": "An adult has 206 bones. A baby is born with about 300.",
+      "clue": "Hard parts inside you that hold you up"
+    },
+    {
+      "id": "tooth",
+      "word": "Tooth",
+      "emoji": "🦷",
+      "fact": "Tooth enamel is the hardest part of your body.",
+      "clue": "You use it to bite and chew"
+    },
+    {
+      "id": "eye",
+      "word": "Eye",
+      "emoji": "👁️",
+      "fact": "Your eye makes an upside-down picture, and your brain flips it.",
+      "clue": "You see the world with it"
+    },
+    {
+      "id": "ear",
+      "word": "Ear",
+      "emoji": "👂",
+      "fact": "The smallest bone in your body is inside your ear.",
+      "clue": "It catches sounds so you can listen"
+    },
+    {
+      "id": "nose",
+      "word": "Nose",
+      "emoji": "👃",
+      "fact": "Your nose helps you taste. Food seems bland when you have a cold.",
+      "clue": "You smell with it"
+    },
+    {
+      "id": "muscle",
+      "word": "Muscle",
+      "emoji": "💪",
+      "fact": "You have more than 600 muscles that help you move.",
+      "clue": "It pulls on your bones so you can move"
+    },
+    {
+      "id": "blood",
+      "word": "Blood",
+      "emoji": "🩸",
+      "fact": "Red blood cells carry oxygen from your lungs to all of your body.",
+      "clue": "A red liquid your heart pumps"
+    },
+    {
+      "id": "hand",
+      "word": "Hand",
+      "emoji": "✋",
+      "fact": "Each of your hands has 27 bones.",
+      "clue": "It has five fingers"
+    },
+    {
+      "id": "tongue",
+      "word": "Tongue",
+      "emoji": "👅",
+      "fact": "Your tongue is covered with thousands of taste buds.",
+      "clue": "It helps you taste and talk"
+    }
+  ],
+  "weather": [
+    {
+      "id": "rain",
+      "word": "Rain",
+      "emoji": "🌧️",
+      "fact": "Small raindrops are round like tiny balls, not shaped like tears.",
+      "clue": "Water drops falling from clouds"
+    },
+    {
+      "id": "snow",
+      "word": "Snow",
+      "emoji": "❄️",
+      "fact": "Most snowflakes have six sides.",
+      "clue": "White ice crystals that fall in winter"
+    },
+    {
+      "id": "rainbow",
+      "word": "Rainbow",
+      "emoji": "🌈",
+      "fact": "A rainbow appears when sunlight shines through raindrops.",
+      "clue": "Seven colors arching across the sky"
+    },
+    {
+      "id": "lightning",
+      "word": "Lightning",
+      "emoji": "⚡",
+      "fact": "Lightning is hotter than the surface of the Sun.",
+      "clue": "A bright flash of electricity in a storm"
+    },
+    {
+      "id": "cloud",
+      "word": "Cloud",
+      "emoji": "☁️",
+      "fact": "Clouds are made of tiny drops of water or bits of ice.",
+      "clue": "A fluffy gray or white shape in the sky"
+    },
+    {
+      "id": "tornado",
+      "word": "Tornado",
+      "emoji": "🌪️",
+      "fact": "A tornado is a spinning column of air that reaches down from a storm.",
+      "clue": "A spinning funnel of wind"
+    },
+    {
+      "id": "fog",
+      "word": "Fog",
+      "emoji": "🌫️",
+      "fact": "Fog is a cloud that touches the ground.",
+      "clue": "A low cloud that makes it hard to see"
+    },
+    {
+      "id": "wind",
+      "word": "Wind",
+      "emoji": "🌬️",
+      "fact": "Wind is air moving from high pressure to low pressure.",
+      "clue": "Moving air you can feel but not see"
+    },
+    {
+      "id": "thunder",
+      "word": "Thunder",
+      "emoji": "⛈️",
+      "fact": "Thunder is the sound of air expanding very fast after lightning.",
+      "clue": "The loud rumble after a flash"
+    },
+    {
+      "id": "hail",
+      "word": "Hail",
+      "emoji": "🧊",
+      "fact": "Hailstones grow bigger as strong storm winds toss them up again and again.",
+      "clue": "Lumps of ice falling from a storm"
+    },
+    {
+      "id": "thermometer",
+      "word": "Thermometer",
+      "emoji": "🌡️",
+      "fact": "A thermometer measures how hot or cold something is.",
+      "clue": "A tool that tells the temperature"
+    },
+    {
+      "id": "typhoon",
+      "word": "Typhoon",
+      "emoji": "🌀",
+      "fact": "A typhoon is a huge spinning storm that forms over warm ocean water.",
+      "clue": "A giant storm that spins over the Pacific"
+    }
+  ],
+  "plants": [
+    {
+      "id": "sunflower",
+      "word": "Sunflower",
+      "emoji": "🌻",
+      "fact": "Young sunflowers turn to follow the Sun across the sky.",
+      "clue": "A tall yellow flower that faces the light"
+    },
+    {
+      "id": "cactus",
+      "word": "Cactus",
+      "emoji": "🌵",
+      "fact": "A cactus stores water in its thick stem to survive in the desert.",
+      "clue": "A spiky desert plant"
+    },
+    {
+      "id": "tree",
+      "word": "Tree",
+      "emoji": "🌳",
+      "fact": "Trees make oxygen that we breathe.",
+      "clue": "A tall plant with a trunk and branches"
+    },
+    {
+      "id": "leaf",
+      "word": "Leaf",
+      "emoji": "🍃",
+      "fact": "Leaves are green because of chlorophyll, which helps them make food.",
+      "clue": "A flat green part that catches sunlight"
+    },
+    {
+      "id": "sprout",
+      "word": "Sprout",
+      "emoji": "🌱",
+      "fact": "A sprout is a baby plant that grows from a seed.",
+      "clue": "A tiny new plant just coming up"
+    },
+    {
+      "id": "mushroom",
+      "word": "Mushroom",
+      "emoji": "🍄",
+      "fact": "A mushroom is a fungus, not a plant. It cannot make its own food.",
+      "clue": "It grows in damp places and has a cap"
+    },
+    {
+      "id": "rose",
+      "word": "Rose",
+      "emoji": "🌹",
+      "fact": "The sharp points on a rose stem are called prickles.",
+      "clue": "A flower with sharp prickles on its stem"
+    },
+    {
+      "id": "tulip",
+      "word": "Tulip",
+      "emoji": "🌷",
+      "fact": "Tulips grow from bulbs that store food underground.",
+      "clue": "A cup-shaped spring flower"
+    },
+    {
+      "id": "bamboo",
+      "word": "Bamboo",
+      "emoji": "🎋",
+      "fact": "Some bamboo can grow almost a meter in one day.",
+      "clue": "A fast-growing grass that pandas eat"
+    },
+    {
+      "id": "cherry_blossom",
+      "word": "Cherry blossom",
+      "emoji": "🌸",
+      "fact": "Cherry blossoms, called sakura in Japan, bloom for only about two weeks.",
+      "clue": "Pink spring flowers famous in Japan"
+    },
+    {
+      "id": "corn",
+      "word": "Corn",
+      "emoji": "🌽",
+      "fact": "An ear of corn usually has an even number of rows.",
+      "clue": "A tall grass with yellow kernels"
+    },
+    {
+      "id": "apple",
+      "word": "Apple",
+      "emoji": "🍎",
+      "fact": "An apple is a fruit. Fruits hold the seeds of a plant.",
+      "clue": "A crunchy fruit that grows on a tree"
+    },
+    {
+      "id": "maple",
+      "word": "Maple",
+      "emoji": "🍁",
+      "fact": "Maple sap can be boiled down to make maple syrup.",
+      "clue": "Its red leaves and sweet syrup are famous"
+    }
+  ]
+}

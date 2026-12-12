@@ -1,4 +1,4 @@
-// Ghi kết quả học và lịch ôn (PRG-01..04, PRG-06, PRG-07, PRG-09).
+// Ghi kết quả học và lịch ôn (PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12).
 // Mã hồ sơ luôn lấy từ cookie đã ký, không bao giờ từ body hay query. Không ghi địa chỉ mạng hay thông tin trình duyệt.
 import 'server-only';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import { applyResult, tokyoToday, type Review } from '../game/schedule.ts';
 const SLUG = /^[a-z0-9_.]{1,40}$/;
 
 const Attempt = z.object({
-  game: z.literal('math'),
+  game: z.enum(['math', 'memory']),
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
   tier: z.number().int().min(1).max(3),
@@ -56,8 +56,12 @@ export async function handleAttempts(request: Request, env: Env) {
   try {
     await sbJson(cfg, 'kid_attempts', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
 
+    // Lịch ôn chỉ cho Math Dojo: kết quả memory chỉ được lưu, không đụng kid_reviews (PRG-11).
+    const mathRows = rows.filter((r) => r.game === 'math');
+    if (mathRows.length === 0) return json(200, { ok: true, saved: rows.length });
+
     // Lịch ôn: đọc mức hiện tại của các dạng trong lô, áp lần lượt từng kết quả, rồi upsert.
-    const skills = [...new Set(rows.map((r) => r.skill))];
+    const skills = [...new Set(mathRows.map((r) => r.skill))];
     const list = encodeURIComponent(`(${skills.map((s) => `"${s}"`).join(',')})`);
     const current = await sbJson<{ skill: string; level: number; due_on: string }[]>(
       cfg,
@@ -66,7 +70,7 @@ export async function handleAttempts(request: Request, env: Env) {
     const today = tokyoToday();
     const state = new Map<string, Review | null>(skills.map((s) => [s, null]));
     for (const r of current || []) state.set(r.skill, { level: r.level, due_on: r.due_on });
-    for (const r of rows) {
+    for (const r of mathRows) {
       const prev = state.get(r.skill) ?? null;
       // Đúng khi chưa tới ngày ôn thì giữ nguyên: làm nhiều bài trong một ngày không nhảy mức.
       if (r.correct && prev && prev.due_on > today) continue;

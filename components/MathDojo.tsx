@@ -1,12 +1,12 @@
 'use client';
-// Math Dojo 中1 (MTH-04..10): khởi động 百ます → 例題 → 類題 từng bước, chẩn đoán lỗi, 類題 làm lại khi sai,
+// Math Dojo 中1 (MTH-04..10, MTH-14, MTH-19): khởi động 百ます → 例題 → 類題 từng bước, chẩn đoán lỗi, 類題 làm lại khi sai,
 // kết quả vào hàng đợi trên máy rồi gửi /api/attempts (không kèm mã hồ sơ).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
-import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
-import { checkValue, checkStep1, checkStep2, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
+import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
+import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
 import { planSession, insertRetry, type PlanItem } from '@/lib/game/plan.ts';
 import { nextTier } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -29,7 +29,7 @@ function saveLocal(id: string, v: Local) {
   }
 }
 
-type Field = 'value' | 'coef' | 'rhs' | 'x';
+type Field = 'value' | 'coef' | 'rhs' | 'x' | 'lcoef' | 'lconst';
 type Attempt = Record<string, unknown>;
 type Feedback = Check & { reveal?: string };
 
@@ -173,7 +173,7 @@ function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
   return (
     <section className="flex flex-col gap-4">
       <Heading template={item.template} tier={item.tier} label={<><span className="ja">例題</span> Worked example</>} />
-      <p className="rounded-2xl bg-white p-4 text-center text-3xl font-extrabold text-night">{p.prompt}</p>
+      <p className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>{p.prompt}</p>
       <ol className="flex flex-col gap-2 rounded-2xl bg-night-2 p-4 text-xl">
         {p.steps.map((s, i) => (
           <li key={i} className="tabular-nums">
@@ -196,9 +196,10 @@ function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
 function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a: Attempt[], allCorrect: boolean) => void; onNext: () => void }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
+  const isLin = p.kind === 'linear';
   const [step, setStep] = useState<1 | 2>(1);
-  const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '' });
-  const [active, setActive] = useState<Field>(isEq ? 'coef' : 'value');
+  const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '' });
+  const [active, setActive] = useState<Field>(isEq ? 'coef' : isLin ? 'lcoef' : 'value');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const attempts = useRef<Attempt[]>([]);
@@ -225,11 +226,18 @@ function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a:
     if (feedback) return;
     let res: Check;
     let reveal: string | undefined;
-    if (!isEq) {
+    if (isLin) {
+      // Khung □x + □: còn ô trống thì không gửi (MTH-14).
+      if (!vals.lcoef || !vals.lconst) return;
+      res = checkLinear(p, vals.lcoef, vals.lconst);
+      record(null, linearAnswer(vals.lcoef, vals.lconst), res);
+      reveal = p.kind === 'linear' ? linText(p.solution.coef, p.solution.constant) : undefined;
+    } else if (!isEq) {
       if (!vals.value) return;
       res = checkValue(p, vals.value);
       record(null, vals.value, res);
-      reveal = p.kind === 'value' ? `${p.prompt} = ${fmt(p.answer)}` : undefined;
+      // Đề dạng câu (代入, 比例) thì chỉ hiện đáp số.
+      reveal = p.kind === 'value' ? (p.template.startsWith('neg.') ? `${p.prompt} = ${fmt(p.answer)}` : fmt(p.answer)) : undefined;
     } else if (step === 1) {
       if (!vals.coef || !vals.rhs) return;
       res = checkStep1(p, vals.coef, vals.rhs);
@@ -273,12 +281,25 @@ function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a:
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
-      <p className="rounded-2xl bg-white p-4 text-center text-3xl font-extrabold text-night tabular-nums">{p.prompt}</p>
+      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
+        {p.prompt}
+      </p>
 
       <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl font-extrabold">
-        {!isEq && (
+        {isLin && (
           <>
+            <span className="w-full text-base font-bold text-lilac">
+              Write the answer as □x + □
+            </span>
             <span>=</span>
+            <AnswerInput label="Coefficient of x" value={vals.lcoef} active={active === 'lcoef'} onSelect={() => setActive('lcoef')} width="w-20" />
+            <span>x +</span>
+            <AnswerInput label="Constant term" value={vals.lconst} active={active === 'lconst'} onSelect={() => setActive('lconst')} width="w-24" />
+          </>
+        )}
+        {!isEq && !isLin && (
+          <>
+            <span>{p.template.startsWith('prop.') ? 'y =' : '='}</span>
             <AnswerInput label="Answer" value={vals.value} active onSelect={() => setActive('value')} width="w-32" />
           </>
         )}

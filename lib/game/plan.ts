@@ -3,7 +3,23 @@
 import { rng } from './rng.ts';
 import { isTemplate, type Template, type Tier } from './templates.ts';
 
-export const LESSON_ORDER: Template[] = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'eq.basic', 'eq.both', 'eq.paren'];
+// Thứ tự sách giáo khoa 中1: 正負の数 → 文字の式 → 一次方程式 → 比例と反比例 (MTH-17).
+export const LESSON_ORDER: Template[] = [
+  'neg.add',
+  'neg.sub',
+  'neg.mul',
+  'neg.div',
+  'neg.order',
+  'neg.pow',
+  'expr.simplify',
+  'expr.distribute',
+  'expr.subst',
+  'eq.basic',
+  'eq.both',
+  'eq.paren',
+  'prop.direct',
+  'prop.inverse',
+];
 export const REVIEW_PROBLEMS = 3;
 export const NEW_PROBLEMS = 5;
 export const MAX_DUE = 3;

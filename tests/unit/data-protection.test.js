@@ -108,7 +108,6 @@ describe('quyền trong database (supabase/migrations)', () => {
     for (const c of [
       'check (char_length(display_name) between 1 and 20)',
       'check (grade between 7 and 9)',
-      "check (game in ('math'))",
       'check (char_length(answer) <= 40)',
       'check (tier between 1 and 3)',
       'check (time_ms between 0 and 3600000)',
@@ -118,6 +117,31 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(sql).toContain("check (skill ~ '^[a-z0-9_.]{1,40}$')");
     expect(sql).toContain('primary key (profile_id, skill)');
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
+  });
+
+  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0003) khớp PRG-02: math và memory', () => {
+    const withGame = files.filter((f) => /check\s*\(\s*game\s+in\s*\(/i.test(readFileSync(new URL(f, dir), 'utf8')));
+    expect(withGame[0]).toBe('0001_init.sql');
+    expect(withGame.at(-1)).toBe('0003_memory_game.sql');
+    const last = readFileSync(new URL(withGame.at(-1), dir), 'utf8').toLowerCase();
+    expect(last).toContain("check (game in ('math', 'memory'))");
+  });
+
+  it('PRG-13: 0003_memory_game.sql chỉ thay ràng buộc game của kid_attempts, giữ RLS và quyền', () => {
+    expect(files).toContain('0003_memory_game.sql');
+    const m = readFileSync(new URL('0003_memory_game.sql', dir), 'utf8').toLowerCase();
+    // Bỏ chú thích để chỉ xét câu lệnh SQL.
+    const code = m.replace(/--[^\n]*/g, '');
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+drop constraint/);
+    expect(code).toContain("check (game in ('math', 'memory'))");
+    expect(code).not.toMatch(/disable row level security|no force row level security/);
+    expect(code).not.toContain('create policy');
+    expect(code).not.toMatch(/\bgrant\b[^;]*\bto\b[^;]*\b(anon|authenticated|public)\b/);
+    const tables = [...code.matchAll(/\b(?:alter|create|drop|truncate)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?([\w.]+)/g)].map((x) => x[1]);
+    expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter((t) => t !== 'public.kid_attempts')).toEqual([]);
+    expect(code).not.toMatch(/kid_profiles|kid_reviews/);
+    expect(code).not.toMatch(/\b(add|drop)\s+column\b/);
   });
 });
 
