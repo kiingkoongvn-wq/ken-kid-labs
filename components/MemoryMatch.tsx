@@ -3,6 +3,9 @@
 // Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng chỉ lưu trong localStorage.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
   THEMES,
@@ -50,6 +53,8 @@ export default function MemoryMatch() {
   const [fact, setFact] = useState('');
   const [done, setDone] = useState<Result | null>(null);
   const [muted, setMuted] = useState(false);
+  // Lần lật gần nhất: ghép được cặp (correct) hay hai thẻ khác nhau (wrong); null là chưa có (CMP-10, CMP-11).
+  const [mood, setMood] = useState<{ kind: 'correct' | 'wrong'; n: number } | null>(null);
   const mutedRef = useRef(false);
   mutedRef.current = muted;
   // Kết quả ván xong trước khi biết hồ sơ (hiếm): giữ lại, đưa vào hàng đợi khi có hồ sơ.
@@ -69,6 +74,7 @@ export default function MemoryMatch() {
   const begin = useCallback((theme: Theme, tier: MemTier, seed: number, keepTier: boolean) => {
     setFact('');
     setDone(null);
+    setMood(null);
     const dealt = deal(theme, tier, seed);
     setGame({ dealt, state: start(dealt), started: Date.now(), saveTier: keepTier });
     setView('play');
@@ -159,6 +165,8 @@ export default function MemoryMatch() {
     setGame({ ...game, state: next });
     const card = next.cards[i];
     if (card.kind === 'text') speak(card.label);
+    if (next.status[i] === 'matched') setMood({ kind: 'correct', n: next.turns });
+    else if (next.status.filter((x) => x === 'up').length >= 2) setMood({ kind: 'wrong', n: next.turns });
     if (next.status[i] === 'matched') {
       const p = pairById(game.dealt.theme, card.pair);
       if (p) {
@@ -209,6 +217,8 @@ export default function MemoryMatch() {
 
   const { dealt, state } = game;
   const info = THEME_INFO[dealt.theme];
+  const who = companionFor('memory');
+  const pairs = state.cards.length / 2;
   return (
     <Shell>
       <div className="flex items-center justify-between gap-3">
@@ -225,6 +235,7 @@ export default function MemoryMatch() {
         </button>
       </div>
       <p className="font-bold text-lilac">Turns: {state.turns}</p>
+      <Companion character={who} expression={mood?.kind === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood?.kind ?? 'start', mood?.n ?? 0)} />
 
       <div data-testid="memory-grid" className={`grid gap-2 ${dealt.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
         {state.cards.map((c, i) => {
@@ -256,6 +267,8 @@ export default function MemoryMatch() {
       <p aria-live="polite" className="min-h-12 rounded-2xl bg-night-2 p-3 text-lg font-bold">
         {fact}
       </p>
+
+      {done && me && <Celebration game="memory" profileId={me.id} result={{ correct: Math.round((pairs * done.stars) / 3), total: pairs, stars: done.stars }} />}
 
       {done && (
         <section className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">

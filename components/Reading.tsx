@@ -5,6 +5,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import ScienceChoices from './ScienceChoices.tsx';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
   TOPICS,
@@ -223,6 +226,7 @@ export default function Reading() {
     const { result, unlockedB2 } = done;
     return (
       <Shell>
+        <Celebration game="reading" profileId={me?.id ?? ''} result={{ correct: result.correct, total: 4, stars: result.stars }} />
         <section data-testid="reading-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
           <h1 className="text-2xl font-extrabold">
             Passage complete! <span className="ja text-sun">よくできました！</span>
@@ -254,12 +258,16 @@ export default function Reading() {
   const cur = current(play.state);
   const fb = feedback(play.state);
   const q = cur.question;
+  // Nhân vật: câu start khi chưa trả lời, correct/wrong sau khi trả lời (CMP-09..11).
+  const who = companionFor('reading');
+  const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
     <Shell>
       <h1 className="text-2xl font-extrabold">
         {info.name} <span className="text-base font-bold text-lilac">· {LEVEL_NAME[play.level]}</span>
       </h1>
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
+      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
 
       <div className="flex flex-wrap items-center gap-2">
         {quiz && (

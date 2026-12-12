@@ -3,6 +3,9 @@
 // Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao chỉ lưu trong localStorage.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import type { Tier } from '@/lib/game/tiers.ts';
 import {
@@ -148,11 +151,15 @@ export default function LogicLab() {
   const playing = st === 'playing';
   const lc = lastCheck(state);
   const btn = 'min-h-12 min-w-11 rounded-full px-5 text-lg font-extrabold';
+  // Nhân vật: start lúc đầu, wrong sau lần kiểm chưa đúng, correct khi đã giải xong (CMP-09..11).
+  const who = companionFor('logic');
+  const mood = done?.result.solved ? 'correct' : playing && lc ? 'wrong' : 'start';
   return (
     <Shell>
       <h1 className="text-2xl font-extrabold">
         Logic Lab <span className="text-base font-bold text-lilac">· Tier {play.tier}</span>
       </h1>
+      <Companion character={who} expression={mood === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood, checkCount(state))} />
 
       <section className="rounded-3xl bg-night-2 p-4">
         <h2 className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
@@ -221,6 +228,8 @@ export default function LogicLab() {
           </button>
         )}
       </div>
+
+      {done && !playing && <Celebration game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
 
       <div aria-live="polite" className="min-h-12">
         {playing && lc && (
