@@ -1,0 +1,49 @@
+/* Kids Lab: nền tím đêm, phím to, màu tươi cho từng bé. Chữ Nhật dùng Zen Maru Gothic, chữ thường Baloo 2. */
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #24143a;
+  --color-night-2: #3a2458;
+  --color-night-3: #5a3a7a;
+  --color-lilac: #d9c8ef;
+  --color-sun: #ffd23f;
+  --color-sun-deep: #c99a00;
+  --color-mint: #3ee0b0;
+  --color-pink: #ff5fa2;
+  --color-sky: #5ab8ff;
+  --color-orange: #ffb340;
+  --color-grape: #b388ff;
+  --color-coral: #ff7a6b;
+  --font-sans: var(--font-baloo), 'Zen Maru Gothic', system-ui, sans-serif;
+  --font-ja: var(--font-zen), 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-night);
+  color: #fff;
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ja {
+  font-family: var(--font-ja);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

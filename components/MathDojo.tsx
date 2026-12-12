@@ -1,0 +1,337 @@
+'use client';
+// Math Dojo 中1 (MTH-04..10): khởi động 百ます → 例題 → 類題 từng bước, chẩn đoán lỗi, 類題 làm lại khi sai,
+// kết quả vào hàng đợi trên máy rồi gửi /api/attempts (không kèm mã hồ sơ).
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, type Profile } from './api.ts';
+import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
+import Warmup from './Warmup.tsx';
+import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
+import { checkValue, checkStep1, checkStep2, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
+import { planSession, insertRetry, type PlanItem } from '@/lib/game/plan.ts';
+import { nextTier } from '@/lib/game/tier.ts';
+import { createQueue } from '@/lib/game/queue.ts';
+
+type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]> };
+const localKey = (id: string) => `kl_progress_${id}`;
+function loadLocal(id: string): Local {
+  try {
+    const v = JSON.parse(localStorage.getItem(localKey(id)) || '{}');
+    return { learned: Array.isArray(v.learned) ? v.learned : [], tiers: v.tiers && typeof v.tiers === 'object' ? v.tiers : {}, history: v.history && typeof v.history === 'object' ? v.history : {} };
+  } catch {
+    return { learned: [], tiers: {}, history: {} };
+  }
+}
+function saveLocal(id: string, v: Local) {
+  try {
+    localStorage.setItem(localKey(id), JSON.stringify(v));
+  } catch {
+    // bộ nhớ bị chặn: bỏ qua
+  }
+}
+
+type Field = 'value' | 'coef' | 'rhs' | 'x';
+type Attempt = Record<string, unknown>;
+type Feedback = Check & { reveal?: string };
+
+export default function MathDojo() {
+  const [me, setMe] = useState<Profile | null>(null);
+  const [state, setState] = useState<'loading' | 'signin' | 'warmup' | 'lesson' | 'done'>('loading');
+  const [items, setItems] = useState<PlanItem[]>([]);
+  const [index, setIndex] = useState(0);
+  const [seed, setSeed] = useState(1);
+  const [score, setScore] = useState({ right: 0, total: 0 });
+
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+
+  useEffect(() => {
+    (async () => {
+      const r = await api.me().catch(() => null);
+      if (!r?.ok || !r.data) return setState('signin');
+      const profile = r.data as unknown as Profile;
+      setMe(profile);
+      const q = new URLSearchParams(window.location.search);
+      const s = Number(q.get('seed'));
+      const sd = Number.isInteger(s) && s > 0 ? s : Math.floor(Math.random() * 2 ** 30) + 1;
+      const skill = q.get('skill');
+      const rv = await api.reviews().catch(() => null);
+      const due = Array.isArray(rv?.data?.due) ? (rv!.data!.due as { skill: string }[]).map((d) => d.skill) : [];
+      const local = loadLocal(profile.id);
+      setSeed(sd);
+      setItems(planSession({ due, learned: local.learned, tiers: local.tiers, seed: sd, focus: isTemplate(skill) ? skill : undefined }));
+      setState('warmup');
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+
+  if (state === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (state === 'signin')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">Math Dojo</h1>
+        <p className="text-lilac">Please choose your player first.</p>
+        <a href="/" className="mt-4 inline-block rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
+          Go to start
+        </a>
+      </Shell>
+    );
+  if (state === 'warmup') return <Shell><Warmup seed={seed} onDone={() => setState('lesson')} /></Shell>;
+  if (state === 'done' || index >= items.length)
+    return (
+      <Shell>
+        <h1 className="text-4xl font-extrabold">Great work{me ? `, ${me.name}` : ''}!</h1>
+        <p className="ja mt-2 text-xl text-sun">よくできました！</p>
+        <p className="mt-3 text-lg">
+          {score.right} of {score.total} problems right on the first try.
+        </p>
+        <a href="/" className="mt-6 inline-block rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+          Back to lobby
+        </a>
+      </Shell>
+    );
+
+  const item = items[index];
+  return (
+    <Shell>
+      <Progress index={index} total={items.length} />
+      {item.type === 'example' ? (
+        <Example key={index} item={item} onNext={() => setIndex(index + 1)} />
+      ) : (
+        <ProblemView
+          key={index}
+          item={item}
+          onFinish={(attempts, allCorrect) => {
+            if (me) {
+              queue?.add(attempts);
+              flush();
+              const local = loadLocal(me.id);
+              const t = item.template;
+              const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
+              const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
+              local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
+              local.tiers[t] = tier;
+              if (!local.learned.includes(t)) local.learned.push(t);
+              saveLocal(me.id, local);
+            }
+            setScore((s) => ({ right: s.right + (allCorrect ? 1 : 0), total: s.total + 1 }));
+            if (!allCorrect && !item.retry) setItems((xs) => insertRetry(xs, index));
+          }}
+          onNext={() => setIndex((i) => i + 1)}
+        />
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      {children}
+    </main>
+  );
+}
+
+function Progress({ index, total }: { index: number; total: number }) {
+  return (
+    <div className="h-3 overflow-hidden rounded-full bg-night-2" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}>
+      <div className="h-full rounded-full bg-mint" style={{ width: `${(index / Math.max(1, total)) * 100}%` }} />
+    </div>
+  );
+}
+
+function Heading({ template, tier, label }: { template: Template; tier: Tier; label: React.ReactNode }) {
+  return (
+    <div>
+      <p className="font-bold text-lilac">
+        {label} · <span className="ja">{TIER_NAME[tier]}</span>
+      </p>
+      <h1 className="text-2xl font-extrabold">
+        {TEMPLATE_INFO[template].en} <span className="ja block text-lg text-sun">{TEMPLATE_INFO[template].ja}</span>
+      </h1>
+    </div>
+  );
+}
+
+function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
+  const p = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
+  return (
+    <section className="flex flex-col gap-4">
+      <Heading template={item.template} tier={item.tier} label={<><span className="ja">例題</span> Worked example</>} />
+      <p className="rounded-2xl bg-white p-4 text-center text-3xl font-extrabold text-night">{p.prompt}</p>
+      <ol className="flex flex-col gap-2 rounded-2xl bg-night-2 p-4 text-xl">
+        {p.steps.map((s, i) => (
+          <li key={i} className="tabular-nums">
+            {s}
+          </li>
+        ))}
+      </ol>
+      {p.kind === 'equation' && (
+        <p className="text-lilac">
+          Step 1: move terms (<span className="ja">移項</span>) to get □x = □. Step 2: divide to find x.
+        </p>
+      )}
+      <button type="button" onClick={onNext} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+        Got it
+      </button>
+    </section>
+  );
+}
+
+function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a: Attempt[], allCorrect: boolean) => void; onNext: () => void }) {
+  const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
+  const isEq = p.kind === 'equation';
+  const [step, setStep] = useState<1 | 2>(1);
+  const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '' });
+  const [active, setActive] = useState<Field>(isEq ? 'coef' : 'value');
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [finished, setFinished] = useState(false);
+  const attempts = useRef<Attempt[]>([]);
+  const started = useRef(Date.now());
+
+  const record = (stepNo: number | null, answer: string, res: Check) => {
+    attempts.current.push({
+      game: 'math',
+      skill: p.template,
+      template: p.template,
+      tier: item.tier,
+      params: p.params,
+      step: stepNo,
+      answer: answer.slice(0, 40),
+      correct: res.correct,
+      error_code: res.error,
+      time_ms: Math.min(3600000, Date.now() - started.current),
+      hint_used: false,
+    });
+    started.current = Date.now();
+  };
+
+  const check = () => {
+    if (feedback) return;
+    let res: Check;
+    let reveal: string | undefined;
+    if (!isEq) {
+      if (!vals.value) return;
+      res = checkValue(p, vals.value);
+      record(null, vals.value, res);
+      reveal = p.kind === 'value' ? `${p.prompt} = ${fmt(p.answer)}` : undefined;
+    } else if (step === 1) {
+      if (!vals.coef || !vals.rhs) return;
+      res = checkStep1(p, vals.coef, vals.rhs);
+      record(1, `${vals.coef}x=${vals.rhs}`, res);
+      reveal = p.kind === 'equation' ? `${p.solution.coef === 1 ? '' : fmt(p.solution.coef)}x = ${fmt(p.solution.constant)}` : undefined;
+    } else {
+      if (!vals.x) return;
+      res = checkStep2(p, vals.x);
+      record(2, `x=${vals.x}`, res);
+      reveal = p.kind === 'equation' ? `x = ${fmt(p.solution.x)}` : undefined;
+    }
+    setFeedback({ ...res, reveal });
+    if (!isEq || step === 2) {
+      const all = attempts.current.every((a) => a.correct);
+      setFinished(true);
+      onFinish(attempts.current, all);
+    }
+  };
+
+  const next = () => {
+    if (!feedback) return;
+    if (isEq && step === 1) {
+      setStep(2);
+      setActive('x');
+      setFeedback(null);
+      return;
+    }
+    onNext();
+  };
+
+  const key = (k: KeyName | 'Backspace' | 'Enter') => {
+    if (k === 'Enter') return feedback ? next() : check();
+    if (feedback) return;
+    setVals((v) => ({ ...v, [active]: applyKey(v[active], k) }));
+  };
+  useKeyboard(key);
+
+  const msg = feedback && !feedback.correct ? ERROR_MESSAGES[feedback.error ?? 'other'] : null;
+  const stepLine = p.kind === 'equation' ? `${p.solution.coef === 1 ? '' : p.solution.coef === -1 ? '−' : fmt(p.solution.coef)}x = ${fmt(p.solution.constant)}` : '';
+
+  return (
+    <section className="flex flex-col gap-3">
+      <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
+      <p className="rounded-2xl bg-white p-4 text-center text-3xl font-extrabold text-night tabular-nums">{p.prompt}</p>
+
+      <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl font-extrabold">
+        {!isEq && (
+          <>
+            <span>=</span>
+            <AnswerInput label="Answer" value={vals.value} active onSelect={() => setActive('value')} width="w-32" />
+          </>
+        )}
+        {isEq && step === 1 && (
+          <>
+            <span className="w-full text-base font-bold text-lilac">
+              Step 1 · <span className="ja">移項</span>: make it □x = □
+            </span>
+            <AnswerInput label="Coefficient of x" value={vals.coef} active={active === 'coef'} onSelect={() => setActive('coef')} width="w-20" />
+            <span>x =</span>
+            <AnswerInput label="Number on the right" value={vals.rhs} active={active === 'rhs'} onSelect={() => setActive('rhs')} width="w-24" />
+          </>
+        )}
+        {isEq && step === 2 && (
+          <>
+            <span className="w-full text-base font-bold text-lilac">
+              Step 2 · {stepLine}, so divide: x = □
+            </span>
+            <span>x =</span>
+            <AnswerInput label="Value of x" value={vals.x} active onSelect={() => setActive('x')} width="w-28" />
+          </>
+        )}
+        <DeleteButton onClick={() => key('Backspace')} />
+      </div>
+
+      {feedback && (
+        <div role="status" className={`rounded-2xl p-3 text-lg font-bold ${feedback.correct ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+          {feedback.correct ? (
+            <p>
+              Correct! <span className="ja">せいかい！</span>
+            </p>
+          ) : (
+            <>
+              <p>{msg?.en}</p>
+              <p className="ja">{msg?.ja}</p>
+              {feedback.reveal && <p className="mt-1 text-white">Answer: {feedback.reveal}</p>}
+            </>
+          )}
+        </div>
+      )}
+
+      <Keypad onKey={key} />
+
+      {feedback ? (
+        <button type="button" onClick={next} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+          Next
+        </button>
+      ) : (
+        <button type="button" onClick={check} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+          Check this step
+        </button>
+      )}
+      {finished && <span className="sr-only">Problem finished.</span>}
+    </section>
+  );
+}

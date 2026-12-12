@@ -1,0 +1,98 @@
+# CLAUDE.md – quy trình làm việc của repo Kids Lab (ken-kid-labs)
+
+Kids Lab: ứng dụng rèn luyện trí não và toán 中1–中2 kiểu Nhật cho các bé trong gia đình. Next.js (App Router,
+TypeScript, Tailwind), chạy trên Cloudflare Workers qua adapter OpenNext, dữ liệu ở một project Supabase Postgres riêng.
+Trang dựng sẵn lúc build; game chạy trên trình duyệt (`lib/game/` là logic thuần); `app/api/*` và `app/admin` là route
+handler gọi `lib/server/`; `worker/` bọc Next.js để giới hạn số lần đăng nhập. **Cloudflare Workers Builds tự build và
+deploy mỗi khi có commit vào `main`**, nên `main` phải luôn xanh.
+
+Kids Lab lưu kết quả học của trẻ: chỉ lưu tối thiểu (biệt danh, lớp, kết quả bài), không IP, không User-Agent,
+không email. Mọi thay đổi đụng dữ liệu của trẻ phải qua cả `security-reviewer` và `secrets-and-config-auditor`.
+
+## Quy trình bắt buộc: Spec → Test đỏ → Code → Test xanh → Review → Review bảo mật
+
+Mọi tính năng mới, thay đổi hành vi hay sửa lỗi đều đi qua 6 bước. Dùng các agent trong `.claude/agents/`:
+
+| Bước | Agent | Làm gì | Xong khi |
+|---|---|---|---|
+| 1. Spec | `spec-writer` | Viết/sửa `specs/<tinh-nang>.md`, mỗi tiêu chí có mã (`ADM-16`) | Tiêu chí kiểm chứng được, có mục bảo mật |
+| 2. Test đỏ | `test-writer` | Viết test mang mã tiêu chí trong tên, chạy và thấy **đỏ vì đúng lý do** | Có output test đỏ |
+| 3. Code | `implementer` | Sửa code ít nhất để test qua | Test liên quan xanh |
+| 4. Test xanh | `implementer` | `npm run test:all` | Toàn bộ pass |
+| 5. Review | `reviewer` | Đối chiếu spec/test/code, chạy lại test | Kết luận ĐẠT |
+| 6. Review bảo mật | `security-reviewer` (luôn chạy) + `secrets-and-config-auditor` + `dependency-auditor` (khi cần, xem dưới) | Đọc diff theo OWASP Top 10 và `docs/checklist-bao-mat.md` | Cả agent đã chạy đều ĐẠT |
+
+### Review bảo mật: bắt buộc trước khi merge
+
+Không pull request nào được merge khi chưa qua bước review bảo mật. Agent nào chạy tùy diff:
+
+| Diff đụng tới | Agent bắt buộc |
+|---|---|
+| Mọi thay đổi code (`app/`, `lib/`, `components/`, `worker/`, route handler) | `security-reviewer` |
+| Biến môi trường, `.env.example`, `supabase/`, `.github/workflows/`, `wrangler.jsonc`, `next.config.*`, file cấu hình mới | `secrets-and-config-auditor` |
+| `package.json`, `package-lock.json`, PR của Dependabot | `dependency-auditor` |
+
+Chỉ đổi chữ/chính tả/CSS thì có thể bỏ `security-reviewer`, nhưng CI bảo mật vẫn phải xanh.
+Kết quả review (ĐẠT/CHƯA ĐẠT, vấn đề còn lại) ghi vào mô tả PR. Có vấn đề "chặn merge" thì sửa theo quy trình
+(spec → test đỏ → code) rồi review lại. Checklist đầy đủ: `docs/checklist-bao-mat.md`.
+
+Lớp tự động trong CI (`.github/workflows/security.yml`, check **Bảo mật**): `npm audit --audit-level=high`
+và quét khóa lộ bằng gitleaks trên toàn bộ lịch sử git (cấu hình `.gitleaks.toml`). Dependabot
+(`.github/dependabot.yml`) mở PR cập nhật thư viện hằng tuần. CodeQL không dùng được vì repo riêng tư trên gói
+GitHub Free (code scanning cần GitHub Code Security trả phí).
+
+Sau đó mở pull request vào `main`. GitHub Actions chạy build + toàn bộ test (`ci.yml`) và kiểm bảo mật (`security.yml`),
+**chỉ merge khi cả hai check xanh và review bảo mật ĐẠT**. Thêm một lớp chặn: lệnh `npm run build` mà Cloudflare chạy luôn chạy unit test trước,
+test đỏ thì build hỏng và Cloudflare không deploy. Chi tiết: `docs/chan-deploy-khi-test-do.md`.
+
+Sửa nhỏ không đổi hành vi (chính tả, CSS) có thể bỏ bước 1-2, nhưng vẫn phải `npm run test:all` xanh.
+
+## Lệnh
+
+```bash
+npm ci                 # cài thư viện
+npm test               # unit test (Vitest): logic, Functions, bảo mật, độ phủ spec
+npm run dev            # http://localhost:3000, sửa file là trang tự cập nhật
+npm run lint           # kiểm tra kiểu TypeScript
+npm run build          # unit test rồi next build ra .next/
+npm run test:e2e       # smoke test giao diện (Playwright) trên .next/ qua next start, desktop + điện thoại
+npm run test:all       # build (kèm unit test) + e2e, dùng trước khi mở PR
+npm run cf:build       # unit test + build cho Cloudflare (.open-next/) + wrangler dry-run (Cloudflare chạy lệnh này)
+npm run test:cf        # sau cf:build: không có trang HTML tĩnh, worker < 3 MiB
+npm run preview        # chạy thử bản Cloudflare thật trên máy (cần .dev.vars)
+npm audit --audit-level=high   # lỗ hổng thư viện (CI chạy tự động)
+gitleaks git --redact -v .     # quét khóa lộ cả lịch sử, nếu máy có gitleaks (CI chạy tự động)
+npx vitest run tests/unit/session.test.js           # chạy một file
+npx vitest run -t "PRF-04"                          # chạy theo mã tiêu chí
+```
+
+Lần đầu chạy Playwright trên máy mới: `npx playwright install chromium`
+(hoặc đặt `PW_CHROMIUM_PATH` trỏ tới Chromium có sẵn).
+
+## Cấu trúc test
+
+- `specs/` – đặc tả, quy ước trong `specs/README.md`.
+- `tests/unit/` – Vitest. `lib/game/` gọi trực tiếp; route handler trong `lib/server/` gọi với `Request` giả và
+  `fetch` bị giả lập (`tests/helpers/fake.js`). `server-only` được thay bằng file rỗng khi test.
+- `tests/unit/spec-coverage.test.js` – **fail nếu một mã tiêu chí trong specs/ không có test nào mang mã đó.**
+- `tests/unit/data-protection.test.js` – quét khóa bí mật, kiểm `.gitignore`, RLS trong `supabase/migrations/`.
+- `tests/e2e/` – Playwright trên bản build; mọi request ra ngoài bị chặn (`fixtures.js`); `/api/*` được giả lập bằng
+  `page.route`; axe kiểm trợ năng; chạy trên desktop và điện thoại.
+- `tests/cf/` – kiểm bản build Cloudflare sau `npm run cf:build`.
+
+## Quy tắc không được phá
+
+- Không đưa khóa thật, mật khẩu, PIN, `.env`, `.dev.vars` hay dữ liệu thật của các bé vào repo, kể cả trong test.
+  Test chỉ dùng `FAKE_ENV` trong `tests/helpers/fake.js`.
+- `SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE` chỉ dùng trong `lib/server/` (có `import 'server-only'`), không bao giờ trong
+  component, `content/` hay biến `NEXT_PUBLIC_*`/`PUBLIC_*`, không đặt trong `wrangler.jsonc`.
+- Không skip, xóa hay nới lỏng test để CI xanh. Test sai thì sửa spec trước, rồi sửa test.
+- Không push thẳng vào `main`; mọi thay đổi qua pull request.
+- Báo kết quả test đúng như output thật.
+
+## Ghi chú
+
+- Tiếng Việt cho chú thích code, spec, tên test và trang bố mẹ; giao diện của bé bằng tiếng Anh kèm thuật ngữ Nhật.
+- `npm run dev` chạy route handler nhưng không chạy `worker/` (không giới hạn số lần). Thử đầy đủ như trên Cloudflare:
+  tạo `.dev.vars` rồi `npm run preview`.
+- Database: chạy các file trong `supabase/migrations/` theo thứ tự trên project Supabase của Kids Lab.

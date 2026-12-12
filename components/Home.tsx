@@ -1,0 +1,236 @@
+'use client';
+// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03).
+// Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
+import { useCallback, useEffect, useState } from 'react';
+import { api, profileColor, type Profile } from './api.ts';
+import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
+
+type View = { name: 'loading' } | { name: 'code' } | { name: 'pick'; profiles: Profile[] } | { name: 'pin'; profiles: Profile[]; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
+
+export default function Home() {
+  const [view, setView] = useState<View>({ name: 'loading' });
+
+  const toHub = useCallback(async (me: Profile) => {
+    setView({ name: 'hub', me, due: null });
+    const r = await api.reviews().catch(() => null);
+    const due = Array.isArray(r?.data?.due) ? (r!.data!.due as unknown[]).length : 0;
+    setView({ name: 'hub', me, due });
+  }, []);
+
+  const toProfiles = useCallback(async () => {
+    const r = await api.profiles().catch(() => null);
+    if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[] });
+    else setView({ name: 'code' });
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const me = await api.me().catch(() => null);
+      if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
+      else await toProfiles();
+    })();
+  }, [toHub, toProfiles]);
+
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 py-6">
+      <p className="mb-4 text-lg font-extrabold tracking-wide text-sun">
+        Kids Lab <span className="ja text-sm text-lilac">あたまの体そう</span>
+      </p>
+      {view.name === 'loading' && <p className="text-lilac">Loading…</p>}
+      {view.name === 'code' && <FamilyCode onDone={(profiles) => setView({ name: 'pick', profiles })} />}
+      {view.name === 'pick' && <PickProfile profiles={view.profiles} onPick={(who) => setView({ name: 'pin', profiles: view.profiles, who })} />}
+      {view.name === 'pin' && (
+        <PinPad
+          who={view.who}
+          onBack={() => setView({ name: 'pick', profiles: view.profiles })}
+          onDone={async () => {
+            const me = await api.me().catch(() => null);
+            if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
+          }}
+        />
+      )}
+      {view.name === 'hub' && (
+        <Hub
+          me={view.me}
+          due={view.due}
+          onSwitch={async () => {
+            await api.logout().catch(() => null);
+            await toProfiles();
+          }}
+        />
+      )}
+    </main>
+  );
+}
+
+function FamilyCode({ onDone }: { onDone: (p: Profile[]) => void }) {
+  const [code, setCode] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="flex flex-col gap-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!code.trim() || busy) return;
+        setBusy(true);
+        setError('');
+        const r = await api.family(code.trim()).catch(() => null);
+        setBusy(false);
+        if (r?.ok && Array.isArray(r.data?.profiles)) onDone(r.data!.profiles as Profile[]);
+        else if (r?.status === 429) setError('Too many tries. Wait a minute, then try again.');
+        else if (r?.status === 401) setError('That code is not right. Ask Mom or Dad.');
+        else setError('Cannot connect right now. Try again soon.');
+      }}
+    >
+      <h1 className="text-4xl font-extrabold">Welcome!</h1>
+      <p className="text-lilac">Enter the family code once on this device.</p>
+      <label htmlFor="family-code" className="text-lg font-bold">
+        Family code
+      </label>
+      <input
+        id="family-code"
+        type="password"
+        autoComplete="off"
+        maxLength={100}
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        className="h-14 rounded-2xl border-4 border-lilac bg-white px-4 text-xl text-night"
+      />
+      {error && (
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-60">
+        Continue
+      </button>
+    </form>
+  );
+}
+
+function PickProfile({ profiles, onPick }: { profiles: Profile[]; onPick: (p: Profile) => void }) {
+  return (
+    <section className="flex flex-col gap-4">
+      <h1 className="text-4xl font-extrabold">Who is playing?</h1>
+      {profiles.length === 0 && <p className="text-lilac">No players yet. Ask Mom or Dad to add you.</p>}
+      <div className="grid grid-cols-2 gap-4">
+        {profiles.map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => onPick(p)}
+            className="flex flex-col items-center gap-2 rounded-3xl bg-night-2 p-5 text-2xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,.35)]"
+          >
+            <span aria-hidden="true" className="grid h-16 w-16 place-items-center rounded-full text-3xl text-night" style={{ background: profileColor(p.color) }}>
+              {p.name.slice(0, 1).toUpperCase()}
+            </span>
+            {p.name}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onDone: () => void }) {
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    if (pin.length < 4 || busy) return;
+    setBusy(true);
+    setError('');
+    const r = await api.login(who.id, pin).catch(() => null);
+    setBusy(false);
+    setPin('');
+    if (r?.ok) return onDone();
+    if (r?.status === 423) setError('Too many wrong PINs. Wait 15 minutes, or ask Mom or Dad.');
+    else if (r?.status === 429) setError('Too many tries. Wait a minute.');
+    else if (r?.status === 401) setError('Wrong PIN. Try again!');
+    else setError('Cannot connect right now. Try again soon.');
+  };
+  const key = (k: KeyName | 'Backspace' | 'Enter') => {
+    if (k === 'Enter') return void submit();
+    if (k === 'Backspace') return setPin((p) => p.slice(0, -1));
+    if (/^\d$/.test(k)) setPin((p) => (p.length < 6 ? p + k : p));
+  };
+  useKeyboard(key);
+  return (
+    <section className="flex flex-col gap-4">
+      <button type="button" onClick={onBack} className="self-start text-lilac underline">
+        ← Not {who.name}?
+      </button>
+      <h1 className="text-3xl font-extrabold">Hi {who.name}, enter your PIN</h1>
+      <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
+        <span aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest">
+          {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
+            <span key={i} aria-hidden="true" className={i < pin.length ? 'text-sun' : 'text-night-3'}>
+              ●
+            </span>
+          ))}
+        </span>
+        <DeleteButton onClick={() => setPin((p) => p.slice(0, -1))} />
+      </div>
+      {error && (
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+          {error}
+        </p>
+      )}
+      <Keypad operators={false} label="PIN keypad" onKey={key} />
+      <button
+        type="button"
+        disabled={pin.length < 4 || busy}
+        onClick={submit}
+        className="mt-2 h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-50"
+      >
+        Start
+      </button>
+    </section>
+  );
+}
+
+function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch: () => void }) {
+  const color = profileColor(me.color);
+  return (
+    <section className="flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid h-14 w-14 place-items-center rounded-full text-2xl font-extrabold text-night" style={{ background: color }}>
+          {me.name.slice(0, 1).toUpperCase()}
+        </span>
+        <div>
+          <h1 className="text-4xl font-extrabold">Hi, {me.name}!</h1>
+          <p className="text-lilac">{due === null ? 'Checking your reviews…' : due > 0 ? `${due} to review today` : 'Nothing to review today'}</p>
+        </div>
+      </div>
+
+      <a href="/math" className="block rounded-3xl bg-sun p-5 text-night shadow-[0_6px_0_#c99a00]">
+        <span className="block text-3xl font-extrabold">Math Dojo</span>
+        <span className="ja block text-lg font-bold">数学道場・中1</span>
+        <span className="mt-1 block font-bold">Signed numbers and equations, step by step</span>
+      </a>
+
+      <div className="grid grid-cols-2 gap-4">
+        {[
+          { name: 'Memory Match', ja: '記憶ゲーム' },
+          { name: 'Science Quiz', ja: '理科クイズ' },
+        ].map((g) => (
+          <div key={g.name} aria-disabled="true" className="rounded-3xl bg-night-2 p-4 text-lilac">
+            <span className="block text-xl font-extrabold">{g.name}</span>
+            <span className="ja block text-sm">{g.ja}</span>
+            <span className="mt-2 inline-block rounded-full bg-night-3 px-3 py-1 text-sm font-bold text-white">Coming soon</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between">
+        <button type="button" onClick={onSwitch} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
+          Switch player
+        </button>
+        <a href="/parents" className="text-sm text-lilac underline">
+          For parents
+        </a>
+      </div>
+    </section>
+  );
+}

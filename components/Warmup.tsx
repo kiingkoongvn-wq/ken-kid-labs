@@ -1,0 +1,134 @@
+'use client';
+// Khởi động 百ます計算 (MTH-09): cộng số có dấu trên lưới 10×10, tính giờ, kỷ lục lưu trên máy.
+import { useEffect, useRef, useState } from 'react';
+import { makeGrid, gridScore, updateBest } from '@/lib/game/hyakumasu.ts';
+import { fmt } from '@/lib/game/templates.ts';
+import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
+
+const BEST_KEY = 'kl_hyakumasu_best';
+
+export default function Warmup({ seed, onDone }: { seed: number; onDone: () => void }) {
+  const [grid] = useState(() => makeGrid(seed));
+  const [answers, setAnswers] = useState<string[][]>(() => Array.from({ length: 10 }, () => Array(10).fill('')));
+  const [cell, setCell] = useState(0);
+  const [result, setResult] = useState<{ correct: number; timeMs: number; best: number | null } | null>(null);
+  const started = useRef<number | null>(null);
+
+  const r = Math.floor(cell / 10);
+  const c = cell % 10;
+  const value = answers[r]?.[c] ?? '';
+
+  const finish = (final: string[][]) => {
+    const timeMs = Date.now() - (started.current ?? Date.now());
+    const correct = gridScore(grid, final);
+    let best: number | null = null;
+    try {
+      const prev = Number(localStorage.getItem(BEST_KEY)) || null;
+      best = updateBest(prev, { timeMs, correct });
+      if (best !== null) localStorage.setItem(BEST_KEY, String(best));
+    } catch {
+      best = null;
+    }
+    setResult({ correct, timeMs, best });
+  };
+
+  const key = (k: KeyName | 'Backspace' | 'Enter') => {
+    if (result) return k === 'Enter' ? onDone() : undefined;
+    started.current ??= Date.now();
+    if (k === 'Enter') return next();
+    if (k === '/') return;
+    setAnswers((a) => a.map((row, i) => (i === r ? row.map((v, j) => (j === c ? applyKey(v, k, 4) : v)) : row)));
+  };
+  const next = () => {
+    if (cell >= 99) finish(answers);
+    else setCell(cell + 1);
+  };
+  useKeyboard(key);
+  useEffect(() => {
+    document.getElementById(`hm-${cell}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [cell]);
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-extrabold">
+          Warm-up <span className="ja text-lg text-sun">百ます計算</span>
+        </h1>
+        <button type="button" onClick={onDone} className="h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">
+          Skip warm-up
+        </button>
+      </div>
+
+      {result ? (
+        <div className="flex flex-col gap-3 rounded-3xl bg-night-2 p-5">
+          <p className="text-2xl font-extrabold">
+            {result.correct} / 100 correct in {Math.round(result.timeMs / 1000)} s
+          </p>
+          <p className="text-lilac">
+            {result.best !== null ? `Best time (90+ correct): ${Math.round(result.best / 1000)} s` : 'Get 90 or more right to set a best time.'}
+          </p>
+          <button type="button" onClick={onDone} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+            Start lesson
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="text-lilac">Add the row number and the column number. 行と列の数をたそう。</p>
+          <div className="overflow-x-auto rounded-2xl bg-white p-1 text-night">
+            <table className="w-full border-collapse text-center text-sm tabular-nums">
+              <caption className="sr-only">Hundred-square addition grid</caption>
+              <thead>
+                <tr>
+                  <th scope="col" className="p-1 text-pink">
+                    +
+                  </th>
+                  {grid.cols.map((v, j) => (
+                    <th key={j} scope="col" className="p-1 font-extrabold">
+                      {fmt(v)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {grid.rows.map((rv, i) => (
+                  <tr key={i}>
+                    <th scope="row" className="p-1 font-extrabold">
+                      {fmt(rv)}
+                    </th>
+                    {grid.cols.map((_, j) => {
+                      const idx = i * 10 + j;
+                      return (
+                        <td
+                          key={j}
+                          id={`hm-${idx}`}
+                          aria-current={idx === cell ? 'true' : undefined}
+                          className={`h-7 min-w-7 border border-lilac ${idx === cell ? 'bg-sun font-extrabold' : ''}`}
+                        >
+                          {answers[i][j]}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
+            <span className="text-2xl font-extrabold tabular-nums">
+              {fmt(grid.rows[r])} + {grid.cols[c] < 0 ? `(${fmt(grid.cols[c])})` : grid.cols[c]} =
+            </span>
+            <AnswerInput label="Cell answer" value={value} active onSelect={() => {}} />
+            <DeleteButton onClick={() => key('Backspace')} />
+          </div>
+          <Keypad onKey={key} operators={false} />
+          <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky text-xl font-extrabold text-night">
+            − negative
+          </button>
+          <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+            Next square ({cell + 1}/100)
+          </button>
+        </>
+      )}
+    </section>
+  );
+}

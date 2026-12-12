@@ -1,0 +1,38 @@
+# Specs: viết đặc tả trước, rồi mới code
+
+Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
+
+```
+1. Spec      viết hoặc sửa file trong specs/ (tiêu chí có mã, ví dụ PRF-03)
+2. Test đỏ   viết test cho từng tiêu chí, chạy và thấy test THẤT BẠI vì đúng lý do
+3. Code      sửa code ít nhất có thể để test qua
+4. Test xanh npm run test:all, tất cả phải PASS
+5. Review    đối chiếu spec, test, code
+6. Bảo mật   review theo OWASP Top 10 (docs/checklist-bao-mat.md); mở pull request; CI xanh mới được merge
+```
+
+## Danh sách spec
+
+| File | Tính năng | Mã tiêu chí |
+|---|---|---|
+| [profiles.md](profiles.md) | Hồ sơ từng bé, mã gia đình, PIN, phiên, trang admin | `PRF-xx` |
+| [math-dojo.md](math-dojo.md) | Game toán 中1: sinh đề, chấm từng bước, chẩn đoán lỗi, khởi động 百ます | `MTH-xx` |
+| [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
+| [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
+| [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
+| [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |
+| [security-pipeline.md](security-pipeline.md) | Review bảo mật bắt buộc: agent, checklist, CI bảo mật | `SCP-xx` |
+| [security-headers.md](security-headers.md) | Header bảo mật | `HDR-xx` |
+
+## Quy ước
+
+- Mỗi tính năng một file theo mẫu [`_template.md`](_template.md); mỗi tiêu chí có **mã duy nhất**, dạng *Khi … thì …*.
+- Không xóa hay đánh lại số mã cũ; tiêu chí bỏ đi ghi `(đã bỏ)`.
+- Mỗi mã có **ít nhất một test** mang mã đó trong tên (`tests/unit/spec-coverage.test.js` kiểm tự động).
+- Cột *Kiểm bằng*: `unit` (Vitest), `e2e` (Playwright), `thủ công` (chỉ khi không tự động được, nêu lý do).
+- Đổi hành vi thì sửa spec trước, trong cùng pull request với test và code.
+
+## Dữ liệu trong test
+
+Chỉ dùng dữ liệu giả: `sb_secret_fake`, `https://fake-project.supabase.co`, `test-password-123`,
+`SESSION_SECRET` giả dài 32 ký tự, mã gia đình `fake-family-code`. Test không gọi Supabase thật.

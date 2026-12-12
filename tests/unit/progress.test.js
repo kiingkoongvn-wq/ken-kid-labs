@@ -1,0 +1,153 @@
+// PRG-01..04, PRG-06, PRG-07, PRG-09: ghi kết quả và lịch ôn qua API.
+import { describe, it, expect, vi } from 'vitest';
+import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
+import { handleAttempts, handleReviews } from '../../lib/server/progress.ts';
+import { signKid } from '../../lib/server/profiles.ts';
+import { tokyoToday, addDays } from '../../lib/game/schedule.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const kid = async () => `kl_kid=${await signKid(FAKE_ENV, KID_ID)}`;
+const attempt = (over = {}) => ({
+  game: 'math',
+  skill: 'eq.both',
+  template: 'eq.both',
+  tier: 2,
+  params: { a: 3, b: -5, c: 1, d: 7 },
+  step: 1,
+  answer: '2x=2',
+  correct: false,
+  error_code: 'transpose_sign',
+  time_ms: 41000,
+  hint_used: false,
+  ...over,
+});
+
+function supabase({ reviews = [], fail = false } = {}) {
+  return mockFetch((url, init) => {
+    if (fail) return jsonRes({ code: '42P01', message: 'relation "kid_attempts" does not exist, secret detail' }, 500);
+    if (init.method === 'POST') return new Response(null, { status: 201 });
+    return jsonRes(reviews);
+  });
+}
+
+describe('ghi kết quả', () => {
+  it('PRG-01: ghi các dòng mang profile_id từ cookie, bỏ qua profile_id trong body', async () => {
+    const f = supabase();
+    const body = { attempts: [attempt({ profile_id: OTHER_ID }), attempt({ correct: true, error_code: null, step: null, answer: '6' })] };
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    const rows = JSON.parse(insert[1].body);
+    expect(rows).toHaveLength(2);
+    for (const r of rows) expect(r.profile_id).toBe(KID_ID);
+    expect(rows[0]).toMatchObject({ skill: 'eq.both', error_code: 'transpose_sign', time_ms: 41000, tier: 2 });
+  });
+
+  it('PRG-02: một kết quả sai định dạng hoặc quá 20 kết quả thì 400, không ghi gì', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    const bad = [
+      attempt({ game: 'chess' }),
+      attempt({ skill: 'EQ BOTH' }),
+      attempt({ template: 'x'.repeat(41) }),
+      attempt({ tier: 4 }),
+      attempt({ answer: '1'.repeat(41) }),
+      attempt({ correct: 'yes' }),
+      attempt({ error_code: 'DROP TABLE' }),
+      attempt({ step: 3 }),
+      attempt({ time_ms: -1 }),
+      attempt({ time_ms: 3600001 }),
+      attempt({ params: { a: 1.5 } }),
+      attempt({ params: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`k${i}`, i])) }),
+    ];
+    for (const a of bad) {
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt(), a] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(a)).toBe(400);
+    }
+    const many = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: Array.from({ length: 21 }, () => attempt()) }, cookie }), FAKE_ENV);
+    expect(many.status).toBe(400);
+    const empty = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [] }, cookie }), FAKE_ENV);
+    expect(empty.status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('PRG-03: không có phiên bé thì 401, không gọi Supabase', async () => {
+    const f = supabase();
+    expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt()] } }), FAKE_ENV)).status).toBe(401);
+    expect((await handleReviews(req('/api/reviews'), FAKE_ENV)).status).toBe(401);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('PRG-04: dòng ghi không chứa IP, User-Agent hay header', async () => {
+    const f = supabase();
+    const r = req('/api/attempts', {
+      method: 'POST',
+      body: { attempts: [attempt()] },
+      cookie: await kid(),
+      headers: { 'CF-Connecting-IP': '203.0.113.9', 'User-Agent': 'Mozilla/5.0 test-agent' },
+    });
+    await handleAttempts(r, FAKE_ENV);
+    const sent = f.mock.calls.map(([, init]) => String(init.body ?? '')).join('\n');
+    expect(sent).not.toContain('203.0.113.9');
+    expect(sent).not.toContain('test-agent');
+    expect(sent).not.toMatch(/"(ip|user_agent|headers)"/);
+  });
+
+  it('PRG-04: chỉ worker/rate-limit đọc CF-Connecting-IP, lib/server không đọc', () => {
+    const dir = new URL('../../lib/server/', import.meta.url);
+    for (const f of readdirSync(dir)) expect(readFileSync(new URL(f, dir), 'utf8'), f).not.toMatch(/CF-Connecting-IP|x-forwarded-for|user-agent/i);
+  });
+
+  it('PRG-06: cập nhật kid_reviews theo lịch ôn, áp lần lượt, chỉ cho hồ sơ trong cookie', async () => {
+    const today = tokyoToday();
+    const f = supabase({ reviews: [{ skill: 'eq.both', level: 3, due_on: today }] });
+    const attempts = [attempt({ correct: true, error_code: null }), attempt({ correct: false }), attempt({ skill: 'neg.add', template: 'neg.add', correct: true, error_code: null, step: null, params: { a: -5, b: 3 } })];
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const read = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews?') && (init.method ?? 'GET') === 'GET');
+    expect(decodeURIComponent(read[0])).toContain(`profile_id=eq.${KID_ID}`);
+    const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
+    expect(upsert[0]).toContain('on_conflict=profile_id,skill');
+    expect(upsert[1].headers.Prefer).toContain('resolution=merge-duplicates');
+    const rows = JSON.parse(upsert[1].body);
+    const bySkill = Object.fromEntries(rows.map((r) => [r.skill, r]));
+    expect(bySkill['eq.both']).toMatchObject({ profile_id: KID_ID, level: 1, due_on: addDays(today, 1) }); // 3 → 4 → sai → 1
+    expect(bySkill['neg.add']).toMatchObject({ profile_id: KID_ID, level: 1, due_on: addDays(today, 1) });
+  });
+
+  it('PRG-06: đúng nhiều lần trong một ngày chỉ tăng một mức', async () => {
+    const today = tokyoToday();
+    const f = supabase({ reviews: [{ skill: 'eq.both', level: 2, due_on: today }] });
+    const ok = attempt({ correct: true, error_code: null });
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [ok, ok, ok] }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
+    expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 3, due_on: addDays(today, 7) }]);
+  });
+
+  it('PRG-09: Supabase lỗi thì 502, không lộ nội dung lỗi', async () => {
+    supabase({ fail: true });
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt()] }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(502);
+    const text = await res.text();
+    expect(text).not.toContain('secret detail');
+    expect(text).not.toContain('kid_attempts');
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('network'); }));
+    const res2 = await handleReviews(req('/api/reviews', { cookie: await kid() }), FAKE_ENV);
+    expect(res2.status).toBe(502);
+  });
+});
+
+describe('dạng đến hạn ôn', () => {
+  it('PRG-07: chỉ hồ sơ trong cookie, ngày ôn ≤ hôm nay, tối đa 50', async () => {
+    const f = supabase({ reviews: [{ skill: 'neg.add', level: 2, due_on: '2026-12-01' }] });
+    const res = await handleReviews(req('/api/reviews?profile_id=' + OTHER_ID, { cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ due: [{ skill: 'neg.add', level: 2, due_on: '2026-12-01' }] });
+    const url = decodeURIComponent(f.mock.calls[0][0]);
+    expect(url).toContain(`profile_id=eq.${KID_ID}`);
+    expect(url).not.toContain(OTHER_ID);
+    expect(url).toContain(`due_on=lte.${tokyoToday()}`);
+    expect(url).toContain('limit=50');
+  });
+});
