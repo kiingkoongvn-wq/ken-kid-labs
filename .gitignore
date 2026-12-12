@@ -1,0 +1,42 @@
+# build
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# biến môi trường và khóa bí mật: KHÔNG đưa lên GitHub
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Cloudflare
+.wrangler/
+
+# hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# kết quả test
+test-results/
+playwright-report/
+coverage/
+
+# Next.js / OpenNext
+.next/
+.open-next/
+next-env.d.ts
+*.tsbuildinfo
