@@ -19,6 +19,8 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [math-dojo.md](math-dojo.md) | Game toán 中1: sinh đề, chấm từng bước, chẩn đoán lỗi, khởi động 百ます | `MTH-xx` |
 | [memory-match.md](memory-match.md) | Memory Match: lật thẻ rèn trí nhớ, từ vựng khoa học tiếng Anh | `MEM-xx` |
 | [science-quiz.md](science-quiz.md) | Science Quiz: trạm 10 câu khoa học tiếng Anh, mở tầng, 50:50 | `SCI-xx` |
+| [logic-lab.md](logic-lab.md) | Logic Lab: câu đố lưới suy luận tiếng Anh sinh tự động, đáp án duy nhất | `LGL-xx` |
+| [code-quest.md](code-quest.md) | Code Quest: dự đoán robot đi đâu, lặp và điều kiện, sinh tự động | `CQ-xx` |
 | [daily-challenge.md](daily-challenge.md) | Daily Challenge: 5 câu mỗi ngày, chuỗi ngày, dãy số | `DLY-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |

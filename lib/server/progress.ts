@@ -1,4 +1,4 @@
-// Ghi kết quả học và lịch ôn (PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15).
+// Ghi kết quả học và lịch ôn (PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15, PRG-17).
 // Mã hồ sơ luôn lấy từ cookie đã ký, không bao giờ từ body hay query. Không ghi địa chỉ mạng hay thông tin trình duyệt.
 import 'server-only';
 import { z } from 'zod';
@@ -10,7 +10,7 @@ import { applyResult, tokyoToday, type Review } from '../game/schedule.ts';
 const SLUG = /^[a-z0-9_.]{1,40}$/;
 
 const Attempt = z.object({
-  game: z.enum(['math', 'memory', 'science', 'daily']),
+  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code']),
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
   tier: z.number().int().min(1).max(3),
@@ -56,7 +56,7 @@ export async function handleAttempts(request: Request, env: Env) {
   try {
     await sbJson(cfg, 'kid_attempts', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
 
-    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily chỉ được lưu, không đụng kid_reviews (PRG-11).
+    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily, logic, code chỉ được lưu, không đụng kid_reviews (PRG-11).
     const mathRows = rows.filter((r) => r.game === 'math');
     if (mathRows.length === 0) return json(200, { ok: true, saved: rows.length });
 

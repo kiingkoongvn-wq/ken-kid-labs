@@ -1,4 +1,4 @@
-// PRF-15, HUB-01..09, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
+// PRF-15, HUB-01..12, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import { mockApi, KEN } from './api-mock.js';
@@ -28,7 +28,7 @@ test('PRF-15: mã gia đình sai thì báo lỗi, không hiện hồ sơ', async
   await expect(page.getByRole('button', { name: /Ken/ })).toHaveCount(0);
 });
 
-test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, Science Quiz và Daily Challenge là liên kết (không còn Coming soon)', async ({ page }) => {
+test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, các thẻ game khác là liên kết (không còn Coming soon)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Hi, Ken!' })).toBeVisible();
@@ -36,6 +36,8 @@ test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, Science Q
   await expect(page.getByRole('link', { name: /Math Dojo/ })).toHaveAttribute('href', '/math');
   await expect(page.getByRole('link', { name: /Science Quiz/ })).toHaveAttribute('href', '/science');
   await expect(page.getByRole('link', { name: /Daily Challenge/ })).toHaveAttribute('href', '/daily');
+  await expect(page.getByRole('link', { name: /Logic Lab/ })).toHaveAttribute('href', '/logic'); // giai đoạn 3b
+  await expect(page.getByRole('link', { name: /Code Quest/ })).toHaveAttribute('href', '/code');
   await expect(page.getByText('Coming soon')).toHaveCount(0);
 });
 
@@ -88,6 +90,43 @@ test('HUB-06: thẻ Science Quiz là liên kết /science bấm được bằng 
 
 test('HUB-07: thẻ Daily Challenge là liên kết /daily bấm được bằng bàn phím và tới /daily', async ({ page }) => {
   await openCardByKeyboard(page, /Daily Challenge/, '/daily');
+});
+
+test('HUB-10: thẻ Logic Lab là liên kết /logic bấm được bằng bàn phím, tên có chữ Logic Lab, sảnh không có Coming soon', async ({ page }) => {
+  await openCardByKeyboard(page, /Logic Lab/, '/logic');
+});
+
+test('HUB-10: trên sảnh thẻ Logic Lab có chữ "Logic Lab" và sảnh không còn chữ Coming soon', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hi, Ken!' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Logic Lab/ })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /Logic Lab/ })).toContainText('Logic Lab');
+  await expect(page.getByText('Coming soon')).toHaveCount(0);
+});
+
+test('HUB-11: thẻ Code Quest là liên kết /code bấm được bằng bàn phím, tên có chữ Code Quest, và tới /code', async ({ page }) => {
+  await openCardByKeyboard(page, /Code Quest/, '/code');
+});
+
+test('HUB-12: trang bố mẹ nói rõ Logic Lab và Code Quest ghi gì, không ghi chữ bé nhập, tầng và sao chỉ lưu trên máy', async ({ page }) => {
+  await page.goto('/parents');
+  const blocksOf = async (name) => (await page.locator('main p, main li').filter({ hasText: name }).allInnerTexts()).join('\n');
+  const lgl = (await blocksOf('Logic Lab')).toLowerCase();
+  expect(lgl.length).toBeGreaterThan(0);
+  for (const s of ['mỗi câu đố', 'tầng', 'số lần kiểm tra', 'gợi ý', 'đúng', 'xem đáp án', 'thời gian']) expect(lgl, `Logic Lab: ${s}`).toContain(s);
+  expect(lgl).toMatch(/không ghi (chữ|từ)/);
+  const cq = (await blocksOf('Code Quest')).toLowerCase();
+  expect(cq.length).toBeGreaterThan(0);
+  for (const s of ['mỗi câu', 'tầng', 'ô bé chọn', 'thứ tự câu', 'đúng', 'sai', 'thời gian']) expect(cq, `Code Quest: ${s}`).toContain(s);
+  expect(cq).toMatch(/không ghi (chữ|từ)/);
+  const both = lgl + '\n' + cq;
+  expect(both).toMatch(/tầng đã mở[^.]*số sao[^.]*chỉ lưu trên máy/);
+  const all = await page.locator('main').innerText();
+  expect(all).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/i);
+  expect(all).toMatch(/không gửi lên máy chủ/);
+  const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
 });
 
 const tokyoDay = (off = 0) => new Date(Date.now() + 9 * 3600000 + off * 86400000).toISOString().slice(0, 10);

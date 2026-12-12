@@ -1,5 +1,5 @@
 'use client';
-// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08).
+// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08, HUB-10, HUB-11).
 // Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
@@ -254,6 +254,18 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
             )}
           </span>
         )}
+      </a>
+
+      <a href="/logic" className="block rounded-3xl bg-grape p-5 text-night shadow-[0_6px_0_#7d55d6]">
+        <span className="block text-3xl font-extrabold">Logic Lab</span>
+        <span className="ja block text-lg font-bold">論理パズル</span>
+        <span className="mt-1 block font-bold">Read the clues and work out who has what</span>
+      </a>
+
+      <a href="/code" className="block rounded-3xl bg-coral p-5 text-night shadow-[0_6px_0_#c9473a]">
+        <span className="block text-3xl font-extrabold">Code Quest</span>
+        <span className="ja block text-lg font-bold">プログラミング</span>
+        <span className="mt-1 block font-bold">Read the program and guess where the robot stops</span>
       </a>
 
       <div className="mt-4 flex items-center justify-between">

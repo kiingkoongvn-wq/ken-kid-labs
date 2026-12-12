@@ -1,0 +1,275 @@
+'use client';
+// Logic Lab (LGL-16..23): chọn tầng → câu đố lưới suy luận (manh mối tiếng Anh, chọn giá trị cho từng ô) → kiểm tra, gợi ý, xem đáp án.
+// Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao chỉ lưu trong localStorage.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, type Profile } from './api.ts';
+import { createQueue } from '@/lib/game/queue.ts';
+import type { Tier } from '@/lib/game/tiers.ts';
+import {
+  generatePuzzle,
+  start,
+  pick,
+  check,
+  hint,
+  giveUp,
+  status,
+  cells,
+  isLocked,
+  lastCheck,
+  checkCount,
+  canCheck,
+  canHint,
+  canGiveUp,
+  result,
+  loadProgress,
+  saveProgress,
+  afterPuzzle,
+  toAttempt,
+  type Progress,
+  type PuzzleResult,
+  type State,
+} from '@/lib/game/logiclab.ts';
+
+const TIERS: Tier[] = [1, 2, 3];
+const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
+const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
+
+type Attempt = Record<string, unknown>;
+type Play = { tier: Tier; state: State };
+type Done = { result: PuzzleResult; unlocked: Tier | null };
+
+export default function LogicLab() {
+  const [me, setMe] = useState<Profile | null>(null);
+  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play'>('loading');
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [play, setPlay] = useState<Play | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const shownAt = useRef(Date.now());
+
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+
+  const begin = useCallback((tier: Tier, seed: number) => {
+    setDone(null);
+    setPlay({ tier, state: start(generatePuzzle(tier, seed)) });
+    shownAt.current = Date.now();
+    setView('play');
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const r = await api.me().catch(() => null);
+      if (!r?.ok || !r.data) return setView('signin');
+      const profile = r.data as unknown as Profile;
+      setMe(profile);
+      setProgress(loadProgress(window.localStorage, profile.id));
+      // /logic?tier=…&seed=… bỏ qua màn chọn tầng (LGL-17); tier sai thì hiện màn chọn, seed sai thì ngẫu nhiên.
+      const q = new URLSearchParams(window.location.search);
+      const tier = q.get('tier') ?? '';
+      const s = Number(q.get('seed'));
+      if (/^[123]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      else setView('pick');
+    })();
+  }, [begin]);
+
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+
+  // Cập nhật state; nếu câu đố vừa kết thúc thì gửi kết quả và cập nhật tầng, sao (LGL-13, LGL-15).
+  const update = (state: State) => {
+    if (!play || state === play.state) return;
+    setPlay({ ...play, state });
+    const res = result(state);
+    if (!res || result(play.state) || !me || !progress) return;
+    const attempt = toAttempt(state);
+    if (attempt) queue?.add([attempt]);
+    flush();
+    const after = afterPuzzle(progress, play.tier, res);
+    saveProgress(window.localStorage, me.id, after);
+    setProgress(after);
+    setDone({ result: res, unlocked: after.unlocked > progress.unlocked ? after.unlocked : null });
+  };
+  const elapsed = () => Date.now() - shownAt.current;
+
+  if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (view === 'signin')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">Logic Lab</h1>
+        <p className="text-lilac">Please choose your player first.</p>
+        <a href="/" className="mt-4 inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
+          Go to start
+        </a>
+      </Shell>
+    );
+
+  if (view === 'pick' || !play || !progress)
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">
+          Logic Lab <span className="ja block text-lg text-sun">論理パズル</span>
+        </h1>
+        <p className="text-lilac">Read the clues and work out who has what. Solve a puzzle without a hint to unlock the next tier.</p>
+        <div className="flex flex-col gap-3">
+          {TIERS.map((tier) => {
+            const open = tier <= (progress?.unlocked ?? 1);
+            return (
+              <button
+                key={tier}
+                type="button"
+                disabled={!open}
+                onClick={() => begin(tier, randomSeed())}
+                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+              >
+                <span className="text-xl">Tier {tier}</span>{' '}
+                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Shell>
+    );
+
+  const { state } = play;
+  const { puzzle } = state;
+  const grid = cells(state);
+  const st = status(state);
+  const playing = st === 'playing';
+  const lc = lastCheck(state);
+  const btn = 'min-h-12 min-w-11 rounded-full px-5 text-lg font-extrabold';
+  return (
+    <Shell>
+      <h1 className="text-2xl font-extrabold">
+        Logic Lab <span className="text-base font-bold text-lilac">· Tier {play.tier}</span>
+      </h1>
+
+      <section className="rounded-3xl bg-night-2 p-4">
+        <h2 className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
+        <ul data-testid="logic-clues" className="flex list-disc flex-col gap-2 pl-5 text-lg">
+          {puzzle.clues.map((c) => (
+            <li key={c.text}>{c.text}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-xl font-extrabold text-sun">Your answers</h2>
+        <div data-testid="logic-grid" className="flex flex-col gap-3">
+          {puzzle.people.map((name, p) => (
+            <div key={name} className="rounded-3xl bg-night-2 p-3">
+              <h3 className="mb-2 text-lg font-extrabold">{name}</h3>
+              <div className="flex flex-col gap-3">
+                {puzzle.categories.map((cat, c) => {
+                  const locked = isLocked(state, p, c);
+                  return (
+                    <div key={cat.key} role="group" aria-label={`${name}, ${cat.key}`} aria-disabled={locked ? true : undefined}>
+                      <p aria-hidden="true" className="mb-1 text-sm font-bold uppercase tracking-wide text-lilac">
+                        {cat.key}
+                        {locked ? ' 🔒' : ''}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        {cat.values.map((value, v) => {
+                          const on = grid[c][p] === v;
+                          return (
+                            <button
+                              key={value}
+                              type="button"
+                              aria-pressed={on}
+                              disabled={locked || !playing}
+                              onClick={() => update(pick(state, p, c, v))}
+                              className={`min-h-12 rounded-2xl px-2 text-lg font-extrabold [overflow-wrap:anywhere] disabled:opacity-80 ${
+                                on ? 'bg-sun text-night underline decoration-4 ring-4 ring-night' : 'bg-white text-night'
+                              }`}
+                            >
+                              {value}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="flex flex-wrap gap-3">
+        <button type="button" disabled={!canCheck(state)} onClick={() => update(check(state, elapsed()))} className={`${btn} bg-mint text-night shadow-[0_4px_0_#1f9e7a] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none`}>
+          Check
+        </button>
+        {playing && checkCount(state) >= 1 && (
+          <button type="button" disabled={!canHint(state)} onClick={() => update(hint(state))} className={`${btn} border-2 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
+            Hint
+          </button>
+        )}
+        {canGiveUp(state) && (
+          <button type="button" onClick={() => update(giveUp(state, elapsed()))} className={`${btn} border-2 border-lilac text-lilac`}>
+            Show answer
+          </button>
+        )}
+      </div>
+
+      <div aria-live="polite" className="min-h-12">
+        {playing && lc && (
+          <p className="rounded-2xl bg-night-2 p-3 text-lg font-bold">
+            Not yet — {lc.correctCells} of {lc.total} correct
+          </p>
+        )}
+        {done && !playing && (
+          <section data-testid="logic-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+            {done.result.solved ? (
+              <>
+                <p className="text-2xl font-extrabold text-mint">Solved ✓</p>
+                <p className="text-xl font-bold">
+                  <span aria-hidden="true" className="mr-2 text-sun">
+                    {'★'.repeat(done.result.stars)}
+                    {'☆'.repeat(3 - done.result.stars)}
+                  </span>
+                  <span>{starsText(done.result.stars)}</span>
+                </p>
+              </>
+            ) : (
+              <p className="text-xl font-bold">Here is the answer. Read the clues again and try the next puzzle!</p>
+            )}
+            {done.unlocked && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">Tier {done.unlocked} unlocked</p>}
+          </section>
+        )}
+      </div>
+
+      {!playing && (
+        <div className="flex flex-wrap gap-3">
+          <button type="button" onClick={() => begin(play.tier, randomSeed())} className={`${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
+            Next puzzle
+          </button>
+          <button type="button" onClick={() => setView('pick')} className={`${btn} border-2 border-lilac text-lilac`}>
+            Choose tier
+          </button>
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 py-5">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      {children}
+    </main>
+  );
+}

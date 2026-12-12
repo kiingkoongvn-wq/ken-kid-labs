@@ -139,6 +139,41 @@ describe('nội dung và dữ liệu trên máy của Science Quiz, Daily Challe
   });
 });
 
+describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
+  it('SEC-11: localStorage của hai game chỉ gồm unlocked (1–3) và stars (ba số 0–3); khóa chỉ có mã hồ sơ', async () => {
+    const lgl = await import('../../lib/game/logiclab.ts');
+    const cq = await import('../../lib/game/codequest.ts');
+    const m = new Map();
+    const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+    const kid = '11111111-2222-4333-8444-555555555555';
+    lgl.saveProgress(st, kid, lgl.afterPuzzle(lgl.loadProgress(st, kid), 1, { solved: true, hint: false, stars: 3 }));
+    cq.saveProgress(st, kid, cq.afterSession(cq.loadProgress(st, kid), 1, { correct: 4, total: 5, stars: 2 }));
+    expect([...m.keys()].sort()).toEqual([`kl_code_${kid}`, `kl_logic_${kid}`]);
+    for (const [k, raw] of m) {
+      expect(k).toMatch(/^kl_(logic|code)_[0-9a-f-]{36}$/);
+      const v = JSON.parse(raw);
+      expect(Object.keys(v).sort(), k).toEqual(['stars', 'unlocked']);
+      expect([1, 2, 3], k).toContain(v.unlocked);
+      expect(v.stars, k).toHaveLength(3);
+      for (const x of v.stars) expect(Number.isInteger(x) && x >= 0 && x <= 3, k).toBe(true);
+    }
+    const everything = [...m.entries()].flat().join('\n');
+    for (const s of ['Ken', 'Aya', 'fake-family-code', '2468', 'display_name', 'pin', 'clue', 'name']) expect(everything.toLowerCase(), s).not.toContain(s.toLowerCase());
+    // Mọi tên nhân vật trong câu đố cũng không có mặt.
+    for (const n of lgl.NAMES) expect(everything, n).not.toContain(n);
+  });
+
+  it('SEC-11: hai game không thêm file *.json vào content/, code không nhắc tên bé, PIN, hay import lib/server/', () => {
+    const files = readdirSync(new URL('content/', ROOT)).filter((f) => f.endsWith('.json')).sort();
+    expect(files).toEqual(['memory.json', 'science.json']);
+    for (const f of ['lib/game/logiclab.ts', 'lib/game/codequest.ts', 'components/LogicLab.tsx', 'components/CodeQuest.tsx', 'app/logic/page.tsx', 'app/code/page.tsx']) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/display_name|\bpin\b|family_?code|lib\/server|content\/.*\.json/i);
+      expect(text, f).not.toMatch(/\beval\s*\(|new Function\s*\(|dangerouslySetInnerHTML/);
+    }
+  });
+});
+
 describe('quyền trong database (supabase/migrations)', () => {
   const dir = new URL('supabase/migrations/', ROOT);
   const files = readdirSync(dir).filter((f) => f.endsWith('.sql')).sort();
@@ -171,15 +206,16 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
   });
 
-  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0004) khớp PRG-02: math, memory, science, daily', () => {
+  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0005) khớp PRG-02: math, memory, science, daily, logic, code', () => {
     const withGame = files.filter((f) => /check\s*\(\s*game\s+in\s*\(/i.test(readFileSync(new URL(f, dir), 'utf8')));
     expect(withGame[0]).toBe('0001_init.sql');
-    expect(withGame.at(-1)).toBe('0004_science_daily.sql');
+    expect(withGame.at(-1)).toBe('0005_logic_code.sql');
     const last = readFileSync(new URL(withGame.at(-1), dir), 'utf8').toLowerCase();
-    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily'))");
-    // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory.
+    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code'))");
+    // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory, 0004 thêm science và daily.
     expect(readFileSync(new URL('0001_init.sql', dir), 'utf8').toLowerCase()).toMatch(/check\s*\(\s*game\s+in\s*\(\s*'math'\s*\)\s*\)/);
     expect(readFileSync(new URL('0003_memory_game.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory'))");
+    expect(readFileSync(new URL('0004_science_daily.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily'))");
   });
 
   it('PRG-13: 0003_memory_game.sql chỉ thay ràng buộc game của kid_attempts, giữ RLS và quyền', () => {
@@ -216,6 +252,25 @@ describe('quyền trong database (supabase/migrations)', () => {
     // Không còn cho phép giá trị ngoài danh sách: không có game khác trong ràng buộc.
     const list = code.match(/check \(game in \(([^)]*)\)\)/)[1].split(',').map((x) => x.trim());
     expect(list).toEqual(["'math'", "'memory'", "'science'", "'daily'"]);
+  });
+
+  it('PRG-16: 0005_logic_code.sql bỏ rồi tạo lại ràng buộc game của kid_attempts với logic và code, giữ RLS và quyền, không đổi bảng hay cột khác', () => {
+    expect(files).toContain('0005_logic_code.sql');
+    const m = readFileSync(new URL('0005_logic_code.sql', dir), 'utf8').toLowerCase();
+    const code = m.replace(/--[^\n]*/g, '');
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+drop constraint (if exists )?kid_attempts_game_check/);
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+add constraint kid_attempts_game_check\s+check \(game in \('math', 'memory', 'science', 'daily', 'logic', 'code'\)\)/);
+    expect(code).not.toMatch(/disable row level security|no force row level security/);
+    expect(code).not.toContain('create policy');
+    expect(code).not.toMatch(/\bgrant\b[^;]*\bto\b[^;]*\b(anon|authenticated|public)\b/);
+    const tables = [...code.matchAll(/\b(?:alter|create|drop|truncate)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?([\w.]+)/g)].map((x) => x[1]);
+    expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter((t) => t !== 'public.kid_attempts')).toEqual([]);
+    expect(code).not.toMatch(/kid_profiles|kid_reviews/);
+    expect(code).not.toMatch(/\b(add|drop|alter)\s+column\b/);
+    // Không sửa 0001..0004: bản cũ vẫn đúng như PRG-13, PRG-14 mô tả.
+    expect(readFileSync(new URL('0004_science_daily.sql', dir), 'utf8').toLowerCase()).not.toContain('logic');
+    for (const f of ['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql']) expect(readFileSync(new URL(f, dir), 'utf8').toLowerCase(), f).not.toMatch(/'logic'|'code'/);
   });
 });
 
