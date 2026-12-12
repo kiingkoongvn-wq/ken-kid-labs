@@ -1,0 +1,19 @@
+# Cấu hình gitleaks (CI: .github/workflows/security.yml). Chạy tay: gitleaks git --redact -v .
+title = "ken-kid-labs"
+
+[extend]
+useDefault = true
+
+# Khóa bí mật Supabase dạng mới. Khóa giả trong test ("sb_secret_fake") ngắn nên không bị bắt.
+[[rules]]
+id = "supabase-secret-key"
+description = "Khóa bí mật Supabase (sb_secret_...)"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+# Mật khẩu admin hay khóa Supabase gán giá trị (chỉ trên cùng một dòng, bỏ qua biến trống và chú thích) trong file .env/.dev.vars bị commit nhầm.
+[[rules]]
+id = "kids-env-secret"
+description = "Biến bí mật của Kids Lab có giá trị"
+regex = '''(?m)^[ \t]*(?:SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE)[ \t]*=[ \t]*[^\s#]{8,}'''
+keywords = ["SUPABASE_SECRET_KEY", "ADMIN_PASSWORD", "SESSION_SECRET", "FAMILY_CODE"]

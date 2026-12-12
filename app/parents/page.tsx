@@ -1,0 +1,57 @@
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Dành cho bố mẹ · Kids Lab' };
+
+// HUB-02: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
+export default function Parents() {
+  return (
+    <main lang="vi" className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-8 leading-relaxed">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      <h1 className="text-3xl font-extrabold">Dành cho bố mẹ</h1>
+      <p>
+        Kids Lab là nơi các bé trong nhà luyện tính nhẩm và toán 中1 theo cách học ở Nhật: khởi động 百ます計算, xem 例題 (bài mẫu), rồi làm 類題
+        (bài cùng dạng) từng bước. Hệ thống nhận ra lỗi hay gặp (quên đổi dấu khi 移項, nhầm (−3)² với −3²…) và hẹn ngày ôn lại dạng bài đó sau 1,
+        3, 7, 14, 30 ngày.
+      </p>
+
+      <section>
+        <h2 className="text-xl font-extrabold text-sun">Ghi những gì</h2>
+        <ul className="list-disc pl-6">
+          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, PIN (PIN chỉ lưu dạng đã băm, không ai đọc lại được).</li>
+          <li>
+            Mỗi bài làm: dạng bài, mức độ, câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
+            sau này.
+          </li>
+          <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-extrabold text-sun">Không ghi</h2>
+        <p>
+          Kids Lab không ghi IP, không ghi thông tin trình duyệt hay thiết bị, không email, không ngày sinh, không ảnh. Không có quảng cáo, không
+          gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé. Kỷ lục 百ます và tiến độ tầng bài chỉ lưu trên máy của bé.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-extrabold text-sun">Giữ bao lâu và cách xóa</h2>
+        <p>
+          Kết quả được giữ tới khi bố mẹ xóa hồ sơ. Vào <a href="/admin" className="underline">trang quản lý</a>, đăng nhập bằng mật khẩu quản
+          trị, bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng đổi PIN và mở
+          khóa khi bé nhập sai PIN 5 lần.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="text-xl font-extrabold text-sun">An toàn</h2>
+        <p>
+          Bé cần mã gia đình (nhập một lần trên mỗi máy) và PIN của mình. Sai PIN 5 lần thì hồ sơ khóa 15 phút. Dữ liệu nằm trong một cơ sở dữ
+          liệu riêng, chỉ máy chủ của Kids Lab đọc được.
+        </p>
+      </section>
+    </main>
+  );
+}

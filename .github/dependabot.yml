@@ -1,0 +1,20 @@
+# Dependabot mở PR cập nhật thư viện hằng tuần. Mỗi PR vẫn phải qua CI và agent dependency-auditor (xem CLAUDE.md).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    open-pull-requests-limit: 5
+    groups:
+      ban-va-nho:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo

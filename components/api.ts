@@ -1,0 +1,37 @@
+// Gọi API của chính Kids Lab từ trình duyệt. Không gửi mã hồ sơ: máy chủ lấy từ cookie.
+export type Profile = { id: string; name: string; grade: number; color: string };
+
+async function call(path: string, init?: RequestInit) {
+  const res = await fetch(path, {
+    ...init,
+    credentials: 'same-origin',
+    headers: init?.body ? { 'Content-Type': 'application/json' } : undefined,
+  });
+  let data: unknown = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+  return { status: res.status, ok: res.ok, data: data as Record<string, unknown> | null };
+}
+
+export const api = {
+  me: () => call('/api/me'),
+  profiles: () => call('/api/profiles'),
+  family: (code: string) => call('/api/session/family', { method: 'POST', body: JSON.stringify({ code }) }),
+  login: (profileId: string, pin: string) => call('/api/session/login', { method: 'POST', body: JSON.stringify({ profileId, pin }) }),
+  logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
+  reviews: () => call('/api/reviews'),
+  attempts: (attempts: unknown[]) => call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts }) }),
+};
+
+export const PROFILE_COLORS: Record<string, string> = {
+  mint: '#3ee0b0',
+  pink: '#ff5fa2',
+  sky: '#5ab8ff',
+  sun: '#ffd23f',
+  grape: '#b388ff',
+  coral: '#ff7a6b',
+};
+export const profileColor = (c: string) => PROFILE_COLORS[c] ?? '#ffd23f';

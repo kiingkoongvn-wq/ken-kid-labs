@@ -1,0 +1,22 @@
+// Cấu hình Cloudflare Worker cho Kids Lab (Next.js qua OpenNext).
+// KHÔNG đặt khóa bí mật ở đây: SUPABASE_URL, SUPABASE_SECRET_KEY, ADMIN_PASSWORD, SESSION_SECRET, FAMILY_CODE đặt ở
+// Cloudflare > Workers & Pages > ken-kid-labs > Settings > Variables and Secrets (loại Secret).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ken-kid-labs",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Gói 'server-only' chỉ có ý nghĩa trong Next.js; trong worker thay bằng file rỗng.
+  "alias": {
+    "server-only": "./worker/server-only-stub.js"
+  },
+  "observability": { "enabled": true },
+  // Giới hạn đăng nhập theo IP (PRF-14). namespace_id là số tự chọn, duy nhất trong tài khoản Cloudflare.
+  "ratelimits": [{ "name": "LOGIN_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ken-kid-labs" }]
+}
