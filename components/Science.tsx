@@ -5,6 +5,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import ScienceChoices from './ScienceChoices.tsx';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
   TOPICS,
@@ -210,6 +213,7 @@ export default function Science() {
     const { result, unlocked } = done;
     return (
       <Shell>
+        <Celebration game="science" profileId={me?.id ?? ''} result={{ correct: result.correct, total: 10, stars: result.stars }} />
         <section data-testid="science-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
           <h1 className="text-2xl font-extrabold">
             Station complete! <span className="ja text-sun">よくできました！</span>
@@ -242,12 +246,16 @@ export default function Science() {
   const gone = eliminated(play.state);
   const q = cur.question;
   const btn = 'h-11 shrink-0 rounded-full border-2 px-4 font-bold';
+  // Nhân vật: câu start khi chưa trả lời, correct/wrong sau khi trả lời (CMP-09..11).
+  const who = companionFor('science');
+  const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
     <Shell>
       <h1 className="text-2xl font-extrabold">
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
+      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
 
       <div className="flex flex-wrap items-center gap-2">
         {canSpeak && (

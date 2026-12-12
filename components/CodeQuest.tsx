@@ -4,6 +4,9 @@
 // Tầng đã mở và sao chỉ lưu trong localStorage.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import type { Tier } from '@/lib/game/tiers.ts';
 import {
@@ -169,6 +172,7 @@ export default function CodeQuest() {
     const { result, unlocked } = done;
     return (
       <Shell>
+        <Celebration game="code" profileId={me?.id ?? ''} result={{ correct: result.correct, total: 5, stars: result.stars }} />
         <section data-testid="code-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
           <h1 className="text-2xl font-extrabold">Quest complete!</h1>
           <p className="text-xl font-bold">{result.correct} of 5 correct</p>
@@ -202,12 +206,16 @@ export default function CodeQuest() {
   // Robot hiện ở bước đang xem (0 là ô xuất phát).
   const robot = run.path[Math.min(step, run.steps)];
   const btn = 'min-h-12 min-w-11 rounded-full px-6 text-xl font-extrabold';
+  // Nhân vật: câu start khi chưa kiểm tra, correct/wrong sau khi kiểm tra (CMP-09..11).
+  const who = companionFor('code');
+  const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
     <Shell>
       <h1 className="text-2xl font-extrabold">Code Quest</h1>
       <p className="font-bold text-lilac">
         Question {q.number} of {q.of}
       </p>
+      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
       {play.tier === 2 && (
         <p className="font-extrabold text-sky">
           Loop · <span className="ja">繰り返し</span>

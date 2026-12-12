@@ -47,3 +47,32 @@ body {
     transition: none !important;
   }
 }
+
+/* Hoa giấy màn chúc mừng (CMP-22, CMP-23): chỉ CSS, chạy một lần ≤ 4 giây, không chặn bấm; tắt khi giảm chuyển động. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti > span {
+  position: absolute;
+  top: -16px;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall 2.6s ease-in 1 both;
+}
+@keyframes confetti-fall {
+  from {
+    transform: translateY(0) rotate(0deg);
+  }
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+}

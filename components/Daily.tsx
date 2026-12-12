@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
 import { fmt } from '@/lib/game/templates.ts';
@@ -154,6 +157,8 @@ export default function Daily() {
   if (view === 'result' && record) {
     return (
       <Shell>
+        {/* Chỉ chúc mừng khi vừa chơi xong trong lượt này, không phải khi mở lại kết quả đã lưu. */}
+        {answers.length === 5 && <Celebration game="daily" profileId={me?.id ?? ''} result={{ correct: record.correct, total: 5, stars: record.stars }} />}
         <ResultCard record={record} />
         <a href="/" className="inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Back to lobby
@@ -163,9 +168,13 @@ export default function Daily() {
   }
   if (!q) return <Shell><p className="text-lilac">Loading…</p></Shell>;
 
+  // Nhân vật: câu start khi chưa trả lời, correct/wrong sau khi trả lời (CMP-09..11).
+  const who = companionFor('daily');
+  const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
     <Shell>
       <p className="font-bold text-lilac">Question {q.n} of 5</p>
+      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
       {q.type === 'science' ? (
         <>
           <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">

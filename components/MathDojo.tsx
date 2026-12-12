@@ -5,6 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
+import Companion from './Companion.tsx';
+import Celebration from './Celebration.tsx';
+import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
 import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
 import { planSession, insertRetry, type PlanItem } from '@/lib/game/plan.ts';
@@ -28,6 +31,9 @@ function saveLocal(id: string, v: Local) {
     // bộ nhớ bị chặn: bỏ qua
   }
 }
+
+// Math Dojo chưa có sao riêng: quy theo tỉ lệ đúng ngay lần đầu (chỉ để chúc mừng, không ghi đi đâu).
+const mathStars = (right: number, total: number) => (total < 1 ? 0 : right === total ? 3 : right / total >= 0.8 ? 2 : right / total >= 0.6 ? 1 : 0);
 
 type Field = 'value' | 'coef' | 'rhs' | 'x' | 'lcoef' | 'lconst';
 type Attempt = Record<string, unknown>;
@@ -97,6 +103,7 @@ export default function MathDojo() {
         <p className="mt-3 text-lg">
           {score.right} of {score.total} problems right on the first try.
         </p>
+        {me && <Celebration game="math" profileId={me.id} result={{ correct: score.right, total: Math.max(1, score.total), stars: mathStars(score.right, score.total) }} />}
         <a href="/" className="mt-6 inline-block rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Back to lobby
         </a>
@@ -112,6 +119,7 @@ export default function MathDojo() {
       ) : (
         <ProblemView
           key={index}
+          index={index}
           item={item}
           onFinish={(attempts, allCorrect) => {
             if (me) {
@@ -193,7 +201,7 @@ function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
   );
 }
 
-function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a: Attempt[], allCorrect: boolean) => void; onNext: () => void }) {
+function ProblemView({ item, index, onFinish, onNext }: { item: PlanItem; index: number; onFinish: (a: Attempt[], allCorrect: boolean) => void; onNext: () => void }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
   const isLin = p.kind === 'linear';
@@ -278,9 +286,13 @@ function ProblemView({ item, onFinish, onNext }: { item: PlanItem; onFinish: (a:
   const msg = feedback && !feedback.correct ? ERROR_MESSAGES[feedback.error ?? 'other'] : null;
   const stepLine = p.kind === 'equation' ? `${p.solution.coef === 1 ? '' : p.solution.coef === -1 ? '−' : fmt(p.solution.coef)}x = ${fmt(p.solution.constant)}` : '';
 
+  // Nhân vật: câu start khi chưa kiểm tra, correct/wrong sau khi kiểm tra (CMP-09..11).
+  const who = companionFor('math');
+  const mood = feedback ? (feedback.correct ? 'correct' : 'wrong') : 'start';
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
+      <Companion character={who} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} />
       <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}
       </p>
