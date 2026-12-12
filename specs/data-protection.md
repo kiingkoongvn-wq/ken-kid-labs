@@ -1,7 +1,7 @@
 # Spec: Không lộ khóa bí mật và dữ liệu cá nhân
 
 - **Mã tiền tố:** `SEC`
-- **Trạng thái:** đã duyệt (giai đoạn 1); SEC-09, SEC-10 thêm ở giai đoạn 3a (nháp); SEC-11 thêm ở giai đoạn 3b (nháp)
+- **Trạng thái:** đã duyệt (giai đoạn 1); SEC-09, SEC-10 thêm ở giai đoạn 3a (nháp); SEC-11 thêm ở giai đoạn 3b (nháp); SEC-12, SEC-13 thêm ở giai đoạn 3c (nháp)
 - **File liên quan:** `.gitignore`, `.env.example`, `.next/` (bản build), `lib/server/`, toàn bộ file trong repo
 
 ## Mục tiêu
@@ -23,3 +23,5 @@ Khóa bí mật Supabase, mật khẩu admin, khóa phiên, mã gia đình và d
 | SEC-09 | Không file nào trong `content/` (mọi `*.json`) chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`. (Giai đoạn 3a, gồm `content/science.json`.) | unit |
 | SEC-10 | Dữ liệu `localStorage` do Science Quiz và Daily Challenge lưu (`kl_science_<profileId>`, `kl_daily_<profileId>`) chỉ gồm số, ngày `YYYY-MM-DD` và khóa chủ đề cố định; không có tên bé, mã gia đình hay PIN; khóa chỉ chứa mã hồ sơ, không chứa tên. (Giai đoạn 3a.) | unit |
 | SEC-11 | Dữ liệu `localStorage` do Logic Lab và Code Quest lưu (`kl_logic_<profileId>`, `kl_code_<profileId>`) chỉ gồm `unlocked` (số nguyên 1–3) và `stars` (ba số nguyên 0–3); không có tên bé, tên nhân vật câu đố, manh mối, mã gia đình hay PIN; khóa chỉ chứa mã hồ sơ, không chứa tên. Hai game không thêm file `*.json` nào vào `content/` (nội dung sinh từ code) và không import từ `lib/server/` trong code giao diện (SEC-07). (Giai đoạn 3b.) | unit |
+| SEC-12 | `content/reading.json` (STEM Reading) tồn tại và không chuỗi nào trong đó (tiêu đề, đoạn văn, từ vựng, câu hỏi, lựa chọn, giải thích) chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`; cùng quy tắc với SEC-09 và test quét cả file này. (Giai đoạn 3c.) | unit |
+| SEC-13 | Dữ liệu `localStorage` do STEM Reading lưu (`kl_reading_<profileId>`) chỉ gồm `topics` (khóa chủ đề cố định, `unlocked` số nguyên 1–2, `stars` hai số nguyên 0–3) và `read` (mảng `id` đoạn văn có thật trong `content/reading.json`, tối đa 200); không có tên bé, mã gia đình, PIN, câu trả lời hay chữ đoạn văn; khóa chỉ chứa mã hồ sơ, không chứa tên. Code giao diện của game không import từ `lib/server/` (SEC-07). (Giai đoạn 3c.) | unit |

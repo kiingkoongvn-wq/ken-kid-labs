@@ -1,0 +1,2894 @@
+{
+  "space": {
+    "1": [
+      {
+        "id": "space_1_moon_phases",
+        "title": "Why the Moon Changes Shape",
+        "text": [
+          "Every night the Moon looks a little different. Some nights it is a thin curve, and some nights it is a bright circle. But the Moon does not really change shape.",
+          "The Moon does not make its own light. It shines because sunlight bounces off its surface. The Sun always lights up half of the Moon, the half that faces it.",
+          "The Moon travels around Earth, and one trip takes about a month. As it moves, we see different amounts of its bright half from Earth. When we see all of the bright half, it is a full Moon. When we see only a little, it is a thin crescent."
+        ],
+        "glossary": [
+          {
+            "word": "crescent",
+            "meaning": "a thin, curved shape"
+          },
+          {
+            "word": "bounces",
+            "meaning": "goes back after hitting something"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What makes the Moon shine in the night sky?",
+            "choices": [
+              "Sunlight bouncing off it",
+              "Heat from inside the Moon",
+              "Light from the cities on Earth",
+              "Its own bright fire"
+            ],
+            "answer": 0,
+            "explanation": "The Moon makes no light of its own. It shines because sunlight bounces off it."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word crescent correctly?",
+            "choices": [
+              "The crescent of the Sun was very hot today",
+              "I ate a crescent of rice for lunch",
+              "Tonight the Moon is a thin crescent",
+              "A crescent is the biggest star in the sky"
+            ],
+            "answer": 2,
+            "explanation": "A crescent is a thin curve, like the Moon when we see only a little of its bright half."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "The Moon always has one half that is lit by the Sun",
+              "Earth makes a shadow that cuts the Moon each night",
+              "The Moon gets smaller and bigger every month",
+              "The Moon is brightest when it is closest to Earth"
+            ],
+            "answer": 0,
+            "explanation": "The Sun always lights half the Moon. We just see more or less of that half."
+          },
+          {
+            "type": "reasoning",
+            "question": "Imagine the Sun suddenly stopped shining. What would happen to the Moon's glow?",
+            "choices": [
+              "It would stay the same",
+              "It would turn red",
+              "It would get brighter",
+              "It would go dark"
+            ],
+            "answer": 3,
+            "explanation": "The Moon has no light of its own, so without sunlight to bounce off it, it would look dark."
+          }
+        ]
+      },
+      {
+        "id": "space_1_day_night",
+        "title": "What Makes Day and Night?",
+        "text": [
+          "It looks like the Sun moves across the sky each day. It rises in the morning, climbs high at noon, and sets in the evening. But the Sun is not really moving around us.",
+          "Earth spins like a top. It makes one full turn about every 24 hours. The part of Earth that faces the Sun has daytime. The part that faces away from the Sun is dark, so it has night.",
+          "As Earth turns, your home slowly moves from the sunny side to the dark side, and then back again. That is why the Sun seems to rise and set. When it is daytime in Japan, it is night on the opposite side of Earth."
+        ],
+        "glossary": [
+          {
+            "word": "spins",
+            "meaning": "turns around and around"
+          },
+          {
+            "word": "faces",
+            "meaning": "is turned toward"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "About how long does Earth take to turn around once?",
+            "choices": [
+              "12 hours",
+              "24 hours",
+              "One month",
+              "One year"
+            ],
+            "answer": 1,
+            "explanation": "The text says Earth makes one full turn about every 24 hours."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which word means about the same as spins in \"Earth spins like a top\"?",
+            "choices": [
+              "Sinks",
+              "Glows",
+              "Shrinks",
+              "Twirls"
+            ],
+            "answer": 3,
+            "explanation": "To spin is to turn around and around, like a top, so twirls is the closest word."
+          },
+          {
+            "type": "inference",
+            "question": "A friend lives on the opposite side of Earth. You eat lunch at noon. What is probably true for your friend?",
+            "choices": [
+              "It is also lunchtime",
+              "It is dark where your friend is",
+              "The Sun is higher than at your home",
+              "Earth has stopped turning there"
+            ],
+            "answer": 1,
+            "explanation": "The side facing away from the Sun is dark, so it is night for your friend."
+          },
+          {
+            "type": "reasoning",
+            "question": "If Earth stopped spinning, what would happen at a place facing the Sun?",
+            "choices": [
+              "It would stay daytime there",
+              "Night would come after 12 hours",
+              "The Sun would disappear",
+              "It would be dark all the time"
+            ],
+            "answer": 0,
+            "explanation": "Day and night come from Earth turning. With no turning, the sunny side would stay sunny."
+          }
+        ]
+      },
+      {
+        "id": "space_1_mars",
+        "title": "Mars, the Red Planet",
+        "text": [
+          "Mars is the fourth planet from the Sun. It looks like a small red dot in the night sky. The red color comes from dust that contains iron. The iron has rusted, just like an old nail left in the rain.",
+          "Mars is smaller than Earth, and it is very cold. Its air is thin, and most of it is carbon dioxide, so people could not breathe there. A day on Mars is a little over 24 and a half hours, not much longer than a day on Earth.",
+          "Mars has the biggest volcano in our solar system, called Olympus Mons. No people have visited the planet yet, but robots called rovers drive across its surface. They take photos and study the rocks to find out if there was ever water there."
+        ],
+        "glossary": [
+          {
+            "word": "rusted",
+            "meaning": "turned red-brown from air and water"
+          },
+          {
+            "word": "rovers",
+            "meaning": "robots that drive on another world"
+          },
+          {
+            "word": "thin",
+            "meaning": "with very little in it"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Why does Mars look red?",
+            "choices": [
+              "It is covered in red oceans",
+              "Its dust contains rusted iron",
+              "It is very close to the Sun",
+              "Its volcanoes glow all the time"
+            ],
+            "answer": 1,
+            "explanation": "The text says the red color comes from dust with rusted iron in it."
+          },
+          {
+            "type": "detail",
+            "question": "How is a day on Mars compared with a day on Earth?",
+            "choices": [
+              "About twice as long as ours",
+              "Much shorter, only 12 hours",
+              "Slightly longer than ours",
+              "Exactly the same length as ours"
+            ],
+            "answer": 2,
+            "explanation": "A Martian day is a little over 24 and a half hours, so slightly longer than ours."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"drive across its surface\", what is the surface?",
+            "choices": [
+              "The air above the planet",
+              "The deep inside of the planet",
+              "The outside layer of the planet",
+              "The dust cloud around the planet"
+            ],
+            "answer": 2,
+            "explanation": "The surface is the outside layer of a planet, the part where rovers can drive."
+          },
+          {
+            "type": "inference",
+            "question": "Why do scientists send rovers instead of people to Mars?",
+            "choices": [
+              "Mars is much too close to the hot Sun",
+              "Rules say people may never travel to space",
+              "Rovers can breathe the thin air on Mars",
+              "People could not breathe the air there"
+            ],
+            "answer": 3,
+            "explanation": "Mars is cold and its thin air is mostly carbon dioxide, so people could not breathe there. Robots go first."
+          }
+        ]
+      },
+      {
+        "id": "space_1_stars",
+        "title": "Our Sun Is a Star",
+        "text": [
+          "At night we see thousands of tiny, twinkling stars. The Sun is also a star. It looks much bigger and brighter than the others for one simple reason: it is much closer to us.",
+          "Stars are huge balls of hot gas. They make their own light and heat. The Sun is the nearest star to Earth, about 150 million kilometers away. Its light travels very fast, but it still takes about eight minutes to reach us.",
+          "The next closest star is so far away that its light takes more than four years to get here. So when you look at the night sky, you see light that left those stars a long time ago."
+        ],
+        "glossary": [
+          {
+            "word": "twinkling",
+            "meaning": "shining with a quickly changing light"
+          },
+          {
+            "word": "nearest",
+            "meaning": "closest"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "About how long does sunlight take to reach Earth?",
+            "choices": [
+              "Eight seconds",
+              "Eight minutes",
+              "Eight hours",
+              "Eight days"
+            ],
+            "answer": 1,
+            "explanation": "The text says the Sun's light takes about eight minutes to reach us."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"huge balls of hot gas\", what does huge mean?",
+            "choices": [
+              "Extremely large",
+              "Slightly warm",
+              "Very old",
+              "Brightly colored"
+            ],
+            "answer": 0,
+            "explanation": "Huge means extremely large. Stars are giant balls of hot gas."
+          },
+          {
+            "type": "inference",
+            "question": "Two stars give off the same light, but one is much farther away. How will it look from Earth?",
+            "choices": [
+              "Brighter than the closer star",
+              "Just the same as the closer star",
+              "Smaller and fainter",
+              "Bigger and brighter than the other"
+            ],
+            "answer": 2,
+            "explanation": "The Sun looks big and bright because it is near. A star that is farther away looks smaller and fainter."
+          },
+          {
+            "type": "reasoning",
+            "question": "The light of a very far star left it many years ago. What does that tell us?",
+            "choices": [
+              "The star has already disappeared",
+              "The star is not very bright",
+              "The light is slower than sunlight",
+              "We see it as it was long ago"
+            ],
+            "answer": 3,
+            "explanation": "Light takes years to travel here, so we see the star as it was when the light left."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "space_2_seasons",
+        "title": "Why We Have Seasons",
+        "text": [
+          "Many people think summer comes when Earth is closest to the Sun. That sounds sensible, but it is not true. In fact, Earth is a little closer to the Sun in early January, when the northern half of the world is in winter.",
+          "The real cause is that Earth's axis, the imaginary line through the North and South Poles, is tilted by about 23.5 degrees. As Earth travels around the Sun over one year, the axis keeps pointing in the same direction in space.",
+          "When the northern half leans toward the Sun, sunlight hits it more directly, and the days are longer. The result is summer there. At the same time, the southern half leans away, so it receives weaker sunlight and has winter. Six months later, the situation is reversed.",
+          "Near the equator the seasons are much less noticeable, because the tilt changes the sunlight there very little."
+        ],
+        "glossary": [
+          {
+            "word": "axis",
+            "meaning": "imaginary line a planet turns around"
+          },
+          {
+            "word": "tilted",
+            "meaning": "leaning to one side"
+          },
+          {
+            "word": "reversed",
+            "meaning": "turned the other way around"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "About how much is Earth's axis tilted?",
+            "choices": [
+              "About 13.5 degrees",
+              "About 23.5 degrees",
+              "About 43.5 degrees",
+              "About 63.5 degrees"
+            ],
+            "answer": 1,
+            "explanation": "The text says the axis is tilted by about 23.5 degrees."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Six months later, \"the situation is reversed\". What does this mean?",
+            "choices": [
+              "North and south swap seasons with each other",
+              "The north keeps the same season for good",
+              "Earth stops moving for six whole months",
+              "The Sun jumps to the other side of Earth"
+            ],
+            "answer": 0,
+            "explanation": "Reversed means turned the other way around: the north now has the season the south had before."
+          },
+          {
+            "type": "inference",
+            "question": "It is summer in Australia. What is most likely true in Japan at that time?",
+            "choices": [
+              "It is winter or close to it in Japan right then",
+              "Japan is having summer too, as everywhere",
+              "Japan is much closer to the Sun right now",
+              "Japan has no seasons because it is an island"
+            ],
+            "answer": 0,
+            "explanation": "The two halves of Earth lean in opposite ways, so their seasons are opposite."
+          },
+          {
+            "type": "reasoning",
+            "question": "Which fact best shows that distance from the Sun does not cause the seasons?",
+            "choices": [
+              "The Sun is very large compared with Earth",
+              "Days are longer in summer than in winter",
+              "Earth is nearest the Sun in northern winter",
+              "The equator is warm all through the year"
+            ],
+            "answer": 2,
+            "explanation": "If closeness caused summer, the north would be warm in January. It is cold."
+          }
+        ]
+      },
+      {
+        "id": "space_2_orbits",
+        "title": "Why Things Stay in Orbit",
+        "text": [
+          "The Moon is pulled toward Earth by gravity, yet it does not crash into us. The reason is that the Moon is also moving sideways, very fast, at about one kilometer every second.",
+          "Imagine throwing a ball from a high tower. The harder you throw it, the farther away it lands. Now imagine a throw so fast that, as the ball falls, the curved Earth drops away beneath it. The ball keeps falling but never hits the ground. That is an orbit.",
+          "The International Space Station orbits in exactly this way. Astronauts there seem to float, and many people believe this is because there is no gravity in space. In fact, gravity at that height is still about 90 percent as strong as on the ground.",
+          "The astronauts float because they and the station are both in free fall together. They are constantly falling around Earth, so nothing pushes them against the floor."
+        ],
+        "glossary": [
+          {
+            "word": "orbit",
+            "meaning": "curved path around a planet or star"
+          },
+          {
+            "word": "gravity",
+            "meaning": "the pull between objects with mass"
+          },
+          {
+            "word": "free fall",
+            "meaning": "falling with nothing holding you up"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How strong is gravity at the height of the space station?",
+            "choices": [
+              "Zero, because space has no gravity at all",
+              "About 10 percent of the ground level",
+              "Even stronger than it is on the ground",
+              "About 90 percent as strong as on the ground"
+            ],
+            "answer": 3,
+            "explanation": "The text says it is still about 90 percent as strong, so almost as strong."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"constantly falling around Earth\", what does constantly mean?",
+            "choices": [
+              "Only when it is dark",
+              "Once every few hours",
+              "Very slowly, step by step",
+              "Without stopping"
+            ],
+            "answer": 3,
+            "explanation": "Constantly means all the time, without stopping: the astronauts are always falling around Earth."
+          },
+          {
+            "type": "inference",
+            "question": "What would most likely happen if the Moon suddenly stopped moving sideways?",
+            "choices": [
+              "It would begin to fall toward Earth because of gravity",
+              "It would fly off into space in a straight line",
+              "It would stay in the same place in the sky",
+              "It would speed up and spin much faster"
+            ],
+            "answer": 0,
+            "explanation": "Gravity would keep pulling it in, and with no sideways motion it would fall toward Earth."
+          },
+          {
+            "type": "reasoning",
+            "question": "Which idea does the ball and tower example help to explain?",
+            "choices": [
+              "Why planets are shaped like round balls",
+              "Why gravity is stronger on tall towers",
+              "Why an orbit is really a kind of endless falling",
+              "Why balls bounce when they hit the ground"
+            ],
+            "answer": 2,
+            "explanation": "A fast enough throw keeps missing the ground, which is how a satellite keeps falling around Earth."
+          }
+        ]
+      },
+      {
+        "id": "space_2_eclipses",
+        "title": "Eclipses: When the Sun or Moon Goes Dark",
+        "text": [
+          "An eclipse happens when one object in space moves into the shadow of another. There are two main kinds that people can see from Earth.",
+          "In a solar eclipse, the Moon passes between the Sun and Earth. The Moon blocks the sunlight, and a small part of Earth falls into its shadow. By an amazing coincidence, the Sun is about 400 times wider than the Moon but also about 400 times farther away, so the two look almost the same size in the sky.",
+          "In a lunar eclipse, Earth lies between the Sun and the Moon, and Earth's shadow falls on the Moon. The Moon often turns a dull red, because some sunlight bends through Earth's air onto it.",
+          "If the Moon orbits Earth every month, why is there no eclipse every month? The Moon's path is tilted a little compared with Earth's path around the Sun, so the three bodies usually do not line up exactly."
+        ],
+        "glossary": [
+          {
+            "word": "eclipse",
+            "meaning": "when one object hides another's light"
+          },
+          {
+            "word": "coincidence",
+            "meaning": "a surprising match by chance"
+          },
+          {
+            "word": "shadow",
+            "meaning": "dark area where light is blocked"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What happens during a lunar eclipse?",
+            "choices": [
+              "The Moon moves between the Sun and Earth",
+              "Earth's shadow falls on the Moon",
+              "The Sun stops making light",
+              "The Moon moves far from Earth"
+            ],
+            "answer": 1,
+            "explanation": "In a lunar eclipse Earth is between the Sun and Moon, so its shadow falls on the Moon."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does coincidence mean?",
+            "choices": [
+              "A rule that scientists use to predict eclipses",
+              "A kind of shadow that the Moon makes on Earth",
+              "A lucky match with no plan behind it",
+              "A mistake that astronomers make when measuring"
+            ],
+            "answer": 2,
+            "explanation": "A coincidence is when two things match in a surprising way without a planned reason."
+          },
+          {
+            "type": "inference",
+            "question": "Suppose the Moon were much farther from Earth. What would happen during a solar eclipse?",
+            "choices": [
+              "The Moon would cover the Sun even more fully",
+              "The Sun would suddenly look much larger",
+              "A lunar eclipse would happen in its place",
+              "The Moon would look too small to cover it"
+            ],
+            "answer": 3,
+            "explanation": "The Moon covers the Sun only because both look the same size. Farther away, it would look smaller."
+          },
+          {
+            "type": "reasoning",
+            "question": "If the Moon's path were not tilted at all, what would probably happen?",
+            "choices": [
+              "Eclipses would happen much more often",
+              "Eclipses would never happen again at all",
+              "The Moon would stop orbiting Earth completely",
+              "Only lunar eclipses would still be seen"
+            ],
+            "answer": 0,
+            "explanation": "The tilt is why the three bodies rarely line up. Without it, they would line up every month."
+          }
+        ]
+      },
+      {
+        "id": "space_2_light_year",
+        "title": "The Meaning of a Light-Year",
+        "text": [
+          "Space is so large that kilometers are not a handy unit. Astronomers use the light-year instead. Despite its name, a light-year measures distance, not time. It is the distance that light travels in one year.",
+          "Light moves at about 300,000 kilometers per second. In one year, it travels roughly nine and a half trillion kilometers. A jet plane would need more than a million years to cover the same distance.",
+          "The nearest star after the Sun, Proxima Centauri, is about 4.2 light-years away. That means the light we see from it left the star a little more than four years ago. Some galaxies are billions of light-years away, so their light began its journey long before Earth existed.",
+          "This makes telescopes a kind of time machine. The farther away an object is, the further back in time we see it. By studying very distant galaxies, scientists can learn what the young universe looked like."
+        ],
+        "glossary": [
+          {
+            "word": "astronomers",
+            "meaning": "scientists who study space"
+          },
+          {
+            "word": "galaxies",
+            "meaning": "huge groups of stars"
+          },
+          {
+            "word": "telescopes",
+            "meaning": "tools for seeing faraway things"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does a light-year measure?",
+            "choices": [
+              "Time",
+              "Speed",
+              "Brightness",
+              "Distance"
+            ],
+            "answer": 3,
+            "explanation": "The text says a light-year is a distance: how far light travels in a year."
+          },
+          {
+            "type": "detail",
+            "question": "About how far away is Proxima Centauri?",
+            "choices": [
+              "4.2 light-years",
+              "42 light-years",
+              "4.2 million light-years",
+              "4.2 kilometers"
+            ],
+            "answer": 0,
+            "explanation": "The text says Proxima Centauri is about 4.2 light-years away."
+          },
+          {
+            "type": "inference",
+            "question": "Why does the text call telescopes a kind of time machine?",
+            "choices": [
+              "They can travel forward in time",
+              "They make old stars look young again",
+              "They show us things as they were",
+              "They slow down the speed of light"
+            ],
+            "answer": 2,
+            "explanation": "Light from far objects takes so long to arrive that we see them as they were in the past."
+          },
+          {
+            "type": "reasoning",
+            "question": "A galaxy is 10 billion light-years away. What do we see when we look at it?",
+            "choices": [
+              "The galaxy exactly as it is today",
+              "The galaxy as it will look in the future",
+              "Only a shadow of the galaxy",
+              "The galaxy 10 billion years ago"
+            ],
+            "answer": 3,
+            "explanation": "Its light has traveled for about 10 billion years, so we see it as it was then."
+          }
+        ]
+      }
+    ]
+  },
+  "technology": {
+    "1": [
+      {
+        "id": "tech_1_program",
+        "title": "A Computer Does Exactly What You Say",
+        "text": [
+          "A computer is very fast, but it is not clever on its own. It can only do what a program tells it to do. A program is a list of steps, written in a special language that the computer understands.",
+          "The computer follows the steps in order, one after another, and it never skips a step. If the steps are correct, it works perfectly. If there is a mistake, the computer will still follow it exactly. A mistake in a program is called a bug.",
+          "Imagine telling a robot to make a sandwich, but you forget to say \"open the bread bag\". The robot would try to put the cheese on a closed bag! Programmers test their work again and again to find bugs and fix them."
+        ],
+        "glossary": [
+          {
+            "word": "program",
+            "meaning": "a list of steps for a computer"
+          },
+          {
+            "word": "bug",
+            "meaning": "a mistake in a program"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is a program?",
+            "choices": [
+              "A list of steps that a computer follows",
+              "A small robot inside the computer",
+              "The screen where pictures are shown",
+              "A game that only children can play"
+            ],
+            "answer": 0,
+            "explanation": "The text says a program is a list of steps that the computer follows."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word \"bug\" the way the text does?",
+            "choices": [
+              "The bug made the game freeze at level two",
+              "The bug is the part that makes computers fast",
+              "A bug is a special language for computers",
+              "My bug is the screen on this computer"
+            ],
+            "answer": 0,
+            "explanation": "In programming, a bug is a mistake in the steps, so it can make a game freeze."
+          },
+          {
+            "type": "inference",
+            "question": "What does the sandwich robot example suggest about computers?",
+            "choices": [
+              "They guess what we meant",
+              "They do only what the steps say",
+              "They fix mistakes by themselves",
+              "They get tired and skip steps"
+            ],
+            "answer": 1,
+            "explanation": "The robot did not know to open the bag, so it only did exactly what the steps said."
+          },
+          {
+            "type": "reasoning",
+            "question": "A game character keeps walking into a wall instead of stopping. What is the most likely reason?",
+            "choices": [
+              "The computer is tired after a long day",
+              "The wall is too heavy to be moved by it",
+              "There is a bug in its steps, such as a missing one",
+              "The screen is too small to show the wall"
+            ],
+            "answer": 2,
+            "explanation": "A computer does exactly what its steps say, so unwanted behavior points to a bug in them."
+          }
+        ]
+      },
+      {
+        "id": "tech_1_gps",
+        "title": "How Your Phone Knows Where You Are",
+        "text": [
+          "Many phones and cars can tell you exactly where you are. They do this with GPS, which stands for Global Positioning System. GPS uses a group of satellites that circle high above Earth.",
+          "Each satellite sends out a radio signal that includes the time it was sent. Your phone catches signals from several satellites. Radio signals travel at the speed of light, so the phone can work out how long each signal took to arrive. A longer trip means that satellite is farther away.",
+          "Once the phone knows its distance from several satellites, it can find the one place on Earth that fits all of them. GPS only listens: your phone does not send anything to the satellites. It works well outdoors, but buildings can block the signals, so it is often weak inside."
+        ],
+        "glossary": [
+          {
+            "word": "satellites",
+            "meaning": "machines that circle Earth"
+          },
+          {
+            "word": "signal",
+            "meaning": "a message sent by radio"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does GPS stand for?",
+            "choices": [
+              "Giant Planet Signal System",
+              "General Phone Signal Service",
+              "Great Path Sensor Network",
+              "Global Positioning System"
+            ],
+            "answer": 3,
+            "explanation": "The text says GPS stands for Global Positioning System."
+          },
+          {
+            "type": "detail",
+            "question": "Why is GPS often weak inside buildings?",
+            "choices": [
+              "Satellites turn themselves off indoors",
+              "Phones use much less battery inside",
+              "The signals only work during the night",
+              "Buildings can block the signals from satellites"
+            ],
+            "answer": 3,
+            "explanation": "The text says buildings can block the signals."
+          },
+          {
+            "type": "inference",
+            "question": "A signal from satellite A takes longer to arrive than a signal from satellite B. What does the phone learn?",
+            "choices": [
+              "Satellite A is farther away than satellite B",
+              "Satellite A has stopped working",
+              "The phone is moving very fast",
+              "Satellite B is much older than A"
+            ],
+            "answer": 0,
+            "explanation": "Signals all travel at the same speed, so a longer trip means a longer distance."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why does the phone need signals from several satellites, not just one?",
+            "choices": [
+              "One satellite is too heavy to send a signal",
+              "The satellites take turns sending signals",
+              "Several distances meet at only one spot",
+              "A phone can only hold one signal at a time"
+            ],
+            "answer": 2,
+            "explanation": "A single distance matches many spots. Several distances meet at just one place."
+          }
+        ]
+      },
+      {
+        "id": "tech_1_solar",
+        "title": "Power from the Sun",
+        "text": [
+          "A solar panel is a flat board that turns sunlight into electricity. It is made of many small cells, and each cell is usually made from a material called silicon. When sunlight hits a cell, it makes an electric current flow.",
+          "Solar panels have no moving parts and make no smoke while they work. You can see them on roofs, in fields, and even on small calculators. They work best on a bright, sunny day. On a cloudy day they still work, but they make less electricity. At night they make none.",
+          "Because the Sun is not always shining, many homes with solar panels also have a battery. The battery stores extra electricity during the day, so that lights and machines can still run in the evening."
+        ],
+        "glossary": [
+          {
+            "word": "silicon",
+            "meaning": "a material used in solar cells"
+          },
+          {
+            "word": "stores",
+            "meaning": "keeps for later"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What do solar panels turn into electricity?",
+            "choices": [
+              "Strong wind",
+              "Flowing water",
+              "Sunlight",
+              "Black smoke"
+            ],
+            "answer": 2,
+            "explanation": "The text says a solar panel turns sunlight into electricity."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"The battery stores extra electricity\", which word means about the same as stores?",
+            "choices": [
+              "Wastes",
+              "Breaks",
+              "Sells",
+              "Saves"
+            ],
+            "answer": 3,
+            "explanation": "The battery saves extra electricity for later, so stores means about the same as saves."
+          },
+          {
+            "type": "inference",
+            "question": "A town has a week of thick clouds. What will most likely happen to the electricity from its solar panels?",
+            "choices": [
+              "It will fall",
+              "It will rise",
+              "It will stay the same",
+              "It will turn into smoke"
+            ],
+            "answer": 0,
+            "explanation": "Panels make less electricity on cloudy days."
+          },
+          {
+            "type": "reasoning",
+            "question": "A house has solar panels but no battery. When will the panels be unable to power its lights?",
+            "choices": [
+              "At noon on a sunny day",
+              "At night",
+              "On a bright morning",
+              "On a clear afternoon"
+            ],
+            "answer": 1,
+            "explanation": "Panels make no electricity at night, and with no battery nothing is stored for the evening."
+          }
+        ]
+      },
+      {
+        "id": "tech_1_touch",
+        "title": "How a Screen Feels Your Finger",
+        "text": [
+          "When you tap a phone screen, it reacts at once. How does the phone know where your finger is? Most phone screens have a thin clear layer under the glass. This layer holds a tiny amount of electric charge, spread out like a net.",
+          "Your body can also carry electricity, even though the amount is very small. When your finger touches the glass, it takes a little of the charge at that spot. Sensors in the screen notice the change and work out exactly where you touched.",
+          "That is why a thick glove stops a touch screen from working: the cloth keeps your finger from changing the charge. It is also why special gloves and pens that carry electricity can be used on a screen. A plastic pen or a dry wooden stick usually will not work."
+        ],
+        "glossary": [
+          {
+            "word": "sensors",
+            "meaning": "parts that notice changes"
+          },
+          {
+            "word": "charge",
+            "meaning": "a small amount of electricity"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What happens when a finger touches the glass?",
+            "choices": [
+              "The finger takes a little charge from the spot",
+              "The glass heats up and glows softly",
+              "The whole screen switches itself off",
+              "The charge grows much bigger there"
+            ],
+            "answer": 0,
+            "explanation": "The finger takes a little of the charge at that spot, and sensors notice the change."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what do sensors do?",
+            "choices": [
+              "Make the glass strong",
+              "Notice changes",
+              "Make sounds",
+              "Store photos"
+            ],
+            "answer": 1,
+            "explanation": "Sensors are parts that notice changes, here a change in the charge."
+          },
+          {
+            "type": "inference",
+            "question": "Which of these would most likely work on a touch screen?",
+            "choices": [
+              "A dry wooden stick from the garden",
+              "A plastic ruler from a school desk",
+              "A special pen that carries a little electricity",
+              "A thick wool glove worn on your hand"
+            ],
+            "answer": 2,
+            "explanation": "The screen reacts to things that carry electricity, like a finger or a special pen."
+          },
+          {
+            "type": "reasoning",
+            "question": "At one spot the screen notices no change in charge. What does it conclude?",
+            "choices": [
+              "Someone is pressing hard on that spot now",
+              "The phone battery is completely full",
+              "The glass has a crack at that spot",
+              "No finger or conductor is touching it"
+            ],
+            "answer": 3,
+            "explanation": "The screen finds touches by sensing a change in charge. No change means no finger or other conductor touches there."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "tech_2_binary",
+        "title": "Why Computers Count with Zeros and Ones",
+        "text": [
+          "Inside a computer there are billions of tiny switches called transistors. A switch has only two states: it is either on or off. Engineers use the digits 1 and 0 to stand for these two states. A single 0 or 1 is called a bit.",
+          "One bit does not hold much information, so bits are grouped together. A group of eight bits is a byte. Each extra bit doubles the number of possible patterns: one bit gives 2, two bits give 4, three bits give 8, and eight bits give 256. That is enough to give a different pattern to every letter, digit and many symbols.",
+          "Pictures, music and videos are stored in the same way. A photo is cut into tiny dots, and the color of each dot is written as a number made of bits. The computer can then store, copy and send the photo without damaging it, because it only needs to tell the difference between two states."
+        ],
+        "glossary": [
+          {
+            "word": "transistors",
+            "meaning": "tiny switches inside a computer"
+          },
+          {
+            "word": "bit",
+            "meaning": "a single 0 or 1"
+          },
+          {
+            "word": "byte",
+            "meaning": "a group of eight bits"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How many different patterns can a byte form?",
+            "choices": [
+              "8",
+              "16",
+              "128",
+              "256"
+            ],
+            "answer": 3,
+            "explanation": "The text says eight bits give 256 patterns."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"without damaging it\", what does damaging mean?",
+            "choices": [
+              "Harming",
+              "Counting",
+              "Sorting",
+              "Naming"
+            ],
+            "answer": 0,
+            "explanation": "Damaging means harming. A computer can copy a photo without harming it."
+          },
+          {
+            "type": "inference",
+            "question": "A set of 100 symbols needs one different pattern each. How many bits are enough, at least?",
+            "choices": [
+              "5 bits, giving 32 patterns",
+              "6 bits, giving 64 patterns",
+              "7 bits, giving 128 patterns",
+              "8 bits, giving 256 patterns"
+            ],
+            "answer": 2,
+            "explanation": "Six bits give only 64 patterns, but seven bits give 128, which is enough for 100 symbols."
+          },
+          {
+            "type": "reasoning",
+            "question": "Each extra bit doubles the patterns. How many patterns can four bits form?",
+            "choices": [
+              "8",
+              "16",
+              "12",
+              "32"
+            ],
+            "answer": 1,
+            "explanation": "Three bits give 8, and one more bit doubles it to 16."
+          }
+        ]
+      },
+      {
+        "id": "tech_2_packets",
+        "title": "How Information Crosses the Internet",
+        "text": [
+          "When you send a photo to a friend, it does not travel as one big piece. Before it leaves your device, the photo is cut into thousands of small pieces called packets. Each packet carries a piece of the data, plus a label that says where it came from and where it is going.",
+          "The packets then travel through the network. Special machines called routers read each label and pass the packet on toward its destination. Different packets from the same photo may take different routes, and they may arrive in a different order than they were sent.",
+          "At the other end, your friend's device uses the labels to put the packets back in the right order and rebuild the photo. If a packet is lost along the way, the device asks for it to be sent again.",
+          "This design makes the Internet strong. There is no single wire that everything depends on. If one connection breaks or is too busy, routers can send packets another way."
+        ],
+        "glossary": [
+          {
+            "word": "packets",
+            "meaning": "small pieces of data"
+          },
+          {
+            "word": "routers",
+            "meaning": "machines that pass data along"
+          },
+          {
+            "word": "destination",
+            "meaning": "the place something is going to"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What do routers do?",
+            "choices": [
+              "Read each label and pass the packet on its way",
+              "Rebuild the photo at the end of the trip",
+              "Cut the photo into small packets first",
+              "Store every photo that passes through"
+            ],
+            "answer": 0,
+            "explanation": "The text says routers read each label and pass the packet on toward its destination."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"different routes\", what is a route?",
+            "choices": [
+              "The label that is put on a packet",
+              "The path from start to end",
+              "How fast a network can send data",
+              "The size of a photo file"
+            ],
+            "answer": 1,
+            "explanation": "A route is the path something takes to get from the start to the end."
+          },
+          {
+            "type": "inference",
+            "question": "A packet sent later arrives before one sent earlier. What is the best explanation?",
+            "choices": [
+              "The earlier packet was turned into a label",
+              "The friend's device sent its own copy first",
+              "It took a quicker or less busy route than the other",
+              "Packets always arrive in reverse order"
+            ],
+            "answer": 2,
+            "explanation": "Packets may take different routes, so a later one on a quicker route can arrive first."
+          },
+          {
+            "type": "reasoning",
+            "question": "A storm breaks a main cable between two cities. What is the most likely effect on a message sent between them?",
+            "choices": [
+              "It can still arrive by another route",
+              "It is lost forever",
+              "It must wait until the cable is fixed",
+              "It is turned into a letter"
+            ],
+            "answer": 0,
+            "explanation": "Routers can send packets another way when one connection breaks."
+          }
+        ]
+      },
+      {
+        "id": "tech_2_noise",
+        "title": "How Noise-Cancelling Headphones Work",
+        "text": [
+          "Sound travels as waves of air pressure. A wave has high parts, called peaks, and low parts, called troughs. When two waves meet, they add together. If a peak meets a trough of the same size, they cancel each other out, and the air stays almost still.",
+          "Noise-cancelling headphones use this idea. A tiny microphone on the outside listens to the sounds around you, such as the hum of a train or an airplane engine. A small computer inside then makes a new sound wave that is the exact opposite of the noise, with peaks where the noise has troughs. The speaker in the headphones plays this opposite wave.",
+          "When the noise and its opposite meet near your ear, they largely cancel, and you hear much less of the hum. The system works best on steady, low sounds, because they are easy to predict. Sudden sounds, like a door slamming, are harder to cancel, so you can still hear them."
+        ],
+        "glossary": [
+          {
+            "word": "troughs",
+            "meaning": "the low parts of a wave"
+          },
+          {
+            "word": "cancel",
+            "meaning": "remove the effect of"
+          },
+          {
+            "word": "microphone",
+            "meaning": "a tool that picks up sound"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Which kind of sound do these headphones cancel best?",
+            "choices": [
+              "Sudden loud sounds",
+              "Steady, low sounds",
+              "Music from the speaker",
+              "High voices"
+            ],
+            "answer": 1,
+            "explanation": "The text says the system works best on steady, low sounds."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does cancel each other out mean?",
+            "choices": [
+              "Join together into a louder sound",
+              "Change into a wave that looks the same",
+              "Move faster through the air together",
+              "Leave the air almost still"
+            ],
+            "answer": 3,
+            "explanation": "When a peak meets an equal trough, the two waves cancel and the air stays almost still."
+          },
+          {
+            "type": "inference",
+            "question": "Why do the headphones need a microphone on the outside?",
+            "choices": [
+              "To listen to the noise around you and measure it",
+              "To record your voice for phone calls",
+              "To play your music through the speaker",
+              "To keep rain and wind out of the ear"
+            ],
+            "answer": 0,
+            "explanation": "The computer must hear the noise first, so it can make the opposite wave."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why are sudden sounds harder to cancel than a steady hum?",
+            "choices": [
+              "They are always much quieter than a hum",
+              "They change too fast to predict",
+              "They are not really made of sound waves",
+              "They only ever reach one of your ears"
+            ],
+            "answer": 1,
+            "explanation": "Steady sounds are easy to predict. A sudden sound changes too fast for a matching wave."
+          }
+        ]
+      },
+      {
+        "id": "tech_2_feedback",
+        "title": "Sensors and Feedback: How a Thermostat Thinks",
+        "text": [
+          "Many machines can adjust themselves without a person pushing buttons. A simple example is the thermostat that controls the heating in a house. It uses a method called a feedback loop.",
+          "First, a sensor measures the temperature of the room. Next, the thermostat compares it with the target temperature that someone has chosen, for example 22 degrees. If the room is colder than the target, it switches the heater on. When the room reaches the target, it switches the heater off. Then the loop starts again, over and over.",
+          "Feedback loops are everywhere. A robot vacuum cleaner senses a wall and turns away. A car with cruise control measures its speed and gives the engine more or less power to hold the speed steady. Even your body uses a similar loop: when you get too hot, you sweat, and the sweat cools you down.",
+          "The key idea is that the machine uses the result of its own action as new information for its next decision."
+        ],
+        "glossary": [
+          {
+            "word": "sensor",
+            "meaning": "a part that measures something"
+          },
+          {
+            "word": "target",
+            "meaning": "the number someone wants to reach"
+          },
+          {
+            "word": "feedback loop",
+            "meaning": "repeating measure, compare, act"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does the thermostat do when the room is colder than the target?",
+            "choices": [
+              "It opens a window",
+              "It sends a message",
+              "It switches the heater on",
+              "It switches the heater off"
+            ],
+            "answer": 2,
+            "explanation": "If the room is colder than the target, the thermostat switches the heater on."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what is a target temperature?",
+            "choices": [
+              "The lowest temperature the room has had",
+              "A part inside the heater that gets hot",
+              "The temperature someone chose as the goal for the room",
+              "A kind of sensor hidden in the wall"
+            ],
+            "answer": 2,
+            "explanation": "The target is the temperature that someone has chosen as the goal."
+          },
+          {
+            "type": "inference",
+            "question": "A sensor breaks and always reports 5 degrees. The target is 22. What will the heater most likely do?",
+            "choices": [
+              "Stay off, because the room seems too warm",
+              "Work normally and keep the room at 22",
+              "Switch on and off again every second",
+              "Stay on, since the room always seems too cold"
+            ],
+            "answer": 3,
+            "explanation": "The thermostat thinks the room is always colder than the target, so it keeps heating."
+          },
+          {
+            "type": "reasoning",
+            "question": "A heater turns on at 6:00 every day, whatever the room is like. Why is it not a feedback loop?",
+            "choices": [
+              "It never measures the room and then adjusts itself",
+              "Only machines that cool can use a feedback loop",
+              "A heater is too small to be in a loop",
+              "Loops only work when a person pushes buttons"
+            ],
+            "answer": 0,
+            "explanation": "A feedback loop uses the result of its own action as new information. This timer ignores the room temperature."
+          }
+        ]
+      }
+    ]
+  },
+  "body": {
+    "1": [
+      {
+        "id": "body_1_heart",
+        "title": "Your Busy Heart",
+        "text": [
+          "Your heart is a strong muscle about the size of your fist. It sits in the middle of your chest, a little to the left. Its job is to pump blood around your body, all day and all night, even when you are asleep.",
+          "Blood carries oxygen and food to every part of you. It also carries away waste. The heart squeezes to push the blood out, then relaxes to let more blood in. Each squeeze is one heartbeat. For children, the heart beats about 70 to 100 times a minute when resting.",
+          "When you run or play sports, your muscles need more oxygen. So your heart beats faster to send more blood. After you rest, it slows down again. Exercise makes the heart stronger, just as lifting makes your arms stronger."
+        ],
+        "glossary": [
+          {
+            "word": "pump",
+            "meaning": "push a liquid along"
+          },
+          {
+            "word": "oxygen",
+            "meaning": "a gas in the air that we need"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "About how big is the heart?",
+            "choices": [
+              "As big as a football",
+              "The size of your fist",
+              "As small as a pea",
+              "As large as your whole head"
+            ],
+            "answer": 1,
+            "explanation": "The text says the heart is about the size of your fist."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"then relaxes to let more blood in\", what does relaxes mean?",
+            "choices": [
+              "Squeezes even harder than before",
+              "Jumps to the left side of the chest",
+              "Becomes loose and soft",
+              "Turns blood into oxygen and food"
+            ],
+            "answer": 2,
+            "explanation": "To relax is to stop squeezing and become loose, so more blood can flow in."
+          },
+          {
+            "type": "reasoning",
+            "question": "A child's heart is beating 140 times a minute. What was the child most likely doing?",
+            "choices": [
+              "Running around",
+              "Sleeping",
+              "Sitting quietly",
+              "Reading a book"
+            ],
+            "answer": 0,
+            "explanation": "Hard exercise makes the heart beat faster than the resting rate of 70 to 100."
+          },
+          {
+            "type": "detail",
+            "question": "What does the text say the heart and arm muscles have in common?",
+            "choices": [
+              "They are both the same size and shape",
+              "Both sit on the left side of the body",
+              "Both carry blood around the body",
+              "Both get stronger when they are used for exercise"
+            ],
+            "answer": 3,
+            "explanation": "Both are muscles, and exercise makes muscles stronger."
+          }
+        ]
+      },
+      {
+        "id": "body_1_breathing",
+        "title": "How We Breathe",
+        "text": [
+          "Every minute of your life, you take in air and let it out again. This is breathing. You breathe through your nose or mouth. The air then goes down a tube called the windpipe and into two organs called the lungs.",
+          "The lungs are like two soft sponges. Under them is a big, flat muscle called the diaphragm. When you breathe in, the diaphragm moves down and your chest gets bigger, so air rushes in. When you breathe out, the diaphragm moves up, and the air is pushed out.",
+          "Air contains a gas called oxygen, which your body needs. In the lungs, oxygen passes into your blood, and the blood carries it to every part of your body. At the same time, the blood drops off a waste gas called carbon dioxide, and you breathe it out."
+        ],
+        "glossary": [
+          {
+            "word": "lungs",
+            "meaning": "organs we use to breathe"
+          },
+          {
+            "word": "diaphragm",
+            "meaning": "muscle under the lungs"
+          },
+          {
+            "word": "carbon dioxide",
+            "meaning": "a waste gas we breathe out"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does the diaphragm do when you breathe in?",
+            "choices": [
+              "It moves up",
+              "It moves down",
+              "It stops moving",
+              "It turns into air"
+            ],
+            "answer": 1,
+            "explanation": "The text says the diaphragm moves down when you breathe in."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what is the windpipe?",
+            "choices": [
+              "A tube that air goes down",
+              "A soft sponge inside the chest",
+              "A gas that the body needs",
+              "A big flat muscle under the lungs"
+            ],
+            "answer": 0,
+            "explanation": "The windpipe is the tube that carries air down to the lungs."
+          },
+          {
+            "type": "inference",
+            "question": "Why is the air you breathe out different from the air you breathe in?",
+            "choices": [
+              "It is always colder, because the lungs are cold",
+              "It has less oxygen and more carbon dioxide",
+              "It has no gas in it, as the body used it all",
+              "It has more oxygen, because lungs make it"
+            ],
+            "answer": 1,
+            "explanation": "The blood takes oxygen from the air and gives back carbon dioxide."
+          },
+          {
+            "type": "reasoning",
+            "question": "Suppose a person's diaphragm could not move. What problem would they have?",
+            "choices": [
+              "They could not feel when the air is hot",
+              "They could not swallow their food or drink",
+              "They would have trouble moving air in and out",
+              "They would have no blood left in the body"
+            ],
+            "answer": 2,
+            "explanation": "The diaphragm moving up and down is what pulls air in and pushes it out."
+          }
+        ]
+      },
+      {
+        "id": "body_1_sleep",
+        "title": "Why Do We Need Sleep?",
+        "text": [
+          "You spend about one third of your life asleep. Sleep may seem like doing nothing, but your body and brain are busy. While you sleep, your body grows and repairs itself. Muscles and skin heal.",
+          "Your brain is also hard at work. During sleep it sorts what you learned that day and stores the important parts as memories. Without enough sleep, people find it harder to pay attention, to remember things, and to stay in a good mood.",
+          "Experts say that teenagers need about eight to ten hours of sleep each night. Bright screens late in the evening can make it harder to fall asleep, because the light tells your brain that it is still daytime. A regular bedtime, a quiet dark room, and turning off screens early all help."
+        ],
+        "glossary": [
+          {
+            "word": "memories",
+            "meaning": "things your brain keeps from the past"
+          },
+          {
+            "word": "pay attention",
+            "meaning": "focus your mind on something"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How much sleep do teenagers need each night?",
+            "choices": [
+              "Four to six hours",
+              "Six to seven hours",
+              "Eight to ten hours",
+              "Twelve to fourteen hours"
+            ],
+            "answer": 2,
+            "explanation": "The text says teenagers need about eight to ten hours."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"your body grows and repairs itself\", what does repairs mean?",
+            "choices": [
+              "Makes bigger and louder",
+              "Gives away to others",
+              "Takes a long holiday",
+              "Mends what is broken"
+            ],
+            "answer": 3,
+            "explanation": "To repair is to mend what is damaged, like muscles and skin healing during sleep."
+          },
+          {
+            "type": "inference",
+            "question": "Why might a student who slept badly do worse on a test?",
+            "choices": [
+              "Less was stored, and it is harder to focus",
+              "Tests are always harder in the morning",
+              "The brain does not need sleep to learn well",
+              "Sleep makes people taller, not smarter"
+            ],
+            "answer": 0,
+            "explanation": "Sleep helps store memories and keeps attention strong, so too little sleep hurts both."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why can a bright phone screen at midnight make it harder to fall asleep?",
+            "choices": [
+              "Screens make loud noises that keep you awake",
+              "Bright light tells the brain that it is still day",
+              "Screens make you very hungry at midnight",
+              "Screens heat up the whole room too much"
+            ],
+            "answer": 1,
+            "explanation": "Bright light signals daytime to the brain, so it is slower to feel sleepy."
+          }
+        ]
+      },
+      {
+        "id": "body_1_skin",
+        "title": "Your Amazing Skin",
+        "text": [
+          "Your skin is the biggest organ of your body. It covers you from head to toe like a flexible coat. It is thinnest on your eyelids and thickest on the soles of your feet.",
+          "Skin does many jobs. It keeps germs and dirt out and stops too much water from leaving your body. It has nerves that feel touch, heat, cold and pain. When you are hot, your skin makes sweat. As the sweat dries, it takes heat away and cools you down.",
+          "The outer layer of skin is made of dead cells that slowly rub off. New cells grow underneath to take their place. This is why a small cut or scrape usually heals by itself. Washing your hands often and covering a cut with a clean bandage help the skin do its job."
+        ],
+        "glossary": [
+          {
+            "word": "flexible",
+            "meaning": "easy to bend"
+          },
+          {
+            "word": "nerves",
+            "meaning": "thin threads that carry feelings to the brain"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Where is skin the thickest?",
+            "choices": [
+              "On the eyelids and around the eyes",
+              "On the lips and around the mouth",
+              "On the soles of the feet and the heels",
+              "On the ears and the back of the neck"
+            ],
+            "answer": 2,
+            "explanation": "The text says skin is thickest on the soles of your feet."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which word is closest in meaning to flexible?",
+            "choices": [
+              "Stiff",
+              "Fragile",
+              "Slippery",
+              "Bendy"
+            ],
+            "answer": 3,
+            "explanation": "A flexible coat bends and moves with you, so bendy is the closest word."
+          },
+          {
+            "type": "inference",
+            "question": "A small scrape heals without any medicine. What is the most likely reason?",
+            "choices": [
+              "New skin cells grow underneath to fill the gap",
+              "Dirt makes the skin stronger again",
+              "Sweat fills the scrape like glue",
+              "The scrape only looked bad at first"
+            ],
+            "answer": 0,
+            "explanation": "The skin keeps making new cells underneath, so small damage is repaired."
+          },
+          {
+            "type": "reasoning",
+            "question": "A sweaty runner stands in front of a fan and feels cooler. Why?",
+            "choices": [
+              "The fan pushes the sweat back into her body",
+              "Sweat dries faster, so it takes more heat away",
+              "The fan makes her skin grow thicker quickly",
+              "The fan turns off the nerves that feel heat"
+            ],
+            "answer": 1,
+            "explanation": "Sweat cools you as it dries and takes heat away. Moving air helps it dry faster, so you feel cooler."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "body_2_vaccines",
+        "title": "How Vaccines Prepare the Body",
+        "text": [
+          "Your immune system is the body's defense team. It is made of special cells and substances that find and destroy germs such as viruses and bacteria. Each germ has markers on its surface, called antigens, and the immune system learns to recognize them.",
+          "The first time the body meets a new germ, the immune system needs several days to respond, and during that time the person may become ill. Afterward, however, some immune cells, called memory cells, stay in the body for a long time. If the same germ returns, they recognize it quickly, and the body can fight it before it spreads.",
+          "A vaccine gives the immune system this training without the dangerous illness. It contains a harmless piece or a weakened form of a germ, or instructions for making a harmless piece. The body reacts as if it had met the real germ and builds memory cells.",
+          "Vaccines protect not only the person who receives them. When many people are protected, germs have a harder time spreading to those who cannot be vaccinated."
+        ],
+        "glossary": [
+          {
+            "word": "antigens",
+            "meaning": "markers on the surface of a germ"
+          },
+          {
+            "word": "memory cells",
+            "meaning": "immune cells that remember a germ"
+          },
+          {
+            "word": "vaccine",
+            "meaning": "a medicine that trains the immune system"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How does the immune system recognize a germ?",
+            "choices": [
+              "By the smell it gives off",
+              "By the color of its whole body",
+              "By markers called antigens",
+              "By its size alone"
+            ],
+            "answer": 2,
+            "explanation": "The text says each germ has antigens on its surface and the immune system learns to recognize them."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"the immune system learns to recognize them\", what does recognize mean?",
+            "choices": [
+              "Make it stronger by feeding it",
+              "Hide it from the rest of the body",
+              "Pass it on to another person",
+              "Know it when you meet it again"
+            ],
+            "answer": 3,
+            "explanation": "To recognize something is to know it when you meet it again, as the immune system does with antigens."
+          },
+          {
+            "type": "inference",
+            "question": "Two people meet the same germ. Only one had its vaccine. Who will probably fight it faster?",
+            "choices": [
+              "The vaccinated one, who has memory cells",
+              "The unvaccinated person, who is more rested",
+              "Both the same, because vaccines do nothing",
+              "The unvaccinated one, who has more germs"
+            ],
+            "answer": 0,
+            "explanation": "The vaccine builds memory cells, which recognize the germ quickly so the body can fight it before it spreads."
+          },
+          {
+            "type": "reasoning",
+            "question": "In a class where almost everyone is protected, why is a germ less likely to reach a student who cannot be vaccinated?",
+            "choices": [
+              "Vaccines travel through the air to protect everyone",
+              "Germs have fewer people to pass between",
+              "Germs can only ever infect one person in a class",
+              "Protected students share their memory cells"
+            ],
+            "answer": 1,
+            "explanation": "A germ spreads from person to person, so fewer unprotected people means fewer ways to spread."
+          }
+        ]
+      },
+      {
+        "id": "body_2_digestion",
+        "title": "The Journey of a Meal",
+        "text": [
+          "Digestion begins in your mouth. Your teeth cut and grind food into small pieces, and saliva starts to break down starch, which is found in bread and rice. When you swallow, the food travels down a muscular tube called the esophagus. Muscles squeeze behind the food and push it along, so you could even swallow while upside down.",
+          "In the stomach, strong muscles churn the food, and acid and other chemicals break it down into a thick liquid. The acid also kills many germs. After a few hours, the liquid moves into the small intestine, which is several meters long.",
+          "The small intestine is where most nutrients pass into the blood. Its inner wall is covered with millions of tiny folds, which greatly increase the surface that can absorb nutrients. The blood then carries the nutrients to the cells that need them.",
+          "What is left moves on to the large intestine, which absorbs most of the remaining water. The rest becomes waste and leaves the body. The whole journey usually takes a day or two."
+        ],
+        "glossary": [
+          {
+            "word": "saliva",
+            "meaning": "liquid in the mouth that starts digestion"
+          },
+          {
+            "word": "nutrients",
+            "meaning": "useful substances in food"
+          },
+          {
+            "word": "absorb",
+            "meaning": "take in"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Where do most nutrients pass into the blood?",
+            "choices": [
+              "In the mouth",
+              "In the stomach",
+              "In the small intestine",
+              "In the large intestine"
+            ],
+            "answer": 2,
+            "explanation": "The text says most nutrients pass into the blood in the small intestine."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does absorb mean?",
+            "choices": [
+              "To cut",
+              "To push out",
+              "To heat",
+              "To take in"
+            ],
+            "answer": 3,
+            "explanation": "To absorb is to take something in, as the intestine takes in nutrients."
+          },
+          {
+            "type": "inference",
+            "question": "Why is it possible to swallow food while upside down?",
+            "choices": [
+              "Gravity pulls the food up into the stomach",
+              "Saliva makes the food lighter than air",
+              "Muscles squeeze the food along the tube",
+              "The stomach sucks the food in like a straw"
+            ],
+            "answer": 2,
+            "explanation": "The esophagus muscles push food along, so swallowing does not rely on gravity."
+          },
+          {
+            "type": "reasoning",
+            "question": "If the folds in the small intestine were smooth and flat, what would most likely happen?",
+            "choices": [
+              "Food would stay in the mouth for a day",
+              "The stomach would completely stop working",
+              "Much more acid would be made in the stomach",
+              "Less of the food's nutrients would be absorbed"
+            ],
+            "answer": 3,
+            "explanation": "The folds make a large surface for absorbing. A smaller surface takes in less."
+          }
+        ]
+      },
+      {
+        "id": "body_2_muscles",
+        "title": "How Muscles Move Your Body",
+        "text": [
+          "Every movement you make, from a blink to a sprint, depends on muscles. A muscle is made of bundles of long fibers. When the brain sends a signal, the fibers contract, which means they get shorter and pull. Tendons, strong cords of tissue, connect muscles to bones, so when the muscle pulls, the bone moves.",
+          "A muscle can only pull. It cannot push. For this reason, muscles usually work in pairs on opposite sides of a joint. When you bend your arm, the biceps on the front of your upper arm contracts, and the triceps at the back relaxes. To straighten your arm, the triceps contracts and the biceps relaxes.",
+          "Not all muscles work because you decide. Muscles like those in your arms are voluntary, which means you control them. But the muscle of your heart works automatically, without any thinking.",
+          "Muscles get stronger when you use them in a challenging way. Small tears form in the fibers, and the body repairs them, making the fibers thicker. This needs rest and protein from food, which is why rest days are part of good training."
+        ],
+        "glossary": [
+          {
+            "word": "contract",
+            "meaning": "get shorter and pull"
+          },
+          {
+            "word": "tendons",
+            "meaning": "strong cords joining muscle to bone"
+          },
+          {
+            "word": "voluntary",
+            "meaning": "controlled by your own choice"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What connects muscles to bones?",
+            "choices": [
+              "Tendons",
+              "Bendy joints",
+              "Muscle fibers",
+              "Thick skin"
+            ],
+            "answer": 0,
+            "explanation": "The text says tendons are strong cords that connect muscles to bones."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"a challenging way\", what does challenging mean?",
+            "choices": [
+              "So easy that you hardly try",
+              "Difficult enough to test you",
+              "Done in secret with no help",
+              "Done only once in your whole life"
+            ],
+            "answer": 1,
+            "explanation": "Challenging means hard enough to test you, which is what makes muscles grow stronger."
+          },
+          {
+            "type": "inference",
+            "question": "A muscle on the front of your thigh straightens your knee. What do you need to bend it again?",
+            "choices": [
+              "The same muscle, pushing the other way",
+              "A tendon that can push the bone back",
+              "Another muscle on the back that pulls",
+              "Your heart muscle working automatically"
+            ],
+            "answer": 2,
+            "explanation": "A muscle can only pull, so a muscle on the opposite side must contract to move the bone back."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why are rest days a good part of training?",
+            "choices": [
+              "Muscles get shorter and weaker at rest",
+              "Tendons turn into new muscle at night",
+              "Resting lets the heart take a day off",
+              "Muscles repair and grow while resting"
+            ],
+            "answer": 3,
+            "explanation": "Training causes small tears, and the body repairs them during rest, making fibers thicker."
+          }
+        ]
+      },
+      {
+        "id": "body_2_brain",
+        "title": "The Brain's Busy Network",
+        "text": [
+          "The human brain contains roughly 86 billion nerve cells called neurons. Messages travel along a neuron as tiny electrical signals. When a signal reaches the end of a neuron, it must cross a very small gap, called a synapse, to reach the next one. To do this, it releases chemicals that carry the message across.",
+          "A single neuron may connect to thousands of others, so the brain is a huge network. When you learn something new, such as a guitar chord or a math rule, the connections you use become stronger the more you practice. Connections that are not used often may fade. Scientists call this ability to change plasticity.",
+          "The brain is only about two percent of your body weight, yet it uses roughly twenty percent of your energy. It needs a steady supply of oxygen and sugar from the blood. This is one reason why good sleep, regular meals and exercise help you think clearly.",
+          "Because the brain can keep changing, learning is not limited to children. Regular practice that is a little challenging is one of the best ways to build strong connections."
+        ],
+        "glossary": [
+          {
+            "word": "neurons",
+            "meaning": "nerve cells in the brain"
+          },
+          {
+            "word": "synapse",
+            "meaning": "tiny gap between two neurons"
+          },
+          {
+            "word": "plasticity",
+            "meaning": "the brain's ability to change"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What must a signal cross to reach the next neuron?",
+            "choices": [
+              "A synapse",
+              "A strong tendon",
+              "A blood vein",
+              "A hard skull"
+            ],
+            "answer": 0,
+            "explanation": "The text says the signal crosses a very small gap called a synapse."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does plasticity mean?",
+            "choices": [
+              "A kind of chemical",
+              "The weight of the brain",
+              "A brain illness",
+              "The ability to change"
+            ],
+            "answer": 3,
+            "explanation": "Plasticity is the brain's ability to change as connections grow stronger or fade."
+          },
+          {
+            "type": "inference",
+            "question": "A student practices a new skill a little every day for months. What is most likely to happen in the brain?",
+            "choices": [
+              "The neurons will slowly turn themselves off",
+              "The used connections will get stronger",
+              "The brain will become much heavier",
+              "All the old connections will disappear"
+            ],
+            "answer": 1,
+            "explanation": "Connections that are used often become stronger, so regular practice builds them."
+          },
+          {
+            "type": "reasoning",
+            "question": "The brain is about 2 percent of body weight but uses about 20 percent of energy. What can we conclude?",
+            "choices": [
+              "The brain uses almost no energy at all",
+              "The brain uses energy only when we sleep",
+              "It uses much energy for its small size",
+              "The brain needs no oxygen to work"
+            ],
+            "answer": 2,
+            "explanation": "A small part of the body that uses a fifth of the energy is using a lot for its size."
+          }
+        ]
+      }
+    ]
+  },
+  "environment": {
+    "1": [
+      {
+        "id": "env_1_water_cycle",
+        "title": "The Water Cycle",
+        "text": [
+          "The water on Earth is always moving. It goes up into the sky, falls down again, and flows back to the sea. This never-ending journey is called the water cycle, and it is powered by the heat of the Sun.",
+          "First, the Sun warms the water in oceans, lakes and rivers. Some of the water changes into an invisible gas called water vapor and rises into the air. This is evaporation. High up, the air is cold, so the vapor cools and turns back into tiny drops of water. This is condensation. Millions of these drops together make a cloud.",
+          "When the drops in a cloud grow big and heavy, they fall as rain, snow or hail. Rain runs into rivers, soaks into the ground, and flows back to the sea. Then the cycle starts again."
+        ],
+        "glossary": [
+          {
+            "word": "evaporation",
+            "meaning": "water turning into a gas"
+          },
+          {
+            "word": "condensation",
+            "meaning": "a gas cooling into drops"
+          },
+          {
+            "word": "water vapor",
+            "meaning": "water as an invisible gas"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What gives the water cycle its energy?",
+            "choices": [
+              "The wind blowing over the sea",
+              "The pull of the Moon on the sea",
+              "The rivers flowing downhill",
+              "The heat of the Sun"
+            ],
+            "answer": 3,
+            "explanation": "The text says the water cycle is powered by the heat of the Sun."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"soaks into the ground\", what does soaks mean?",
+            "choices": [
+              "Slowly goes down into",
+              "Jumps high above",
+              "Is blown far away from",
+              "Freezes on top of"
+            ],
+            "answer": 0,
+            "explanation": "Rain soaks into the ground when it slowly goes down into it."
+          },
+          {
+            "type": "inference",
+            "question": "A puddle disappears on a sunny day. Where did the water most likely go?",
+            "choices": [
+              "Into the ground and nowhere else",
+              "Into the air as invisible water vapor",
+              "Into the Sun, where it burns up",
+              "Out into space and gone forever"
+            ],
+            "answer": 1,
+            "explanation": "The Sun warms the puddle, and the water evaporates into the air as vapor."
+          },
+          {
+            "type": "reasoning",
+            "question": "On a warm day, drops form on the outside of a cold glass of water. What explains this?",
+            "choices": [
+              "Water leaks through the glass wall",
+              "The glass itself makes the new water",
+              "Vapor in the air cools on the glass",
+              "Rain fell on the glass a moment ago"
+            ],
+            "answer": 2,
+            "explanation": "The cold glass cools the vapor in the air, which turns into drops, just as in a cloud."
+          }
+        ]
+      },
+      {
+        "id": "env_1_trees",
+        "title": "Why Trees Matter",
+        "text": [
+          "A tree may look quiet, but it works hard all day. Its green leaves take in sunlight, water from the roots, and a gas from the air called carbon dioxide. Using the energy of sunlight, the tree changes these into sugar for food. This process is called photosynthesis.",
+          "During photosynthesis, trees also release oxygen, the gas that we need to breathe. Trees take carbon dioxide out of the air, too, which helps keep the amount of this gas lower.",
+          "Trees help in other ways. Their roots hold soil in place, so heavy rain does not wash it away. Their shade keeps streets and houses cooler in summer. Many birds, insects and small animals make their homes in trees. This is why cutting down forests can harm so many living things."
+        ],
+        "glossary": [
+          {
+            "word": "photosynthesis",
+            "meaning": "making food from sunlight"
+          },
+          {
+            "word": "roots",
+            "meaning": "parts under the ground that take in water"
+          },
+          {
+            "word": "shade",
+            "meaning": "a cool place out of the sun"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Which gas do trees release during photosynthesis?",
+            "choices": [
+              "Carbon dioxide",
+              "Oxygen",
+              "Smoke",
+              "Steam"
+            ],
+            "answer": 1,
+            "explanation": "The text says trees release oxygen, the gas we need to breathe."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"trees also release oxygen\", what does release mean?",
+            "choices": [
+              "Keep inside forever",
+              "Take away from the air",
+              "Burn to make smoke",
+              "Let out into the air"
+            ],
+            "answer": 3,
+            "explanation": "To release is to let something out. Trees let oxygen out into the air."
+          },
+          {
+            "type": "inference",
+            "question": "A hillside with no trees has a landslide after heavy rain. What is the most likely reason?",
+            "choices": [
+              "The roots no longer held the soil in place",
+              "The trees made the rain fall heavier",
+              "There was too much cool shade there",
+              "The animals living there had all left"
+            ],
+            "answer": 0,
+            "explanation": "Roots hold the soil, so without them rain can wash it away."
+          },
+          {
+            "type": "reasoning",
+            "question": "A city plants many trees along its streets. Which result is most likely?",
+            "choices": [
+              "Summers will be hotter on the streets",
+              "Streets and houses will be cooler in summer",
+              "There will be less oxygen in the air",
+              "Birds will leave the city for good"
+            ],
+            "answer": 1,
+            "explanation": "Trees give shade, which keeps streets and houses cooler."
+          }
+        ]
+      },
+      {
+        "id": "env_1_recycling",
+        "title": "Recycling Gives Things New Life",
+        "text": [
+          "Every day, people throw away tons of trash. Much of it is buried in big holes in the ground called landfills. Recycling is a way to give old things a new life.",
+          "When we recycle, used materials are collected, sorted and cleaned. Then they are melted or broken down and made into new things. Glass bottles can be melted and made into new bottles. Old paper can become new paper. Aluminum cans can be recycled again and again, and making a can from recycled metal takes far less energy than making one from new metal.",
+          "Recycling works only if things are sorted correctly. A bottle with food still inside can spoil a whole batch. Even better than recycling is to reuse things, or to use less in the first place."
+        ],
+        "glossary": [
+          {
+            "word": "landfills",
+            "meaning": "big holes where trash is buried"
+          },
+          {
+            "word": "sorted",
+            "meaning": "put into groups"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What can be done with aluminum cans?",
+            "choices": [
+              "Bury them so that trees will grow",
+              "Turn them into paper without melting",
+              "Recycle them again and again, with less energy",
+              "Burn them to make light at night"
+            ],
+            "answer": 2,
+            "explanation": "The text says aluminum cans can be recycled again and again."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"can spoil a whole batch\", what is a batch?",
+            "choices": [
+              "A single bottle that has been broken",
+              "A special kind of recycling bin for glass",
+              "A truck that collects trash each week",
+              "A group of things that are handled together"
+            ],
+            "answer": 3,
+            "explanation": "A batch is a group of things handled at the same time. One dirty bottle can spoil the whole group."
+          },
+          {
+            "type": "inference",
+            "question": "Why is reusing a glass jar often better than recycling it?",
+            "choices": [
+              "Reusing needs no collecting or melting",
+              "Glass jars cannot be recycled at all",
+              "Jars are too small to be melted down",
+              "Recycling costs more than the glass is worth"
+            ],
+            "answer": 0,
+            "explanation": "If you reuse the jar, nothing has to be collected, melted or remade."
+          },
+          {
+            "type": "reasoning",
+            "question": "Mia finishes a can of juice. Which choice is best, according to the text?",
+            "choices": [
+              "Throw the can in with the other trash",
+              "Use a refillable bottle from now on",
+              "Recycle the can, then buy a new one",
+              "Bury the can in the garden to hide it"
+            ],
+            "answer": 1,
+            "explanation": "Recycling is good, but the text says it is even better to reuse things or use less in the first place."
+          }
+        ]
+      },
+      {
+        "id": "env_1_food_chain",
+        "title": "Food Chains",
+        "text": [
+          "Every living thing needs energy. Plants get theirs from sunlight, so they are called producers. Animals cannot make their own food, so they must eat other living things. They are called consumers.",
+          "A food chain shows who eats whom. Here is a simple one: grass, grasshopper, frog, snake, hawk. The grass is eaten by the grasshopper, the grasshopper by the frog, the frog by the snake, and the snake by the hawk. At each step, most of the energy is used up or lost as heat, so only a small amount passes on to the next animal.",
+          "That is why there are many more plants than plant-eaters, and many more plant-eaters than meat-eaters. In nature, most animals eat more than one kind of food, so many food chains join together into a bigger food web."
+        ],
+        "glossary": [
+          {
+            "word": "producers",
+            "meaning": "living things that make their own food"
+          },
+          {
+            "word": "consumers",
+            "meaning": "living things that eat others"
+          },
+          {
+            "word": "food web",
+            "meaning": "many food chains joined together"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What are plants called in a food chain?",
+            "choices": [
+              "Consumers",
+              "Producers",
+              "Hunters",
+              "Predators"
+            ],
+            "answer": 1,
+            "explanation": "The text says plants get energy from sunlight, so they are producers."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word \"consumer\" correctly?",
+            "choices": [
+              "A tree is a consumer because it makes sugar",
+              "Grass is a consumer because it eats frogs",
+              "A frog is a consumer: it eats insects",
+              "The Sun is a consumer that eats the grass"
+            ],
+            "answer": 2,
+            "explanation": "A consumer eats other living things, like a frog. Plants and the Sun do not."
+          },
+          {
+            "type": "inference",
+            "question": "All the frogs in the pond disappear. What will probably happen to the grasshoppers at first?",
+            "choices": [
+              "They will disappear soon after the frogs",
+              "They will slowly turn into little frogs",
+              "Nothing at all will change for them",
+              "Fewer are eaten, so they may increase"
+            ],
+            "answer": 3,
+            "explanation": "Frogs eat grasshoppers, so with no frogs, fewer grasshoppers are eaten."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why are there far fewer hawks than grasshoppers in the area?",
+            "choices": [
+              "Little energy reaches the top of the chain",
+              "Hawks eat only plants and never other animals",
+              "Grasshoppers are much faster than hawks are",
+              "Hawks cannot see grasshoppers from the sky"
+            ],
+            "answer": 0,
+            "explanation": "Energy is lost at each step, so little reaches the top and only a few hawks can live."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "env_2_greenhouse",
+        "title": "The Greenhouse Effect",
+        "text": [
+          "Earth is warm enough for life because of its atmosphere. Sunlight passes through the air and warms the ground and the oceans. The warm surface then gives off heat that we cannot see. Some gases in the air, including water vapor, carbon dioxide and methane, absorb part of this heat and send some of it back toward the ground. Because they act like a blanket, they are called greenhouse gases.",
+          "This natural effect is helpful. Without it, the average temperature at Earth's surface would be around minus 18 degrees Celsius instead of about 15, and most of the water would be frozen.",
+          "The concern today is that human activities add extra greenhouse gases. When we burn coal, oil and natural gas, carbon dioxide that was stored underground for millions of years is released into the air. A thicker blanket traps more heat, and measurements show that the average temperature of the planet has been rising.",
+          "Scientists therefore study ways to reduce emissions, for example by using wind and solar power and by protecting forests."
+        ],
+        "glossary": [
+          {
+            "word": "atmosphere",
+            "meaning": "the layer of air around a planet"
+          },
+          {
+            "word": "greenhouse gases",
+            "meaning": "gases that trap heat"
+          },
+          {
+            "word": "emissions",
+            "meaning": "gases released into the air"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What would Earth's average surface temperature be without the natural greenhouse effect?",
+            "choices": [
+              "About 15 degrees Celsius, as today",
+              "About minus 18 degrees Celsius, far below zero",
+              "About 50 degrees Celsius above zero",
+              "About 100 degrees Celsius, boiling"
+            ],
+            "answer": 1,
+            "explanation": "The text says it would be around minus 18 degrees Celsius."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"A thicker blanket traps more heat\", what does traps mean?",
+            "choices": [
+              "Sends it out quickly into space",
+              "Makes it completely disappear",
+              "Keeps the heat in so it cannot escape",
+              "Turns it into rays of sunlight"
+            ],
+            "answer": 2,
+            "explanation": "To trap heat is to keep it from escaping, the way a blanket keeps you warm."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "The greenhouse effect is entirely caused by people",
+              "Greenhouse gases are found only in greenhouses",
+              "Earth would be warmer without greenhouse gases",
+              "It is natural, but extra gases strengthen it"
+            ],
+            "answer": 3,
+            "explanation": "Some effect is natural and needed. Human activities add gases, which traps more heat."
+          },
+          {
+            "type": "detail",
+            "question": "According to the text, which is one way to reduce emissions?",
+            "choices": [
+              "Using wind and solar power instead of coal",
+              "Burning more oil for power at home",
+              "Cutting down forests to build new roads",
+              "Using more energy at home each day"
+            ],
+            "answer": 0,
+            "explanation": "The text says scientists study ways to reduce emissions, such as wind and solar power and protecting forests."
+          }
+        ]
+      },
+      {
+        "id": "env_2_coral",
+        "title": "Coral Reefs: Cities Under the Sea",
+        "text": [
+          "A coral reef looks like a colorful rock garden under the sea, but it is built by animals. Each coral polyp is a tiny, soft animal that makes a hard skeleton of limestone around itself. Over hundreds or thousands of years, millions of polyps build large reefs.",
+          "Corals are not alone. Inside their bodies live microscopic algae. The algae use sunlight to make food and share it with the coral, while the coral gives the algae a safe home. The algae also give corals their bright colors. For this reason, reef-building corals live in clear, shallow, sunlit water.",
+          "Reefs cover less than one percent of the ocean floor, yet about a quarter of all sea species depend on them at some time in their lives. Reefs also protect coasts by breaking the force of waves.",
+          "Corals are sensitive to temperature. If the water stays too warm for too long, the coral expels its algae and turns pale. This is called bleaching. A bleached coral is not dead, but it is starving. If cooler water returns soon, it may recover; if not, it can die."
+        ],
+        "glossary": [
+          {
+            "word": "polyp",
+            "meaning": "a tiny soft coral animal"
+          },
+          {
+            "word": "algae",
+            "meaning": "tiny plant-like living things"
+          },
+          {
+            "word": "bleaching",
+            "meaning": "a coral turning pale after losing algae"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What do the algae give to the coral?",
+            "choices": [
+              "A hard skeleton of limestone",
+              "Food that they make using sunlight",
+              "Cooler water in the summer",
+              "Protection from big waves"
+            ],
+            "answer": 1,
+            "explanation": "The algae use sunlight to make food and share it with the coral."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"the coral expels its algae\", what does expels mean?",
+            "choices": [
+              "Takes in more of",
+              "Grows more of",
+              "Pushes out",
+              "Hides away"
+            ],
+            "answer": 2,
+            "explanation": "To expel is to push out. A stressed coral pushes out its algae and turns pale."
+          },
+          {
+            "type": "inference",
+            "question": "Why do reef-building corals not grow in deep, dark water?",
+            "choices": [
+              "The water is too cold for most fish to live",
+              "Waves are much too strong down there",
+              "Limestone cannot form in such deep water",
+              "Their algae need sunlight to make food"
+            ],
+            "answer": 3,
+            "explanation": "The corals rely on the food made by their algae, and the algae need sunlight."
+          },
+          {
+            "type": "reasoning",
+            "question": "The water around a reef is much warmer than usual for several weeks. What is most likely to happen?",
+            "choices": [
+              "Many corals will turn pale and starve",
+              "The corals will grow faster and bigger",
+              "The whole reef will turn into sand",
+              "The algae will multiply inside the coral"
+            ],
+            "answer": 0,
+            "explanation": "Too much warmth for too long causes bleaching: the coral expels its algae, turns pale and starves."
+          }
+        ]
+      },
+      {
+        "id": "env_2_energy",
+        "title": "Choosing Our Energy",
+        "text": [
+          "Most of the energy used by people today comes from fossil fuels: coal, oil and natural gas. These fuels formed from the remains of ancient plants and animals that were buried and squeezed for millions of years. Because people use them far faster than nature can make them, they are called non-renewable.",
+          "Renewable energy comes from sources that do not run out in a human lifetime, such as sunlight, wind and flowing water. Solar panels turn sunlight into electricity, wind turbines use moving air, and dams use falling water. These sources release little or no carbon dioxide while they make electricity.",
+          "However, every energy source has trade-offs. Solar panels make no power at night, and wind turbines stop when the wind drops, so they need batteries or other power sources to back them up. Dams can change rivers and affect fish. Fossil fuels are easy to store and carry, but they release carbon dioxide and other pollution when burned."
+        ],
+        "glossary": [
+          {
+            "word": "fossil fuels",
+            "meaning": "coal, oil and natural gas"
+          },
+          {
+            "word": "non-renewable",
+            "meaning": "used faster than it can be replaced"
+          },
+          {
+            "word": "trade-offs",
+            "meaning": "good and bad points of a choice"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How did fossil fuels form?",
+            "choices": [
+              "From wind that blew over the sea for years",
+              "From buried ancient plants and animals",
+              "From sunlight that fell on bare ground",
+              "From melted rocks stored inside old dams"
+            ],
+            "answer": 1,
+            "explanation": "The text says they formed from buried remains of ancient plants and animals."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does renewable mean?",
+            "choices": [
+              "Made only from the remains of animals",
+              "Easy to store and carry in a tank",
+              "Not used up even when people keep using it",
+              "Sold at a lower price than coal"
+            ],
+            "answer": 2,
+            "explanation": "Renewable sources, like sunlight and wind, do not run out in a human lifetime."
+          },
+          {
+            "type": "inference",
+            "question": "A country uses only sun and wind power. What problem might it face on a calm night?",
+            "choices": [
+              "Solar panels would make too much power",
+              "Wind turbines would spin much faster",
+              "Fossil fuels would suddenly run out",
+              "Neither of them would make any power then"
+            ],
+            "answer": 3,
+            "explanation": "Panels make no power at night and turbines stop when the wind drops, so both would fail."
+          },
+          {
+            "type": "reasoning",
+            "question": "Which statement is an example of a trade-off?",
+            "choices": [
+              "Dams give clean power but affect fish",
+              "Coal, oil and gas are all fossil fuels",
+              "Wind is a renewable source of energy",
+              "Panels turn sunlight into electricity"
+            ],
+            "answer": 0,
+            "explanation": "A trade-off has a benefit and a cost together. Dams give clean power but affect rivers."
+          }
+        ]
+      },
+      {
+        "id": "env_2_pollinators",
+        "title": "Bees and the Food We Eat",
+        "text": [
+          "When a bee visits a flower, it is looking for nectar, a sweet liquid it drinks for energy, and for pollen, a powder it carries home as food. While it moves from flower to flower, grains of pollen stick to its fuzzy body and fall off on the next flower it visits.",
+          "This is called pollination, and it is how many plants make seeds and fruit. Apples, strawberries, almonds and blueberries all depend greatly on animals that carry pollen. Bees are the best-known pollinators, but butterflies, flies, beetles, bats and some birds also do the job.",
+          "Pollinators are in trouble in many places. Their habitats are lost when meadows are turned into roads and buildings. Some chemicals used to kill pests also harm bees. Diseases and changing weather add to the problem.",
+          "People can help in simple ways: plant flowers that bloom at different times of the year, leave a small part of a garden a bit wild, and avoid strong chemicals on plants. These actions provide food and shelter for pollinators."
+        ],
+        "glossary": [
+          {
+            "word": "nectar",
+            "meaning": "a sweet liquid made by flowers"
+          },
+          {
+            "word": "pollen",
+            "meaning": "a powder that helps plants make seeds"
+          },
+          {
+            "word": "habitats",
+            "meaning": "places where living things live"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Which of these is also a pollinator, according to the text?",
+            "choices": [
+              "Snails",
+              "Bats",
+              "Worms",
+              "Spiders"
+            ],
+            "answer": 1,
+            "explanation": "The text says butterflies, flies, beetles, bats and some birds also pollinate."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"chemicals used to kill pests\", what are pests?",
+            "choices": [
+              "Flowers that bees like the most",
+              "Animals that harm plants and crops",
+              "Sweet liquid inside the flower",
+              "Helpful animals that carry pollen"
+            ],
+            "answer": 1,
+            "explanation": "Pests are animals that harm plants, so people use chemicals to kill them."
+          },
+          {
+            "type": "inference",
+            "question": "After many bees disappear from his area, a farmer gets fewer apples. What is the best explanation?",
+            "choices": [
+              "Apple trees stopped growing their leaves",
+              "Apples need much less sunlight these days",
+              "Fewer apple flowers were pollinated",
+              "The bees ate the apples"
+            ],
+            "answer": 2,
+            "explanation": "Apples depend on animals that carry pollen, so with fewer bees fewer flowers make fruit."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why does planting flowers that bloom at different times help pollinators?",
+            "choices": [
+              "Flowers of every kind need less water",
+              "Bees prefer to see many different colors",
+              "Pests cannot eat flowers that bloom late",
+              "Food is available for more months of the year"
+            ],
+            "answer": 3,
+            "explanation": "If flowers bloom at different times, nectar and pollen are available over a longer period."
+          }
+        ]
+      }
+    ]
+  },
+  "math_logic": {
+    "1": [
+      {
+        "id": "math_1_patterns",
+        "title": "Finding the Rule in a Pattern",
+        "text": [
+          "A pattern is a list of numbers that follows a rule. If you find the rule, you can predict the next numbers. Look at this pattern: 2, 4, 6, 8, 10. Each number is 2 more than the one before it. The rule is add 2, so the next number must be 12.",
+          "In the pattern 3, 6, 12, 24, each number is double the one before it, so the rule is multiply by 2, and the next number is 48.",
+          "To find a rule, compare each number with the one next to it. Do the numbers grow by the same amount, or by the same multiple? Always check your rule on every pair of numbers, not just the first two. Sometimes two different rules fit the first two numbers, but only one fits all of them."
+        ],
+        "glossary": [
+          {
+            "word": "pattern",
+            "meaning": "numbers that follow a rule"
+          },
+          {
+            "word": "predict",
+            "meaning": "say what will come next"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is the rule for the pattern 3, 6, 12, 24?",
+            "choices": [
+              "Add 3",
+              "Multiply by 2",
+              "Add 6",
+              "Multiply by 3"
+            ],
+            "answer": 1,
+            "explanation": "Each number is double the one before it, so the rule is multiply by 2."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"every pair of numbers\", what is a pair?",
+            "choices": [
+              "Two numbers side by side",
+              "A list of six numbers in a row",
+              "A rule that tells you to add",
+              "The last number in a long list"
+            ],
+            "answer": 0,
+            "explanation": "A pair is two numbers next to each other, like 3 and 6 in the pattern."
+          },
+          {
+            "type": "inference",
+            "question": "The pattern 20, 17, 14 keeps going. Which of these numbers will appear in it?",
+            "choices": [
+              "9",
+              "10",
+              "7",
+              "5"
+            ],
+            "answer": 3,
+            "explanation": "Subtracting 3 each time gives 11, 8, 5, so 5 will appear."
+          },
+          {
+            "type": "reasoning",
+            "question": "The numbers 2 and 4 fit both add 2 and multiply by 2. Which third number shows that the rule is add 2?",
+            "choices": [
+              "6",
+              "8",
+              "16",
+              "5"
+            ],
+            "answer": 0,
+            "explanation": "Add 2 gives 6. Multiply by 2 would give 8, so 6 matches only one rule."
+          }
+        ]
+      },
+      {
+        "id": "math_1_even_odd",
+        "title": "Even and Odd Numbers",
+        "text": [
+          "An even number can be split into two equal groups with nothing left over. The numbers 2, 4, 6 and 10 are even. An odd number always has one left over when you try to split it. The numbers 1, 3, 7 and 11 are odd. To tell them apart, look at the last digit: 0, 2, 4, 6 and 8 mean even, and 1, 3, 5, 7 and 9 mean odd.",
+          "Even and odd numbers follow useful rules. If you add two even numbers, the sum is even, for example 4 + 6 = 10. If you add two odd numbers, the sum is even too, because the two leftover ones make a pair: 3 + 5 = 8. But an even number plus an odd number is odd: 4 + 3 = 7."
+        ],
+        "glossary": [
+          {
+            "word": "even",
+            "meaning": "can be split into two equal groups"
+          },
+          {
+            "word": "sum",
+            "meaning": "the answer to an addition"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What do you get when you add two odd numbers?",
+            "choices": [
+              "Always an odd number, like 3",
+              "Always an even number, like 3 + 5 = 8",
+              "Sometimes odd, sometimes even",
+              "Always a number ending in 0"
+            ],
+            "answer": 1,
+            "explanation": "Two leftover ones make a pair, so the sum of two odd numbers is even."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"To tell them apart\", what does tell apart mean?",
+            "choices": [
+              "Add them together to make a sum",
+              "Count each of them two times",
+              "See how they are different",
+              "Give each one a different name"
+            ],
+            "answer": 2,
+            "explanation": "To tell two things apart is to see how they differ, here by looking at the last digit."
+          },
+          {
+            "type": "inference",
+            "question": "A student says 12,345 + 6,789 is odd. How can you tell, without adding, that this is wrong?",
+            "choices": [
+              "Both of the numbers are very large",
+              "The first number is an even number",
+              "The sum of big numbers is always even",
+              "Odd plus odd always gives an even number"
+            ],
+            "answer": 3,
+            "explanation": "The last digits 5 and 9 are odd, and two odd numbers always add up to an even number."
+          },
+          {
+            "type": "reasoning",
+            "question": "Mei adds 3 + 5, and then adds 7 to the result. Is the final total odd or even?",
+            "choices": [
+              "Even, because all three numbers are odd",
+              "Even, because 3 + 5 is even",
+              "Odd, because even plus odd is odd",
+              "It depends on the size"
+            ],
+            "answer": 2,
+            "explanation": "3 + 5 = 8 is even. Even plus odd is odd: 8 + 7 = 15, so the total is 15, which is odd."
+          }
+        ]
+      },
+      {
+        "id": "math_1_if_then",
+        "title": "Careful Thinking with If and Then",
+        "text": [
+          "Logic is the art of thinking clearly. Many logical sentences use the words if and then. For example: if it is raining, then the ground is wet. This sentence says that rain is enough to make the ground wet.",
+          "Now suppose you see that the ground is wet. Can you be sure that it rained? No. Maybe someone watered the garden, or a pipe leaked. The sentence tells you what happens after rain, but it does not say that rain is the only way to make the ground wet.",
+          "However, there is one thing you can be sure about. If the ground is dry, then it is not raining. If it were raining, the ground would be wet. A good thinker asks: does the sentence work in both directions, or only one way?"
+        ],
+        "glossary": [
+          {
+            "word": "logic",
+            "meaning": "careful, clear thinking"
+          },
+          {
+            "word": "leaked",
+            "meaning": "let water escape"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What can you be sure of if the ground is dry?",
+            "choices": [
+              "It rained yesterday",
+              "It is not raining",
+              "A pipe has leaked",
+              "It is raining"
+            ],
+            "answer": 1,
+            "explanation": "If it were raining, the ground would be wet, so dry ground means no rain."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"Can you be sure that it rained?\", what does be sure mean?",
+            "choices": [
+              "Know it is certainly true",
+              "Hope that it is probably true",
+              "Forget that it ever happened",
+              "Ask a friend to check for you"
+            ],
+            "answer": 0,
+            "explanation": "To be sure is to know something is certainly true, not just possible."
+          },
+          {
+            "type": "inference",
+            "question": "Rule: if the oven is on, then the kitchen is warm. The kitchen is cold. What follows?",
+            "choices": [
+              "The oven is on, but the rule is wrong",
+              "The oven cannot be on, or the kitchen would be warm",
+              "We cannot say anything about the oven",
+              "The oven is on, and the room is cold"
+            ],
+            "answer": 1,
+            "explanation": "If the oven were on, the kitchen would be warm. The kitchen is cold, so the oven is not on."
+          },
+          {
+            "type": "reasoning",
+            "question": "The rule is: if it is a school day, then the bus runs. You see the bus running. What can you say?",
+            "choices": [
+              "It must be a school day, for certain",
+              "It must be a holiday or a weekend",
+              "It could be a school day or not",
+              "The rule must be wrong, then"
+            ],
+            "answer": 2,
+            "explanation": "The rule works in one direction only. The bus could also run on other days."
+          }
+        ]
+      },
+      {
+        "id": "math_1_average",
+        "title": "What Does Average Mean?",
+        "text": [
+          "Ana scored 6, 8, 7 and 7 points in four quizzes. Her teacher says her average score is 7. She adds all the scores, 6 + 8 + 7 + 7 = 28, and then divides by the number of scores, which is four. So 28 divided by 4 is 7.",
+          "The average, or mean, is a kind of fair share. If every score were the same, each one would be equal to the average.",
+          "A class where the scores are 4, 10, 4 and 10 also has an average of 7, but the scores are very different. Another idea is the middle value, called the median. When you write numbers in order, the median is the number in the middle. It is helpful when one number is much bigger or smaller than the others."
+        ],
+        "glossary": [
+          {
+            "word": "average",
+            "meaning": "the total divided by how many"
+          },
+          {
+            "word": "median",
+            "meaning": "the middle number in order"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How do you find the average of Ana's scores?",
+            "choices": [
+              "Add them, then divide by four",
+              "Pick the biggest score",
+              "Subtract the smallest from the biggest",
+              "Multiply them all"
+            ],
+            "answer": 0,
+            "explanation": "Add all the scores to get 28, then divide by the number of scores, four."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"a kind of fair share\", what does fair share mean?",
+            "choices": [
+              "The biggest part goes to one person",
+              "Parts are given out by chance only",
+              "Each person gets a different amount",
+              "Each one gets exactly the same amount"
+            ],
+            "answer": 3,
+            "explanation": "A fair share means everyone gets the same amount, like each score equal to the average."
+          },
+          {
+            "type": "inference",
+            "question": "Two students both have an average of 7 on the same four quizzes. Which statement must be true?",
+            "choices": [
+              "Their scores add up to the same total",
+              "Both students have exactly the same scores",
+              "Both of them scored 7 on every single quiz",
+              "One of them scored more than 7 on all four"
+            ],
+            "answer": 0,
+            "explanation": "Average times four is the total, so both totals are 28. The scores themselves can differ."
+          },
+          {
+            "type": "reasoning",
+            "question": "Nine kids have 1 pet each and one has 41. The average is 5. Why is the median, 1, a better summary?",
+            "choices": [
+              "The median is always the smaller number",
+              "One huge number pulls the average up",
+              "The average of 5 was added up wrongly",
+              "Ten kids are too many to find an average"
+            ],
+            "answer": 1,
+            "explanation": "The average is 5, yet no one has about 5 pets. The median shows what most kids have."
+          }
+        ]
+      }
+    ],
+    "2": [
+      {
+        "id": "math_2_primes",
+        "title": "The Mystery of Prime Numbers",
+        "text": [
+          "A prime number is a whole number greater than 1 that has exactly two factors: 1 and itself. The numbers 2, 3, 5, 7 and 11 are prime. A number with more factors, like 12, is called composite. The number 1 is neither prime nor composite, because it has only one factor.",
+          "The number 2 is special: it is the only even prime. Every other even number is divisible by 2, so it has at least three factors. Primes are the building blocks of whole numbers, because every whole number greater than 1 can be written as a product of primes apart from the order. For example, 60 = 2 × 2 × 3 × 5.",
+          "How can we find primes? An ancient Greek, Eratosthenes, invented a simple method. You write the numbers in a list, circle 2, and cross out all the multiples of 2. Then you circle the next number that is not crossed out, which is 3, and cross out its multiples. You continue like this, and the numbers that are circled are the primes.",
+          "Do the primes ever end? About 2,300 years ago, Euclid proved that they go on forever: there is no largest prime number."
+        ],
+        "glossary": [
+          {
+            "word": "composite",
+            "meaning": "having more than two factors"
+          },
+          {
+            "word": "factors",
+            "meaning": "numbers that divide a number exactly"
+          },
+          {
+            "word": "multiples",
+            "meaning": "numbers in a times table"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Which is the only even prime number?",
+            "choices": [
+              "4",
+              "1",
+              "2",
+              "6"
+            ],
+            "answer": 2,
+            "explanation": "The text says 2 is the only even prime."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"divisible by 2\", what does divisible mean?",
+            "choices": [
+              "Always larger than any prime number",
+              "Always an odd number, like 3 or 5",
+              "Can be divided exactly, with none left over",
+              "Having only one factor, which is 1"
+            ],
+            "answer": 2,
+            "explanation": "A number is divisible by 2 if it can be divided by 2 with nothing left over."
+          },
+          {
+            "type": "inference",
+            "question": "Why is every even number greater than 2 composite?",
+            "choices": [
+              "It is simply too large to ever be prime",
+              "It has no factors other than the number 1",
+              "Euclid proved that all of them are composite",
+              "It has 2 as an extra factor besides 1 and itself"
+            ],
+            "answer": 3,
+            "explanation": "It has at least three factors: 1, 2 and itself, so it cannot be prime."
+          },
+          {
+            "type": "reasoning",
+            "question": "Which of these numbers is composite?",
+            "choices": [
+              "29",
+              "31",
+              "37",
+              "51"
+            ],
+            "answer": 3,
+            "explanation": "51 = 3 × 17, so it has more than two factors. The others have only 1 and themselves."
+          }
+        ]
+      },
+      {
+        "id": "math_2_probability",
+        "title": "Thinking About Chance",
+        "text": [
+          "Probability measures how likely something is to happen. It is written as a number from 0 to 1, or as a percentage. An event that cannot happen has a probability of 0. An event that is certain has a probability of 1. A fair coin has two sides, each equally likely, so the probability of heads is 1 out of 2, or one half.",
+          "For events that are equally likely, you can find the probability by dividing: the number of results you want by the total number of possible results. A fair six-sided die has six equally likely faces. The probability of rolling a 4 is 1 out of 6. The probability of rolling an even number is 3 out of 6, because 2, 4 and 6 are even, and that equals one half.",
+          "A common mistake is the belief that a coin remembers its past. Suppose a fair coin lands on heads five times in a row. What is the probability that the next flip is heads? It is still one half. Each flip is independent, which means that earlier flips do not change later ones."
+        ],
+        "glossary": [
+          {
+            "word": "probability",
+            "meaning": "how likely something is"
+          },
+          {
+            "word": "independent",
+            "meaning": "not changed by earlier events"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is the probability of rolling an even number on a fair die?",
+            "choices": [
+              "1 out of 6",
+              "3 out of 6",
+              "2 out of 6",
+              "4 out of 6"
+            ],
+            "answer": 1,
+            "explanation": "Three of the six faces, 2, 4 and 6, are even."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"An event that is certain\", what does certain mean?",
+            "choices": [
+              "Sure to happen, with probability 1",
+              "Very unlikely to happen",
+              "Happening half of the time",
+              "Happening only in the past"
+            ],
+            "answer": 0,
+            "explanation": "A certain event is sure to happen, so its probability is 1."
+          },
+          {
+            "type": "inference",
+            "question": "A fair coin has landed on tails four times in a row. What is the best thing to say about the next flip?",
+            "choices": [
+              "Heads is due after so many tails, so it is likely",
+              "Heads and tails are still equally likely",
+              "Tails is more likely now, since it is on a streak",
+              "The coin must be unfair, so we cannot say"
+            ],
+            "answer": 1,
+            "explanation": "Each flip is independent, so the coin does not remember the earlier tails."
+          },
+          {
+            "type": "reasoning",
+            "question": "A bag has 2 red marbles and 8 blue marbles. What is the probability of picking a red one without looking?",
+            "choices": [
+              "2 out of 8",
+              "1 out of 2",
+              "2 out of 10",
+              "8 out of 10"
+            ],
+            "answer": 2,
+            "explanation": "There are 2 red marbles out of 10 in total."
+          }
+        ]
+      },
+      {
+        "id": "math_2_counterexample",
+        "title": "Proof and Counterexamples",
+        "text": [
+          "In mathematics, a claim is not accepted just because it seems to work in many cases. Imagine someone says: all prime numbers are odd. You check 3, 5, 7, 11 and 13. They are all odd, so the claim looks right.",
+          "But then you remember 2. It is prime, and it is even. This single example shows that the claim is false. An example that breaks a claim is called a counterexample. Just one counterexample is enough to prove that a claim is false.",
+          "The reverse is not true. Finding many examples that fit a claim does not prove that it is always true. Consider the claim that n squared plus n plus 41 is always prime. It gives primes for n = 0, 1, 2 and so on, up to n = 39. But when n = 40, the result is 1,681, which is 41 × 41, and that is not prime.",
+          "To prove that a claim is always true, mathematicians use a logical argument that works for every case, not just the cases that were tested."
+        ],
+        "glossary": [
+          {
+            "word": "claim",
+            "meaning": "a statement that may be true or false"
+          },
+          {
+            "word": "counterexample",
+            "meaning": "an example that breaks a claim"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is a counterexample?",
+            "choices": [
+              "A prime number that fits the claim",
+              "An example that fits a claim well",
+              "An example that breaks a claim",
+              "A way to count numbers quickly"
+            ],
+            "answer": 2,
+            "explanation": "A counterexample is an example that breaks a claim and so shows it is false."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"a logical argument\", what is an argument?",
+            "choices": [
+              "A loud fight between two angry mathematicians",
+              "A long list of examples that all fit",
+              "A prime number that has been tested",
+              "Careful reasoning that proves a point"
+            ],
+            "answer": 3,
+            "explanation": "Here an argument is a chain of careful reasoning that shows why a claim is true."
+          },
+          {
+            "type": "inference",
+            "question": "Lee finds one counterexample to a claim. Sam finds 1,000 examples that fit it. What do we know?",
+            "choices": [
+              "False: Sam's 1,000 examples cannot save it",
+              "The claim is true, because 1,000 beats 1",
+              "We still need more examples from both",
+              "The claim is true only for Sam's numbers"
+            ],
+            "answer": 0,
+            "explanation": "One counterexample proves a claim false, and many fitting examples never prove it true."
+          },
+          {
+            "type": "reasoning",
+            "question": "Claim: the sum of any two prime numbers is even. Which example disproves it?",
+            "choices": [
+              "3 + 5",
+              "7 + 11",
+              "2 + 3",
+              "13 + 17"
+            ],
+            "answer": 2,
+            "explanation": "2 + 3 = 5 is odd, so it breaks the claim. The other sums are even."
+          }
+        ]
+      },
+      {
+        "id": "math_2_doubling",
+        "title": "The Power of Doubling",
+        "text": [
+          "Imagine a pond with one water lily on it. The lilies double in number every day. After 30 days, they cover the entire pond. On which day was the pond half covered? Many people guess day 15, but the correct answer is day 29. If the lilies double each day, then one more doubling fills the pond.",
+          "This is an example of exponential growth, in which something is multiplied by the same number again and again. Growth like this starts slowly and then becomes very fast. After day 20, the lilies cover less than one thousandth of the pond. Yet in the last few days, they take over.",
+          "Doubling also explains why folding paper is surprising. A sheet of paper is about 0.1 millimeters thick. Each fold doubles the thickness. After 10 folds the stack would be about 10 centimeters thick, and after 20 folds about 100 meters, if you could really fold it that many times."
+        ],
+        "glossary": [
+          {
+            "word": "exponential growth",
+            "meaning": "growing by multiplying again and again"
+          },
+          {
+            "word": "double",
+            "meaning": "become two times as big"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "On which day is the pond half covered?",
+            "choices": [
+              "Day 15",
+              "Day 29",
+              "Day 20",
+              "Day 28"
+            ],
+            "answer": 1,
+            "explanation": "The lilies double each day, so the pond is half covered one day before it is full: day 29."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In \"cover the entire pond\", what does entire mean?",
+            "choices": [
+              "Half of",
+              "Whole",
+              "Only the edge of",
+              "A small part of"
+            ],
+            "answer": 1,
+            "explanation": "Entire means whole: after 30 days the lilies cover the whole pond."
+          },
+          {
+            "type": "inference",
+            "question": "Why does exponential growth often surprise people?",
+            "choices": [
+              "It always stops after exactly 30 days",
+              "It makes everything smaller over time",
+              "It starts slowly and then speeds up very fast",
+              "It only ever happens to water plants"
+            ],
+            "answer": 2,
+            "explanation": "The early growth looks small, so people do not expect the sudden speed later on."
+          },
+          {
+            "type": "reasoning",
+            "question": "A lily patch doubles each day and covers one eighth of a pond today. In how many days will it cover the whole pond?",
+            "choices": [
+              "8 days",
+              "4 days",
+              "2 days",
+              "3 days"
+            ],
+            "answer": 3,
+            "explanation": "One eighth doubles to one quarter, then one half, then the whole pond: 3 days."
+          }
+        ]
+      }
+    ]
+  }
+}

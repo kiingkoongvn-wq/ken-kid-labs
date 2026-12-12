@@ -91,7 +91,7 @@ describe('nội dung và dữ liệu trên máy của Science Quiz, Daily Challe
   it('SEC-09: không file nào trong content/ (mọi *.json) chứa liên kết hay mã: http, www., ://, <, >', () => {
     const dir = new URL('content/', ROOT);
     const files = readdirSync(dir).filter((f) => f.endsWith('.json'));
-    expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json'])); // Giai đoạn 3a có thêm science.json
+    expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json'])); // Giai đoạn 3a có thêm science.json (reading.json: xem SEC-12)
     const bad = /http|www\.|:\/\/|[<>]/i;
     const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
     const hits = files.flatMap((f) => strings(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))).filter((s) => bad.test(s)).map((s) => `${f}: ${s}`));
@@ -163,14 +163,80 @@ describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
     for (const n of lgl.NAMES) expect(everything, n).not.toContain(n);
   });
 
-  it('SEC-11: hai game không thêm file *.json vào content/, code không nhắc tên bé, PIN, hay import lib/server/', () => {
+  it('SEC-11: hai game không thêm file *.json vào content/ (ngoài memory, science và reading của game khác), code không nhắc tên bé, PIN, hay import lib/server/', () => {
     const files = readdirSync(new URL('content/', ROOT)).filter((f) => f.endsWith('.json')).sort();
-    expect(files).toEqual(['memory.json', 'science.json']);
+    expect(files.filter((f) => !['memory.json', 'science.json', 'reading.json'].includes(f))).toEqual([]); // giai đoạn 3c thêm reading.json (STEM Reading)
+    expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json']));
     for (const f of ['lib/game/logiclab.ts', 'lib/game/codequest.ts', 'components/LogicLab.tsx', 'components/CodeQuest.tsx', 'app/logic/page.tsx', 'app/code/page.tsx']) {
       const text = read(f);
       expect(text, f).not.toMatch(/display_name|\bpin\b|family_?code|lib\/server|content\/.*\.json/i);
       expect(text, f).not.toMatch(/\beval\s*\(|new Function\s*\(|dangerouslySetInnerHTML/);
     }
+  });
+});
+
+describe('nội dung và dữ liệu trên máy của STEM Reading', () => {
+  it('SEC-12: content/reading.json tồn tại và không chuỗi nào (tiêu đề, đoạn văn, từ vựng, câu hỏi, lựa chọn, giải thích) chứa http, www., ://, <, >', () => {
+    const files = readdirSync(new URL('content/', ROOT)).filter((f) => f.endsWith('.json'));
+    expect(files).toContain('reading.json');
+    const bad = /http|www\.|:\/\/|[<>]/i;
+    const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
+    const all = strings(JSON.parse(read('content/reading.json')));
+    expect(all.length).toBeGreaterThan(100); // có nội dung thật: ít nhất 30 đoạn
+    expect(all.filter((s) => bad.test(s))).toEqual([]);
+    // Mỗi trường nội dung đều được quét: tiêu đề, đoạn văn, từ vựng, câu hỏi, lựa chọn, giải thích.
+    const c = JSON.parse(read('content/reading.json'));
+    const sample = Object.values(c).flatMap((t) => Object.values(t).flat())[0];
+    for (const s of [sample.title, sample.text[0], sample.glossary[0]?.word ?? sample.title, sample.glossary[0]?.meaning ?? sample.title, sample.questions[0].question, sample.questions[0].choices[0], sample.questions[0].explanation]) expect(all).toContain(s);
+    expect(['<script>', 'http://x', 'www.x', 'a://b', 'x > y'].every((s) => bad.test(s))).toBe(true);
+  });
+
+  it('SEC-13: localStorage của STEM Reading chỉ gồm topics (khóa chủ đề cố định, unlocked 1–2, stars hai số 0–3) và read (id có thật, tối đa 200); khóa chỉ có mã hồ sơ', async () => {
+    const rd = await import('../../lib/game/reading.ts');
+    const c = JSON.parse(read('content/reading.json'));
+    const realIds = Object.values(c).flatMap((t) => Object.values(t).flat().map((p) => p.id));
+    const m = new Map();
+    const st = { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+    const kid = '11111111-2222-4333-8444-555555555555';
+    const mk = (topic, level, p) => rd.buildSession(rd.passagesOf(topic, level)[p], 3);
+    let prog = rd.loadProgress(st, kid);
+    prog = rd.afterSession(prog, mk('space', 1, 0), { correct: 4, total: 4, stars: 3 });
+    prog = rd.afterSession(prog, mk('body', 2, 1), { correct: 2, total: 4, stars: 1 });
+    rd.saveProgress(st, kid, prog);
+    expect([...m.keys()]).toEqual([`kl_reading_${kid}`]);
+    const v = JSON.parse(m.get(`kl_reading_${kid}`));
+    expect(Object.keys(v).sort()).toEqual(['read', 'topics']);
+    const topics = ['space', 'technology', 'body', 'environment', 'math_logic'];
+    for (const [topic, t] of Object.entries(v.topics)) {
+      expect(topics, topic).toContain(topic);
+      expect(Object.keys(t).sort(), topic).toEqual(['stars', 'unlocked']);
+      expect([1, 2], topic).toContain(t.unlocked);
+      expect(t.stars, topic).toHaveLength(2);
+      for (const x of t.stars) expect(Number.isInteger(x) && x >= 0 && x <= 3, topic).toBe(true);
+    }
+    expect(Array.isArray(v.read)).toBe(true);
+    expect(v.read.length).toBeLessThanOrEqual(200);
+    expect(v.read).toHaveLength(2);
+    for (const id of v.read) expect(realIds).toContain(id);
+    // Không có tên bé, mã gia đình, PIN, câu trả lời hay chữ đoạn văn trong khóa hay giá trị.
+    const everything = [...m.entries()].flat().join('\n');
+    expect(everything).not.toMatch(/display_name|\bpin\b|family|2468|fake-family-code|\bken\b|\baya\b|\bname\b/i);
+    for (const p of [mk('space', 1, 0).passage, mk('body', 2, 1).passage]) {
+      expect(everything).not.toContain(p.title);
+      for (const para of p.text) expect(everything).not.toContain(para);
+    }
+    for (const k of m.keys()) expect(k).toMatch(/^kl_reading_[0-9a-f-]{36}$/);
+  });
+
+  it('SEC-13: code của game không nhắc tên bé, PIN, không import lib/server/ hay đọc content bằng đường ngoài, không dùng eval hay dangerouslySetInnerHTML', () => {
+    for (const f of ['lib/game/reading.ts', 'components/Reading.tsx', 'app/reading/page.tsx']) {
+      const text = read(f);
+      expect(text, f).not.toMatch(/display_name|\bpin\b|family_?code|lib\/server/i);
+      expect(text, f).not.toMatch(/\beval\s*\(|new Function\s*\(|dangerouslySetInnerHTML|innerHTML/);
+      expect(text, f).not.toMatch(/https?:\/\//i);
+    }
+    // Thành phần giao diện là code trình duyệt: SEC-07 đã quét mọi file 'use client', ở đây khẳng định riêng file này.
+    expect(read('components/Reading.tsx')).toMatch(/^['"]use client['"]/m);
   });
 });
 
@@ -206,13 +272,14 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
   });
 
-  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0005) khớp PRG-02: math, memory, science, daily, logic, code', () => {
+  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0006) khớp PRG-02: math, memory, science, daily, logic, code, reading', () => {
     const withGame = files.filter((f) => /check\s*\(\s*game\s+in\s*\(/i.test(readFileSync(new URL(f, dir), 'utf8')));
     expect(withGame[0]).toBe('0001_init.sql');
-    expect(withGame.at(-1)).toBe('0005_logic_code.sql');
+    expect(withGame.at(-1)).toBe('0006_reading.sql');
     const last = readFileSync(new URL(withGame.at(-1), dir), 'utf8').toLowerCase();
-    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code'))");
-    // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory, 0004 thêm science và daily.
+    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'))");
+    // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory, 0004 thêm science và daily, 0005 thêm logic và code.
+    expect(readFileSync(new URL('0005_logic_code.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code'))");
     expect(readFileSync(new URL('0001_init.sql', dir), 'utf8').toLowerCase()).toMatch(/check\s*\(\s*game\s+in\s*\(\s*'math'\s*\)\s*\)/);
     expect(readFileSync(new URL('0003_memory_game.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory'))");
     expect(readFileSync(new URL('0004_science_daily.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily'))");
@@ -271,6 +338,26 @@ describe('quyền trong database (supabase/migrations)', () => {
     // Không sửa 0001..0004: bản cũ vẫn đúng như PRG-13, PRG-14 mô tả.
     expect(readFileSync(new URL('0004_science_daily.sql', dir), 'utf8').toLowerCase()).not.toContain('logic');
     for (const f of ['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql']) expect(readFileSync(new URL(f, dir), 'utf8').toLowerCase(), f).not.toMatch(/'logic'|'code'/);
+  });
+  it('PRG-18: 0006_reading.sql bỏ rồi tạo lại ràng buộc game của kid_attempts với reading, giữ RLS và quyền, không đổi bảng hay cột khác', () => {
+    expect(files).toContain('0006_reading.sql');
+    const m = readFileSync(new URL('0006_reading.sql', dir), 'utf8').toLowerCase();
+    const code = m.replace(/--[^\n]*/g, '');
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+drop constraint (if exists )?kid_attempts_game_check/);
+    expect(code).toMatch(/alter table (only )?public\.kid_attempts\s+add constraint kid_attempts_game_check\s+check \(game in \('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'\)\)/);
+    expect(code).not.toMatch(/disable row level security|no force row level security/);
+    expect(code).not.toContain('create policy');
+    expect(code).not.toMatch(/\bgrant\b[^;]*\bto\b[^;]*\b(anon|authenticated|public)\b/);
+    const tables = [...code.matchAll(/\b(?:alter|create|drop|truncate)\s+table\s+(?:if\s+(?:not\s+)?exists\s+)?(?:only\s+)?([\w.]+)/g)].map((x) => x[1]);
+    expect(tables.length).toBeGreaterThan(0);
+    expect(tables.filter((t) => t !== 'public.kid_attempts')).toEqual([]);
+    expect(code).not.toMatch(/kid_profiles|kid_reviews/);
+    expect(code).not.toMatch(/\b(add|drop|alter)\s+column\b/);
+    // Danh sách trong ràng buộc đúng bảy giá trị, không có game khác.
+    const list = code.match(/check \(game in \(([^)]*)\)\)/)[1].split(',').map((x) => x.trim());
+    expect(list).toEqual(["'math'", "'memory'", "'science'", "'daily'", "'logic'", "'code'", "'reading'"]);
+    // Không sửa 0001..0005: bản cũ vẫn đúng như PRG-13, PRG-14, PRG-16 mô tả.
+    for (const f of ['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql']) expect(readFileSync(new URL(f, dir), 'utf8').toLowerCase(), f).not.toContain('reading');
   });
 });
 

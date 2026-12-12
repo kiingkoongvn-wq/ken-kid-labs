@@ -22,6 +22,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [logic-lab.md](logic-lab.md) | Logic Lab: câu đố lưới suy luận tiếng Anh sinh tự động, đáp án duy nhất | `LGL-xx` |
 | [code-quest.md](code-quest.md) | Code Quest: dự đoán robot đi đâu, lặp và điều kiện, sinh tự động | `CQ-xx` |
 | [daily-challenge.md](daily-challenge.md) | Daily Challenge: 5 câu mỗi ngày, chuỗi ngày, dãy số | `DLY-xx` |
+| [reading.md](reading.md) | STEM Reading: đoạn văn khoa học B1/B2, 4 câu đọc hiểu và suy luận | `RDG-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |

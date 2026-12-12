@@ -2,7 +2,7 @@
 
 - **Mã tiền tố:** `HUB`
 - **Trạng thái:** đã duyệt (giai đoạn 1); HUB-01 sửa và HUB-04, HUB-05 thêm ở giai đoạn 2; HUB-01, HUB-04, HUB-05 sửa và
-  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp); HUB-10..HUB-12 thêm ở giai đoạn 3b (nháp)
+  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp); HUB-10..HUB-12 thêm ở giai đoạn 3b (nháp); HUB-13, HUB-14 thêm ở giai đoạn 3c (nháp)
 - **File liên quan:** `app/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`
 
 ## Mục tiêu
@@ -12,7 +12,7 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 ## Ngoài phạm vi
 
 - Huy hiệu (giai đoạn sau).
-- Hiện tầng hay kết quả Memory Match, Science Quiz, Logic Lab, Code Quest trên sảnh hoặc trang bố mẹ; hiện kết quả Daily Challenge cho bố mẹ. Thẻ Logic Lab và Code Quest không có huy hiệu.
+- Hiện tầng hay kết quả Memory Match, Science Quiz, Logic Lab, Code Quest, STEM Reading trên sảnh hoặc trang bố mẹ; hiện kết quả Daily Challenge cho bố mẹ. Thẻ Logic Lab, Code Quest và STEM Reading không có huy hiệu.
 - Đồng bộ chuỗi ngày hay tầng giữa các máy.
 
 ## Tiêu chí chấp nhận
@@ -31,10 +31,12 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 | HUB-10 | Khi đã đăng nhập, thẻ Logic Lab trên sảnh là liên kết `<a href="/logic">` bấm được (cả bằng bàn phím), tên có chữ "Logic Lab"; bấm vào thì tới `/logic`. Sảnh vẫn không có chữ "Coming soon". | e2e |
 | HUB-11 | Khi đã đăng nhập, thẻ Code Quest trên sảnh là liên kết `<a href="/code">` bấm được (cả bằng bàn phím), tên có chữ "Code Quest"; bấm vào thì tới `/code`. | e2e |
 | HUB-12 | Trang `/parents` nói rõ Logic Lab ghi gì (mỗi câu đố một kết quả: tầng, số lần kiểm tra, có dùng gợi ý hay không, đúng hay đã xem đáp án, thời gian) và Code Quest ghi gì (mỗi câu một kết quả: tầng, ô bé chọn, thứ tự câu, đúng hay sai, thời gian), rằng không ghi chữ bé nhập tự do, và rằng tầng đã mở và số sao của hai game này chỉ lưu trên máy (xóa dữ liệu trình duyệt thì mất), không gửi lên máy chủ. | e2e |
+| HUB-13 | Khi đã đăng nhập, thẻ STEM Reading trên sảnh là liên kết `<a href="/reading">` bấm được (cả bằng bàn phím), tên có chữ "STEM Reading"; bấm vào thì tới `/reading`. Sảnh vẫn không có chữ "Coming soon". | e2e |
+| HUB-14 | Trang `/parents` nói rõ STEM Reading ghi gì (mỗi đoạn văn bốn kết quả: chủ đề, mức B1 hoặc B2, loại câu, vị trí đoạn và câu, lựa chọn đã chọn, đúng hay sai, thời gian; không ghi chữ bé nhập, không ghi nội dung đoạn văn), và rằng mức đã mở, số sao và danh sách đoạn đã đọc chỉ lưu trên máy (xóa dữ liệu trình duyệt thì mất, và bé có thể gặp lại đoạn đã đọc), không gửi lên máy chủ. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 
-Sảnh lấy tên bé qua `/api/me` sau khi đăng nhập; trang tĩnh không chứa tên. Thẻ game là liên kết nội bộ. Thẻ Logic Lab và Code Quest cũng chỉ là liên kết nội bộ,
+Sảnh lấy tên bé qua `/api/me` sau khi đăng nhập; trang tĩnh không chứa tên. Thẻ game là liên kết nội bộ. Thẻ Logic Lab, Code Quest và STEM Reading cũng chỉ là liên kết nội bộ,
 không đọc dữ liệu nào. Huy hiệu Daily chỉ đọc `localStorage` của máy, không gọi thêm API và không chứa tên bé (SEC-10). Trang `/parents` vẫn không có liên
 kết ra ngoài.
 

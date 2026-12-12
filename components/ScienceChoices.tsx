@@ -1,5 +1,5 @@
 'use client';
-// Lưới lựa chọn trắc nghiệm dùng chung cho Science Quiz và Daily Challenge (SCI-15, SCI-16, SCI-18).
+// Lưới lựa chọn trắc nghiệm dùng chung cho Science Quiz, Daily Challenge và STEM Reading (SCI-15, SCI-16, SCI-18).
 // Trước khi trả lời, tên truy cập của nút đúng bằng chữ lựa chọn. Sau khi trả lời: ✓ ở đáp án đúng, ✗ ở lựa chọn bé chọn sai.
 export default function ScienceChoices({
   choices,
@@ -7,16 +7,18 @@ export default function ScienceChoices({
   picked,
   gone = [],
   onPick,
+  testId = 'science-choices',
 }: {
   choices: string[];
   answer: number;
   picked: number | null;
   gone?: number[];
   onPick: (i: number) => void;
+  testId?: string; // STEM Reading dùng lại lưới này với data-testid riêng
 }) {
   const answered = picked !== null;
   return (
-    <div data-testid="science-choices" className="flex flex-col gap-2">
+    <div data-testid={testId} className="flex flex-col gap-2">
       {choices.map((c, i) => {
         const right = answered && i === answer;
         const wrong = answered && i === picked && i !== answer;

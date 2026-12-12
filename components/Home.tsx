@@ -268,6 +268,12 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Read the program and guess where the robot stops</span>
       </a>
 
+      <a href="/reading" className="block rounded-3xl bg-pink p-5 text-night shadow-[0_6px_0_#c2457a]">
+        <span className="block text-3xl font-extrabold">STEM Reading</span>
+        <span className="ja block text-lg font-bold">科学の読解</span>
+        <span className="mt-1 block font-bold">Read short science stories, then answer 4 questions</span>
+      </a>
+
       <div className="mt-4 flex items-center justify-between">
         <button type="button" onClick={onSwitch} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
           Switch player
