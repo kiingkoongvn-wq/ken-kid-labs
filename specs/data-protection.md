@@ -1,7 +1,7 @@
 # Spec: Không lộ khóa bí mật và dữ liệu cá nhân
 
 - **Mã tiền tố:** `SEC`
-- **Trạng thái:** đã duyệt (giai đoạn 1)
+- **Trạng thái:** đã duyệt (giai đoạn 1); SEC-09, SEC-10 thêm ở giai đoạn 3a (nháp)
 - **File liên quan:** `.gitignore`, `.env.example`, `.next/` (bản build), `lib/server/`, toàn bộ file trong repo
 
 ## Mục tiêu
@@ -20,3 +20,5 @@ Khóa bí mật Supabase, mật khẩu admin, khóa phiên, mã gia đình và d
 | SEC-06 | Code giao diện (`app/`, `components/`, `content/`, `lib/` trừ `lib/server/`) không nhắc tới biến môi trường bí mật (`SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE`, `service_role`). | unit |
 | SEC-07 | Mọi file trong `lib/server/` có `import 'server-only'` (Next.js báo lỗi build nếu code trình duyệt import nhầm), và không file `'use client'` nào import từ `lib/server/`. | unit |
 | SEC-08 | Code máy chủ (kiểm tra admin, gọi Supabase) không bị đóng gói vào `.next/static/`: không có chuỗi `kl_admin`, `pin_hash`, `/rest/v1/`. | e2e |
+| SEC-09 | Không file nào trong `content/` (mọi `*.json`) chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`. (Giai đoạn 3a, gồm `content/science.json`.) | unit |
+| SEC-10 | Dữ liệu `localStorage` do Science Quiz và Daily Challenge lưu (`kl_science_<profileId>`, `kl_daily_<profileId>`) chỉ gồm số, ngày `YYYY-MM-DD` và khóa chủ đề cố định; không có tên bé, mã gia đình hay PIN; khóa chỉ chứa mã hồ sơ, không chứa tên. (Giai đoạn 3a.) | unit |

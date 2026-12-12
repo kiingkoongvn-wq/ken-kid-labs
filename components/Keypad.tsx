@@ -16,7 +16,8 @@ export function applyKey(value: string, key: KeyName | 'Backspace', max = 12): s
 
 const DIGITS: KeyName[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 
-export function Keypad({ onKey, operators = true, label = 'Number keypad' }: { onKey: (k: KeyName) => void; operators?: boolean; label?: string }) {
+// fraction = false: chỉ giữ phím dấu âm (câu trả lời là số nguyên, ví dụ Daily Challenge).
+export function Keypad({ onKey, operators = true, fraction = true, label = 'Number keypad' }: { onKey: (k: KeyName) => void; operators?: boolean; fraction?: boolean; label?: string }) {
   const btn =
     'h-14 rounded-2xl text-2xl font-extrabold shadow-[0_4px_0_rgba(0,0,0,.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,.35)] select-none touch-manipulation';
   return (
@@ -29,13 +30,15 @@ export function Keypad({ onKey, operators = true, label = 'Number keypad' }: { o
         ))}
       </div>
       {operators && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className={`grid gap-2 ${fraction ? 'grid-cols-2' : 'grid-cols-1'}`}>
           <button type="button" className={`${btn} bg-sky text-night`} onClick={() => onKey('-')}>
             − <span className="text-base font-bold">negative</span>
           </button>
-          <button type="button" className={`${btn} bg-sky text-night`} onClick={() => onKey('/')}>
-            / <span className="text-base font-bold">fraction</span>
-          </button>
+          {fraction && (
+            <button type="button" className={`${btn} bg-sky text-night`} onClick={() => onKey('/')}>
+              / <span className="text-base font-bold">fraction</span>
+            </button>
+          )}
         </div>
       )}
     </div>

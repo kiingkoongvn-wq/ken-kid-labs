@@ -1,4 +1,4 @@
-// PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12: ghi kết quả và lịch ôn qua API.
+// PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15: ghi kết quả và lịch ôn qua API.
 import { describe, it, expect, vi } from 'vitest';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
 import { handleAttempts, handleReviews } from '../../lib/server/progress.ts';
@@ -36,6 +36,42 @@ const memory = (over = {}) => ({
   time_ms: 45000,
   ...over,
 });
+
+// Kết quả một trạm Science Quiz (SCI-12) và các câu Daily Challenge (DLY-12).
+const science = (over = {}) => ({
+  game: 'science',
+  skill: 'science.life',
+  template: 'science.q',
+  tier: 2,
+  params: { q: 4, pick: 1, ok: 1 },
+  answer: '1',
+  correct: true,
+  error_code: null,
+  step: null,
+  time_ms: 8000,
+  hint_used: false,
+  ...over,
+});
+const daily = (over = {}) => ({
+  game: 'daily',
+  skill: 'daily.math',
+  template: 'neg.add',
+  tier: 1,
+  params: { n: 1 },
+  answer: '-7',
+  correct: true,
+  error_code: null,
+  step: null,
+  time_ms: 5000,
+  ...over,
+});
+const dailyDeck = () => [
+  daily(),
+  daily({ skill: 'daily.science', template: 'science.q', tier: 2, params: { n: 2, q: 7, pick: 3 }, answer: '3' }),
+  daily({ params: { n: 3 }, template: 'neg.mul', answer: '12', correct: false }),
+  daily({ skill: 'daily.science', template: 'science.q', tier: 2, params: { n: 4, q: 0, pick: 0 }, answer: '0' }),
+  daily({ skill: 'daily.logic', template: 'daily.logic', params: { n: 5, kind: 4 }, answer: '-250', correct: false }),
+];
 
 function supabase({ reviews = [], fail = false } = {}) {
   return mockFetch((url, init) => {
@@ -112,6 +148,68 @@ describe('ghi kết quả', () => {
     expect(ok.status).toBe(200);
   });
 
+  it('PRG-02: game là science hoặc daily thì kết quả hợp lệ được ghi đúng game, skill, params và hint_used', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [science({ hint_used: true }), ...dailyDeck()].slice(0, 6) }, cookie }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    const rows = JSON.parse(insert[1].body);
+    expect(rows.map((r) => r.game)).toEqual(['science', 'daily', 'daily', 'daily', 'daily', 'daily']);
+    expect(rows[0]).toMatchObject({ profile_id: KID_ID, skill: 'science.life', template: 'science.q', tier: 2, params: { q: 4, pick: 1, ok: 1 }, answer: '1', hint_used: true, step: null, error_code: null });
+    expect(rows[1]).toMatchObject({ profile_id: KID_ID, skill: 'daily.math', params: { n: 1 }, answer: '-7' });
+  });
+
+  it('PRG-12: game ngoài math, memory, science, daily (Science, Daily, SCIENCE, quiz, rỗng) thì 400, không gọi Supabase', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    for (const game of ['Science', 'SCIENCE', 'Daily', 'DAILY', 'quiz', ' science', 'daily ', 'science;daily', 'daily\n', '', '<script>', null, 0]) {
+      for (const base of [science, daily]) {
+        const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [base({ game })] }, cookie }), FAKE_ENV);
+        expect(res.status, JSON.stringify(game)).toBe(400);
+      }
+    }
+    expect(f).not.toHaveBeenCalled();
+    // Danh sách cho phép gồm cả science và daily: tên đúng thì được nhận.
+    for (const ok of [science(), daily()]) expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [ok] }, cookie }), FAKE_ENV)).status, ok.game).toBe(200);
+  });
+
+  it('PRG-12: kết quả science và daily hợp lệ được ghi như PRG-01 (profile_id từ cookie, bỏ qua profile_id trong body)', async () => {
+    for (const a of [science({ profile_id: OTHER_ID }), daily({ profile_id: OTHER_ID })]) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [a] }, cookie: await kid() }), FAKE_ENV);
+      expect(res.status, a.game).toBe(200);
+      const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+      const rows = JSON.parse(insert[1].body);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({ profile_id: KID_ID, game: a.game });
+      expect(JSON.stringify(rows)).not.toContain(OTHER_ID);
+    }
+  });
+
+  it('PRG-15: kết quả mẫu của Science Quiz và Daily Challenge qua kiểm định PRG-02 mà không cần nới giới hạn', async () => {
+    const cookie = await kid();
+    const samples = [
+      science(),
+      science({ params: { q: 11, pick: 3, ok: 0 }, answer: '3', correct: false, hint_used: true }),
+      ...dailyDeck(),
+      daily({ params: { n: 1 }, answer: '-123456789012' }), // đúng 12 ký tự
+    ];
+    for (const a of samples) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [a] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(a)).toBe(200);
+      expect(f).toHaveBeenCalled();
+    }
+    // Khóa params phải khớp ^[a-z]{1,10}$, giá trị nguyên −10000..10000, tối đa 8 khóa: vẫn bị chặn như trước.
+    for (const params of [{ Q: 1 }, { q_1: 1 }, { abcdefghijk: 1 }, { q: 1.5 }, { q: 10001 }, { q: -10001 }, { q: '1' }]) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [science({ params })] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(params)).toBe(400);
+      expect(f).not.toHaveBeenCalled();
+    }
+  });
+
   it('PRG-03: không có phiên bé thì 401, không gọi Supabase', async () => {
     const f = supabase();
     expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt()] } }), FAKE_ENV)).status).toBe(401);
@@ -186,6 +284,33 @@ describe('ghi kết quả', () => {
     expect(reads).toHaveLength(1);
     expect(decodeURIComponent(reads[0][0])).toContain('eq.both');
     expect(decodeURIComponent(reads[0][0])).not.toContain('memory');
+    const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
+    expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 1, due_on: addDays(today, 1) }]);
+  });
+
+  it('PRG-11: lô chỉ có science hoặc daily thì ghi kid_attempts, không request nào tới kid_reviews', async () => {
+    for (const attempts of [[science(), science({ correct: false, params: { q: 2, pick: 0, ok: 0 }, answer: '0' })], dailyDeck(), [science(), ...dailyDeck()]]) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+      expect(res.status, attempts[0].game).toBe(200);
+      expect(f.mock.calls.filter(([url]) => url.includes('/rest/v1/kid_attempts'))).toHaveLength(1);
+      expect(f.mock.calls.filter(([url]) => url.includes('kid_reviews'))).toEqual([]);
+    }
+  });
+
+  it('PRG-11: lô trộn math với memory, science, daily thì chỉ skill của math được đọc và upsert vào kid_reviews', async () => {
+    const today = tokyoToday();
+    const f = supabase({ reviews: [] });
+    const attempts = [science(), attempt({ correct: true, error_code: null }), daily({ skill: 'daily.math', correct: false }), memory(), ...dailyDeck().slice(1, 3)];
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    expect(JSON.parse(insert[1].body)).toHaveLength(attempts.length);
+    const reads = f.mock.calls.filter(([url, init]) => url.includes('kid_reviews?') && (init.method ?? 'GET') === 'GET');
+    expect(reads).toHaveLength(1);
+    const q = decodeURIComponent(reads[0][0]);
+    expect(q).toContain('eq.both');
+    for (const other of ['science', 'daily', 'memory']) expect(q).not.toContain(other);
     const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
     expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 1, due_on: addDays(today, 1) }]);
   });
