@@ -1,4 +1,29 @@
 # Kids Lab (ken-kid-labs)
 
-Ứng dụng rèn luyện trí não và toán 中1–中2 kiểu Nhật cho các bé trong gia đình.
-Kế hoạch thiết kế: xem tài liệu "Kế hoạch thiết kế: Góc STEM cho bé" trong project.
+Ứng dụng rèn luyện trí não và toán 中1–中2 kiểu Nhật cho các bé trong gia đình: khởi động 百ます計算, 例題 → 類題
+từng bước, chẩn đoán lỗi, lịch ôn 1/3/7/14/30 ngày. Next.js trên Cloudflare Workers (OpenNext), dữ liệu ở một project
+Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
+
+## Cài đặt lần đầu (bố mẹ làm một lần)
+
+1. **Supabase:** tạo project mới, mở SQL Editor, chạy lần lượt các file trong `supabase/migrations/`.
+2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
+   deploy command `npx wrangler deploy`.
+3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
+   - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`: lấy ở Supabase > Settings > API.
+   - `ADMIN_PASSWORD`: mật khẩu trang `/admin`, ít nhất 12 ký tự.
+   - `SESSION_SECRET`: chuỗi ngẫu nhiên ít nhất 32 ký tự (ví dụ `openssl rand -base64 48`).
+   - `FAMILY_CODE`: mã gia đình bé nhập một lần trên mỗi máy, ít nhất 8 ký tự.
+4. Vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
+
+## Dữ liệu của bé
+
+- Ghi: hồ sơ (biệt danh, lớp, màu, PIN đã băm), từng bài làm (dạng, tầng, câu trả lời, đúng/sai, mã lỗi, thời gian),
+  lịch ôn từng dạng.
+- Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
+- Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn mọi kết quả và lịch ôn (`on delete cascade`).
+- Trang `/parents` giải thích điều này bằng tiếng Việt.
+
+## Lệnh
+
+Xem mục "Lệnh" trong `CLAUDE.md` (`npm ci`, `npm test`, `npm run test:all`, `npm run cf:build`…).

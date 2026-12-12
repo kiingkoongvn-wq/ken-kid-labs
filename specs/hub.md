@@ -2,7 +2,7 @@
 
 - **Mã tiền tố:** `HUB`
 - **Trạng thái:** đã duyệt (giai đoạn 1)
-- **File liên quan:** `app/page.tsx`, `components/hub/*`, `app/parents/page.tsx`
+- **File liên quan:** `app/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`
 
 ## Mục tiêu
 

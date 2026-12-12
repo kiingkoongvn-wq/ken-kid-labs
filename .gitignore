@@ -40,3 +40,11 @@ coverage/
 .open-next/
 next-env.d.ts
 *.tsbuildinfo
+
+# file khóa, log, bản sao lưu database
+*.pem
+*.key
+*.log
+*.dump
+*.sql.gz
+*.backup

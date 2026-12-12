@@ -2,7 +2,7 @@
 
 - **Mã tiền tố:** `MTH`
 - **Trạng thái:** đã duyệt (giai đoạn 1)
-- **File liên quan:** `lib/game/*.ts`, `components/math/*`, `app/math/page.tsx`
+- **File liên quan:** `lib/game/*.ts`, `components/MathDojo.tsx`, `components/Warmup.tsx`, `components/Keypad.tsx`, `app/math/page.tsx`
 
 ## Mục tiêu
 

@@ -24,6 +24,8 @@ không đoán sai kiểu file, không gửi đường dẫn đầy đủ sang tr
 | HDR-05 | Sau khi deploy, `curl -sI https://<trang>/` trả về đủ header ở HDR-01 tới HDR-03 (kiểm lại trên môi trường thật sau lần deploy đầu). | thủ công |
 | HDR-06 | Khi mở `/`, `/math` và `/parents` trên bản build (`next start`) thì phản hồi thật có đủ header ở HDR-01 tới HDR-03; `/admin` giữ CSP riêng chặt hơn (`default-src 'none'`); phản hồi `/api/*` có `Cache-Control: no-store`. | e2e |
 
+Ghi chú: mã số 4 của nhóm này đã bỏ (tiêu chí riêng của blog), nên bảng nhảy từ 3 sang 5.
+
 ## Bảo mật và dữ liệu cá nhân
 
 Không đọc hay ghi dữ liệu. `Referrer-Policy` giảm lượng URL đầy đủ gửi sang trang ngoài.
