@@ -1,0 +1,309 @@
+'use client';
+// Code Quest (CQ-16..25): chọn tầng → phiên 5 câu "robot dừng ở ô nào?" (chạm ô, Check, xem robot đi từng bước) → kết quả.
+// Chương trình chỉ là chữ để đọc (không thực thi). Mỗi câu kiểm xong thì vào hàng đợi rồi gửi /api/attempts.
+// Tầng đã mở và sao chỉ lưu trong localStorage.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, type Profile } from './api.ts';
+import { createQueue } from '@/lib/game/queue.ts';
+import type { Tier } from '@/lib/game/tiers.ts';
+import {
+  renderProgram,
+  start,
+  question,
+  answer,
+  feedback,
+  next,
+  isDone,
+  finish,
+  loadProgress,
+  saveProgress,
+  afterSession,
+  toAttempts,
+  type Dir,
+  type Progress,
+  type SessionResult,
+  type State,
+} from '@/lib/game/codequest.ts';
+
+const TIERS: Tier[] = [1, 2, 3];
+const TIER_NAME: Record<Tier, string> = { 1: 'Basic', 2: 'Loop', 3: 'Condition' };
+const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
+const DIR_ARROW: Record<Dir, string> = { N: '▲', E: '►', S: '▼', W: '◄' };
+const OP_TEXT = { move: 'move', left: 'turn left', right: 'turn right' } as const;
+const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
+const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
+const where = (p: { x: number; y: number; dir: Dir }) => `row ${p.y + 1}, column ${p.x + 1}, facing ${DIR_WORD[p.dir]}`;
+
+type Attempt = Record<string, unknown>;
+type Play = { tier: Tier; state: State };
+type Done = { result: SessionResult; unlocked: Tier | null };
+
+export default function CodeQuest() {
+  const [me, setMe] = useState<Profile | null>(null);
+  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play' | 'result'>('loading');
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [play, setPlay] = useState<Play | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const [picked, setPicked] = useState<{ x: number; y: number } | null>(null);
+  const [step, setStep] = useState(0);
+  const shownAt = useRef(Date.now());
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+
+  const begin = useCallback((tier: Tier, base: number) => {
+    setDone(null);
+    setPicked(null);
+    setStep(0);
+    setPlay({ tier, state: start(tier, base) });
+    shownAt.current = Date.now();
+    setView('play');
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      const r = await api.me().catch(() => null);
+      if (!r?.ok || !r.data) return setView('signin');
+      const profile = r.data as unknown as Profile;
+      setMe(profile);
+      setProgress(loadProgress(window.localStorage, profile.id));
+      // /code?tier=…&seed=… bỏ qua màn chọn tầng (CQ-17); tier sai thì hiện màn chọn, seed sai thì ngẫu nhiên.
+      const q = new URLSearchParams(window.location.search);
+      const tier = q.get('tier') ?? '';
+      const s = Number(q.get('seed'));
+      if (/^[123]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      else setView('pick');
+    })();
+  }, [begin]);
+
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+
+  // Sau khi kiểm tra, nút Next nhận focus.
+  const answered = play ? feedback(play.state) !== null : false;
+  useEffect(() => {
+    if (answered) nextRef.current?.focus();
+  }, [answered, play?.state.pos]);
+
+  const onCheck = () => {
+    if (!play || !picked) return;
+    const state = answer(play.state, picked.x, picked.y, Date.now() - shownAt.current);
+    if (state === play.state) return;
+    setPlay({ ...play, state });
+    // Mỗi câu một kết quả (CQ-15, CQ-23).
+    const attempt = toAttempts(state)[state.pos];
+    if (attempt) queue?.add([attempt]);
+    flush();
+    // Hết phiên: cập nhật tầng và sao (CQ-13).
+    const result = finish(state);
+    if (!result || !me || !progress) return;
+    const after = afterSession(progress, play.tier, result);
+    saveProgress(window.localStorage, me.id, after);
+    setProgress(after);
+    setDone({ result, unlocked: after.unlocked > progress.unlocked ? after.unlocked : null });
+  };
+
+  const onNext = () => {
+    if (!play) return;
+    if (isDone(play.state)) return setView('result');
+    setPlay({ ...play, state: next(play.state) });
+    setPicked(null);
+    setStep(0);
+    shownAt.current = Date.now();
+  };
+
+  if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (view === 'signin')
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">Code Quest</h1>
+        <p className="text-lilac">Please choose your player first.</p>
+        <a href="/" className="mt-4 inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
+          Go to start
+        </a>
+      </Shell>
+    );
+
+  if (view === 'pick' || !play || !progress)
+    return (
+      <Shell>
+        <h1 className="text-3xl font-extrabold">
+          Code Quest <span className="ja block text-lg text-sun">プログラミング</span>
+        </h1>
+        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Get 3 of 5 right to unlock the next tier.</p>
+        <div className="flex flex-col gap-3">
+          {TIERS.map((tier) => {
+            const open = tier <= (progress?.unlocked ?? 1);
+            return (
+              <button
+                key={tier}
+                type="button"
+                disabled={!open}
+                onClick={() => begin(tier, randomSeed())}
+                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+              >
+                <span className="text-xl">
+                  Tier {tier} · {TIER_NAME[tier]}
+                </span>{' '}
+                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Shell>
+    );
+
+  if (view === 'result' && done) {
+    const { result, unlocked } = done;
+    return (
+      <Shell>
+        <section data-testid="code-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+          <h1 className="text-2xl font-extrabold">Quest complete!</h1>
+          <p className="text-xl font-bold">{result.correct} of 5 correct</p>
+          <p className="text-xl font-bold">
+            <span aria-hidden="true" className="mr-2 text-sun">
+              {'★'.repeat(result.stars)}
+              {'☆'.repeat(3 - result.stars)}
+            </span>
+            <span>{starsText(result.stars)}</span>
+          </p>
+          {unlocked && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">Tier {unlocked} unlocked</p>}
+          {result.stars === 0 && <p className="text-lg text-lilac">Good try! Read each program line by line and play one more time. You can do it!</p>}
+          <div className="mt-2 flex flex-wrap gap-3">
+            <button type="button" onClick={() => begin(play.tier, randomSeed())} className="min-h-12 rounded-full bg-sun px-5 text-lg font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+              Play again
+            </button>
+            <button type="button" onClick={() => setView('pick')} className="min-h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
+              Choose tier
+            </button>
+          </div>
+        </section>
+      </Shell>
+    );
+  }
+
+  const q = question(play.state);
+  const { puzzle, result: run } = q;
+  const fb = feedback(play.state);
+  const lines = renderProgram(puzzle.program);
+  const walls = new Set(puzzle.walls.map((w) => `${w.x},${w.y}`));
+  // Robot hiện ở bước đang xem (0 là ô xuất phát).
+  const robot = run.path[Math.min(step, run.steps)];
+  const btn = 'min-h-12 min-w-11 rounded-full px-6 text-xl font-extrabold';
+  return (
+    <Shell>
+      <h1 className="text-2xl font-extrabold">Code Quest</h1>
+      <p className="font-bold text-lilac">
+        Question {q.number} of {q.of}
+      </p>
+      {play.tier === 2 && (
+        <p className="font-extrabold text-sky">
+          Loop · <span className="ja">繰り返し</span>
+        </p>
+      )}
+      {play.tier === 3 && (
+        <p className="font-extrabold text-sky">
+          Condition · <span className="ja">条件分岐</span>
+        </p>
+      )}
+      <p className="text-xl font-extrabold">Where does the robot end up?</p>
+      <pre data-testid="code-program" className="whitespace-pre-wrap rounded-2xl bg-white p-4 font-mono text-lg font-bold text-night">
+        {lines.join('\n')}
+      </pre>
+
+      <div data-testid="code-grid" className="mx-auto grid w-full max-w-md gap-0.5" style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}>
+        {Array.from({ length: puzzle.size * puzzle.size }, (_, i) => {
+          const x = i % puzzle.size;
+          const y = Math.floor(i / puzzle.size);
+          const wall = walls.has(`${x},${y}`);
+          const isStart = x === puzzle.start.x && y === puzzle.start.y;
+          const here = robot.x === x && robot.y === y;
+          const chosen = (fb ? fb.x === x && fb.y === y : picked?.x === x && picked?.y === y) ?? false;
+          const right = !!fb && fb.final.x === x && fb.final.y === y;
+          const bad = !!fb && chosen && !right;
+          let label = `Row ${y + 1}, column ${x + 1}`;
+          if (isStart) label += `, robot start, facing ${DIR_WORD[puzzle.start.dir]}`;
+          if (wall) label += ', wall';
+          if (right) label += ', correct square ✓';
+          if (bad) label += ', your answer ✗';
+          const look = wall ? 'bg-night-3 text-lilac' : right ? 'bg-mint text-night' : bad ? 'bg-pink text-night' : chosen ? 'bg-sun text-night' : 'bg-white text-night';
+          return (
+            <button
+              key={i}
+              type="button"
+              aria-label={label}
+              aria-pressed={wall ? undefined : chosen}
+              aria-disabled={wall ? true : undefined}
+              disabled={!!fb}
+              onClick={() => !wall && !fb && setPicked({ x, y })}
+              className={`aspect-square min-h-11 min-w-0 rounded-lg text-xl font-extrabold leading-none ${look} ${chosen && !fb ? 'ring-4 ring-night' : ''}`}
+            >
+              {right && '✓'}
+              {bad && '✗'}
+              {wall ? '■' : here ? DIR_ARROW[robot.dir] : isStart ? '●' : ''}
+            </button>
+          );
+        })}
+      </div>
+
+      {!fb ? (
+        <button type="button" disabled={!picked} onClick={onCheck} className={`${btn} bg-mint text-night shadow-[0_4px_0_#1f9e7a] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none`}>
+          Check
+        </button>
+      ) : (
+        <button ref={nextRef} type="button" onClick={onNext} className={`${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
+          {isDone(play.state) ? 'Finish' : 'Next'}
+        </button>
+      )}
+
+      <div aria-live="polite" className="min-h-12">
+        {fb && (
+          <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+            <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
+            <p className="mt-1 text-white">The robot ends at {where(fb.final)}.</p>
+          </div>
+        )}
+      </div>
+
+      {fb && (
+        <section data-testid="code-trace" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+          <h2 className="text-lg font-extrabold text-sun">Trace</h2>
+          <button type="button" disabled={step >= run.steps} onClick={() => setStep((k) => Math.min(run.steps, k + 1))} className={`${btn} self-start border-2 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
+            Step
+          </button>
+          <div aria-live="polite" className="flex flex-col gap-2">
+            <p className="font-bold">
+              Step {step} of {run.steps}
+              {step >= run.steps ? ' · Done' : ''}
+            </p>
+            {step > 0 && run.path[step].op && <p className="font-mono text-lg font-bold">{OP_TEXT[run.path[step].op!]}</p>}
+            <p>Robot is at {where(robot)}.</p>
+          </div>
+        </section>
+      )}
+    </Shell>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 py-5">
+      <a href="/" className="self-start text-lg font-extrabold text-sun">
+        ← Kids Lab
+      </a>
+      {children}
+    </main>
+  );
+}

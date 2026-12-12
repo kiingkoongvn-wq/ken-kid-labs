@@ -2,7 +2,7 @@
 
 - **Mã tiền tố:** `HUB`
 - **Trạng thái:** đã duyệt (giai đoạn 1); HUB-01 sửa và HUB-04, HUB-05 thêm ở giai đoạn 2; HUB-01, HUB-04, HUB-05 sửa và
-  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp)
+  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp); HUB-10..HUB-12 thêm ở giai đoạn 3b (nháp)
 - **File liên quan:** `app/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`
 
 ## Mục tiêu
@@ -12,7 +12,7 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 ## Ngoài phạm vi
 
 - Huy hiệu (giai đoạn sau).
-- Hiện tầng hay kết quả Memory Match, Science Quiz trên sảnh hoặc trang bố mẹ; hiện kết quả Daily Challenge cho bố mẹ.
+- Hiện tầng hay kết quả Memory Match, Science Quiz, Logic Lab, Code Quest trên sảnh hoặc trang bố mẹ; hiện kết quả Daily Challenge cho bố mẹ. Thẻ Logic Lab và Code Quest không có huy hiệu.
 - Đồng bộ chuỗi ngày hay tầng giữa các máy.
 
 ## Tiêu chí chấp nhận
@@ -28,11 +28,14 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 | HUB-07 | Khi đã đăng nhập, thẻ Daily Challenge trên sảnh là liên kết `<a href="/daily">` bấm được (cả bằng bàn phím); bấm vào thì tới `/daily`. | e2e |
 | HUB-08 | Thẻ Daily Challenge hiện huy hiệu đọc từ `kl_daily_<profileId>` trong `localStorage` (DLY-10), theo ngày giờ Nhật hôm nay: `lastDate` là hôm nay thì "Done today ✓"; `lastDate` là hôm qua và `streak` ≥ 1 thì "🔥 N" (N là `streak`) kèm chữ ẩn cho trình đọc màn hình "N day streak"; còn lại (chưa chơi, chuỗi đã đứt, dữ liệu hỏng) thì không có huy hiệu. Huy hiệu không dựa vào màu, và không có request nào ngoài `/api/*`. | e2e |
 | HUB-09 | Trang `/parents` nói rõ Science Quiz ghi gì (chủ đề, tầng, vị trí câu, lựa chọn đã chọn, đúng hay sai, thời gian) và Daily Challenge ghi gì (5 kết quả mỗi ngày với loại câu, đáp án dạng số, đúng hay sai, thời gian), rằng không ghi chữ bé nhập tự do, và rằng tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy (xóa dữ liệu trình duyệt thì mất), không gửi lên máy chủ. | e2e |
+| HUB-10 | Khi đã đăng nhập, thẻ Logic Lab trên sảnh là liên kết `<a href="/logic">` bấm được (cả bằng bàn phím), tên có chữ "Logic Lab"; bấm vào thì tới `/logic`. Sảnh vẫn không có chữ "Coming soon". | e2e |
+| HUB-11 | Khi đã đăng nhập, thẻ Code Quest trên sảnh là liên kết `<a href="/code">` bấm được (cả bằng bàn phím), tên có chữ "Code Quest"; bấm vào thì tới `/code`. | e2e |
+| HUB-12 | Trang `/parents` nói rõ Logic Lab ghi gì (mỗi câu đố một kết quả: tầng, số lần kiểm tra, có dùng gợi ý hay không, đúng hay đã xem đáp án, thời gian) và Code Quest ghi gì (mỗi câu một kết quả: tầng, ô bé chọn, thứ tự câu, đúng hay sai, thời gian), rằng không ghi chữ bé nhập tự do, và rằng tầng đã mở và số sao của hai game này chỉ lưu trên máy (xóa dữ liệu trình duyệt thì mất), không gửi lên máy chủ. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 
-Sảnh lấy tên bé qua `/api/me` sau khi đăng nhập; trang tĩnh không chứa tên. Thẻ game là liên kết nội bộ. Huy hiệu Daily
-chỉ đọc `localStorage` của máy, không gọi thêm API và không chứa tên bé (SEC-10). Trang `/parents` vẫn không có liên
+Sảnh lấy tên bé qua `/api/me` sau khi đăng nhập; trang tĩnh không chứa tên. Thẻ game là liên kết nội bộ. Thẻ Logic Lab và Code Quest cũng chỉ là liên kết nội bộ,
+không đọc dữ liệu nào. Huy hiệu Daily chỉ đọc `localStorage` của máy, không gọi thêm API và không chứa tên bé (SEC-10). Trang `/parents` vẫn không có liên
 kết ra ngoài.
 
 ## Câu hỏi còn mở

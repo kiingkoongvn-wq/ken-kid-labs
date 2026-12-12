@@ -1,7 +1,7 @@
 # Spec: Không lộ khóa bí mật và dữ liệu cá nhân
 
 - **Mã tiền tố:** `SEC`
-- **Trạng thái:** đã duyệt (giai đoạn 1); SEC-09, SEC-10 thêm ở giai đoạn 3a (nháp)
+- **Trạng thái:** đã duyệt (giai đoạn 1); SEC-09, SEC-10 thêm ở giai đoạn 3a (nháp); SEC-11 thêm ở giai đoạn 3b (nháp)
 - **File liên quan:** `.gitignore`, `.env.example`, `.next/` (bản build), `lib/server/`, toàn bộ file trong repo
 
 ## Mục tiêu
@@ -22,3 +22,4 @@ Khóa bí mật Supabase, mật khẩu admin, khóa phiên, mã gia đình và d
 | SEC-08 | Code máy chủ (kiểm tra admin, gọi Supabase) không bị đóng gói vào `.next/static/`: không có chuỗi `kl_admin`, `pin_hash`, `/rest/v1/`. | e2e |
 | SEC-09 | Không file nào trong `content/` (mọi `*.json`) chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`. (Giai đoạn 3a, gồm `content/science.json`.) | unit |
 | SEC-10 | Dữ liệu `localStorage` do Science Quiz và Daily Challenge lưu (`kl_science_<profileId>`, `kl_daily_<profileId>`) chỉ gồm số, ngày `YYYY-MM-DD` và khóa chủ đề cố định; không có tên bé, mã gia đình hay PIN; khóa chỉ chứa mã hồ sơ, không chứa tên. (Giai đoạn 3a.) | unit |
+| SEC-11 | Dữ liệu `localStorage` do Logic Lab và Code Quest lưu (`kl_logic_<profileId>`, `kl_code_<profileId>`) chỉ gồm `unlocked` (số nguyên 1–3) và `stars` (ba số nguyên 0–3); không có tên bé, tên nhân vật câu đố, manh mối, mã gia đình hay PIN; khóa chỉ chứa mã hồ sơ, không chứa tên. Hai game không thêm file `*.json` nào vào `content/` (nội dung sinh từ code) và không import từ `lib/server/` trong code giao diện (SEC-07). (Giai đoạn 3b.) | unit |

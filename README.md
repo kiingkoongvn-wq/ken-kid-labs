@@ -11,6 +11,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    ghi kết quả Memory Match); chưa chạy thì API trả 502 khi lưu ván Memory Match.
    Giai đoạn 3a: chạy thêm `supabase/migrations/0004_science_daily.sql` trong SQL Editor (cho phép ghi kết quả
    Science Quiz và Daily Challenge); chưa chạy thì API trả 502 khi lưu các kết quả đó.
+   Giai đoạn 3b: chạy thêm `supabase/migrations/0005_logic_code.sql` trong SQL Editor (cho phép ghi kết quả
+   Logic Lab và Code Quest); chưa chạy thì API trả 502 khi lưu các kết quả đó.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
