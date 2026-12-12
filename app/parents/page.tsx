@@ -61,6 +61,10 @@ export default function Parents() {
             Còn tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
             trình duyệt thì các thông tin này mất.
           </li>
+          <li>
+            Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm
+            dữ liệu nào. Bố mẹ xem biểu đồ của từng bé ở trang quản lý sau khi đăng nhập.
+          </li>
         </ul>
       </section>
 

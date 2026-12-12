@@ -25,6 +25,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [reading.md](reading.md) | STEM Reading: đoạn văn khoa học B1/B2, 4 câu đọc hiểu và suy luận | `RDG-xx` |
 | [companions.md](companions.md) | Nhân vật hỗ trợ (Mochi, Pochi, Hoshi, Kumo) và màn chúc mừng chung, kỷ lục trên máy | `CMP-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
+| [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
 | [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |

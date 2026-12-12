@@ -1,10 +1,12 @@
 // Trang /admin cho bố mẹ: tạo hồ sơ bé, đổi PIN (mở khóa), xóa hồ sơ (PRF-11..13).
 // HTML dựng thẳng ở máy chủ, không JavaScript; mọi giá trị đều được escape.
 import 'server-only';
-import { supabaseConfig, sbJson, type Env } from './supabase.ts';
+import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabase.ts';
 import { isCrossSite, readLimited, getCookie, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, PIN_RE } from './pin.ts';
+import { loadStats } from './stats.ts';
+import { STAT_GAMES, type Stats } from '../game/stats.ts';
 
 export const MIN_ADMIN_PASSWORD = 12;
 export const COLORS = ['mint', 'pink', 'sky', 'sun', 'grape', 'coral'] as const;
@@ -53,7 +55,9 @@ label{display:block;margin:.5rem 0}input,select{font:inherit;padding:.4rem .6rem
 button{font:inherit;padding:.45rem 1rem;border-radius:999px;border:0;background:#1d4ed8;color:#fff;cursor:pointer}
 button.danger{background:#b91c1c}.msg{padding:.6rem 1rem;border-radius:8px;background:#fef3c7}
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #e5e7eb;vertical-align:top}
-form.inline{display:inline-flex;gap:.4rem;align-items:center;margin:.2rem 0}`;
+form.inline{display:inline-flex;gap:.4rem;align-items:center;margin:.2rem 0}
+.chart{display:flex;gap:4px;align-items:flex-end;margin:1rem 0}.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.7rem;text-align:center}
+.bar{width:100%;background:#1d4ed8;border-radius:4px 4px 0 0}.col span{display:block}`;
 
 function page(status: number, body: string, extra: Record<string, string> = {}) {
   const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -84,7 +88,7 @@ function dashboard(rows: Row[]) {
           const locked = r.locked_until && Date.parse(r.locked_until) > now;
           return `<tr><td>${esc(r.display_name)} <small>(${esc(r.color)})</small></td><td>${esc(r.grade)}</td>
 <td>${locked ? 'Đang khóa do nhập sai PIN' : `Sai PIN: ${esc(r.failed_attempts ?? 0)} lần`}</td>
-<td><form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_pin"><input type="hidden" name="id" value="${esc(r.id)}">
+<td><a href="/admin?kid=${esc(r.id)}">Xem tiến bộ</a><br><form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_pin"><input type="hidden" name="id" value="${esc(r.id)}">
 <label>PIN mới <input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" size="6" required></label><button type="submit">Đổi PIN</button></form>
 <form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="${esc(r.id)}">
 <button class="danger" type="submit">Xóa hồ sơ và kết quả</button></form></td></tr>`;
@@ -104,13 +108,72 @@ function dashboard(rows: Row[]) {
   );
 }
 
+const GAME_VI: Record<(typeof STAT_GAMES)[number], string> = {
+  math: 'Math Dojo',
+  memory: 'Memory Match',
+  science: 'Science Quiz',
+  daily: 'Daily Challenge',
+  logic: 'Logic Lab',
+  code: 'Code Quest',
+  reading: 'STEM Reading',
+};
+const BACK = '<p><a href="/admin">Quay lại</a></p>';
+
+// Biểu đồ tiến bộ của một bé (STA-32, STA-35): HTML/CSS thuần, chiều cao cột là số nguyên do máy chủ tính, kèm bảng chữ.
+function progressPage(name: string, s: Stats) {
+  const head = `<h1>Tiến bộ của ${esc(name)}</h1>${BACK}`;
+  if (!s.totalQuestions) {
+    return page(200, `${head}<p data-testid="stats-empty">Bé chưa có kết quả nào trong 14 ngày gần nhất. Khi bé chơi, biểu đồ sẽ hiện ở đây.</p>`);
+  }
+  const maxPoints = Math.max(1, ...s.days.map((d) => d.points));
+  const label = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  const cols = s.days
+    .map((d) => {
+      const h = 2 + Math.round((d.points * 98) / maxPoints);
+      return `<div class="col" data-testid="stats-day-${d.date}"><div class="bar" aria-hidden="true" style="height:${h}px"></div><span>${label(d.date)}</span><span>${d.questions} câu</span><span>${d.points} điểm</span></div>`;
+    })
+    .join('');
+  const rows = s.days
+    .map((d) => `<tr><th scope="row">${label(d.date)}</th><td>${d.questions}</td><td>${d.correct}</td><td>${d.accuracy === null ? '–' : `${d.accuracy}%`}</td><td>${d.points}</td><td>${d.games}</td></tr>`)
+    .join('');
+  const games = STAT_GAMES.map((g) => `<li data-testid="stats-game-${g}">${GAME_VI[g]}: ${s.byGame[g]} câu</li>`).join('');
+  return page(
+    200,
+    `${head}<p data-testid="stats-streak">Chuỗi ngày chơi: ${s.streak} ngày</p><p data-testid="stats-total">Tổng điểm 14 ngày gần nhất: ${s.totalPoints} điểm</p>
+<div class="chart" data-testid="stats-chart">${cols}</div>
+<table><caption>Kết quả theo ngày, 14 ngày gần nhất</caption><thead><tr><th scope="col">Ngày</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Điểm</th><th scope="col">Số game</th></tr></thead><tbody>${rows}</tbody></table>
+<h2>Số câu theo game</h2><ul>${games}</ul>`,
+  );
+}
+
+// GET /admin?kid=<uuid>: biểu đồ tiến bộ của một bé (STA-31..34).
+const invalidKid = () => page(400, `<h1>Hồ sơ không hợp lệ</h1>${BACK}`);
+// Đúng một giá trị kid và là UUID thì trả dạng chữ thường, ngược lại null.
+const kidParam = (url: URL) => {
+  const ids = url.searchParams.getAll('kid');
+  return ids.length === 1 && UUID_RE.test(ids[0]) ? ids[0].toLowerCase() : null;
+};
+
+async function progressView(id: string, cfg: SupabaseConfig) {
+  const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}&limit=1`);
+  const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
+  if (!me) return page(404, `<h1>Không tìm thấy hồ sơ</h1>${BACK}`);
+  return progressPage(String(me.display_name ?? ''), await loadStats(cfg, id));
+}
+
 export async function handleAdminGet({ request, env }: Ctx) {
   const password = adminPassword(env);
   if (!password) return notReady();
   if (!(await isAdmin(request, env, password))) return loginPage();
+  const url = new URL(request.url);
+  // Kiểm kid trước khi gọi Supabase.
+  const wantsKid = url.searchParams.has('kid');
+  const kid = kidParam(url);
+  if (wantsKid && !kid) return invalidKid();
   const cfg = supabaseConfig(env);
   if (!cfg) return upstream();
   try {
+    if (kid) return await progressView(kid, cfg);
     const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until&order=created_at.asc&limit=50');
     return dashboard(rows || []);
   } catch {
