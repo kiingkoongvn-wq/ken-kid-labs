@@ -1,4 +1,4 @@
-// PRF-15, HUB-01..12, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
+// PRF-15, HUB-01..14, MTH-10, MTH-11, SEC-05: luồng chính trên bản build, /api/* được giả lập.
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import { mockApi, KEN } from './api-mock.js';
@@ -38,6 +38,7 @@ test('HUB-01: sảnh chào bé, số dạng cần ôn, Math Dojo mở, các th�
   await expect(page.getByRole('link', { name: /Daily Challenge/ })).toHaveAttribute('href', '/daily');
   await expect(page.getByRole('link', { name: /Logic Lab/ })).toHaveAttribute('href', '/logic'); // giai đoạn 3b
   await expect(page.getByRole('link', { name: /Code Quest/ })).toHaveAttribute('href', '/code');
+  await expect(page.getByRole('link', { name: /STEM Reading/ })).toHaveAttribute('href', '/reading'); // giai đoạn 3c
   await expect(page.getByText('Coming soon')).toHaveCount(0);
 });
 
@@ -189,6 +190,38 @@ test('HUB-08: huy hiệu không gọi request nào ngoài /api/*', async ({ page
   expect(external).toEqual([]);
   expect(requests.filter((p) => /daily/i.test(p) && !p.startsWith('/api/') && p !== '/daily')).toEqual([]);
   expect(requests.filter((p) => p.startsWith('/api/') && !/^\/api\/(me|profiles|reviews)$/.test(p))).toEqual([]); // không gọi API mới cho huy hiệu
+});
+
+test('HUB-13: thẻ STEM Reading là liên kết /reading bấm được bằng bàn phím, tên có chữ STEM Reading, và tới /reading', async ({ page }) => {
+  await openCardByKeyboard(page, /STEM Reading/, '/reading');
+});
+
+test('HUB-13: trên sảnh thẻ STEM Reading có chữ "STEM Reading" và sảnh không còn chữ Coming soon', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Hi, Ken!' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /STEM Reading/ })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: /STEM Reading/ })).toContainText('STEM Reading');
+  await expect(page.getByText('Coming soon')).toHaveCount(0);
+});
+
+test('HUB-14: trang bố mẹ nói rõ STEM Reading ghi gì, không ghi chữ bé nhập hay nội dung đoạn văn, và mức đã mở, sao, đoạn đã đọc chỉ lưu trên máy', async ({ page }) => {
+  await page.goto('/parents');
+  const blocksOf = async (name) => (await page.locator('main p, main li').filter({ hasText: name }).allInnerTexts()).join('\n');
+  const rd = (await blocksOf('STEM Reading')).toLowerCase();
+  expect(rd.length).toBeGreaterThan(0);
+  expect(rd).toMatch(/mỗi đoạn( văn)?[^.]*(bốn|4) kết quả/);
+  for (const s of ['chủ đề', 'mức', 'b1', 'b2', 'loại câu', 'vị trí đoạn', 'lựa chọn', 'đúng', 'sai', 'thời gian']) expect(rd, `STEM Reading: ${s}`).toContain(s);
+  expect(rd).toMatch(/không ghi (chữ|từ)/);
+  expect(rd).toMatch(/không ghi[^.]*nội dung đoạn văn/);
+  const all = (await page.locator('main').innerText()).toLowerCase();
+  expect(all).toMatch(/mức đã mở[^.]*đoạn đã đọc[^.]*chỉ lưu trên máy/);
+  expect(all).toMatch(/số sao/);
+  expect(all).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/);
+  expect(all).toMatch(/gặp lại đoạn đã đọc/);
+  expect(all).toMatch(/không gửi lên máy chủ/);
+  const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+  expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
 });
 
 test('HUB-09: trang bố mẹ nói rõ Science Quiz và Daily Challenge ghi gì, và tầng, chuỗi ngày, kỷ lục chỉ lưu trên máy', async ({ page }) => {

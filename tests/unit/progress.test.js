@@ -1,4 +1,4 @@
-// PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15, PRG-17: ghi kết quả và lịch ôn qua API.
+// PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15, PRG-17, PRG-19: ghi kết quả và lịch ôn qua API.
 import { describe, it, expect, vi } from 'vitest';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
 import { handleAttempts, handleReviews } from '../../lib/server/progress.ts';
@@ -102,6 +102,28 @@ const code = (over = {}) => ({
   hint_used: false,
   ...over,
 });
+
+// Kết quả một câu STEM Reading (RDG-15).
+const reading = (over = {}) => ({
+  game: 'reading',
+  skill: 'reading.space',
+  template: 'reading.detail',
+  tier: 1,
+  params: { p: 2, q: 1, pick: 3, ok: 1 },
+  answer: '3',
+  correct: true,
+  error_code: null,
+  step: null,
+  time_ms: 9000,
+  hint_used: false,
+  ...over,
+});
+const readingSet = () => [
+  reading(),
+  reading({ template: 'reading.vocabulary', params: { p: 2, q: 2, pick: 0, ok: 0 }, answer: '0', correct: false }),
+  reading({ template: 'reading.inference', params: { p: 2, q: 3, pick: 1, ok: 1 }, answer: '1' }),
+  reading({ template: 'reading.reasoning', params: { p: 2, q: 4, pick: 2, ok: 1 }, answer: '2' }),
+];
 
 function supabase({ reviews = [], fail = false } = {}) {
   return mockFetch((url, init) => {
@@ -313,6 +335,85 @@ describe('ghi kết quả', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it('PRG-02: game là reading thì kết quả hợp lệ được ghi đúng game, skill, template, tier, params và answer', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    const batch = [...readingSet(), reading({ skill: 'reading.math_logic', tier: 2, template: 'reading.reasoning', params: { p: 0, q: 4, pick: 1, ok: 0 }, answer: '1', correct: false, time_ms: 0 })];
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: batch }, cookie }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    const rows = JSON.parse(insert[1].body);
+    expect(rows.map((r) => r.game)).toEqual(['reading', 'reading', 'reading', 'reading', 'reading']);
+    expect(rows[0]).toMatchObject({ profile_id: KID_ID, skill: 'reading.space', template: 'reading.detail', tier: 1, params: { p: 2, q: 1, pick: 3, ok: 1 }, answer: '3', hint_used: false, step: null, error_code: null });
+    expect(rows[1]).toMatchObject({ template: 'reading.vocabulary', correct: false, answer: '0' });
+    expect(rows[4]).toMatchObject({ skill: 'reading.math_logic', tier: 2, template: 'reading.reasoning', time_ms: 0 });
+  });
+
+  it('PRG-12: game ngoài math, memory, science, daily, logic, code, reading (Reading, read, puzzle, rỗng) thì 400, không gọi Supabase', async () => {
+    const f = supabase();
+    const cookie = await kid();
+    for (const game of ['Reading', 'READING', 'read', 'puzzle', 'quiz', ' reading', 'reading ', 'reading;code', 'reading\n', 'readings', '', '<script>', null, 0]) {
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [reading({ game })] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(game)).toBe(400);
+    }
+    // Một kết quả sai game trong lô cũng làm cả lô bị từ chối.
+    expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [reading(), reading({ game: 'Reading' })] }, cookie }), FAKE_ENV)).status).toBe(400);
+    expect(f).not.toHaveBeenCalled();
+    // Danh sách cho phép gồm cả reading: tên đúng thì được nhận.
+    expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [reading()] }, cookie }), FAKE_ENV)).status).toBe(200);
+  });
+
+  it('PRG-12: kết quả reading hợp lệ được ghi như PRG-01 (profile_id từ cookie, bỏ qua profile_id trong body)', async () => {
+    const f = supabase();
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [reading({ profile_id: OTHER_ID })] }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    const rows = JSON.parse(insert[1].body);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ profile_id: KID_ID, game: 'reading' });
+    expect(JSON.stringify(rows)).not.toContain(OTHER_ID);
+  });
+
+  it('PRG-19: kết quả mẫu của STEM Reading (mọi skill, template, tier) qua kiểm định PRG-02 mà không cần nới giới hạn', async () => {
+    const cookie = await kid();
+    const samples = [];
+    for (const topic of ['space', 'technology', 'body', 'environment', 'math_logic']) {
+      for (const type of ['detail', 'vocabulary', 'inference', 'reasoning']) samples.push(reading({ skill: `reading.${topic}`, template: `reading.${type}`, tier: topic.length % 2 ? 1 : 2 }));
+    }
+    samples.push(reading({ tier: 2, params: { p: 9999, q: 4, pick: 3, ok: 0 }, answer: '3', correct: false, time_ms: 3600000 }));
+    for (const a of samples) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [a] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(a)).toBe(200);
+      expect(f).toHaveBeenCalled();
+      expect(a.skill).toMatch(/^[a-z0-9_.]{1,40}$/);
+      expect(a.template).toMatch(/^[a-z0-9_.]{1,40}$/);
+      for (const k of Object.keys(a.params)) expect(k).toMatch(/^[a-z]{1,10}$/);
+    }
+    // Khóa params phải khớp ^[a-z]{1,10}$, giá trị nguyên −10000..10000, tối đa 8 khóa; tier 1–3; vẫn bị chặn như trước.
+    const badFields = [
+      { params: { P: 1 } },
+      { params: { pick_1: 1 } },
+      { params: { abcdefghijk: 1 } },
+      { params: { p: 1.5 } },
+      { params: { p: 10001 } },
+      { params: { p: -10001 } },
+      { params: { p: '1' } },
+      { tier: 4 },
+      { tier: 0 },
+      { skill: 'reading.Space' },
+      { template: 'reading detail' },
+      { answer: '1'.repeat(41) },
+      { time_ms: 3600001 },
+    ];
+    for (const over of badFields) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [reading(over)] }, cookie }), FAKE_ENV);
+      expect(res.status, JSON.stringify(over)).toBe(400);
+      expect(f).not.toHaveBeenCalled();
+    }
+  });
+
   it('PRG-03: không có phiên bé thì 401, không gọi Supabase', async () => {
     const f = supabase();
     expect((await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: [attempt()] } }), FAKE_ENV)).status).toBe(401);
@@ -441,6 +542,33 @@ describe('ghi kết quả', () => {
     const q = decodeURIComponent(reads[0][0]);
     expect(q).toContain('eq.both');
     for (const other of ['logic', 'code', 'deduction', 'science', 'memory']) expect(q).not.toContain(other);
+    const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
+    expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 1, due_on: addDays(today, 1) }]);
+  });
+
+  it('PRG-11: lô chỉ có reading thì ghi kid_attempts, không request nào tới kid_reviews', async () => {
+    for (const attempts of [readingSet(), [reading()], [...readingSet(), ...readingSet()], [reading(), logic(), code(), science(), memory(), ...dailyDeck()].slice(0, 20)]) {
+      const f = supabase();
+      const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+      expect(res.status, attempts[0].game).toBe(200);
+      expect(f.mock.calls.filter(([url]) => url.includes('/rest/v1/kid_attempts'))).toHaveLength(1);
+      expect(f.mock.calls.filter(([url]) => url.includes('kid_reviews'))).toEqual([]);
+    }
+  });
+
+  it('PRG-11: lô trộn math với reading (và các game khác) thì chỉ skill của math được đọc và upsert vào kid_reviews', async () => {
+    const today = tokyoToday();
+    const f = supabase({ reviews: [] });
+    const attempts = [reading(), attempt({ correct: true, error_code: null }), ...readingSet().slice(1), logic(), reading({ correct: false, params: { p: 1, q: 2, pick: 0, ok: 0 }, answer: '0' })];
+    const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts }, cookie: await kid() }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    const insert = f.mock.calls.find(([url, init]) => url.endsWith('/rest/v1/kid_attempts') && init.method === 'POST');
+    expect(JSON.parse(insert[1].body)).toHaveLength(attempts.length);
+    const reads = f.mock.calls.filter(([url, init]) => url.includes('kid_reviews?') && (init.method ?? 'GET') === 'GET');
+    expect(reads).toHaveLength(1);
+    const q = decodeURIComponent(reads[0][0]);
+    expect(q).toContain('eq.both');
+    for (const other of ['reading', 'space', 'detail', 'vocabulary', 'inference', 'reasoning', 'logic']) expect(q).not.toContain(other);
     const upsert = f.mock.calls.find(([url, init]) => url.includes('/rest/v1/kid_reviews') && init.method === 'POST');
     expect(JSON.parse(upsert[1].body)).toEqual([{ profile_id: KID_ID, skill: 'eq.both', level: 1, due_on: addDays(today, 1) }]);
   });

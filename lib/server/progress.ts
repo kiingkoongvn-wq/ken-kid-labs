@@ -10,7 +10,7 @@ import { applyResult, tokyoToday, type Review } from '../game/schedule.ts';
 const SLUG = /^[a-z0-9_.]{1,40}$/;
 
 const Attempt = z.object({
-  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code']),
+  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading']),
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
   tier: z.number().int().min(1).max(3),
@@ -56,7 +56,7 @@ export async function handleAttempts(request: Request, env: Env) {
   try {
     await sbJson(cfg, 'kid_attempts', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
 
-    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily, logic, code chỉ được lưu, không đụng kid_reviews (PRG-11).
+    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily, logic, code, reading chỉ được lưu, không đụng kid_reviews (PRG-11).
     const mathRows = rows.filter((r) => r.game === 'math');
     if (mathRows.length === 0) return json(200, { ok: true, saved: rows.length });
 

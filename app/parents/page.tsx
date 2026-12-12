@@ -50,6 +50,14 @@ export default function Parents() {
             các thông tin này mất.
           </li>
           <li>
+            Mỗi đoạn văn STEM Reading (đọc hiểu khoa học bằng tiếng Anh) ghi bốn kết quả, mỗi câu một kết quả: chủ đề, mức B1 hoặc B2, loại câu,
+            vị trí đoạn và câu, lựa chọn bé đã chọn, đúng hay sai và thời gian trả lời; không ghi chữ nào do bé nhập và không ghi nội dung đoạn văn.
+          </li>
+          <li>
+            Còn mức đã mở, số sao và danh sách đoạn đã đọc của STEM Reading chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu trình
+            duyệt thì các thông tin này mất và bé có thể gặp lại đoạn đã đọc.
+          </li>
+          <li>
             Còn tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
             trình duyệt thì các thông tin này mất.
           </li>
