@@ -3,7 +3,8 @@
 // Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao chỉ lưu trong localStorage.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
-import Companion from './Companion.tsx';
+import HelpCompanion from './HelpCompanion.tsx';
+import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import Chest from './Chest.tsx';
 import { isChestHard } from '@/lib/game/stickers.ts';
@@ -44,6 +45,7 @@ type Play = { tier: Tier; state: State };
 type Done = { result: PuzzleResult; unlocked: Tier | null };
 
 export default function LogicLab() {
+  const helps = useHelps();
   const [me, setMe] = useState<Profile | null>(null);
   const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play'>('loading');
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -161,7 +163,7 @@ export default function LogicLab() {
       <h1 className="text-2xl font-extrabold">
         Logic Lab <span className="text-base font-bold text-lilac">· Tier {play.tier}</span>
       </h1>
-      <Companion character={who} expression={mood === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood, checkCount(state))} />
+      <HelpCompanion helps={helps} game={null} character={who} expression={mood === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood, checkCount(state))} answered={mood === 'correct'} questionKey={`${puzzle.seed}:${checkCount(state)}`} />
 
       <section className="rounded-3xl bg-night-2 p-4">
         <h2 className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
