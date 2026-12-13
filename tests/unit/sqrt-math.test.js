@@ -205,3 +205,27 @@ describe('SQR-06: mã lỗi sqrt_mixup', () => {
     }
   });
 });
+
+describe('SQR-08: /api/attempts chấp nhận kết quả sqrt.*', () => {
+  it('SQR-08: mọi đề sqrt.* (mọi tầng) và đáp án sai sqrt_mixup đều được handleAttempts nhận', async () => {
+    const { handleAttempts } = await import('../../lib/server/progress.ts');
+    const { signKid } = await import('../../lib/server/profiles.ts');
+    const { FAKE_ENV, KID_ID, mockFetch, jsonRes, req } = await import('../helpers/fake.js');
+    mockFetch(() => jsonRes([], 201));
+    const cookie = `kl_kid=${await signKid(FAKE_ENV, KID_ID)}`;
+    for (const t of NEW) {
+      for (const tier of [1, 2, 3]) {
+        const attempts = SEEDS.slice(0, 40).map((s) => {
+          const p = generate(t, tier, s);
+          const wrong = checkValue(p, String(p.params.n ? p.params.n ** 2 : 0));
+          return { game: 'math', skill: t, template: t, tier, params: p.params, step: null, answer: String(p.answer), correct: true, error_code: null, time_ms: 5000, hint_used: false, ...(wrong.error === 'sqrt_mixup' ? { error_code: 'sqrt_mixup', correct: false } : {}) };
+        });
+        for (let i = 0; i < attempts.length; i += 20) {
+          const res = await handleAttempts(req('/api/attempts', { method: 'POST', body: { attempts: attempts.slice(i, i + 20) }, cookie }), FAKE_ENV);
+          expect(res.status, `${t} tier ${tier}`).toBe(200);
+        }
+      }
+    }
+    expect(ERROR_CODES).toContain('sqrt_mixup');
+  });
+});

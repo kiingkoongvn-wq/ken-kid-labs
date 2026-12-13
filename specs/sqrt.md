@@ -37,6 +37,7 @@ Giới hạn theo tầng 1 / 2 / 3: mọi số dưới dấu căn và số trong
 | SQR-05 | `LESSON_ORDER` có 17 dạng: 14 dạng 中1 theo MTH-17 rồi `sqrt.basic`, `sqrt.calc`, `sqrt.mix`; bé đã học hết 14 dạng đầu thì buổi học mới là `sqrt.basic`, học xong thì `sqrt.calc`, rồi `sqrt.mix`. Bé chưa học hết 14 dạng đầu thì chưa gặp dạng căn bậc hai (trừ khi mở thẳng bằng `?skill=`). | unit |
 | SQR-06 | Thêm mã lỗi `sqrt_mixup` (thuộc `ERROR_CODES`, có lời giải thích tiếng Anh kèm 平方根 theo MTH-06): `sqrt.basic` trả n² (dạng 1, 2) hoặc −n² (dạng 2); `sqrt.calc` trả a·b (dạng 1) hoặc p² (dạng 2, p ≥ 2); `sqrt.mix` dạng 1 trả A + B, dạng 2 trả A − B; dạng 2 của `sqrt.basic` trả +n khi đúng là −n thì gán `sign`; không khớp thì `other`. Đáp án sai trùng đáp án đúng không bao giờ bị gán mã lỗi. | unit |
 | SQR-07 | Trên `/math?skill=sqrt.basic&seed=1`: sau khởi động và 例題, bài hiện đề có `√` (`data-testid="prompt"`), nhập đáp số bằng bàn phím số; nhập n² (kiểu `sqrt_mixup`) thì hiện lời giải thích kèm 平方根; nhập đúng thì báo đúng; kết quả gửi `/api/attempts` có `game` `math`, `template` `sqrt.basic`, `step` null, `error_code` đúng; axe không có lỗi serious/critical; trên điện thoại 360 px không cuộn ngang. Tương tự mở được `sqrt.calc` và `sqrt.mix`. | e2e |
+| SQR-08 | Mọi đề `sqrt.*` do `generate` sinh (mọi tầng) cùng đáp án sai kiểu `sqrt_mixup` đều qua bộ kiểm của `POST /api/attempts` (`handleAttempts` trả 200), nên kết quả không bị bỏ khi gửi. | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 
