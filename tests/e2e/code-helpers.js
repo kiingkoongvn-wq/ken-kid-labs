@@ -1,7 +1,7 @@
 // Dùng chung cho e2e Code Quest (không phải file test).
 //
 // Hợp đồng giao diện mà các test dựa vào (ghi cả trong specs/code-quest.md, mục "Quy ước cho test"):
-// - `/code?tier=<1-3>&seed=<số nguyên dương>`: bỏ qua màn chọn tầng, chơi phiên 5 câu với base = seed (CQ-17).
+// - `/code?tier=<1-4>&seed=<số nguyên dương>`: bỏ qua màn chọn tầng, chơi phiên 5 câu với base = seed (CQ-17).
 // - Màn chọn tầng: 3 nút tên bắt đầu bằng "Tier 1 · Basic", "Tier 2 · Loop", "Tier 3 · Condition", kèm "<S> star(s)"; tầng chưa mở
 //   có `disabled` và chữ "Locked".
 // - Màn câu hỏi: "Question N of 5", "Where does the robot end up?", `data-testid="code-program"` (chữ đơn cách, đúng các dòng
@@ -12,13 +12,13 @@
 //   ô đúng có ✓, ô bé chọn sai có ✗ trong chữ; nút "Next" (câu cuối "Finish").
 // - `data-testid="code-trace"` có nút "Step" (không đổi tên, disabled ở bước cuối), "Step k of K", dòng lệnh, "row R, column C, facing <hướng>", "Done".
 // - `data-testid="code-result"` có "<C> of 5 correct", "<S> stars", "Tier <N> unlocked"; nút "Choose tier", "Play again".
-// - Tiến độ ở localStorage khóa `kl_code_<profileId>`, JSON { unlocked, stars: [s1, s2, s3] }.
+// - Tiến độ ở localStorage khóa `kl_code_<profileId>`, JSON { unlocked, stars: [s1, s2, s3, s4] } (bản cũ 3 sao vẫn đọc được).
 // - Test biết ô đúng bằng cách gọi generateProgram/run/sessionSeeds của lib/game/codequest.ts ngay trong Node (nhập động,
 //   chỉ gọi sau khi trang đã hiện ra).
 import { expect } from './fixtures.js';
 
 export const codeUrl = (tier, seed) => `/code?tier=${tier}&seed=${seed}`;
-export const TIER_NAME = { 1: /^Tier 1 · Basic/, 2: /^Tier 2 · Loop/, 3: /^Tier 3 · Condition/ };
+export const TIER_NAME = { 1: /^Tier 1 · Basic/, 2: /^Tier 2 · Loop/, 3: /^Tier 3 · Condition/, 4: /^Tier 4 · Expert/ }; // tầng 4 thêm ở giai đoạn Expert (EXP-33)
 export const DIR_WORD = { N: 'north', E: 'east', S: 'south', W: 'west' };
 export const DIR_ARROW = { N: '▲', E: '►', S: '▼', W: '◄' };
 

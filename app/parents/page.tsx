@@ -21,7 +21,7 @@ export default function Parents() {
         <ul className="list-disc pl-6">
           <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, PIN (PIN chỉ lưu dạng đã băm, không ai đọc lại được).</li>
           <li>
-            Mỗi bài làm: dạng bài, mức độ, câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
+            Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 4: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
           </li>
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
@@ -31,18 +31,18 @@ export default function Parents() {
           </li>
           <li>
             Mỗi câu Science Quiz (câu hỏi khoa học bằng tiếng Anh): chủ đề, tầng, vị trí câu trong danh sách, lựa chọn bé đã chọn, đúng hay sai,
-            thời gian trả lời và có dùng 50:50 hay không; không ghi chữ nào của câu hỏi hay chữ do bé nhập.
+            thời gian trả lời và có dùng 50:50 hay không (có cả tầng Expert); không ghi chữ nào của câu hỏi hay chữ do bé nhập.
           </li>
           <li>
             Daily Challenge (5 câu mỗi ngày): bé chơi một lần mỗi ngày và hệ thống ghi 5 kết quả, mỗi kết quả gồm loại câu, đáp án dạng số, đúng
             hay sai và thời gian; không ghi chữ nào do bé nhập tự do.
           </li>
           <li>
-            Mỗi câu đố Logic Lab (lưới suy luận bằng tiếng Anh): tầng, số lần kiểm tra, có dùng gợi ý hay không, đúng hay đã xem đáp án và thời
+            Mỗi câu đố Logic Lab (lưới suy luận bằng tiếng Anh, có tầng Expert): tầng, số lần kiểm tra, có dùng gợi ý hay không, đúng hay đã xem đáp án và thời
             gian làm; không ghi chữ nào của câu đố hay chữ do bé nhập.
           </li>
           <li>
-            Mỗi câu Code Quest (dự đoán robot đi đâu): tầng, ô bé chọn, thứ tự câu trong phiên, đúng hay sai và thời gian trả lời; không ghi chữ
+            Mỗi câu Code Quest (dự đoán robot đi đâu, có tầng Expert): tầng, ô bé chọn, thứ tự câu trong phiên, đúng hay sai và thời gian trả lời; không ghi chữ
             nào của chương trình hay chữ do bé nhập.
           </li>
           <li>
@@ -50,7 +50,7 @@ export default function Parents() {
             các thông tin này mất.
           </li>
           <li>
-            Mỗi đoạn văn STEM Reading (đọc hiểu khoa học bằng tiếng Anh) ghi bốn kết quả, mỗi câu một kết quả: chủ đề, mức B1 hoặc B2, loại câu,
+            Mỗi đoạn văn STEM Reading (đọc hiểu khoa học bằng tiếng Anh) ghi bốn kết quả, mỗi câu một kết quả: chủ đề, mức B1, B2 hoặc B3, loại câu,
             vị trí đoạn và câu, lựa chọn bé đã chọn, đúng hay sai và thời gian trả lời; không ghi chữ nào do bé nhập và không ghi nội dung đoạn văn.
           </li>
           <li>

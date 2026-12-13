@@ -6,7 +6,7 @@ import { mockApi, KEN } from './api-mock.js';
 import { recordSpeech, spoken, noSpeech, accName } from './memory-helpers.js';
 import { TOPICS, content, choicesOf, questionOf, liveFeedback, nextButton, stationUrl, usable, seedProgress, findIn, header, choiceByText, playStation, smallButtons, hasHScroll } from './science-helpers.js';
 
-const TIER_BTN = { 1: /^Easy/, 2: /^Medium/, 3: /^Hard/ };
+const TIER_BTN = { 1: /^Easy/, 2: /^Medium/, 3: /^Hard/, 4: /^Expert/ }; // Expert thêm ở giai đoạn Expert (EXP-30)
 
 async function a11y(page, where) {
   const r = await new AxeBuilder({ page }).analyze();
@@ -31,17 +31,18 @@ test('SCI-13: chưa đăng nhập thì /science nhắc chọn người chơi và
   await expect(page.getByTestId('topic-life')).toHaveCount(0);
 });
 
-test('SCI-13: đã đăng nhập thì hiện 5 chủ đề, mỗi chủ đề 3 nút tầng; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('SCI-13: đã đăng nhập thì hiện 5 chủ đề, mỗi chủ đề 4 nút tầng (Easy, Medium, Hard, Expert); tầng chưa mở disabled và ghi Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/science');
   await expect(page.getByTestId('topic-life')).toBeVisible();
   for (const t of TOPICS) {
     const box = page.getByTestId(`topic-${t}`);
     await expect(box, t).toHaveCount(1);
-    for (const tier of [1, 2, 3]) await expect(box.getByRole('button', { name: TIER_BTN[tier] }), `${t} tầng ${tier}`).toHaveCount(1);
+    for (const tier of [1, 2, 3, 4]) await expect(box.getByRole('button', { name: TIER_BTN[tier] }), `${t} tầng ${tier}`).toHaveCount(1);
+    await expect(box.getByRole('button'), t).toHaveCount(4);
     await expect(box.getByRole('button', { name: TIER_BTN[1] })).toBeEnabled();
     await expect(box.getByRole('button', { name: TIER_BTN[1] })).not.toContainText('Locked');
-    for (const tier of [2, 3]) {
+    for (const tier of [2, 3, 4]) {
       await expect(box.getByRole('button', { name: TIER_BTN[tier] })).toBeDisabled();
       await expect(box.getByRole('button', { name: TIER_BTN[tier] })).toContainText('Locked');
     }
@@ -80,7 +81,7 @@ test('SCI-14: URL có topic, tier, seed thì bỏ qua màn chọn, kể cả t�
 
 test('SCI-14: topic hoặc tier không hợp lệ thì hiện màn chọn chủ đề; thiếu seed thì vẫn chơi', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
-  for (const q of ['topic=cooking&tier=1&seed=5', 'topic=life&tier=4&seed=5', 'topic=life&tier=0&seed=5', 'topic=life&tier=abc&seed=5', 'tier=1&seed=5', 'topic=%3Cscript%3E&tier=1']) {
+  for (const q of ['topic=cooking&tier=1&seed=5', 'topic=life&tier=5&seed=5', 'topic=life&tier=0&seed=5', 'topic=life&tier=abc&seed=5', 'tier=1&seed=5', 'topic=%3Cscript%3E&tier=1']) {
     await page.goto(`/science?${q}`);
     await expect(page.getByTestId('topic-life'), q).toBeVisible();
     await expect(choicesOf(page), q).toHaveCount(0);
@@ -95,14 +96,14 @@ test('SCI-14: chơi qua URL vẫn cập nhật tiến độ theo SCI-10 (đúng 
   await page.goto(stationUrl('life', 1, 3));
   await playStation(page, { topic: 'life', tier: 1 });
   await expect(page.getByText('10 of 10 correct')).toBeVisible();
-  await expect.poll(async () => (await stored(page))?.life).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(async () => (await stored(page))?.life).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   // Chơi tầng 3 khi mới mở tới tầng 2: sao tầng 3 tăng, tầng đã mở không nhảy.
   await page.goto(stationUrl('life', 3, 3));
   await playStation(page, { topic: 'life', tier: 3, wrong: new Set([0]) });
   await expect(page.getByText('9 of 10 correct')).toBeVisible();
-  await expect.poll(async () => (await stored(page))?.life).toEqual({ unlocked: 2, stars: [3, 0, 2] });
+  await expect.poll(async () => (await stored(page))?.life).toEqual({ unlocked: 2, stars: [3, 0, 2, 0] });
   const s = await stored(page);
-  for (const t of TOPICS.filter((x) => x !== 'life')) expect(s[t] ?? { unlocked: 1, stars: [0, 0, 0] }).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+  for (const t of TOPICS.filter((x) => x !== 'life')) expect(s[t] ?? { unlocked: 1, stars: [0, 0, 0, 0] }).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
 });
 
 test('SCI-15: màn câu hỏi có "Question N of 10", câu hỏi và mỗi lựa chọn là button tên đúng chữ; chọn bằng Tab rồi Enter', async ({ page }) => {

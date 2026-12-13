@@ -37,7 +37,7 @@
 //   result(state) => null | { solved: boolean, hint: boolean, checks: number, stars: number }   null khi đang chơi
 //
 //   Tiến độ trên máy (LGL-13, LGL-14):
-//   loadProgress(storage, profileId) => { unlocked: 1|2|3, stars: [n, n, n] }     khóa `kl_logic_<profileId>`
+//   loadProgress(storage, profileId) => { unlocked: 1|2|3|4, stars: [n, n, n, n] }     khóa `kl_logic_<profileId>`
 //   saveProgress(storage, profileId, progress) => void                            không bao giờ ném lỗi
 //   afterPuzzle(progress, tier, result /* đọc solved, hint, stars */) => progress  thuần
 //
@@ -185,8 +185,8 @@ describe('bộ sinh câu đố', () => {
     }
   });
 
-  it('LGL-03: tier ngoài 1–3 hay seed không phải số nguyên dương thì ném lỗi', () => {
-    for (const tier of [0, 4, -1, 1.5, NaN, '1', null, undefined]) expect(() => generatePuzzle(tier, 5), `tier ${String(tier)}`).toThrow();
+  it('LGL-03: tier ngoài 1–4 hay seed không phải số nguyên dương thì ném lỗi', () => {
+    for (const tier of [0, 5, -1, 1.5, NaN, '1', null, undefined]) expect(() => generatePuzzle(tier, 5), `tier ${String(tier)}`).toThrow();
     for (const seed of [0, -3, 1.5, NaN, Infinity, '5', null, undefined]) expect(() => generatePuzzle(1, seed), `seed ${String(seed)}`).toThrow();
   });
 
@@ -490,76 +490,79 @@ describe('luật chơi', () => {
 });
 
 describe('mở tầng và lưu trên máy', () => {
-  const fresh = () => ({ unlocked: 1, stars: [0, 0, 0] });
+  // Sửa ở giai đoạn Expert (spec expert-tier.md, EXP-01..04, EXP-14): `stars` bốn số, `unlocked` tối đa 4.
+  const fresh = () => ({ unlocked: 1, stars: [0, 0, 0, 0] });
   const win = (stars, extra = {}) => ({ solved: true, hint: false, stars, ...extra });
 
-  it('LGL-13: giải xong không gợi ý ở đúng tầng cao nhất đã mở thì mở tầng kế (tối đa 3)', () => {
+  it('LGL-13: giải xong không gợi ý ở đúng tầng cao nhất đã mở thì mở tầng kế (tối đa 4)', () => {
     let p = afterPuzzle(fresh(), 1, win(3));
-    expect(p).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+    expect(p).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
     p = afterPuzzle(p, 2, win(2));
-    expect(p).toEqual({ unlocked: 3, stars: [3, 2, 0] });
+    expect(p).toEqual({ unlocked: 3, stars: [3, 2, 0, 0] });
     p = afterPuzzle(p, 3, win(1));
-    expect(p).toEqual({ unlocked: 3, stars: [3, 2, 1] });
+    expect(p).toEqual({ unlocked: 4, stars: [3, 2, 1, 0] });
+    p = afterPuzzle(p, 4, win(2));
+    expect(p).toEqual({ unlocked: 4, stars: [3, 2, 1, 2] });
   });
 
   it('LGL-13: có gợi ý, xem đáp án, hay chơi tầng thấp hơn/cao hơn tầng đã mở thì không mở thêm', () => {
     expect(afterPuzzle(fresh(), 1, win(1, { hint: true })).unlocked).toBe(1);
     expect(afterPuzzle(fresh(), 1, { solved: false, hint: false, stars: 0 }).unlocked).toBe(1);
     expect(afterPuzzle(fresh(), 1, { solved: false, hint: true, stars: 0 }).unlocked).toBe(1);
-    const two = { unlocked: 2, stars: [3, 0, 0] };
+    const two = { unlocked: 2, stars: [3, 0, 0, 0] };
     expect(afterPuzzle(two, 1, win(3)).unlocked).toBe(2);
-    expect(afterPuzzle(two, 3, win(3))).toEqual({ unlocked: 2, stars: [3, 0, 3] }); // tầng cao hơn qua URL: sao tăng, tầng không nhảy
+    expect(afterPuzzle(two, 3, win(3))).toEqual({ unlocked: 2, stars: [3, 0, 3, 0] }); // tầng cao hơn qua URL: sao tăng, tầng không nhảy
   });
 
   it('LGL-13: sao chỉ tăng, tầng không bao giờ giảm; thuần', () => {
-    const p0 = { unlocked: 3, stars: [3, 2, 1] };
+    const p0 = { unlocked: 4, stars: [3, 2, 1, 1] };
     const before = structuredClone(p0);
     const p1 = afterPuzzle(p0, 2, win(1));
     expect(p0).toEqual(before);
-    expect(p1).toEqual({ unlocked: 3, stars: [3, 2, 1] });
+    expect(p1).toEqual({ unlocked: 4, stars: [3, 2, 1, 1] });
     expect(afterPuzzle(p0, 3, { solved: false, hint: false, stars: 0 })).toEqual(before);
-    expect(afterPuzzle(p0, 3, win(3)).stars).toEqual([3, 2, 3]);
-    expect(afterPuzzle(p0, 1, win(1)).unlocked).toBe(3);
+    expect(afterPuzzle(p0, 3, win(3)).stars).toEqual([3, 2, 3, 1]);
+    expect(afterPuzzle(p0, 1, win(1)).unlocked).toBe(4);
   });
 
   it('LGL-14: lưu trong khóa kl_logic_<profileId> theo hồ sơ, JSON { unlocked, stars }', () => {
     const st = memStorage();
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     saveProgress(st, KID_ID, afterPuzzle(loadProgress(st, KID_ID), 1, win(2)));
     expect([...st.map.keys()]).toEqual([`kl_logic_${KID_ID}`]);
     const raw = JSON.parse(st.map.get(`kl_logic_${KID_ID}`));
-    expect(raw).toEqual({ unlocked: 2, stars: [2, 0, 0] });
+    expect(raw).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
     expect(Object.keys(raw).sort()).toEqual(['stars', 'unlocked']);
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     saveProgress(st, OTHER_ID, afterPuzzle(loadProgress(st, OTHER_ID), 1, win(3)));
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   });
 
   it('LGL-14: giá trị hỏng, không phải JSON, không phải object, hay ngoài khoảng thì dùng tầng 1 và 0 sao; bộ nhớ bị chặn không ném lỗi', () => {
     const key = `kl_logic_${KID_ID}`;
-    const dflt = { unlocked: 1, stars: [0, 0, 0] };
+    const dflt = { unlocked: 1, stars: [0, 0, 0, 0] };
     for (const bad of ['not json{', '[]', '"x"', 'null', '123', 'true']) expect(loadProgress(memStorage({ [key]: bad }), KID_ID), bad).toEqual(dflt);
     const bads = [
-      { unlocked: 4, stars: [0, 0, 0] },
-      { unlocked: 0, stars: [0, 0, 0] },
-      { unlocked: 1.5, stars: [0, 0, 0] },
-      { unlocked: '2', stars: [0, 0, 0] },
-      { unlocked: 2, stars: [0, 4, 0] },
-      { unlocked: 2, stars: [0, -1, 0] },
+      { unlocked: 5, stars: [0, 0, 0, 0] },
+      { unlocked: 0, stars: [0, 0, 0, 0] },
+      { unlocked: 1.5, stars: [0, 0, 0, 0] },
+      { unlocked: '2', stars: [0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 4, 0, 0] },
+      { unlocked: 2, stars: [0, -1, 0, 0] },
       { unlocked: 2, stars: [0, 0] },
-      { unlocked: 2, stars: [0, 0, 0, 0] },
-      { unlocked: 2, stars: [0, 1.5, 0] },
-      { unlocked: 2, stars: ['1', 0, 0] },
+      { unlocked: 2, stars: [0, 0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 1.5, 0, 0] },
+      { unlocked: 2, stars: ['1', 0, 0, 0] },
       { unlocked: 2, stars: 'abc' },
       { unlocked: 2 },
-      { stars: [1, 1, 1] },
+      { stars: [1, 1, 1, 1] },
     ];
     for (const b of bads) expect(loadProgress(memStorage({ [key]: JSON.stringify(b) }), KID_ID), JSON.stringify(b)).toEqual(dflt);
-    expect(loadProgress(memStorage({ [key]: JSON.stringify({ unlocked: 3, stars: [3, 0, 2] }) }), KID_ID)).toEqual({ unlocked: 3, stars: [3, 0, 2] });
+    expect(loadProgress(memStorage({ [key]: JSON.stringify({ unlocked: 3, stars: [3, 0, 2, 0] }) }), KID_ID)).toEqual({ unlocked: 3, stars: [3, 0, 2, 0] });
     const throwing = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
-    expect(() => saveProgress(throwing, KID_ID, { unlocked: 2, stars: [1, 0, 0] })).not.toThrow();
+    expect(() => saveProgress(throwing, KID_ID, { unlocked: 2, stars: [1, 0, 0, 0] })).not.toThrow();
     const blockedRead = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} };
     expect(loadProgress(blockedRead, KID_ID)).toEqual(dflt);
   });

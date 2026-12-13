@@ -2,7 +2,7 @@
 //
 // Định dạng file (hợp đồng cho người soạn nội dung và implementer):
 //   {
-//     "space":      { "1": [ đoạn, … ], "2": [ … ] },
+//     "space":      { "1": [ đoạn, … ], "2": [ … ], "3": [ … ] },
 //     "technology": { … }, "body": { … }, "environment": { … }, "math_logic": { … }
 //   }
 //   đoạn = {
@@ -11,24 +11,24 @@
 //     "glossary": [ { "word": "orbit", "meaning": "path around a planet" }, … ],   // 0–4 mục
 //     "questions": [ { "type": "detail", "question": "…", "choices": ["…", "…", "…", "…"], "answer": 2, "explanation": "…" }, … ]  // đúng 4 câu
 //   }
-// Mức "1" là B1 (90–140 từ), mức "2" là B2 (140–200 từ). `answer` là chỉ số trong `choices` GỐC (0-based).
+// Mức "1" là B1 (90–140 từ), mức "2" là B2 (140–200 từ), mức "3" là B3 (200–280 từ, thêm ở giai đoạn Expert, EXP-20). `answer` là chỉ số trong `choices` GỐC (0-based).
 // Thứ tự đoạn trong mỗi (chủ đề, mức) là một phần của dữ liệu (RDG-15: `p` là vị trí trong danh sách): chỉ thêm vào cuối.
 // Phụ huynh phải đọc duyệt nội dung (đúng khoa học, hợp tuổi) trước khi merge: việc của người, không kiểm tự động ở đây.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const TOPICS = ['space', 'technology', 'body', 'environment', 'math_logic'];
-const LEVELS = ['1', '2'];
+const LEVELS = ['1', '2', '3'];
 const TYPES = ['detail', 'vocabulary', 'inference', 'reasoning'];
 // Đọc trong từng test: file chưa có thì chỉ test nội dung đỏ, không làm hỏng cả file.
 const content = () => JSON.parse(readFileSync(new URL('../../content/reading.json', import.meta.url), 'utf8'));
 const len = (s) => [...s].length;
-const allPassages = (c) => TOPICS.flatMap((t) => LEVELS.flatMap((l) => c[t][l].map((p) => ({ where: `${t}/${l}/${p.id}`, level: l, p }))));
+const allPassages = (c) => TOPICS.flatMap((t) => LEVELS.flatMap((l) => (c[t][l] ?? []).map((p) => ({ where: `${t}/${l}/${p.id}`, level: l, p }))));
 const allStrings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(allStrings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...allStrings(x)]) : []);
 const wordCount = (p) => p.text.join(' ').split(/\s+/).filter(Boolean).length;
 
 describe('nội dung STEM Reading', () => {
-  it('RDG-01: đúng 5 chủ đề, mỗi chủ đề đúng hai mức 1 và 2, mỗi (chủ đề, mức) ít nhất 3 đoạn, tổng ít nhất 30', () => {
+  it('RDG-01: đúng 5 chủ đề, mỗi chủ đề đúng ba mức 1, 2 và 3, mỗi (chủ đề, mức) ít nhất 3 đoạn, tổng ít nhất 30', () => {
     const c = content();
     expect(Object.keys(c).sort()).toEqual([...TOPICS].sort());
     let total = 0;
@@ -56,12 +56,12 @@ describe('nội dung STEM Reading', () => {
     }
   });
 
-  it('RDG-02: số từ 90–140 với mức 1 và 140–200 với mức 2 (ghép các đoạn văn bằng một dấu cách, tách theo khoảng trắng)', () => {
+  it('RDG-02: số từ 90–140 với mức 1, 140–200 với mức 2 và 200–280 với mức 3 (ghép các đoạn văn bằng một dấu cách, tách theo khoảng trắng)', () => {
     const list = allPassages(content());
     expect(list.length).toBeGreaterThan(0);
     for (const { where, level, p } of list) {
       const n = wordCount(p);
-      const [lo, hi] = level === '1' ? [90, 140] : [140, 200];
+      const [lo, hi] = level === '1' ? [90, 140] : level === '2' ? [140, 200] : [200, 280];
       expect(n, `${where}: ${n} từ, mức ${level} phải trong ${lo}–${hi}`).toBeGreaterThanOrEqual(lo);
       expect(n, `${where}: ${n} từ, mức ${level} phải trong ${lo}–${hi}`).toBeLessThanOrEqual(hi);
     }

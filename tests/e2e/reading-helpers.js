@@ -1,9 +1,9 @@
 // Dùng chung cho e2e STEM Reading (không phải file test).
 //
 // Hợp đồng giao diện mà các test dựa vào (ghi cả trong specs/reading.md, mục "Quy ước cho test"):
-// - `/reading?topic=<topic>&level=<1-2>&seed=<số nguyên dương>[&passage=<id>]`: bỏ qua màn chọn chủ đề (RDG-17, RDG-18).
+// - `/reading?topic=<topic>&level=<1-3>&seed=<số nguyên dương>[&passage=<id>]`: bỏ qua màn chọn chủ đề (RDG-17, RDG-18).
 // - Màn chọn chủ đề: mỗi chủ đề là một khối `data-testid="topic-<id>"` (id: space, technology, body, environment, math_logic)
-//   chứa tên chủ đề (Space, Technology, Human Body, Environment, Math & Logic) và hai nút tên bắt đầu bằng "B1", "B2"
+//   chứa tên chủ đề (Space, Technology, Human Body, Environment, Math & Logic) và ba nút tên bắt đầu bằng "B1", "B2", "B3"
 //   kèm chữ "<S> star(s)"; mức chưa mở có `disabled` và chữ "Locked".
 // - Màn đọc: hiện tên chủ đề và mức ("B1"/"B2"); khối `data-testid="reading-passage"` chứa heading `title` (heading đầu tiên) và
 //   mỗi đoạn văn của `text` là một `<p>`; nếu `glossary` không rỗng thì có heading "Words" rồi danh sách `data-testid="reading-words"`
@@ -15,7 +15,7 @@
 // - Giọng đọc (khi có speechSynthesis): nút "Read aloud paragraph N" cho từng đoạn văn, nút "Mute" (`aria-pressed`).
 // - Màn kết thúc: khối `data-testid="reading-result"` có "<C> of 4 correct", "<S> stars" (hoặc "1 star"), "B2 unlocked" (nếu mở B2),
 //   nút "Next passage" và "Choose topic".
-// - Tiến độ lưu ở localStorage khóa `kl_reading_<profileId>`: { topics: { <topic>: { unlocked, stars: [s1, s2] } }, read: [id…] }.
+// - Tiến độ lưu ở localStorage khóa `kl_reading_<profileId>`: { topics: { <topic>: { unlocked, stars: [s1, s2, s3] } }, read: [id…] } (bản cũ 2 sao vẫn đọc được).
 // - Test không phụ thuộc chữ cụ thể của đoạn nào: đoạn đang hiện được nhận ra bằng `title` (heading) rồi tra trong content/reading.json.
 import { readFileSync } from 'node:fs';
 import { expect } from './fixtures.js';
@@ -23,7 +23,7 @@ export { usable, hasHScroll } from './science-helpers.js';
 
 export const TOPICS = ['space', 'technology', 'body', 'environment', 'math_logic'];
 export const TOPIC_NAME = { space: 'Space', technology: 'Technology', body: 'Human Body', environment: 'Environment', math_logic: 'Math & Logic' };
-export const LEVEL_BTN = { 1: /^B1/, 2: /^B2/ };
+export const LEVEL_BTN = { 1: /^B1/, 2: /^B2/, 3: /^B3/ }; // B3 thêm ở giai đoạn Expert (EXP-34)
 export const content = () => JSON.parse(readFileSync(new URL('../../content/reading.json', import.meta.url), 'utf8'));
 export const passagesOf = (topic, level) => content()[topic][String(level)];
 export const wordCount = (p) => p.text.join(' ').split(/\s+/).filter(Boolean).length;

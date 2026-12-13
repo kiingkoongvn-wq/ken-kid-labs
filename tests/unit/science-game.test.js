@@ -34,8 +34,8 @@
 //   finish(state) => null | { correct: number; total: 10; stars: 0 | 1 | 2 | 3; wrongIds: string[] }    (SCI-09)
 //
 //   Tiến độ trên máy (SCI-10, SCI-11):
-//   type Progress = Record<Topic, { unlocked: 1 | 2 | 3; stars: [number, number, number] }>
-//   loadProgress(storage, profileId) => Progress                  luôn đủ 5 chủ đề; mặc định { unlocked: 1, stars: [0, 0, 0] }
+//   type Progress = Record<Topic, { unlocked: 1 | 2 | 3 | 4; stars: [number, number, number, number] }>
+//   loadProgress(storage, profileId) => Progress                  luôn đủ 5 chủ đề; mặc định { unlocked: 1, stars: [0, 0, 0, 0] }
 //   saveProgress(storage, profileId, progress) => void            khóa `kl_science_<profileId>`; không bao giờ ném lỗi
 //   afterStation(progress, topic, tier, result /* kết quả của finish */) => Progress    thuần
 //
@@ -311,32 +311,36 @@ describe('kết thúc trạm và tính sao', () => {
 });
 
 describe('mở tầng và lưu trên máy', () => {
+  // Sửa ở giai đoạn Expert (spec expert-tier.md, EXP-09): 4 tầng, `stars` bốn số, `unlocked` tối đa 4;
+  // bản ghi cũ 3 sao được đọc thành 4 sao (EXP-01).
   const res = (correct) => ({ correct, total: 10, stars: correct <= 5 ? 0 : correct <= 7 ? 1 : correct <= 9 ? 2 : 3, wrongIds: [] });
   const fresh = () => loadProgress(memStorage(), KID_ID);
 
-  it('SCI-10: ≥ 6 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 3); ≤ 5 đúng thì không đổi', () => {
+  it('SCI-10: ≥ 6 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 4); ≤ 5 đúng thì không đổi', () => {
     let p = fresh();
     expect(p.life.unlocked).toBe(1);
     p = afterStation(p, 'life', 1, res(5));
-    expect(p.life).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(p.life).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     p = afterStation(p, 'life', 1, res(6));
-    expect(p.life).toEqual({ unlocked: 2, stars: [1, 0, 0] });
+    expect(p.life).toEqual({ unlocked: 2, stars: [1, 0, 0, 0] });
     p = afterStation(p, 'life', 2, res(10));
-    expect(p.life).toEqual({ unlocked: 3, stars: [1, 3, 0] });
+    expect(p.life).toEqual({ unlocked: 3, stars: [1, 3, 0, 0] });
     p = afterStation(p, 'life', 3, res(10));
-    expect(p.life).toEqual({ unlocked: 3, stars: [1, 3, 3] });
+    expect(p.life).toEqual({ unlocked: 4, stars: [1, 3, 3, 0] });
+    p = afterStation(p, 'life', 4, res(10));
+    expect(p.life).toEqual({ unlocked: 4, stars: [1, 3, 3, 3] });
   });
 
   it('SCI-10: chơi tầng thấp hơn tầng đã mở thì không đổi tầng; sao chỉ tăng, tầng không bao giờ giảm', () => {
     let p = afterStation(afterStation(fresh(), 'body', 1, res(10)), 'body', 2, res(7));
-    expect(p.body).toEqual({ unlocked: 3, stars: [3, 1, 0] });
+    expect(p.body).toEqual({ unlocked: 3, stars: [3, 1, 0, 0] });
     p = afterStation(p, 'body', 1, res(6));
-    expect(p.body).toEqual({ unlocked: 3, stars: [3, 1, 0] });
+    expect(p.body).toEqual({ unlocked: 3, stars: [3, 1, 0, 0] });
     p = afterStation(p, 'body', 2, res(3));
     expect(p.body.unlocked).toBe(3);
-    expect(p.body.stars).toEqual([3, 1, 0]);
+    expect(p.body.stars).toEqual([3, 1, 0, 0]);
     p = afterStation(p, 'body', 2, res(9));
-    expect(p.body.stars).toEqual([3, 2, 0]);
+    expect(p.body.stars).toEqual([3, 2, 0, 0]);
   });
 
   it('SCI-10: chơi tầng cao hơn tầng đã mở (qua URL) thì cập nhật sao nhưng không nhảy tầng; không đổi chủ đề khác; thuần', () => {
@@ -344,46 +348,47 @@ describe('mở tầng và lưu trên máy', () => {
     const before = structuredClone(p0);
     const p1 = afterStation(p0, 'energy', 3, res(10));
     expect(p0).toEqual(before);
-    expect(p1.energy).toEqual({ unlocked: 1, stars: [0, 0, 3] });
-    for (const t of TOPICS.filter((x) => x !== 'energy')) expect(p1[t]).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(p1.energy).toEqual({ unlocked: 1, stars: [0, 0, 3, 0] });
+    for (const t of TOPICS.filter((x) => x !== 'energy')) expect(p1[t]).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
   });
 
   it('SCI-11: lưu trong khóa kl_science_<profileId> theo hồ sơ và chủ đề', () => {
     const st = memStorage();
-    expect(loadProgress(st, KID_ID)).toEqual(Object.fromEntries(TOPICS.map((t) => [t, { unlocked: 1, stars: [0, 0, 0] }])));
+    expect(loadProgress(st, KID_ID)).toEqual(Object.fromEntries(TOPICS.map((t) => [t, { unlocked: 1, stars: [0, 0, 0, 0] }])));
     saveProgress(st, KID_ID, afterStation(loadProgress(st, KID_ID), 'matter', 1, res(8)));
     expect([...st.map.keys()]).toEqual([`kl_science_${KID_ID}`]);
     const raw = JSON.parse(st.map.get(`kl_science_${KID_ID}`));
-    expect(raw.matter).toEqual({ unlocked: 2, stars: [2, 0, 0] });
+    expect(raw.matter).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
     expect(Object.keys(raw).every((k) => TOPICS.includes(k))).toBe(true);
     const back = loadProgress(st, KID_ID);
-    expect(back.matter).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(back.life).toEqual({ unlocked: 1, stars: [0, 0, 0] });
-    expect(loadProgress(st, OTHER_ID).matter).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(back.matter).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(back.life).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
+    expect(loadProgress(st, OTHER_ID).matter).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     saveProgress(st, OTHER_ID, afterStation(loadProgress(st, OTHER_ID), 'life', 1, res(10)));
-    expect(loadProgress(st, KID_ID).life).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(loadProgress(st, KID_ID).life).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     expect(loadProgress(st, KID_ID).matter.unlocked).toBe(2);
   });
 
   it('SCI-11: giá trị hỏng, không phải JSON, hay ngoài khoảng thì dùng tầng 1 và 0 sao; bộ nhớ bị chặn không ném lỗi', () => {
     const key = `kl_science_${KID_ID}`;
-    const dflt = { unlocked: 1, stars: [0, 0, 0] };
+    const dflt = { unlocked: 1, stars: [0, 0, 0, 0] };
     for (const bad of ['not json{', '[]', '"x"', 'null', '123']) expect(loadProgress(memStorage({ [key]: bad }), KID_ID).life, bad).toEqual(dflt);
     const bads = [
-      { unlocked: 4, stars: [0, 0, 0] },
-      { unlocked: 0, stars: [0, 0, 0] },
-      { unlocked: 1.5, stars: [0, 0, 0] },
-      { unlocked: '2', stars: [0, 0, 0] },
-      { unlocked: 2, stars: [0, 4, 0] },
-      { unlocked: 2, stars: [0, -1, 0] },
+      { unlocked: 5, stars: [0, 0, 0, 0] },
+      { unlocked: 0, stars: [0, 0, 0, 0] },
+      { unlocked: 1.5, stars: [0, 0, 0, 0] },
+      { unlocked: '2', stars: [0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 4, 0, 0] },
+      { unlocked: 2, stars: [0, -1, 0, 0] },
       { unlocked: 2, stars: [0, 0] },
+      { unlocked: 2, stars: [0, 0, 0, 0, 0] },
       { unlocked: 2, stars: 'abc' },
-      { stars: [1, 1, 1] },
+      { stars: [1, 1, 1, 1] },
     ];
     for (const b of bads) {
-      const p = loadProgress(memStorage({ [key]: JSON.stringify({ life: b, body: { unlocked: 2, stars: [3, 0, 0] } }) }), KID_ID);
+      const p = loadProgress(memStorage({ [key]: JSON.stringify({ life: b, body: { unlocked: 2, stars: [3, 0, 0, 0] } }) }), KID_ID);
       expect(p.life, JSON.stringify(b)).toEqual(dflt);
-      expect(p.body, 'chủ đề hợp lệ khác vẫn giữ').toEqual({ unlocked: 2, stars: [3, 0, 0] });
+      expect(p.body, 'chủ đề hợp lệ khác vẫn giữ').toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
     }
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => {} };
     expect(() => loadProgress(blocked, KID_ID)).not.toThrow();

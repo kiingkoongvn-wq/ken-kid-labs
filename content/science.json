@@ -435,6 +435,188 @@
         "answer": 1,
         "explanation": "Water plants make oxygen when they have light. Fish breathe it with their gills."
       }
+    ],
+    "4": [
+      {
+        "id": "x_life_01",
+        "question": "A cactus has thick stems and spines, not broad leaves. Why does this help it live in a desert?",
+        "choices": [
+          "More surface to catch rain",
+          "Spines help it move toward water",
+          "Less surface for water to escape",
+          "It absorbs more heat"
+        ],
+        "answer": 2,
+        "explanation": "Small spiny leaves lose little water, and the thick stem stores water for the dry months."
+      },
+      {
+        "id": "x_life_02",
+        "question": "Disease kills most of the grass-eating insects in a field. What will most likely happen to the frogs that eat them?",
+        "choices": [
+          "Frog numbers will fall",
+          "Frog numbers will rise at once",
+          "Nothing will change",
+          "Frogs will start eating grass"
+        ],
+        "answer": 0,
+        "explanation": "Less food means fewer frogs can survive, so their number goes down."
+      },
+      {
+        "id": "x_life_03",
+        "question": "Which pair shows mutualism, where both living things benefit?",
+        "choices": [
+          "A tick feeding on a dog",
+          "A tapeworm living inside a person's gut",
+          "A lion hunting a zebra",
+          "A bee and a flower (nectar, pollen)"
+        ],
+        "answer": 3,
+        "explanation": "The bee gets nectar and the flower gets its pollen carried to other flowers."
+      },
+      {
+        "id": "x_life_04",
+        "question": "Which is an inherited trait, not a learned one?",
+        "choices": [
+          "Riding a bicycle",
+          "Having curly hair like a parent",
+          "Speaking Japanese",
+          "Learning to play the piano very well"
+        ],
+        "answer": 1,
+        "explanation": "Hair type is passed on in genes. Skills like riding a bike must be learned."
+      },
+      {
+        "id": "x_life_05",
+        "question": "Some beetles are green, some brown. Birds see brown ones easily on green grass. What will happen over many years?",
+        "choices": [
+          "Brown beetles will become more common",
+          "Green beetles will become more common",
+          "All beetles will turn brown",
+          "Birds will stop eating beetles"
+        ],
+        "answer": 1,
+        "explanation": "Green beetles get eaten less, so more survive and have young. This is natural selection."
+      },
+      {
+        "id": "x_life_06",
+        "question": "A student covers half of a green leaf with foil for a week. Why does the covered part make less starch?",
+        "choices": [
+          "It received too much water",
+          "It absorbed too much carbon dioxide",
+          "It grew extra roots",
+          "It got no light for photosynthesis"
+        ],
+        "answer": 3,
+        "explanation": "Photosynthesis needs light. Without light the leaf cannot make sugar to store as starch."
+      },
+      {
+        "id": "x_life_07",
+        "question": "Which process in cells uses oxygen to release energy from food?",
+        "choices": [
+          "Cellular respiration",
+          "Photosynthesis",
+          "Digestion",
+          "Evaporation"
+        ],
+        "answer": 0,
+        "explanation": "Cells combine food and oxygen to release energy, and give off carbon dioxide and water."
+      },
+      {
+        "id": "x_life_08",
+        "question": "Bean roots hold bacteria that add nitrogen to soil. Why do farmers plant beans between other crops?",
+        "choices": [
+          "Beans keep insects away from other crops",
+          "Beans use up all the nitrogen",
+          "The soil gets natural fertilizer",
+          "Beans make the soil warmer"
+        ],
+        "answer": 2,
+        "explanation": "Nitrogen-fixing bacteria feed the soil, so the next crop grows better."
+      },
+      {
+        "id": "x_life_09",
+        "question": "Fertilizer runs into a pond and algae cover it. Later the fish die. What is the most likely reason?",
+        "choices": [
+          "The water becomes too cold for fish to live in",
+          "Algae give off a gas that burns gills",
+          "The fish eat too much algae",
+          "Rotting algae use up the oxygen in the water"
+        ],
+        "answer": 3,
+        "explanation": "When the many algae die, bacteria that break them down use up the dissolved oxygen."
+      },
+      {
+        "id": "x_life_10",
+        "question": "Which observation is the best evidence that birds are related to dinosaurs?",
+        "choices": [
+          "Both birds and bats have wings",
+          "Fossils of dinosaurs with feathers",
+          "Birds and bats can both fly very far",
+          "Birds live almost everywhere"
+        ],
+        "answer": 1,
+        "explanation": "Feathered dinosaur fossils show a link. Bat wings are not evidence, since bats are mammals."
+      },
+      {
+        "id": "x_life_11",
+        "question": "Why do food chains usually have only four or five links?",
+        "choices": [
+          "Energy is lost at each step",
+          "Predators are always too small",
+          "Plants stop growing so high",
+          "Animals can eat only one food"
+        ],
+        "answer": 0,
+        "explanation": "Most energy is used or lost as heat at each level, so too little is left for more levels."
+      },
+      {
+        "id": "x_life_12",
+        "question": "You want to test whether fertilizer helps bean plants grow. Which setup is the fairest?",
+        "choices": [
+          "Fertilize only the tallest plants in the room",
+          "Use different soils with and without it",
+          "Same soil and light; only fertilizer differs",
+          "Put fertilized plants in more sunlight"
+        ],
+        "answer": 2,
+        "explanation": "A fair test changes just one thing. Everything else must stay the same."
+      },
+      {
+        "id": "x_life_13",
+        "question": "Which fact shows that a bat is a mammal and not a bird?",
+        "choices": [
+          "It can fly well at night and eat insects",
+          "It has fur and feeds milk to its young",
+          "It has two thin wings",
+          "It lives in caves"
+        ],
+        "answer": 1,
+        "explanation": "Mammals have hair and make milk. Flying is not what decides the group."
+      },
+      {
+        "id": "x_life_14",
+        "question": "Yeast is mixed into bread dough and the dough rises. What makes it rise?",
+        "choices": [
+          "Yeast gives off oxygen gas",
+          "Yeast turns into flour while it grows",
+          "Yeast takes in heat from the air",
+          "Yeast gives off carbon dioxide gas"
+        ],
+        "answer": 3,
+        "explanation": "Yeast breaks down sugar and gives off carbon dioxide. The gas bubbles puff up the dough."
+      },
+      {
+        "id": "x_life_15",
+        "question": "Why are bees and butterflies important for many fruit crops?",
+        "choices": [
+          "They carry pollen between flowers",
+          "They fertilize the soil with waste",
+          "They make the fruit sweeter by touching it",
+          "They remove old petals from plants"
+        ],
+        "answer": 0,
+        "explanation": "Pollination lets a flower make seeds and fruit. Insects carry pollen between flowers."
+      }
     ]
   },
   "matter": {
@@ -870,6 +1052,188 @@
         ],
         "answer": 2,
         "explanation": "Foam is an insulator, so heat leaves slowly. Metals let heat escape fast."
+      }
+    ],
+    "4": [
+      {
+        "id": "x_matter_01",
+        "question": "Salt is spread on icy roads in winter. Why does this help?",
+        "choices": [
+          "Salt makes the ice heavier so it sinks fast",
+          "Salty water freezes at a lower temperature",
+          "Salt gives off heat as it burns",
+          "Salt turns ice into a gas"
+        ],
+        "answer": 1,
+        "explanation": "Salt lowers the freezing point of water, so the ice melts even when it is below 0 degrees Celsius."
+      },
+      {
+        "id": "x_matter_02",
+        "question": "A sealed can of air is heated. Why does the pressure inside rise?",
+        "choices": [
+          "The particles get bigger and heavier as they heat",
+          "More particles are made",
+          "The particles stop moving",
+          "Faster particles hit the walls more often"
+        ],
+        "answer": 3,
+        "explanation": "Heat makes particles move faster, so they hit the walls harder and more often."
+      },
+      {
+        "id": "x_matter_03",
+        "question": "Which one is a chemical change?",
+        "choices": [
+          "A candle burning",
+          "Wax melting in the sun",
+          "Sugar dissolving in tea",
+          "Water boiling away"
+        ],
+        "answer": 0,
+        "explanation": "Burning makes new substances, such as carbon dioxide and water. The others only change state or mix."
+      },
+      {
+        "id": "x_matter_04",
+        "question": "A metal block sinks in a full cup of water and 20 mL spills out. What is the volume of the block?",
+        "choices": [
+          "50 mL",
+          "30 mL",
+          "20 mL",
+          "70 mL"
+        ],
+        "answer": 2,
+        "explanation": "A sunk block pushes aside water equal to its own volume."
+      },
+      {
+        "id": "x_matter_05",
+        "question": "A wooden cube floats but an iron cube of the same size sinks. What does this show?",
+        "choices": [
+          "Iron has less mass than wood",
+          "Wood is heavier than iron",
+          "Iron is denser than wood",
+          "Iron is lighter than water"
+        ],
+        "answer": 2,
+        "explanation": "The same size of iron has more mass, so it is denser and sinks."
+      },
+      {
+        "id": "x_matter_06",
+        "question": "Which method best separates the different colors in black ink?",
+        "choices": [
+          "Paper chromatography",
+          "Using a magnet",
+          "Filtering through paper",
+          "Weighing it"
+        ],
+        "answer": 0,
+        "explanation": "Colors travel up wet paper at different speeds, so they spread apart."
+      },
+      {
+        "id": "x_matter_07",
+        "question": "Which pair contains only elements?",
+        "choices": [
+          "Water and table salt",
+          "Air and steel",
+          "Sugar and rust",
+          "Oxygen and iron"
+        ],
+        "answer": 3,
+        "explanation": "Water, salt, sugar and rust are compounds. Air and steel are mixtures."
+      },
+      {
+        "id": "x_matter_08",
+        "question": "A hot cup of cocoa cools down in a room. What is the best explanation?",
+        "choices": [
+          "Cold flows from the cool air into the cocoa",
+          "Heat flows from the cocoa to the cooler air",
+          "The cocoa makes its own cold",
+          "The cup keeps all the heat forever"
+        ],
+        "answer": 1,
+        "explanation": "Heat always moves from a warmer thing to a cooler one."
+      },
+      {
+        "id": "x_matter_09",
+        "question": "A plastic bottle is sealed while warm. Later it crumples in the cold. Why?",
+        "choices": [
+          "Pressure inside drops, so outside air pushes in",
+          "The cold makes the plastic much heavier and denser",
+          "The air inside turns to metal",
+          "The air inside gets heavier and sinks"
+        ],
+        "answer": 0,
+        "explanation": "Cooler air takes up less space and pushes less, so the air outside squeezes the bottle."
+      },
+      {
+        "id": "x_matter_10",
+        "question": "A clear liquid freezes at 0 degrees Celsius and boils at 100 degrees Celsius. What is it most likely?",
+        "choices": [
+          "Pure alcohol",
+          "Salt water",
+          "Pure water",
+          "Liquid iron"
+        ],
+        "answer": 2,
+        "explanation": "These fixed points are the ones for pure water. Salt water freezes lower and boils higher."
+      },
+      {
+        "id": "x_matter_11",
+        "question": "Baking soda and vinegar are mixed in a tightly sealed bag, and the bag swells. How does the total mass change?",
+        "choices": [
+          "It gets smaller",
+          "It stays the same",
+          "It gets larger because of the gas",
+          "It drops to zero"
+        ],
+        "answer": 1,
+        "explanation": "Nothing escapes a sealed bag, and atoms are not lost, so the total mass stays the same."
+      },
+      {
+        "id": "x_matter_12",
+        "question": "Lemon juice turns blue litmus paper red. What does this show?",
+        "choices": [
+          "Lemon juice is a base",
+          "Lemon juice is pure water",
+          "Lemon juice is a metal",
+          "Lemon juice is an acid"
+        ],
+        "answer": 3,
+        "explanation": "Acids turn blue litmus red. Bases turn red litmus blue."
+      },
+      {
+        "id": "x_matter_13",
+        "question": "Which pair of properties makes metal good for cooking pots?",
+        "choices": [
+          "It is a good heat insulator and very soft",
+          "It is very light and clear",
+          "It dissolves in water",
+          "It conducts heat well and is strong"
+        ],
+        "answer": 3,
+        "explanation": "Heat passes quickly through metal into the food, and the pot does not break easily."
+      },
+      {
+        "id": "x_matter_14",
+        "question": "10 g of sugar is dissolved in 90 g of water. What is the mass of the solution?",
+        "choices": [
+          "100 g",
+          "90 g",
+          "80 g",
+          "900 g"
+        ],
+        "answer": 0,
+        "explanation": "The sugar spreads out but is still there, so the masses add up."
+      },
+      {
+        "id": "x_matter_15",
+        "question": "Water boils at a lower temperature on a high mountain. Why?",
+        "choices": [
+          "Mountain water is purer",
+          "Mountain air is made of different gases",
+          "Air pressure is lower there",
+          "The sun is stronger there"
+        ],
+        "answer": 2,
+        "explanation": "Lower air pressure lets water turn to gas more easily, at less than 100 degrees Celsius."
       }
     ]
   },
@@ -1311,6 +1675,188 @@
         "answer": 3,
         "explanation": "Jupiter and Saturn are huge planets made mostly of hydrogen and helium. They have no solid ground."
       }
+    ],
+    "4": [
+      {
+        "id": "x_earth_space_01",
+        "question": "Sunlight takes about 8 minutes to reach Earth. If the Sun suddenly vanished, what would happen?",
+        "choices": [
+          "We would see it vanish at once",
+          "It would go dark after about one full hour",
+          "Nothing would ever change",
+          "We would still see it for about 8 minutes"
+        ],
+        "answer": 3,
+        "explanation": "Light needs time to travel, so the last light from the Sun would still be arriving for about 8 minutes."
+      },
+      {
+        "id": "x_earth_space_02",
+        "question": "Earth's axis is tilted about 23.5 degrees. If it had no tilt, what would change?",
+        "choices": [
+          "A day would last a whole year",
+          "There would be almost no seasons",
+          "The Moon would stop going around Earth",
+          "There would be no night"
+        ],
+        "answer": 1,
+        "explanation": "Seasons come from the tilt, which changes how directly sunlight hits each half of Earth."
+      },
+      {
+        "id": "x_earth_space_03",
+        "question": "Which evidence best supports the idea that continents move?",
+        "choices": [
+          "Many tropical islands have palm trees",
+          "Oceans have waves",
+          "Matching fossils on far-apart coasts",
+          "Volcanoes erupt on mountains"
+        ],
+        "answer": 2,
+        "explanation": "The same rocks and fossils on coasts far apart suggest the lands were once joined."
+      },
+      {
+        "id": "x_earth_space_04",
+        "question": "Most earthquakes and volcanoes occur in narrow belts, such as the Ring of Fire. Why?",
+        "choices": [
+          "They happen where tectonic plates meet",
+          "The Moon pulls the hardest on those places",
+          "Rain is heaviest there",
+          "Ocean water is hotter there"
+        ],
+        "answer": 0,
+        "explanation": "Plates push, slide and sink at their edges, which causes quakes and volcanoes."
+      },
+      {
+        "id": "x_earth_space_05",
+        "question": "A rock contains shell fossils. Where did it most likely form?",
+        "choices": [
+          "In layers of mud and sand on a sea floor",
+          "From lava cooling quickly",
+          "Deep underground where it is extremely hot",
+          "In clouds high in the sky"
+        ],
+        "answer": 0,
+        "explanation": "Sediment buries shells and hardens into sedimentary rock. Great heat or lava would destroy them."
+      },
+      {
+        "id": "x_earth_space_06",
+        "question": "Why does Mars have seasons?",
+        "choices": [
+          "It has two moons",
+          "It is covered in red dust",
+          "Its axis is tilted like Earth's",
+          "It has an atmosphere thicker than Earth's"
+        ],
+        "answer": 2,
+        "explanation": "Mars is tilted about 25 degrees, so its seasons also come from the tilt."
+      },
+      {
+        "id": "x_earth_space_07",
+        "question": "Many space rocks burn up before they reach Earth's surface, but not the Moon's. Why?",
+        "choices": [
+          "The Moon is hotter than Earth",
+          "Earth's air heats them; the Moon has little",
+          "The Moon's gravity pushes the space rocks away",
+          "Gravity on the Moon is zero"
+        ],
+        "answer": 1,
+        "explanation": "Rocks heat up from friction with Earth's air. The Moon has almost no air, so they hit it directly."
+      },
+      {
+        "id": "x_earth_space_08",
+        "question": "On a sunny day, wind blows from the sea to the land. Why?",
+        "choices": [
+          "Cold air sinks over the land and pushes out to sea",
+          "The sea makes more wind than land",
+          "The Moon pulls air toward the land",
+          "Warm air rises over land; cool sea air flows in"
+        ],
+        "answer": 3,
+        "explanation": "Land heats up faster than water. The warm air rises and cooler air from the sea moves in to replace it."
+      },
+      {
+        "id": "x_earth_space_09",
+        "question": "Why does the Sun look so much bigger and brighter than the other stars?",
+        "choices": [
+          "It is the largest star in the universe",
+          "It is the only star that gives light",
+          "It is much closer to us",
+          "It is made of special materials"
+        ],
+        "answer": 2,
+        "explanation": "Other stars are huge distances away. The Sun is only about 150 million kilometers away."
+      },
+      {
+        "id": "x_earth_space_10",
+        "question": "A year on Mercury is only 88 Earth days. Why is it so short?",
+        "choices": [
+          "It is close to the Sun and orbits fast",
+          "It spins very fast on its own axis each day",
+          "It is smaller than Earth",
+          "It orbits around Earth"
+        ],
+        "answer": 0,
+        "explanation": "A planet near the Sun has a shorter path and moves faster, so it circles the Sun quickly."
+      },
+      {
+        "id": "x_earth_space_11",
+        "question": "Why does the Moon not fall down onto the Earth?",
+        "choices": [
+          "Earth's gravity does not reach out that far",
+          "The Sun holds it up",
+          "There is no gravity in space",
+          "Its sideways speed keeps it in orbit"
+        ],
+        "answer": 3,
+        "explanation": "Gravity pulls the Moon, but its speed sideways makes it keep curving around Earth instead of falling in."
+      },
+      {
+        "id": "x_earth_space_12",
+        "question": "Tropical rainforests near the equator get lots of rain. Why?",
+        "choices": [
+          "The wind never blows there",
+          "Warm, moist air rises and makes clouds",
+          "The ocean water there is a lot saltier",
+          "Cold air sinks there and drops rain"
+        ],
+        "answer": 1,
+        "explanation": "Strong sunshine warms moist air. It rises, cools and forms clouds that bring heavy rain."
+      },
+      {
+        "id": "x_earth_space_13",
+        "question": "In which layer of the atmosphere do we live and see weather?",
+        "choices": [
+          "Stratosphere",
+          "Troposphere",
+          "Mesosphere",
+          "Exosphere"
+        ],
+        "answer": 1,
+        "explanation": "The troposphere is the lowest layer. Clouds, wind and rain all happen there."
+      },
+      {
+        "id": "x_earth_space_14",
+        "question": "What causes a lunar eclipse?",
+        "choices": [
+          "The Moon's shadow falls on Earth",
+          "Clouds cover the Moon",
+          "The Sun turns off for a while",
+          "Earth's shadow falls on the Moon"
+        ],
+        "answer": 3,
+        "explanation": "When the Sun, Earth and Moon line up, Earth blocks sunlight that would reach the Moon."
+      },
+      {
+        "id": "x_earth_space_15",
+        "question": "What does a light-year measure?",
+        "choices": [
+          "The time light takes to go around the Earth",
+          "The brightness of a star in a year",
+          "A distance, how far light goes in a year",
+          "The age of a star"
+        ],
+        "answer": 2,
+        "explanation": "A light-year is a unit of distance, about 9.5 trillion kilometers."
+      }
     ]
   },
   "body": {
@@ -1750,6 +2296,188 @@
         "answer": 0,
         "explanation": "While you sleep, your body grows and repairs itself, and your brain rests."
       }
+    ],
+    "4": [
+      {
+        "id": "x_body_01",
+        "question": "Why do you breathe faster and deeper after sprinting?",
+        "choices": [
+          "Muscles need more oxygen and give off more CO2",
+          "Your lungs are getting smaller",
+          "Your blood has run out of water to carry oxygen",
+          "Your stomach needs more air"
+        ],
+        "answer": 0,
+        "explanation": "Working muscles use more oxygen and make more carbon dioxide, so you breathe more."
+      },
+      {
+        "id": "x_body_02",
+        "question": "Which blood vessels have very thin walls so oxygen can pass to the cells?",
+        "choices": [
+          "Arteries",
+          "Lymph vessels",
+          "Capillaries",
+          "Tendons"
+        ],
+        "answer": 2,
+        "explanation": "Capillaries are tiny vessels with walls one cell thick. Oxygen and nutrients pass through them."
+      },
+      {
+        "id": "x_body_03",
+        "question": "Why do people get a vaccine?",
+        "choices": [
+          "It kills every germ in your body forever",
+          "It trains the body to fight a germ early",
+          "It replaces old blood cells",
+          "It makes bones stronger"
+        ],
+        "answer": 1,
+        "explanation": "A vaccine shows the body a harmless piece of a germ, so it can fight the real germ faster later."
+      },
+      {
+        "id": "x_body_04",
+        "question": "The pancreas makes insulin. What does insulin help control?",
+        "choices": [
+          "How fast you grow taller",
+          "How much oxygen blood carries",
+          "How hard and fast your heart beats at rest",
+          "The amount of sugar in the blood"
+        ],
+        "answer": 3,
+        "explanation": "Insulin helps cells take in sugar, so the blood sugar level does not stay too high."
+      },
+      {
+        "id": "x_body_05",
+        "question": "Why does the body shiver when it is cold?",
+        "choices": [
+          "It lets the extra sweat out of the skin",
+          "It slows the heartbeat",
+          "It makes the bones colder",
+          "Fast muscle shaking makes heat"
+        ],
+        "answer": 3,
+        "explanation": "Muscles that tense and relax quickly use energy and give off heat, which warms the body."
+      },
+      {
+        "id": "x_body_06",
+        "question": "Which part of the brain helps with balance and smooth movement?",
+        "choices": [
+          "Cerebrum",
+          "Cerebellum",
+          "Pituitary gland",
+          "Optic nerve"
+        ],
+        "answer": 1,
+        "explanation": "The cerebellum at the back of the brain coordinates balance and movement."
+      },
+      {
+        "id": "x_body_07",
+        "question": "Your pupils get smaller in bright light. Why is this useful?",
+        "choices": [
+          "It helps you hear better",
+          "It makes the lens thicker to see farther away",
+          "It lets in less light and protects the eye",
+          "It lets in more light"
+        ],
+        "answer": 2,
+        "explanation": "Too much light can hurt the retina, so the pupil shrinks to let in less."
+      },
+      {
+        "id": "x_body_08",
+        "question": "Why is the small intestine long and covered with tiny finger-like villi?",
+        "choices": [
+          "To give more surface to absorb nutrients",
+          "To store extra air",
+          "To crush the food into a fine powder first",
+          "To make more stomach acid"
+        ],
+        "answer": 0,
+        "explanation": "Villi greatly increase the surface area, so more nutrients pass into the blood."
+      },
+      {
+        "id": "x_body_09",
+        "question": "Why does your mouth water when you smell tasty food?",
+        "choices": [
+          "Your teeth need washing",
+          "Saliva gets ready to digest the food",
+          "Your lungs make water",
+          "Blood leaks into the mouth from the nose"
+        ],
+        "answer": 1,
+        "explanation": "The brain tells glands to make saliva, which starts to break down food."
+      },
+      {
+        "id": "x_body_10",
+        "question": "Hemoglobin in red blood cells needs iron. What may happen with too little iron?",
+        "choices": [
+          "Much stronger bones",
+          "Better night vision and sharper hearing",
+          "Faster growing hair",
+          "Tiredness, as blood carries less oxygen"
+        ],
+        "answer": 3,
+        "explanation": "Without enough iron, blood carries less oxygen, so a person feels weak and tired."
+      },
+      {
+        "id": "x_body_11",
+        "question": "What is the main job of the kidneys?",
+        "choices": [
+          "Pump blood to the lungs",
+          "Break down the food using strong acid juices",
+          "Filter waste from the blood to make urine",
+          "Make air for the lungs"
+        ],
+        "answer": 2,
+        "explanation": "Kidneys clean the blood and remove extra water and waste as urine."
+      },
+      {
+        "id": "x_body_12",
+        "question": "Which muscle relaxes when your biceps contracts to bend your elbow?",
+        "choices": [
+          "Triceps",
+          "Diaphragm",
+          "Heart muscle",
+          "Quadriceps"
+        ],
+        "answer": 0,
+        "explanation": "Muscles work in pairs. When one pulls, the opposite one relaxes."
+      },
+      {
+        "id": "x_body_13",
+        "question": "The left side of the heart has a thicker wall than the right. Why?",
+        "choices": [
+          "It stores a lot of extra blood for later use",
+          "It filters the air",
+          "It pumps blood to the whole body",
+          "It makes white blood cells"
+        ],
+        "answer": 2,
+        "explanation": "Pushing blood all around the body needs more force than sending it to the nearby lungs."
+      },
+      {
+        "id": "x_body_14",
+        "question": "Which one is part of the body's first line of defense against germs?",
+        "choices": [
+          "Skin and mucus in the nose",
+          "Bones in the arms and the legs",
+          "Muscles in the leg",
+          "Sugar in the blood"
+        ],
+        "answer": 0,
+        "explanation": "Skin is a barrier, and mucus traps germs before they get inside."
+      },
+      {
+        "id": "x_body_15",
+        "question": "Why do we need a balanced diet instead of only one food?",
+        "choices": [
+          "One food would be too heavy",
+          "No single food has all the nutrients we need",
+          "The body cannot taste only one kind of food",
+          "All other kinds of foods are always unhealthy"
+        ],
+        "answer": 1,
+        "explanation": "Different foods give different nutrients, such as protein, vitamins and minerals."
+      }
     ]
   },
   "energy": {
@@ -2188,6 +2916,188 @@
         ],
         "answer": 1,
         "explanation": "Energy is not lost. Friction changes motion energy into a little heat."
+      }
+    ],
+    "4": [
+      {
+        "id": "x_energy_01",
+        "question": "An LED bulb and an old bulb give the same light, but the LED stays cooler. What does this show?",
+        "choices": [
+          "The LED makes more heat",
+          "The LED needs no energy at all to shine",
+          "The LED wastes less energy as heat",
+          "The old bulb makes no light"
+        ],
+        "answer": 2,
+        "explanation": "Both turn electrical energy into light, but the old bulb turns much more of it into heat."
+      },
+      {
+        "id": "x_energy_02",
+        "question": "A ball dropped from 2 m bounces back only to 1.5 m. Where did the missing energy go?",
+        "choices": [
+          "Mostly into heat and sound",
+          "It was destroyed",
+          "It turned into gravity",
+          "It stayed in the air as light"
+        ],
+        "answer": 0,
+        "explanation": "Energy is never destroyed. Some becomes heat and sound when the ball hits the floor."
+      },
+      {
+        "id": "x_energy_03",
+        "question": "Two bulbs are in a series circuit. One bulb is removed. What happens to the other?",
+        "choices": [
+          "It gets brighter",
+          "It goes out as the circuit is broken",
+          "It stays just the same as it was before",
+          "It gets dimmer"
+        ],
+        "answer": 1,
+        "explanation": "In a series circuit there is only one path, so a gap stops the current everywhere."
+      },
+      {
+        "id": "x_energy_04",
+        "question": "In a parallel circuit, one of two bulbs is unscrewed. What happens to the other?",
+        "choices": [
+          "It goes out as well",
+          "It gets much brighter",
+          "It dims, since the current is shared out",
+          "It stays lit, since it has its own path"
+        ],
+        "answer": 3,
+        "explanation": "Each branch of a parallel circuit has its own path, so the other bulb still gets current."
+      },
+      {
+        "id": "x_energy_05",
+        "question": "In science, in which case is work done on the box?",
+        "choices": [
+          "Holding a heavy bag still",
+          "Pushing a box across the floor",
+          "Standing with a backpack on",
+          "Pushing on a wall that does not move"
+        ],
+        "answer": 1,
+        "explanation": "Work needs a force that moves something. If nothing moves, no work is done."
+      },
+      {
+        "id": "x_energy_06",
+        "question": "A ramp makes it easier to lift a heavy box onto a truck. What is the trade-off?",
+        "choices": [
+          "You do no work at all",
+          "The box becomes lighter",
+          "You must use much more force to push it",
+          "You push over a longer distance"
+        ],
+        "answer": 3,
+        "explanation": "A ramp lets you use less force, but the box must travel farther."
+      },
+      {
+        "id": "x_energy_07",
+        "question": "You hear thunder 3 seconds after you see lightning. About how far away is the strike?",
+        "choices": [
+          "About 1 km",
+          "About 100 m",
+          "About 10 km",
+          "About 340 km"
+        ],
+        "answer": 0,
+        "explanation": "Sound travels about 340 meters each second, so 3 seconds is about 1 kilometer."
+      },
+      {
+        "id": "x_energy_08",
+        "question": "An ambulance siren sounds lower after it passes you. Why?",
+        "choices": [
+          "The driver turns the siren down",
+          "The air gets colder as the siren passes you",
+          "Sound waves bunch up, then spread out",
+          "Sound travels faster at night"
+        ],
+        "answer": 2,
+        "explanation": "Coming closer squeezes the waves together and going away stretches them, which changes the pitch."
+      },
+      {
+        "id": "x_energy_09",
+        "question": "A straw looks bent in a glass of water. Why?",
+        "choices": [
+          "The water makes the plastic straw soft and bendy",
+          "Light goes faster in water than in air",
+          "The glass melts the straw",
+          "Light bends when it passes from water to air"
+        ],
+        "answer": 3,
+        "explanation": "Light changes direction as it moves between water and air. This is called refraction."
+      },
+      {
+        "id": "x_energy_10",
+        "question": "Which renewable energy source uses heat from deep inside the Earth?",
+        "choices": [
+          "Burning coal",
+          "Geothermal power",
+          "Natural gas",
+          "Petroleum"
+        ],
+        "answer": 1,
+        "explanation": "Geothermal power uses hot rock and steam underground. The others are fossil fuels."
+      },
+      {
+        "id": "x_energy_11",
+        "question": "A 60 W bulb and a 10 W LED are each on for one hour. Which uses more energy?",
+        "choices": [
+          "Both use the same",
+          "The 10 W LED bulb, by far",
+          "The 60 W bulb, six times as much",
+          "The LED, because it shines much brighter"
+        ],
+        "answer": 2,
+        "explanation": "Energy is power times time, so 60 W for an hour uses six times as much as 10 W."
+      },
+      {
+        "id": "x_energy_12",
+        "question": "A truck and a bike move at the same speed. Which has more kinetic energy?",
+        "choices": [
+          "The truck, since it has more mass",
+          "The bike, since it is lighter",
+          "They have the same",
+          "Neither, because they move at the same speed"
+        ],
+        "answer": 0,
+        "explanation": "Kinetic energy depends on both mass and speed. With equal speed, the larger mass has more."
+      },
+      {
+        "id": "x_energy_13",
+        "question": "Why do metal pans often have plastic handles?",
+        "choices": [
+          "Plastic is a poor conductor of heat",
+          "Plastic conducts heat well",
+          "Plastic is heavier than metal",
+          "Plastic makes the food taste much better"
+        ],
+        "answer": 0,
+        "explanation": "Heat does not pass easily through plastic, so the handle stays cool enough to hold."
+      },
+      {
+        "id": "x_energy_14",
+        "question": "A bar magnet is cut in half. What do you get?",
+        "choices": [
+          "One piece that is all north and one all south",
+          "Two pieces with no magnetism",
+          "Two smaller magnets, each with two poles",
+          "One magnet and one iron piece"
+        ],
+        "answer": 2,
+        "explanation": "Every piece of a magnet has two poles. Poles cannot be separated."
+      },
+      {
+        "id": "x_energy_15",
+        "question": "What lets the Sun keep shining for billions of years?",
+        "choices": [
+          "Burning of coal and gas inside it",
+          "Burning like a huge fire",
+          "An electric current inside it",
+          "Fusion of hydrogen into helium"
+        ],
+        "answer": 3,
+        "explanation": "In the Sun's core, hydrogen joins into helium and releases huge amounts of energy."
       }
     ]
   }

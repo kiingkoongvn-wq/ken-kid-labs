@@ -1,3 +1,4 @@
+// (Giai đoạn Expert: PRG-02/17/19 chấp nhận tier 1–4, xem tests/unit/expert-api.test.js cho EXP-28/29.)
 // PRG-01..04, PRG-06, PRG-07, PRG-09, PRG-11, PRG-12, PRG-15, PRG-17, PRG-19: ghi kết quả và lịch ôn qua API.
 import { describe, it, expect, vi } from 'vitest';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
@@ -153,7 +154,7 @@ describe('ghi kết quả', () => {
       attempt({ game: 'chess' }),
       attempt({ skill: 'EQ BOTH' }),
       attempt({ template: 'x'.repeat(41) }),
-      attempt({ tier: 4 }),
+      attempt({ tier: 5 }), // sửa ở giai đoạn Expert (EXP-28): tier 1–4 hợp lệ, 5 trở lên bị từ chối
       attempt({ answer: '1'.repeat(41) }),
       attempt({ correct: 'yes' }),
       attempt({ error_code: 'DROP TABLE' }),
@@ -390,7 +391,7 @@ describe('ghi kết quả', () => {
       expect(a.template).toMatch(/^[a-z0-9_.]{1,40}$/);
       for (const k of Object.keys(a.params)) expect(k).toMatch(/^[a-z]{1,10}$/);
     }
-    // Khóa params phải khớp ^[a-z]{1,10}$, giá trị nguyên −10000..10000, tối đa 8 khóa; tier 1–3; vẫn bị chặn như trước.
+    // Khóa params phải khớp ^[a-z]{1,10}$, giá trị nguyên −10000..10000, tối đa 8 khóa; tier 1–4 (EXP-28); vẫn bị chặn như trước.
     const badFields = [
       { params: { P: 1 } },
       { params: { pick_1: 1 } },
@@ -399,7 +400,7 @@ describe('ghi kết quả', () => {
       { params: { p: 10001 } },
       { params: { p: -10001 } },
       { params: { p: '1' } },
-      { tier: 4 },
+      { tier: 5 }, // sửa ở giai đoạn Expert (EXP-28): zod chung chấp nhận tier 1–4
       { tier: 0 },
       { skill: 'reading.Space' },
       { template: 'reading detail' },

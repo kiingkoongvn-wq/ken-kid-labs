@@ -2,25 +2,25 @@
 //
 // Định dạng file (hợp đồng cho implementer):
 //   {
-//     "life":        { "1": [ câu, … ], "2": [ … ], "3": [ … ] },
+//     "life":        { "1": [ câu, … ], "2": [ … ], "3": [ … ], "4": [ … ] },
 //     "matter":      { … }, "earth_space": { … }, "body": { … }, "energy": { … }
 //   }
 //   câu = { "id": "life_1_cell", "question": "…", "choices": ["…", "…", "…", "…"], "answer": 2, "explanation": "…" }
-// `answer` là chỉ số trong `choices` gốc (0-based). Khóa cấp trên cùng là đúng 5 chủ đề, mỗi chủ đề đúng 3 tầng "1", "2", "3".
+// `answer` là chỉ số trong `choices` gốc (0-based). Khóa cấp trên cùng là đúng 5 chủ đề, mỗi chủ đề đúng 4 tầng "1".."4" (tầng 4 thêm ở giai đoạn Expert, EXP-05).
 // Thứ tự câu trong mỗi (chủ đề, tầng) là một phần của dữ liệu (SCI-12: `q` là vị trí trong danh sách): chỉ thêm vào cuối.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 const TOPICS = ['life', 'matter', 'earth_space', 'body', 'energy'];
-const TIERS = ['1', '2', '3'];
+const TIERS = ['1', '2', '3', '4'];
 // Đọc trong từng test: file chưa có thì chỉ test nội dung đỏ, không làm hỏng cả file.
 const content = () => JSON.parse(readFileSync(new URL('../../content/science.json', import.meta.url), 'utf8'));
 const len = (s) => [...s].length;
-const allQuestions = (c) => TOPICS.flatMap((t) => TIERS.flatMap((r) => c[t][r].map((q) => ({ where: `${t}/${r}/${q.id}`, q }))));
+const allQuestions = (c) => TOPICS.flatMap((t) => TIERS.flatMap((r) => (c[t][r] ?? []).map((q) => ({ where: `${t}/${r}/${q.id}`, q }))));
 const allStrings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(allStrings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...allStrings(x)]) : []);
 
 describe('nội dung Science Quiz', () => {
-  it('SCI-01: đúng 5 chủ đề, mỗi chủ đề đúng 3 tầng, mỗi (chủ đề, tầng) ít nhất 12 câu, tổng ít nhất 180', () => {
+  it('SCI-01: đúng 5 chủ đề, mỗi chủ đề đúng 4 tầng, mỗi (chủ đề, tầng) ít nhất 12 câu, tổng ít nhất 180', () => {
     const c = content();
     expect(Object.keys(c).sort()).toEqual([...TOPICS].sort());
     let total = 0;

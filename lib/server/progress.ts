@@ -13,7 +13,7 @@ const Attempt = z.object({
   game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading']),
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
-  tier: z.number().int().min(1).max(3),
+  tier: z.number().int().min(1).max(4),
   params: z
     .record(z.string().regex(/^[a-z]{1,10}$/), z.number().int().min(-10000).max(10000))
     .refine((p) => Object.keys(p).length <= 8),

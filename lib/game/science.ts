@@ -5,7 +5,7 @@ import { rng, type Rng } from './rng.ts';
 
 export const TOPICS = ['life', 'matter', 'earth_space', 'body', 'energy'] as const;
 export type Topic = (typeof TOPICS)[number];
-export type SciTier = 1 | 2 | 3;
+export type SciTier = 1 | 2 | 3 | 4;
 export type RawQuestion = { id: string; question: string; choices: string[]; answer: number; explanation: string };
 export type Question = {
   id: string;
@@ -50,6 +50,8 @@ export function makeQuestion(topic: Topic, tier: SciTier, q: number, r: Rng): Qu
 }
 
 export function buildStation(topic: Topic, tier: SciTier, seed: number): Station {
+  // Tầng ngoài 1–4 (kể cả chuỗi '4') là lỗi, không trả trạm rỗng (EXP-08).
+  if (![1, 2, 3, 4].includes(tier as number)) throw new Error('tier không hợp lệ');
   const r = rng(seed * 31 + TOPICS.indexOf(topic) * 7919 + tier);
   const picked = shuffle(r, bankOf(topic, tier).map((_, i) => i)).slice(0, STATION_SIZE);
   return { topic, tier, seed, questions: picked.map((q) => makeQuestion(topic, tier, q, r)) };
@@ -133,18 +135,20 @@ export function finish(s: State) {
 export type StationResult = NonNullable<ReturnType<typeof finish>>;
 
 // ---------- tiến độ trên máy (SCI-10, SCI-11) ----------
-export type TopicProgress = { unlocked: SciTier; stars: [number, number, number] };
+export type TopicProgress = { unlocked: SciTier; stars: [number, number, number, number] };
 export type Progress = Record<Topic, TopicProgress>;
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
 const progressKey = (profileId: string) => `kl_science_${profileId}`;
-const fresh = (): TopicProgress => ({ unlocked: 1, stars: [0, 0, 0] });
+const fresh = (): TopicProgress => ({ unlocked: 1, stars: [0, 0, 0, 0] });
 
 function validTopic(v: unknown): TopicProgress | null {
   if (!v || typeof v !== 'object') return null;
   const { unlocked, stars } = v as { unlocked?: unknown; stars?: unknown };
-  if (![1, 2, 3].includes(unlocked as number)) return null;
-  if (!Array.isArray(stars) || stars.length !== 3 || !stars.every((x) => Number.isInteger(x) && x >= 0 && x <= 3)) return null;
-  return { unlocked: unlocked as SciTier, stars: [stars[0], stars[1], stars[2]] };
+  if (![1, 2, 3, 4].includes(unlocked as number)) return null;
+  // Bản ghi cũ có 3 sao: đệm sao tầng 4 là 0 (EXP-09).
+  if (!Array.isArray(stars) || (stars.length !== 3 && stars.length !== 4)) return null;
+  if (!stars.every((x) => Number.isInteger(x) && x >= 0 && x <= 3)) return null;
+  return { unlocked: unlocked as SciTier, stars: [stars[0], stars[1], stars[2], stars[3] ?? 0] };
 }
 
 export function loadProgress(storage: Storage, profileId: string): Progress {
@@ -166,12 +170,12 @@ export function saveProgress(storage: Storage, profileId: string, progress: Prog
   }
 }
 
-// Sao chỉ tăng; ≥ 6 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 3).
+// Sao chỉ tăng; ≥ 6 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 4).
 export function afterStation(progress: Progress, topic: Topic, tier: SciTier, result: { correct: number; stars: number }): Progress {
   const cur = progress[topic];
-  const stars = cur.stars.slice() as [number, number, number];
+  const stars = cur.stars.slice() as [number, number, number, number];
   stars[tier - 1] = Math.max(stars[tier - 1], result.stars);
-  const unlocked = result.correct >= 6 && tier === cur.unlocked ? (Math.min(3, cur.unlocked + 1) as SciTier) : cur.unlocked;
+  const unlocked = result.correct >= 6 && tier === cur.unlocked ? (Math.min(4, cur.unlocked + 1) as SciTier) : cur.unlocked;
   return { ...progress, [topic]: { unlocked, stars } };
 }
 

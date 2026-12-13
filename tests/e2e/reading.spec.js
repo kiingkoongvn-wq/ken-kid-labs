@@ -33,7 +33,7 @@ test('RDG-16: chưa đăng nhập thì /reading nhắc chọn người chơi và
   await expect(passageBox(page)).toHaveCount(0);
 });
 
-test('RDG-16: đã đăng nhập thì hiện 5 chủ đề kèm tên, mỗi chủ đề hai nút B1, B2; B1 mở với 0 sao, B2 disabled và ghi Locked', async ({ page }) => {
+test('RDG-16: đã đăng nhập thì hiện 5 chủ đề kèm tên, mỗi chủ đề ba nút B1, B2, B3; B1 mở với 0 sao, B2 và B3 disabled và ghi Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/reading');
   await expect(page.getByTestId('topic-space')).toBeVisible();
@@ -41,12 +41,15 @@ test('RDG-16: đã đăng nhập thì hiện 5 chủ đề kèm tên, mỗi ch�
     const box = page.getByTestId(`topic-${t}`);
     await expect(box, t).toHaveCount(1);
     await expect(box, t).toContainText(TOPIC_NAME[t]);
-    for (const level of [1, 2]) await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${t} mức ${level}`).toHaveCount(1);
+    for (const level of [1, 2, 3]) await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${t} mức ${level}`).toHaveCount(1);
+    await expect(box.getByRole('button'), t).toHaveCount(3);
     await expect(box.getByRole('button', { name: LEVEL_BTN[1] })).toBeEnabled();
     await expect(box.getByRole('button', { name: LEVEL_BTN[1] })).not.toContainText('Locked');
     await expect(box.getByRole('button', { name: LEVEL_BTN[1] })).toContainText(/(?<!\d)0 stars/);
-    await expect(box.getByRole('button', { name: LEVEL_BTN[2] })).toBeDisabled();
-    await expect(box.getByRole('button', { name: LEVEL_BTN[2] })).toContainText('Locked');
+    for (const level of [2, 3]) {
+      await expect(box.getByRole('button', { name: LEVEL_BTN[level] })).toBeDisabled();
+      await expect(box.getByRole('button', { name: LEVEL_BTN[level] })).toContainText('Locked');
+    }
   }
 });
 
@@ -121,7 +124,7 @@ test('RDG-17: tất cả đã đọc thì vẫn mở được một đoạn củ
 
 test('RDG-17: topic hoặc level không hợp lệ thì hiện màn chọn chủ đề; thiếu seed thì vẫn chơi', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
-  for (const q of ['topic=cooking&level=1&seed=5', 'topic=space&level=3&seed=5', 'topic=space&level=0&seed=5', 'topic=space&level=abc&seed=5', 'level=1&seed=5', 'topic=%3Cscript%3E&level=1', 'topic=space&level=1.5&seed=5']) {
+  for (const q of ['topic=cooking&level=1&seed=5', 'topic=space&level=4&seed=5', 'topic=space&level=0&seed=5', 'topic=space&level=abc&seed=5', 'level=1&seed=5', 'topic=%3Cscript%3E&level=1', 'topic=space&level=1.5&seed=5']) {
     await page.goto(`/reading?${q}`);
     await expect(page.getByTestId('topic-space'), q).toBeVisible();
     await expect(passageBox(page), q).toHaveCount(0);
@@ -401,7 +404,7 @@ test('RDG-23: 4 đúng thì "4 of 4 correct", "3 stars", "B2 unlocked", có Next
   await expect(result).toContainText('B2 unlocked');
   await expect(result.getByRole('button', { name: 'Next passage', exact: true })).toBeVisible();
   await expect(result.getByRole('button', { name: 'Choose topic', exact: true })).toBeVisible();
-  await expect.poll(async () => (await storedKen(page))?.topics?.space).toEqual({ unlocked: 2, stars: [3, 0] });
+  await expect.poll(async () => (await storedKen(page))?.topics?.space).toEqual({ unlocked: 2, stars: [3, 0, 0] });
   expect((await storedKen(page)).read).toEqual([passage.id]);
   await result.getByRole('button', { name: 'Choose topic', exact: true }).click();
   await expect(page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[2] })).toBeEnabled();
@@ -427,7 +430,7 @@ test('RDG-23: 2 đúng thì "1 star", không mở B2, vẫn có Next passage; l�
   await expect(result).toContainText(/(?<!\d)1 star/);
   await expect(result).not.toContainText('unlocked');
   await expect(result.getByRole('button', { name: 'Next passage', exact: true })).toBeEnabled();
-  await expect.poll(async () => (await storedKen(page))?.topics?.body).toEqual({ unlocked: 1, stars: [1, 0] });
+  await expect.poll(async () => (await storedKen(page))?.topics?.body).toEqual({ unlocked: 1, stars: [1, 0, 0] });
 });
 
 test('RDG-23: dưới 2 đúng thì 0 sao, có lời động viên, không có Failed hay Game over, không mở B2, vẫn chơi tiếp được', async ({ page }) => {
@@ -452,7 +455,7 @@ test('RDG-23: làm xong đoạn B2 thì không có "unlocked"; B1 đã mở B2 t
   await playPassage(page, { passage });
   await expect(resultBox(page)).toContainText('4 of 4 correct');
   await expect(resultBox(page)).not.toContainText('unlocked');
-  await expect.poll(async () => (await storedKen(page))?.topics?.environment).toEqual({ unlocked: 1, stars: [0, 3] });
+  await expect.poll(async () => (await storedKen(page))?.topics?.environment).toEqual({ unlocked: 1, stars: [0, 3, 0] });
   expect((await storedKen(page)).read).toEqual([passage.id]);
   // Chơi lại B1 khi mức 2 đã mở từ trước (đặt thẳng vào localStorage, rồi mở lại).
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`kl_reading_${KEN.id}`, JSON.stringify({ topics: { environment: { unlocked: 2, stars: [1, 0] } }, read: [] })]);
@@ -460,7 +463,7 @@ test('RDG-23: làm xong đoạn B2 thì không có "unlocked"; B1 đã mở B2 t
   await playPassage(page, { passage: b1.passage });
   await expect(resultBox(page)).toContainText('4 of 4 correct');
   await expect(resultBox(page)).not.toContainText('unlocked');
-  await expect.poll(async () => (await storedKen(page))?.topics?.environment).toEqual({ unlocked: 2, stars: [3, 0] });
+  await expect.poll(async () => (await storedKen(page))?.topics?.environment).toEqual({ unlocked: 2, stars: [3, 0, 0] });
 });
 
 test('RDG-23: Next passage mở đoạn kế cùng chủ đề và mức, ưu tiên đoạn chưa đọc (không lặp lại đoạn vừa làm)', async ({ page }) => {

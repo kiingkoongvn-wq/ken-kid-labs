@@ -13,7 +13,7 @@ async function a11y(page, where) {
   const r = await new AxeBuilder({ page }).analyze();
   expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${where}: ${v.id}`)).toEqual([]);
 }
-const FULL = { 1: 3, 2: 6, 3: 8 }; // số ô (người × loại) mỗi tầng
+const FULL = { 1: 3, 2: 6, 3: 8, 4: 12 }; // số ô (người × loại) mỗi tầng (tầng 4 thêm ở giai đoạn Expert)
 
 test('LGL-16: chưa đăng nhập thì /logic nhắc chọn người chơi và có liên kết về /', async ({ page }) => {
   await mockApi(page);
@@ -24,15 +24,15 @@ test('LGL-16: chưa đăng nhập thì /logic nhắc chọn người chơi và c
   await expect(cluesOf(page)).toHaveCount(0);
 });
 
-test('LGL-16: đã đăng nhập thì hiện Tier 1, 2, 3 kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('LGL-16: đã đăng nhập thì hiện Tier 1, 2, 3, 4 kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/logic');
   await expect(tierButton(page, 1)).toBeVisible();
-  for (const n of [1, 2, 3]) await expect(tierButton(page, n), `Tier ${n}`).toHaveCount(1);
+  for (const n of [1, 2, 3, 4]) await expect(tierButton(page, n), `Tier ${n}`).toHaveCount(1);
   await expect(tierButton(page, 1)).toBeEnabled();
   await expect(tierButton(page, 1)).not.toContainText('Locked');
   await expect(tierButton(page, 1)).toContainText('0 stars');
-  for (const n of [2, 3]) {
+  for (const n of [2, 3, 4]) {
     await expect(tierButton(page, n)).toBeDisabled();
     await expect(tierButton(page, n)).toContainText('Locked');
   }
@@ -69,7 +69,7 @@ test('LGL-17: URL có tier và seed thì bỏ qua màn chọn, kể cả tầng 
 
 test('LGL-17: tier thiếu hay không hợp lệ thì hiện màn chọn tầng; seed thiếu hay sai thì vẫn chơi (ngẫu nhiên)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
-  for (const q of ['seed=5', 'tier=0&seed=5', 'tier=4&seed=5', 'tier=abc&seed=5', 'tier=1.5&seed=5', 'tier=%3Cscript%3E&seed=5']) {
+  for (const q of ['seed=5', 'tier=0&seed=5', 'tier=5&seed=5', 'tier=abc&seed=5', 'tier=1.5&seed=5', 'tier=%3Cscript%3E&seed=5']) {
     await page.goto(`/logic?${q}`);
     await expect(tierButton(page, 1), q).toBeVisible();
     await expect(cluesOf(page), q).toHaveCount(0);
@@ -87,13 +87,13 @@ test('LGL-17: chơi qua URL vẫn cập nhật tiến độ theo LGL-13 (đúng 
   await fill(page, pz, pz.solution);
   await checkBtn(page).click();
   await expect(resultOf(page)).toContainText('Solved ✓');
-  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   // Tầng 3 qua URL khi mới mở tới tầng 2: sao tầng 3 tăng, tầng đã mở không nhảy.
   pz = await openPuzzle(page, 3, 4);
   await fill(page, pz, pz.solution);
   await checkBtn(page).click();
   await expect(resultOf(page)).toContainText('Solved ✓');
-  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 3] });
+  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 3, 0] });
 });
 
 test('LGL-18: danh sách manh mối đúng chữ text, mỗi manh mối một li; lưới có group "<Tên>, <loại>" chứa nút giá trị với aria-pressed', async ({ page }) => {
@@ -273,7 +273,7 @@ test('LGL-21: kết thúc thì có "Next puzzle" và "Choose tier"; giải xong 
   await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
   await expect(btn(page, 'Next puzzle')).toBeVisible();
   await expect(btn(page, 'Choose tier')).toBeVisible();
-  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   await btn(page, 'Choose tier').click();
   await expect(tierButton(page, 2)).toBeEnabled();
   await expect(tierButton(page, 1)).toContainText('3 stars');
@@ -289,14 +289,14 @@ test('LGL-21: xem đáp án hay giải có gợi ý thì không mở tầng mớ
   await checkBtn(page).click();
   await expect(resultOf(page)).toContainText('Solved ✓');
   await expect(page.getByText(/Tier \d unlocked/)).toHaveCount(0);
-  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 1, stars: [1, 0, 0] });
+  await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 1, stars: [1, 0, 0, 0] });
   pz = await openPuzzle(page, 1, 15);
   await fill(page, pz, wrongGrid(pz));
   await checkBtn(page).click();
   await checkBtn(page).click();
   await showBtn(page).click();
   await expect(page.getByText(/Tier \d unlocked/)).toHaveCount(0);
-  expect(await storedLogic(page, KEN.id)).toEqual({ unlocked: 1, stars: [1, 0, 0] });
+  expect(await storedLogic(page, KEN.id)).toEqual({ unlocked: 1, stars: [1, 0, 0, 0] });
 });
 
 test('LGL-21: "Next puzzle" bắt đầu câu đố mới cùng tầng với lưới trống, Check bị khóa', async ({ page }) => {

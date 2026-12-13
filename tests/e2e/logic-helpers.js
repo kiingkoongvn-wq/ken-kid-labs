@@ -1,14 +1,14 @@
 // Dùng chung cho e2e Logic Lab (không phải file test).
 //
 // Hợp đồng giao diện mà các test dựa vào (ghi cả trong specs/logic-lab.md, mục "Quy ước cho test"):
-// - `/logic?tier=<1-3>&seed=<số nguyên dương>`: bỏ qua màn chọn tầng, chơi generatePuzzle(tier, seed) (LGL-17).
-// - Màn chọn tầng: 3 nút tên bắt đầu bằng "Tier 1", "Tier 2", "Tier 3", kèm chữ "<S> star(s)"; tầng chưa mở có `disabled` và chữ "Locked".
+// - `/logic?tier=<1-4>&seed=<số nguyên dương>`: bỏ qua màn chọn tầng, chơi generatePuzzle(tier, seed) (LGL-17).
+// - Màn chọn tầng: 4 nút tên bắt đầu bằng "Tier 1", "Tier 2", "Tier 3", "Tier 4 · Expert" (EXP-32), kèm chữ "<S> star(s)"; tầng chưa mở có `disabled` và chữ "Locked".
 // - Màn câu đố: `data-testid="logic-clues"` (mỗi manh mối một <li> đúng chữ `text`), `data-testid="logic-grid"` chứa các
 //   `role="group"` tên "<Tên>, <loại>" (ví dụ "Mia, pet"), mỗi group chứa các <button> tên đúng chữ giá trị với `aria-pressed`.
 //   Ô bị khóa do gợi ý: group có `aria-disabled="true"`. Nút "Check", "Hint", "Show answer", "Next puzzle", "Choose tier".
 // - Vùng `aria-live` hiện "Not yet — N of M correct" sau lần kiểm chưa đúng. `data-testid="logic-result"` chứa "Solved ✓" và
 //   "<S> stars" (hoặc "1 star") hoặc "Here is the answer.", và "Tier <N> unlocked" nếu mở tầng.
-// - Tiến độ lưu ở localStorage khóa `kl_logic_<profileId>`, JSON { unlocked, stars: [s1, s2, s3] }.
+// - Tiến độ lưu ở localStorage khóa `kl_logic_<profileId>`, JSON { unlocked, stars: [s1, s2, s3, s4] } (bản cũ 3 sao vẫn đọc được).
 // - Test biết lời giải bằng cách gọi generatePuzzle(tier, seed) của lib/game/logiclab.ts ngay trong Node (nhập động,
 //   chỉ gọi sau khi trang đã hiện ra để test đỏ vì thiếu trang, không vì thiếu module).
 import { expect } from './fixtures.js';

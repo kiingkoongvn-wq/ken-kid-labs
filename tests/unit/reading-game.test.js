@@ -4,7 +4,7 @@
 //
 //   TOPICS: readonly ['space', 'technology', 'body', 'environment', 'math_logic']      Topic = (typeof TOPICS)[number]
 //   isTopic(x) => boolean
-//   type Level = 1 | 2                                            1 = B1, 2 = B2
+//   type Level = 1 | 2 | 3                                        1 = B1, 2 = B2, 3 = B3 (EXP-20..25)
 //   type RawPassage = { id; title; text: string[]; glossary: { word; meaning }[]; questions: RawQuestion[] }   đúng như trong content/reading.json
 //   passagesOf(topic, level) => RawPassage[]                      danh sách theo thứ tự trong file (chính các đối tượng trong file)
 //
@@ -37,8 +37,8 @@
 //   finish(state) => null | { correct: number; total: 4; stars: 0 | 1 | 2 | 3 }       (RDG-11)
 //
 //   Tiến độ trên máy (RDG-12, RDG-13, RDG-14):
-//   type Progress = { topics: Record<Topic, { unlocked: 1 | 2; stars: [number, number] }>; read: string[] }
-//   loadProgress(storage, profileId) => Progress                  luôn đủ 5 chủ đề (mặc định { unlocked: 1, stars: [0, 0] }), read mặc định []
+//   type Progress = { topics: Record<Topic, { unlocked: 1 | 2 | 3; stars: [number, number, number] }>; read: string[] }
+//   loadProgress(storage, profileId) => Progress                  luôn đủ 5 chủ đề (mặc định { unlocked: 1, stars: [0, 0, 0] }), read mặc định []
 //   saveProgress(storage, profileId, progress) => void            khóa `kl_reading_<profileId>`, một bản ghi JSON { topics, read }; không bao giờ ném lỗi
 //   afterSession(progress, session, result /* kết quả của finish */) => Progress      thuần; dùng session.topic, session.level, session.passage.id
 //
@@ -326,33 +326,33 @@ describe('mở mức, sao và đoạn đã đọc', () => {
   it('RDG-12: mặc định mọi chủ đề mức 1, 0 sao; đoạn mức 1 đúng ≥ 3 thì mở mức 2; đúng ≤ 2 thì không đổi mức đã mở', () => {
     let p = fresh();
     expect(Object.keys(p.topics).sort()).toEqual([...TOPICS].sort());
-    for (const t of TOPICS) expect(p.topics[t], t).toEqual({ unlocked: 1, stars: [0, 0] });
+    for (const t of TOPICS) expect(p.topics[t], t).toEqual({ unlocked: 1, stars: [0, 0, 0] });
     expect(p.read).toEqual([]);
     p = afterSession(p, sess('space', 1), res(2));
-    expect(p.topics.space).toEqual({ unlocked: 1, stars: [1, 0] });
+    expect(p.topics.space).toEqual({ unlocked: 1, stars: [1, 0, 0] });
     p = afterSession(p, sess('space', 1), res(0));
-    expect(p.topics.space).toEqual({ unlocked: 1, stars: [1, 0] });
+    expect(p.topics.space).toEqual({ unlocked: 1, stars: [1, 0, 0] });
     p = afterSession(p, sess('space', 1), res(3));
-    expect(p.topics.space).toEqual({ unlocked: 2, stars: [2, 0] });
+    expect(p.topics.space).toEqual({ unlocked: 2, stars: [2, 0, 0] });
     const q = afterSession(fresh(), sess('body', 1), res(4));
-    expect(q.topics.body).toEqual({ unlocked: 2, stars: [3, 0] });
+    expect(q.topics.body).toEqual({ unlocked: 2, stars: [3, 0, 0] });
   });
 
-  it('RDG-12: làm xong đoạn mức 2 thì không đổi mức đã mở; mức đã mở không giảm; sao từng mức chỉ tăng', () => {
+  it('RDG-12: làm xong đoạn mức 2 đúng từ 3 câu thì mở mức 3 (EXP-24), sau đó mức đã mở không đổi; mức đã mở không giảm; sao từng mức chỉ tăng', () => {
     let p = afterSession(fresh(), sess('technology', 1), res(4));
     p = afterSession(p, sess('technology', 2), res(3));
-    expect(p.topics.technology).toEqual({ unlocked: 2, stars: [3, 2] });
+    expect(p.topics.technology).toEqual({ unlocked: 3, stars: [3, 2, 0] });
     p = afterSession(p, sess('technology', 2), res(1)); // kém hơn: sao không giảm, mức không giảm
-    expect(p.topics.technology).toEqual({ unlocked: 2, stars: [3, 2] });
+    expect(p.topics.technology).toEqual({ unlocked: 3, stars: [3, 2, 0] });
     p = afterSession(p, sess('technology', 1), res(0));
-    expect(p.topics.technology).toEqual({ unlocked: 2, stars: [3, 2] });
+    expect(p.topics.technology).toEqual({ unlocked: 3, stars: [3, 2, 0] });
     p = afterSession(p, sess('technology', 2), res(4));
-    expect(p.topics.technology).toEqual({ unlocked: 2, stars: [3, 3] });
+    expect(p.topics.technology).toEqual({ unlocked: 3, stars: [3, 3, 0] });
     // Chơi mức 2 khi mới có mức 1 (qua URL): cập nhật sao mức 2 nhưng không nhảy mức.
     const q = afterSession(fresh(), sess('environment', 2), res(4));
-    expect(q.topics.environment).toEqual({ unlocked: 1, stars: [0, 3] });
+    expect(q.topics.environment).toEqual({ unlocked: 1, stars: [0, 3, 0] });
     const r = afterSession(fresh(), sess('environment', 2), res(0));
-    expect(r.topics.environment).toEqual({ unlocked: 1, stars: [0, 0] });
+    expect(r.topics.environment).toEqual({ unlocked: 1, stars: [0, 0, 0] });
   });
 
   it('RDG-12: không đổi chủ đề khác; hàm thuần (không sửa progress cũ)', () => {
@@ -360,31 +360,31 @@ describe('mở mức, sao và đoạn đã đọc', () => {
     const before = structuredClone(p0);
     const p1 = afterSession(p0, sess('math_logic', 1), res(4));
     expect(p0).toEqual(before);
-    expect(p1.topics.math_logic).toEqual({ unlocked: 2, stars: [3, 0] });
-    for (const t of TOPICS.filter((x) => x !== 'math_logic')) expect(p1.topics[t], t).toEqual({ unlocked: 1, stars: [0, 0] });
+    expect(p1.topics.math_logic).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+    for (const t of TOPICS.filter((x) => x !== 'math_logic')) expect(p1.topics[t], t).toEqual({ unlocked: 1, stars: [0, 0, 0] });
   });
 
   it('RDG-13: lưu một bản ghi JSON ở khóa kl_reading_<profileId> gồm topics và read; mỗi bé một bản ghi riêng', () => {
     const st = memStorage();
     const [id1, id2] = idsOf('space', 1);
-    expect(loadProgress(st, KID_ID)).toEqual({ topics: Object.fromEntries(TOPICS.map((t) => [t, { unlocked: 1, stars: [0, 0] }])), read: [] });
+    expect(loadProgress(st, KID_ID)).toEqual({ topics: Object.fromEntries(TOPICS.map((t) => [t, { unlocked: 1, stars: [0, 0, 0] }])), read: [] });
     const p = afterSession(loadProgress(st, KID_ID), fakeSession({ topic: 'space', level: 1, id: id1 }), res(3));
     saveProgress(st, KID_ID, p);
     expect([...st.map.keys()]).toEqual([`kl_reading_${KID_ID}`]);
     const raw = JSON.parse(st.map.get(`kl_reading_${KID_ID}`));
     expect(Object.keys(raw).sort()).toEqual(['read', 'topics']);
     expect(Object.keys(raw.topics).every((k) => TOPICS.includes(k))).toBe(true);
-    expect(raw.topics.space).toEqual({ unlocked: 2, stars: [2, 0] });
+    expect(raw.topics.space).toEqual({ unlocked: 2, stars: [2, 0, 0] });
     expect(raw.read).toEqual([id1]);
     const back = loadProgress(st, KID_ID);
-    expect(back.topics.space).toEqual({ unlocked: 2, stars: [2, 0] });
-    expect(back.topics.body).toEqual({ unlocked: 1, stars: [0, 0] });
+    expect(back.topics.space).toEqual({ unlocked: 2, stars: [2, 0, 0] });
+    expect(back.topics.body).toEqual({ unlocked: 1, stars: [0, 0, 0] });
     expect(back.read).toEqual([id1]);
     // Bé khác trên cùng máy có bản ghi riêng.
     expect(loadProgress(st, OTHER_ID)).toEqual(fresh());
     saveProgress(st, OTHER_ID, afterSession(loadProgress(st, OTHER_ID), fakeSession({ topic: 'body', level: 1, id: id2 }), res(4)));
     expect([...st.map.keys()].sort()).toEqual([`kl_reading_${KID_ID}`, `kl_reading_${OTHER_ID}`].sort());
-    expect(loadProgress(st, KID_ID).topics.body).toEqual({ unlocked: 1, stars: [0, 0] });
+    expect(loadProgress(st, KID_ID).topics.body).toEqual({ unlocked: 1, stars: [0, 0, 0] });
     expect(loadProgress(st, KID_ID).read).toEqual([id1]);
     expect(loadProgress(st, OTHER_ID).read).toEqual([id2]);
     expect(loadProgress(st, OTHER_ID).topics.space.unlocked).toBe(1);
@@ -400,19 +400,19 @@ describe('mở mức, sao và đoạn đã đọc', () => {
 
   it('RDG-13: mức hay sao của một chủ đề ngoài khoảng hoặc sai kiểu thì chủ đề đó dùng mặc định, chủ đề hợp lệ khác vẫn giữ', () => {
     const key = `kl_reading_${KID_ID}`;
-    const dflt = { unlocked: 1, stars: [0, 0] };
+    const dflt = { unlocked: 1, stars: [0, 0, 0] };
     const bads = [
-      { unlocked: 3, stars: [0, 0] },
-      { unlocked: 0, stars: [0, 0] },
-      { unlocked: 1.5, stars: [0, 0] },
-      { unlocked: '2', stars: [0, 0] },
-      { unlocked: 2, stars: [0, 4] },
-      { unlocked: 2, stars: [-1, 0] },
-      { unlocked: 2, stars: [0.5, 0] },
+      { unlocked: 4, stars: [0, 0, 0] },
+      { unlocked: 0, stars: [0, 0, 0] },
+      { unlocked: 1.5, stars: [0, 0, 0] },
+      { unlocked: '2', stars: [0, 0, 0] },
+      { unlocked: 2, stars: [0, 4, 0] },
+      { unlocked: 2, stars: [-1, 0, 0] },
+      { unlocked: 2, stars: [0.5, 0, 0] },
       { unlocked: 2, stars: [0] },
-      { unlocked: 2, stars: [0, 0, 0] },
+      { unlocked: 2, stars: [0, 0, 0, 0] },
       { unlocked: 2, stars: 'abc' },
-      { stars: [1, 1] },
+      { stars: [1, 1, 1] },
       { unlocked: 2 },
       'x',
       null,
@@ -421,7 +421,7 @@ describe('mở mức, sao và đoạn đã đọc', () => {
     for (const b of bads) {
       const p = loadProgress(memStorage({ [key]: JSON.stringify({ topics: { space: b, body: { unlocked: 2, stars: [3, 1] } }, read: [] }) }), KID_ID);
       expect(p.topics.space, JSON.stringify(b)).toEqual(dflt);
-      expect(p.topics.body, 'chủ đề hợp lệ khác vẫn giữ').toEqual({ unlocked: 2, stars: [3, 1] });
+      expect(p.topics.body, 'chủ đề hợp lệ khác vẫn giữ').toEqual({ unlocked: 2, stars: [3, 1, 0] });
     }
     // topics sai kiểu thì dùng mặc định cho tất cả chủ đề nhưng read hợp lệ vẫn giữ.
     const real = idsOf('space', 1)[0];
@@ -440,7 +440,7 @@ describe('mở mức, sao và đoạn đã đọc', () => {
     for (const read of ['abc', {}, 123, null, [1, 2, 3], [null], [{}], [[]]]) {
       const p = loadProgress(memStorage({ [key]: JSON.stringify({ topics: { space: { unlocked: 2, stars: [1, 1] } }, read }) }), KID_ID);
       expect(p.read, JSON.stringify(read)).toEqual([]);
-      expect(p.topics.space, JSON.stringify(read)).toEqual({ unlocked: 2, stars: [1, 1] });
+      expect(p.topics.space, JSON.stringify(read)).toEqual({ unlocked: 2, stars: [1, 1, 0] });
     }
     const p = loadProgress(memStorage({ [key]: JSON.stringify({ topics: {} }) }), KID_ID);
     expect(p.read).toEqual([]);
@@ -501,7 +501,7 @@ describe('mở mức, sao và đoạn đã đọc', () => {
     const id = idsOf('body', 2)[0];
     const p = afterSession(fresh(), fakeSession({ topic: 'body', level: 2, id }), res(4));
     expect(p.read).toEqual([id]);
-    expect(p.topics.body).toEqual({ unlocked: 1, stars: [0, 3] });
+    expect(p.topics.body).toEqual({ unlocked: 1, stars: [0, 3, 0] });
   });
 
   it('RDG-14: kết quả gửi lên chỉ có trường của RDG-15, không có mức đã mở, read hay id đoạn', () => {
