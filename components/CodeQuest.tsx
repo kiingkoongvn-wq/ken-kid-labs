@@ -7,6 +7,8 @@ import { api, type Profile } from './api.ts';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
+import Chest from './Chest.tsx';
+import { isChestHard } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -227,6 +229,7 @@ export default function CodeQuest() {
       </p>
       <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
+      <Chest show={!!fb?.ok && isChestHard('code', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {play.tier === 2 && (
         <p className="font-extrabold text-sky">
           Loop · <span className="ja">繰り返し</span>

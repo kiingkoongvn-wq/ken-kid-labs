@@ -5,6 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
+import Chest from './Chest.tsx';
+import { isChestHard } from '@/lib/game/stickers.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
@@ -230,6 +232,7 @@ export default function LogicLab() {
       </div>
 
       {done && !playing && <Celebration game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
+      <Chest show={!!done?.result.solved && !playing && isChestHard('logic', play.tier)} keyId={`${play.tier}:${puzzle.seed}`} profileId={me?.id ?? ''} />
 
       <div aria-live="polite" className="min-h-12">
         {playing && lc && (

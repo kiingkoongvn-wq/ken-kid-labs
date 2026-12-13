@@ -8,6 +8,8 @@ import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
+import Chest from './Chest.tsx';
+import { isChestHard } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -282,6 +284,7 @@ export default function Reading() {
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
       <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
+      <Chest show={!!fb?.ok && isChestHard('reading', play.level)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
 
       <div className="flex flex-wrap items-center gap-2">
         {quiz && (

@@ -303,6 +303,12 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">See your days, points and streak</span>
       </a>
 
+      <a href="/stickers" className="block rounded-3xl bg-night-2 p-5 text-white shadow-[0_6px_0_rgba(0,0,0,.35)]">
+        <span className="block text-3xl font-extrabold">Sticker book</span>
+        <span className="ja block text-lg font-bold">シールちょう</span>
+        <span className="mt-1 block font-bold">Open chests after hard questions and collect them all</span>
+      </a>
+
       <div className="mt-4 flex items-center justify-between">
         <button type="button" onClick={onSwitch} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
           Switch player
