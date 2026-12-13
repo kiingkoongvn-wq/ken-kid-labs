@@ -28,7 +28,7 @@ test('CQ-16: chưa đăng nhập thì /code nhắc chọn người chơi và có
   await expect(programOf(page)).toHaveCount(0);
 });
 
-test('CQ-16: đã đăng nhập thì hiện 4 nút tầng kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('CQ-16: đã đăng nhập thì hiện 4 nút tầng kèm sao; mọi tầng bấm được, không còn Locked (OPN-02..03)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/code');
   await expect(tierButton(page, 1)).toBeVisible();
@@ -37,8 +37,8 @@ test('CQ-16: đã đăng nhập thì hiện 4 nút tầng kèm sao; tầng chưa
   await expect(tierButton(page, 1)).not.toContainText('Locked');
   await expect(tierButton(page, 1)).toContainText('0 stars');
   for (const n of [2, 3, 4]) {
-    await expect(tierButton(page, n)).toBeDisabled();
-    await expect(tierButton(page, n)).toContainText('Locked');
+    await expect(tierButton(page, n)).toBeEnabled();
+    await expect(tierButton(page, n)).not.toContainText('Locked');
   }
 });
 
@@ -50,8 +50,8 @@ test('CQ-16: tầng đã mở kèm sao tốt nhất; bấm tầng thì bắt đ�
   await expect(tierButton(page, 1)).toContainText('3 stars');
   await expect(tierButton(page, 2)).toContainText('1 star');
   await expect(tierButton(page, 2)).toBeEnabled();
-  await expect(tierButton(page, 3)).toBeDisabled();
-  await expect(tierButton(page, 3)).toContainText('Locked');
+  await expect(tierButton(page, 3)).toBeEnabled();
+  await expect(tierButton(page, 3)).not.toContainText('Locked');
   await tierButton(page, 2).click();
   await waitQuestion(page, 1);
   await expect(gridOf(page).getByRole('button')).toHaveCount(SIZE[2] * SIZE[2]);
@@ -275,14 +275,14 @@ test('CQ-21: bỏ qua trace (không bấm Step) vẫn sang câu kế bằng "Nex
   await expect(traceOf(page)).toHaveCount(0);
 });
 
-test('CQ-22: 5 đúng thì "5 of 5 correct", "3 stars", "Tier 2 unlocked", có "Choose tier" và "Play again"', async ({ page }) => {
+test('CQ-22: 5 đúng thì "5 of 5 correct", "3 stars", không hiện "unlocked", có "Choose tier" và "Play again"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const s = await openSession(page, 1, 20);
   await playSession(page, s);
   const r = resultOf(page);
   await expect(r).toContainText('5 of 5 correct');
   await expect(r).toContainText('3 stars');
-  await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
+  await expect(page.getByText(/unlocked/i)).toHaveCount(0);
   await expect(btn(page, 'Choose tier')).toBeVisible();
   await expect(btn(page, 'Play again')).toBeVisible();
   await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
@@ -297,7 +297,7 @@ test('CQ-22: 4 câu đúng thì "4 of 5 correct", "2 stars" và mở tầng', as
   await playSession(page, s, { right: (i) => i !== 1 });
   await expect(resultOf(page)).toContainText('4 of 5 correct');
   await expect(resultOf(page)).toContainText('2 stars');
-  await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
+  await expect(page.getByText(/unlocked/i)).toHaveCount(0);
   await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
 });
 
@@ -307,7 +307,7 @@ test('CQ-22: đúng 3 câu thì "3 of 5 correct", "1 star" và mở tầng; chơ
   await playSession(page, s, { right: (i) => i < 3 });
   await expect(resultOf(page)).toContainText('3 of 5 correct');
   await expect(resultOf(page)).toContainText('1 star');
-  await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
+  await expect(page.getByText(/unlocked/i)).toHaveCount(0);
   s = await openSession(page, 1, 23);
   await playSession(page, s);
   await expect(resultOf(page)).toContainText('5 of 5 correct');
@@ -431,4 +431,36 @@ test('CQ-25: điện thoại 360 px, lưới 7×7 tầng 3 vừa chiều ngang, 
   await big(btn(page, 'Next'), 'Next');
   await traceOf(page).getByRole('button', { name: 'Step', exact: true }).click();
   await check('sau khi bấm Step');
+});
+
+test('CQ-26: sau khi kiểm hiện khối Walkthrough liệt kê đủ mọi bước (không cần bấm Step), ở cả câu đúng lẫn sai; trước khi kiểm thì chưa có', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  const s = await openSession(page, 3, 777);
+  const steps = page.getByTestId('code-steps');
+  await expect(steps).toHaveCount(0);
+  const q = s[0];
+  await cellAt(page, q.puzzle.start.x, q.puzzle.start.y).click(); // chọn sai (ô xuất phát)
+  await checkBtn(page).click();
+  await expect(feedbackLive(page)).toContainText(/Correct ✓|Not quite ✗/);
+  await expect(steps).toBeVisible();
+  const items = steps.getByRole('listitem');
+  const { path, final } = q.result;
+  await expect(items).toHaveCount(path.length - 1);
+  await expect(steps).toContainText(`Start: ${posText(q.puzzle.start)}`);
+  await expect(steps).toContainText(`Ends at ${posText(final)}`);
+  for (let k = 1; k < path.length; k++) {
+    const a = path[k - 1];
+    const b = path[k];
+    const blocked = b.op === 'move' && a.x === b.x && a.y === b.y;
+    await expect(items.nth(k - 1)).toHaveText(blocked ? `move: blocked, stays at ${posText(b)}` : `${OP_TEXT[b.op]}: ${posText(b)}`);
+  }
+  // không nằm trong vùng aria-live của kết quả
+  await expect(feedbackLive(page).getByTestId('code-steps')).toHaveCount(0);
+  // câu đúng cũng có
+  await btn(page, 'Next').click();
+  await waitQuestion(page, 2);
+  await cellAt(page, s[1].result.final.x, s[1].result.final.y).click();
+  await checkBtn(page).click();
+  await expect(feedbackLive(page)).toContainText('Correct ✓');
+  await expect(page.getByTestId('code-steps').getByRole('listitem')).toHaveCount(s[1].result.path.length - 1);
 });

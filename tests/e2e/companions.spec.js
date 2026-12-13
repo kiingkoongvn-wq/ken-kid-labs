@@ -300,7 +300,7 @@ for (const game of GAMES) {
       daily: [/Today's challenge is done!/, /\d+ of 5 correct/, /Come back tomorrow/, /Streak: /],
       logic: [/Solved ✓/],
       code: [/\d+ of 5 correct/],
-      reading: [/\d+ of 4 correct/, /B2 unlocked/],
+      reading: [/\d+ of 4 correct/],
     }[game];
     await expect(d.oldBox(page).first()).toBeVisible();
     const text = game === 'math' || game === 'memory' ? await page.locator('main').innerText() : await d.oldText(page);

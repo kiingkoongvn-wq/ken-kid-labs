@@ -4,6 +4,10 @@ export type Tier = 1 | 2 | 3 | 4;
 export type TierProgress = { unlocked: Tier; stars: [number, number, number, number] };
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
 
+// Mọi tầng mở sẵn, không cần mở khóa (OPN-01). Đặt false để quay lại luật mở khóa cũ (khi đó sửa lại test OPN, SCI-13...).
+export const ALL_TIERS_OPEN = true;
+export const isTierOpen = (tier: number, unlocked: unknown): boolean => ALL_TIERS_OPEN || (typeof unlocked === 'number' && tier <= unlocked);
+
 export const freshTiers = (): TierProgress => ({ unlocked: 1, stars: [0, 0, 0, 0] });
 
 export function loadTiers(storage: Storage, key: string): TierProgress {

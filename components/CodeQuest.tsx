@@ -10,9 +10,10 @@ import BoostBurst, { useBoost } from './Boost.tsx';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import type { Tier } from '@/lib/game/tiers.ts';
+import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
 import {
   renderProgram,
+  walkthrough,
   start,
   question,
   answer,
@@ -119,7 +120,7 @@ export default function CodeQuest() {
     const after = afterSession(progress, play.tier, result);
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
-    setDone({ result, unlocked: after.unlocked > progress.unlocked ? after.unlocked : null });
+    setDone({ result, unlocked: !ALL_TIERS_OPEN && after.unlocked > progress.unlocked ? after.unlocked : null });
   };
 
   const onNext = () => {
@@ -153,10 +154,10 @@ export default function CodeQuest() {
         <h1 className="text-3xl font-extrabold">
           Code Quest <span className="ja block text-lg text-sun">プログラミング</span>
         </h1>
-        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Get 3 of 5 right to unlock the next tier.</p>
+        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Pick any tier you like. Get more right to earn more stars.</p>
         <div className="flex flex-col gap-3">
           {TIERS.map((tier) => {
-            const open = tier <= (progress?.unlocked ?? 1);
+            const open = isTierOpen(tier, progress?.unlocked ?? 1);
             return (
               <button
                 key={tier}
@@ -210,6 +211,7 @@ export default function CodeQuest() {
   const { puzzle, result: run } = q;
   const fb = feedback(play.state);
   const lines = renderProgram(puzzle.program);
+  const walk = fb ? walkthrough(puzzle.start, run) : [];
   const walls = new Set(puzzle.walls.map((w) => `${w.x},${w.y}`));
   // Robot hiện ở bước đang xem (0 là ô xuất phát).
   const robot = run.path[Math.min(step, run.steps)];
@@ -298,6 +300,19 @@ export default function CodeQuest() {
           </div>
         )}
       </div>
+
+      {fb && (
+        <section data-testid="code-steps" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+          <h2 className="text-lg font-extrabold text-sun">Walkthrough</h2>
+          <p className="font-bold">{walk[0]}</p>
+          <ol className="ml-6 flex list-decimal flex-col gap-1 font-mono text-base font-bold">
+            {walk.slice(1, -1).map((l, i) => (
+              <li key={i}>{l.replace(/^\d+\. /, '')}</li>
+            ))}
+          </ol>
+          <p className="font-bold">{walk[walk.length - 1]}</p>
+        </section>
+      )}
 
       {fb && (
         <section data-testid="code-trace" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">

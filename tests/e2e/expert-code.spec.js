@@ -18,26 +18,26 @@ const KEY = `kl_code_${KEN.id}`;
 const lowerLines = async (loc) => (await loc.innerText()).replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).filter((l) => l !== '');
 const STARS = /Stars: (\d)/;
 
-test('EXP-33: /code hiện 4 nút Tier 1 · Basic, Tier 2 · Loop, Tier 3 · Condition, Tier 4 · Expert kèm sao; Tier 4 disabled, ghi Locked khi chưa mở', async ({ page }) => {
+test('EXP-33: /code hiện 4 nút Tier 1 · Basic, Tier 2 · Loop, Tier 3 · Condition, Tier 4 · Expert kèm sao; Tier 4 bấm được ngay, không Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/code');
   await expect(tierButton(page, 1)).toBeVisible();
   for (const n of [1, 2, 3, 4]) await expect(tierButton(page, n), `Tier ${n}`).toHaveCount(1);
   await expect(tierButton(page, 1)).toContainText('0 stars');
   for (const n of [2, 3, 4]) {
-    await expect(tierButton(page, n)).toBeDisabled();
-    await expect(tierButton(page, n)).toContainText('Locked');
+    await expect(tierButton(page, n)).toBeEnabled();
+    await expect(tierButton(page, n)).not.toContainText('Locked');
   }
-  await expect(tierButton(page, 4)).not.toContainText(/\bstars?\b/);
+  await expect(tierButton(page, 4)).toContainText(/stars?/);
 });
 
-test('EXP-33: phiên tầng 3 đúng ≥ 3 câu khi tầng 3 là tầng cao nhất đã mở thì hiện "Tier 4 unlocked", Tier 4 bấm được và bắt đầu phiên lưới 7×7 kèm "Expert · 達人"', async ({ page }) => {
+test('EXP-33: phiên tầng 3 đúng ≥ 3 câu khi tầng 3 là tầng cao nhất đã mở thì không hiện "unlocked", Tier 4 bấm được và bắt đầu phiên lưới 7×7 kèm "Expert · 達人"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedCode(page, KEN.id, { unlocked: 3, stars: [3, 2, 0, 0] });
   const s = await openSession(page, 3, 5);
   await playSession(page, s, { right: (i) => i < 3 });
   await expect(resultOf(page)).toContainText('3 of 5 correct');
-  await expect(resultOf(page)).toContainText('Tier 4 unlocked');
+  await expect(resultOf(page)).not.toContainText('unlocked');
   await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 4, stars: [3, 2, 1, 0] });
   await btn(page, 'Choose tier').click();
   await expect(tierButton(page, 4)).toBeEnabled();
@@ -55,12 +55,12 @@ test('EXP-33: dưới 3 câu đúng ở tầng 3, hoặc chơi tầng thấp hơ
   let s = await openSession(page, 3, 6);
   await playSession(page, s, { right: (i) => i < 2 });
   await expect(resultOf(page)).toContainText('2 of 5 correct');
-  await expect(resultOf(page)).not.toContainText('Tier 4 unlocked');
+  await expect(resultOf(page)).not.toContainText('unlocked');
   expect((await storedCode(page, KEN.id)).unlocked).toBe(3);
   s = await openSession(page, 2, 6);
   await playSession(page, s);
   await expect(resultOf(page)).toContainText('5 of 5 correct');
-  await expect(resultOf(page)).not.toContainText('Tier 4 unlocked');
+  await expect(resultOf(page)).not.toContainText('unlocked');
   expect((await storedCode(page, KEN.id)).unlocked).toBe(3);
 });
 
@@ -116,7 +116,7 @@ test('EXP-33: màn câu hỏi tầng 4 có dòng khái niệm, chương trình �
   await expect(traceOf(page)).toHaveCount(0);
 });
 
-test('EXP-35: hồ sơ cũ Code { unlocked: 3, stars: [3, 2, 1] } hiện đúng sao, Tier 1–3 mở như trước, Tier 4 Locked; chơi lại tầng 3 đạt ngưỡng thì mở Tier 4 mà sao cũ không mất', async ({ page }) => {
+test('EXP-35: hồ sơ cũ Code { unlocked: 3, stars: [3, 2, 1] } hiện đúng sao, Tier 1–3 mở như trước, Tier 4 mở sẵn; chơi lại tầng 3 đạt ngưỡng thì mở Tier 4 mà sao cũ không mất', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedCode(page, KEN.id, { unlocked: 3, stars: [3, 2, 1] });
   await page.goto('/code');
@@ -124,11 +124,11 @@ test('EXP-35: hồ sơ cũ Code { unlocked: 3, stars: [3, 2, 1] } hiện đúng 
   await expect(tierButton(page, 2)).toContainText('2 stars');
   await expect(tierButton(page, 3)).toContainText(/(?<!\d)1 star(?!s)/);
   for (const n of [1, 2, 3]) await expect(tierButton(page, n)).toBeEnabled();
-  await expect(tierButton(page, 4)).toBeDisabled();
-  await expect(tierButton(page, 4)).toContainText('Locked');
+  await expect(tierButton(page, 4)).toBeEnabled();
+  await expect(tierButton(page, 4)).not.toContainText('Locked');
   const s = await openSession(page, 3, 12);
   await playSession(page, s);
-  await expect(resultOf(page)).toContainText('Tier 4 unlocked');
+  await expect(resultOf(page)).not.toContainText('unlocked');
   await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 4, stars: [3, 2, 3, 0] });
 });
 
@@ -151,14 +151,14 @@ test('EXP-35: dữ liệu bị sửa bậy (không phải JSON, unlocked 99, sta
     await expect(tierButton(page, 1)).toBeEnabled();
     await expect(tierButton(page, 1)).toContainText('0 stars');
     for (const n of [2, 3, 4]) {
-      await expect(tierButton(page, n), `${raw} Tier ${n}`).toBeDisabled();
-      await expect(tierButton(page, n), `${raw} Tier ${n}`).toContainText('Locked');
+      await expect(tierButton(page, n), `${raw} Tier ${n}`).toBeEnabled();
+      await expect(tierButton(page, n), `${raw} Tier ${n}`).not.toContainText('Locked');
     }
   }
   expect(consoleErrors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
-test('EXP-36: điện thoại 360 px: màn chọn tầng bốn nút (kể cả Locked) không cuộn ngang, ≥ 44 px; phiên tầng 4 (lưới 7×7) không cuộn ngang, mọi ô, Check, Step, Next ≥ 44 px', async ({ page }) => {
+test('EXP-36: điện thoại 360 px: màn chọn tầng bốn nút (tầng cao nhất mở sẵn) không cuộn ngang, ≥ 44 px; phiên tầng 4 (lưới 7×7) không cuộn ngang, mọi ô, Check, Step, Next ≥ 44 px', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/code');
@@ -191,13 +191,13 @@ test('EXP-36: điện thoại 360 px: màn chọn tầng bốn nút (kể cả L
   await check('sau một bước Step');
 });
 
-test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Tier 4 Locked và đã mở), màn câu hỏi tầng 4, sau khi kiểm, màn kết thúc; chỉ gọi /api/*, không liên kết ra ngoài', async ({ page, external, baseURL }) => {
+test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Tier 4 mở sẵn và đã mở), màn câu hỏi tầng 4, sau khi kiểm, màn kết thúc; chỉ gọi /api/*, không liên kết ra ngoài', async ({ page, external, baseURL }) => {
   await mockApi(page, { loggedIn: true });
   const requests = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto('/code');
-  await expect(tierButton(page, 4)).toBeDisabled();
-  await expect(tierButton(page, 4)).toContainText('Locked');
+  await expect(tierButton(page, 4)).toBeEnabled();
+  await expect(tierButton(page, 4)).not.toContainText('Locked');
   await a11y(page, 'chọn tầng, Tier 4 khóa');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ unlocked: 4, stars: [3, 3, 3, 0] })]);
   await page.reload();
@@ -240,12 +240,12 @@ test('EXP-38: xong phiên Code tầng 4 thì có celebration (Pip cheer, 50 poin
   expect(Number(STARS.exec(await cel.innerText())[1])).toBe(3);
 });
 
-test('EXP-38: "Tier 4 unlocked" vẫn nằm trong code-result cùng màn chúc mừng khi mở Tier 4', async ({ page }) => {
+test('EXP-38: không hiện "unlocked" nhưng vẫn có code-result cùng màn chúc mừng khi đủ điều kiện mở Tier 4', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedCode(page, KEN.id, { unlocked: 3, stars: [3, 3, 0, 0] });
   const s = await openSession(page, 3, 14);
   await playSession(page, s, { right: (i) => i < 4 });
-  await expect(resultOf(page)).toContainText('Tier 4 unlocked');
+  await expect(resultOf(page)).not.toContainText('unlocked');
   await expect(page.getByTestId('celebration')).toBeVisible();
   await expect(page.getByTestId('celebration-score')).toHaveText(/^40 points$/);
 });
