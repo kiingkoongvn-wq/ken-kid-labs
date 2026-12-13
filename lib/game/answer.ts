@@ -4,7 +4,7 @@ import type { Problem } from './templates.ts';
 export type Rational = { n: number; d: number };
 export type Check = { correct: boolean; error: ErrorCode | null };
 
-export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'other'] as const;
+export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'sqrt_mixup', 'other'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
@@ -19,6 +19,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
   combine_like: { en: 'Only like terms can be combined: x-terms with x-terms, numbers with numbers.', ja: '同類項をまとめる' },
   subst_sign: { en: 'When you put a negative number in for x, use brackets: 3 × (−4).', ja: '負の数を代入するときはかっこをつける' },
   prop_mixup: { en: 'Direct proportion: y = ax (a = y ÷ x). Inverse proportion: y = a ÷ x (a = x × y).', ja: '比例と反比例を区別する' },
+  sqrt_mixup: { en: 'The square root of a is the number that makes a when multiplied by itself: √49 = 7 because 7 × 7 = 49.', ja: '平方根の意味：2乗してaになる数' },
   other: { en: 'Not quite. Look at the worked example and try again.', ja: '例題を見なおそう' },
 };
 
@@ -77,6 +78,20 @@ function valueMistakes(p: Problem, answer: number): [number, ErrorCode][] {
       // Dùng nhầm quan hệ kia: 比例 tính như 反比例 và ngược lại.
       const { p: P = 0, q = 1, r = 1 } = p.params;
       return [[p.template === 'prop.direct' ? (P * q) / r : (P * r) / q, 'prop_mixup']];
+    }
+    case 'sqrt.basic': {
+      const n = p.params.n ?? 0;
+      if (p.params.form === 3) return [];
+      return p.params.form === 2 ? [[n * n, 'sqrt_mixup'], [-n * n, 'sqrt_mixup'], [n, 'sign']] : [[n * n, 'sqrt_mixup']];
+    }
+    case 'sqrt.calc': {
+      const { m = 2, p: P = 2, q = 2 } = p.params;
+      return p.params.form === 2 ? [[P * P, 'sqrt_mixup']] : [[m * P * P * m * q * q, 'sqrt_mixup']];
+    }
+    case 'sqrt.mix': {
+      const { u = 2, v = 3 } = p.params;
+      if (p.params.form === 3) return [];
+      return [[p.params.form === 2 ? u * u - v * v : u * u + v * v, 'sqrt_mixup']];
     }
     default:
       return [];
