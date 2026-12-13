@@ -5,7 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import ScienceChoices from './ScienceChoices.tsx';
-import Companion from './Companion.tsx';
+import HelpCompanion from './HelpCompanion.tsx';
+import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
@@ -164,6 +165,7 @@ export default function Science() {
   };
 
   // Hiệu ứng động viên (BST-09..13): gọi hook trước mọi lần return sớm.
+  const helps = useHelps();
   const boostFb = play && view === 'play' ? feedback(play.state) : null;
   const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('science', play.tier) : false);
 
@@ -266,7 +268,7 @@ export default function Science() {
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
-      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       <Chest show={!!fb?.ok && isChestHard('science', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
 
