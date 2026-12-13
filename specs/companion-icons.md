@@ -57,7 +57,7 @@ quay lại hình vẽ sẵn. Ô nào chưa tải thì game vẫn dùng hình v�
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
 | ICO-11 | `<Companion>` không có icon tải lên thì cho cùng kết quả như trước (SVG vẽ sẵn, CMP-02..04). Có prop `icon` đúng dạng `/api/companion-icons/<Tên>/<dạng>?v=<số>` thì thay SVG bằng `<img src alt="" aria-hidden="true" width height>` (vẫn trong khung `data-testid="companion"` với `data-companion`, `data-expression`, `data-stage`); `icon` có dạng khác (địa chỉ ngoài, `data:`, `javascript:`, tên hay dạng khác với nhân vật hiện tại) thì bỏ qua và vẽ SVG mặc định. | unit |
-| ICO-12 | Khi vào màn chơi, trình duyệt gọi `GET /api/companion-icons` một lần cho mỗi lần tải trang; ô nào có ảnh thì nhân vật đúng tên và đúng dạng dùng ảnh đó, ô khác vẫn dùng SVG mặc định (ví dụ có ảnh dạng 1 nhưng chưa có dạng 2 thì khi tiến hóa lên dạng 2 hiện SVG dạng 2, không dùng lại ảnh dạng 1); API lỗi, 401 hay trả dữ liệu sai dạng thì mọi nhân vật dùng SVG mặc định và game vẫn chơi bình thường, không lỗi console. | e2e |
+| ICO-12 | Khi vào màn chơi, trình duyệt gọi `GET /api/companion-icons` một lần cho mỗi lần tải trang; ô nào có ảnh thì nhân vật đúng tên và đúng dạng dùng ảnh đó, ô khác vẫn dùng SVG mặc định (ví dụ có ảnh dạng 1 nhưng chưa có dạng 2 thì khi tiến hóa lên dạng 2 hiện SVG dạng 2, không dùng lại ảnh dạng 1); API lỗi, 401 hay trả dữ liệu sai dạng thì mọi nhân vật dùng SVG mặc định và game vẫn chơi bình thường, không có lỗi JavaScript chưa bắt (trình duyệt vẫn có thể ghi dòng "Failed to load resource" cho mã 401/5xx, đó không phải lỗi của trang). | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 

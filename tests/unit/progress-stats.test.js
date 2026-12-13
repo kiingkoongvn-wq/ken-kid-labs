@@ -683,7 +683,7 @@ describe('bảo mật và không lộ dữ liệu', () => {
     const pkg = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8'));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     expect(deps.filter((d) => /chart|d3|recharts|victory|plotly|echarts|nivo|visx|uplot|graph/i.test(d))).toEqual([]);
-    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql']);
+    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql']);
     const vars = [...readFileSync(ROOT + '.env.example', 'utf8').matchAll(/^([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]).sort();
     expect(vars).toEqual(['ADMIN_PASSWORD', 'FAMILY_CODE', 'SESSION_SECRET', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL']);
     expect(readFileSync(ROOT + 'wrangler.jsonc', 'utf8')).not.toMatch(/STATS|CHART/i);

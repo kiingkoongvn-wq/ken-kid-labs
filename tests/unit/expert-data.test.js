@@ -30,7 +30,7 @@ describe('migration 0007', () => {
     expect(existsSync(new URL('0007_expert_tier.sql', MIG))).toBe(true);
     const list = files();
     expect(list.indexOf('0007_expert_tier.sql')).toBe(list.indexOf('0006_reading.sql') + 1);
-    expect(list.at(-1)).toBe('0007_expert_tier.sql');
+    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql']); // ICO-01 thêm 0008
     expect(statements(read('supabase/migrations/0007_expert_tier.sql'))).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',
       'alter table public.kid_attempts add constraint kid_attempts_tier_check check (tier between 1 and 4)',

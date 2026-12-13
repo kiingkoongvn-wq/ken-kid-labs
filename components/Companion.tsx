@@ -1,6 +1,9 @@
 // Nhân vật bạn đồng hành (CMP-02..04, CMP-08, CMP-33): SVG inline tự vẽ (aria-hidden) kèm dòng thoại bằng chữ.
 // Nhân vật riêng của Kids Lab, 3 dạng tiến hóa. Không có phần tử bấm được, không hoạt ảnh lặp, không tài nguyên ngoài.
+'use client';
 import { EXPRESSIONS, isName, isStage, type Expression, type Name, type Stage } from '@/lib/game/companions.ts';
+import { safeIcon } from '@/lib/game/companion-icons.ts';
+import { useCompanionIcons } from './useCompanionIcons.ts';
 
 const INK = '#24143a';
 
@@ -140,16 +143,24 @@ function Shape({ name, stage }: { name: Name; stage: Stage }) {
   }
 }
 
-export default function Companion({ character, expression, line, stage }: { character: Name; expression?: string; line?: string; stage?: number }) {
+export default function Companion({ character, expression, line, stage, icon }: { character: Name; expression?: string; line?: string; stage?: number; icon?: unknown }) {
   const name: Name = isName(character) ? character : 'Pip';
   const st: Stage = isStage(stage) ? stage : 1;
   const mood: Expression = (EXPRESSIONS as readonly string[]).includes(expression as string) ? (expression as Expression) : 'happy';
+  // Icon do bố mẹ tải lên (ICO-11, ICO-12): prop icon, nếu không có thì tra theo (nhân vật, dạng); sai dạng thì vẽ SVG mặc định.
+  const loaded = useCompanionIcons();
+  const src = safeIcon(icon ?? loaded[`${name}/${st}`], name, st);
   return (
     <div data-testid="companion" data-companion={name.toLowerCase()} data-expression={mood} data-stage={st} className="flex max-h-28 items-center gap-3 overflow-hidden">
-      <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="h-16 w-16 shrink-0">
-        <Shape name={name} stage={st} />
-        <Face expression={mood} />
-      </svg>
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" aria-hidden="true" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" />
+      ) : (
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="h-16 w-16 shrink-0">
+          <Shape name={name} stage={st} />
+          <Face expression={mood} />
+        </svg>
+      )}
       <p data-testid="companion-line" aria-live="polite" aria-atomic="true" className="rounded-2xl bg-night-2 px-3 py-2 text-lg font-bold text-white">
         {line}
       </p>
