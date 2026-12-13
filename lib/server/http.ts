@@ -21,10 +21,10 @@ export function isCrossSite(request: Request) {
   return Boolean((origin && origin !== 'null' && origin !== own) || (site && site !== 'same-origin' && site !== 'none'));
 }
 
-// Đọc body tối đa MAX_BODY byte; quá dài hoặc lỗi thì trả null.
-export async function readLimited(request: Request, max = MAX_BODY): Promise<string | null> {
+// Đọc body dạng byte tối đa `max`; quá dài hoặc lỗi thì trả null (không đọc hết phần còn lại).
+export async function readLimitedBytes(request: Request, max = MAX_BODY): Promise<Uint8Array | null> {
   if (Number(request.headers.get('Content-Length') || 0) > max) return null;
-  if (!request.body) return '';
+  if (!request.body) return new Uint8Array(0);
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -48,7 +48,13 @@ export async function readLimited(request: Request, max = MAX_BODY): Promise<str
     all.set(c, at);
     at += c.byteLength;
   }
-  return new TextDecoder().decode(all);
+  return all;
+}
+
+// Đọc body tối đa MAX_BODY byte; quá dài hoặc lỗi thì trả null.
+export async function readLimited(request: Request, max = MAX_BODY): Promise<string | null> {
+  const all = await readLimitedBytes(request, max);
+  return all === null ? null : new TextDecoder().decode(all);
 }
 
 // Body JSON là object; JSON hỏng, mảng hay quá dài thì null (→ 400).

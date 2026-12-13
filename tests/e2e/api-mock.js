@@ -3,8 +3,12 @@ export const KEN = { id: '11111111-2222-4333-8444-555555555555', name: 'Ken', gr
 export const AYA = { id: '99999999-8888-4777-8666-555555555555', name: 'Aya', grade: 8, color: 'pink' };
 
 // skipPin: giả lập SKIP_PIN="1" (PRF-19): danh sách hồ sơ có pinRequired: false, login không cần PIN.
-export async function mockApi(page, { loggedIn = false, skipPin = false } = {}) {
-  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [] };
+// PNG 1×1 (ICO-12): ảnh icon giả.
+export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+
+// icons: dữ liệu GET /api/companion-icons (mặc định chưa có icon); iconsStatus: mã trả về của danh sách.
+export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200 } = {}) {
+  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [], iconLists: 0, iconImages: [] };
   const list = () => (skipPin ? { profiles: [KEN, AYA], pinRequired: false } : { profiles: [KEN, AYA] });
   await page.route('**/api/**', async (route) => {
     const r = route.request();
@@ -34,9 +38,16 @@ export async function mockApi(page, { loggedIn = false, skipPin = false } = {}) 
         return json(200, { ok: true });
       case 'GET /api/reviews':
         return json(200, { due: [{ skill: 'neg.add', level: 1, due_on: '2026-12-01' }, { skill: 'eq.both', level: 2, due_on: '2026-12-02' }] });
+      case 'GET /api/companion-icons':
+        state.iconLists++;
+        return json(iconsStatus, iconsStatus === 200 ? icons : { error: 'x' });
       case 'POST /api/attempts':
         state.attempts.push(r.postDataJSON());
         return json(200, { ok: true });
+    }
+    if (r.method() === 'GET' && /^\/api\/companion-icons\/(Aquo|Fuwa|Mebu|Pip)\/[123]$/.test(url.pathname)) {
+      state.iconImages.push(url.pathname + url.search);
+      return route.fulfill({ status: 200, contentType: 'image/png', body: TINY_PNG });
     }
     return json(404, { error: 'not found' });
   });

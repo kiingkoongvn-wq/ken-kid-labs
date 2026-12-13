@@ -597,7 +597,9 @@ describe('CMP-31: không đổi thư viện, cấu hình, API, migration', () =>
     for (const f of ['components/Companion.tsx', 'components/Celebration.tsx']) {
       expect(exists(f), `${f} phải có`).toBe(true);
       const src = stripComments(read(f));
-      expect(src, f).not.toMatch(/next\/image|<img\b|<Image\b|\.(png|jpe?g|gif|webp|svg|woff2?|ttf|mp3|wav|ogg)['"`]|next\/font|@font-face|url\(/i);
+      // Sửa 12/2026 (ICO-11): Companion được có <img> cho icon bố mẹ tải lên; Celebration vẫn không.
+      const imgRule = f.endsWith('Companion.tsx') ? '' : '<img\\b|';
+      expect(src, f).not.toMatch(new RegExp(`next\\/image|${imgRule}<Image\\b|\\.(png|jpe?g|gif|webp|svg|woff2?|ttf|mp3|wav|ogg)['"\`]|next\\/font|@font-face|url\\(`, 'i'));
     }
   });
 });

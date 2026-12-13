@@ -2,11 +2,14 @@
 // HTML dựng thẳng ở máy chủ, không JavaScript; mọi giá trị đều được escape.
 import 'server-only';
 import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabase.ts';
-import { isCrossSite, readLimited, getCookie, slowDown, UUID_RE } from './http.ts';
+import { isCrossSite, readLimited, readLimitedBytes, getCookie, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, PIN_RE } from './pin.ts';
 import { loadStats } from './stats.ts';
 import { STAT_GAMES, type Stats } from '../game/stats.ts';
+import { NAMES, STAGE_NAMES } from '../game/companions.ts';
+import { sanitizeIcon } from './icon-image.ts';
+import { listMeta, parseSlot } from './icons.ts';
 
 export const MIN_ADMIN_PASSWORD = 12;
 export const COLORS = ['mint', 'pink', 'sky', 'sun', 'grape', 'coral'] as const;
@@ -22,6 +25,11 @@ export const ADMIN_HEADERS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
 };
+
+// Trang icon nhân vật chỉ thêm img-src 'self' (ICO-05); các trang khác giữ CSP cũ.
+const ICONS_HEADERS = { 'Content-Security-Policy': ADMIN_HEADERS['Content-Security-Policy'].replace("style-src 'unsafe-inline';", "style-src 'unsafe-inline'; img-src 'self';") };
+export const MAX_ICON_BODY = 300000;
+const ICONS_PATH = '/admin?view=icons';
 
 type Ctx = { request: Request; env: Env };
 type Row = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null };
@@ -75,8 +83,8 @@ const loginPage = (msg = '', status = 401) =>
   );
 
 const notReady = () => page(503, '<h1>Kids Lab</h1><p>Chưa cấu hình mật khẩu quản trị (ít nhất 12 ký tự) trên Cloudflare.</p>');
-const redirect = (extra: Record<string, string> = {}) => new Response(null, { status: 303, headers: { ...ADMIN_HEADERS, Location: '/admin', ...extra } });
-const bad = (msg: string) => page(400, `<h1>Chưa lưu</h1><p class="msg" role="alert">${esc(msg)}</p><p><a href="/admin">Quay lại</a></p>`);
+const redirect = (extra: Record<string, string> = {}, to = '/admin') => new Response(null, { status: 303, headers: { ...ADMIN_HEADERS, Location: to, ...extra } });
+const bad = (msg: string, back = '/admin') => page(400, `<h1>Chưa lưu</h1><p class="msg" role="alert">${esc(msg)}</p><p><a href="${back}">Quay lại</a></p>`);
 const upstream = () => page(502, '<h1>Chưa lưu được</h1><p>Không kết nối được cơ sở dữ liệu. Thử lại sau.</p><p><a href="/admin">Quay lại</a></p>');
 
 function dashboard(rows: Row[]) {
@@ -104,6 +112,7 @@ function dashboard(rows: Row[]) {
 <label>Màu <select name="color">${colorOptions}</select></label>
 <label>PIN 4–6 chữ số <input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" required></label>
 <button type="submit">Tạo hồ sơ</button></fieldset></form>
+<p><a href="/admin?view=icons">Icon nhân vật</a></p>
 <p><small>Xóa hồ sơ là xóa luôn mọi kết quả học của bé đó. Không ghi IP hay thông tin trình duyệt.</small></p>`,
   );
 }
@@ -146,6 +155,29 @@ function progressPage(name: string, s: Stats) {
   );
 }
 
+// Trang icon nhân vật (ICO-05): 12 ô, mỗi ô ảnh đang dùng hoặc "Hình mặc định", form tải và nút Về mặc định.
+function iconsPage(meta: { name: string; stage: number; v: number }[]) {
+  const have = new Map(meta.map((m) => [`${m.name}/${m.stage}`, m.v]));
+  const cells = NAMES.flatMap((name) =>
+    [1, 2, 3].map((stage) => {
+      const v = have.get(`${name}/${stage}`);
+      const label = `${STAGE_NAMES[name][stage - 1]} (${name}, dạng ${stage})`;
+      const shown = v ? `<img src="/api/companion-icons/${name}/${stage}?v=${v}" alt="Icon hiện tại của ${esc(label)}" width="64" height="64">` : '<span>Hình mặc định</span>';
+      const hidden = `<input type="hidden" name="name" value="${name}"><input type="hidden" name="stage" value="${stage}">`;
+      return `<fieldset><legend>${esc(label)}</legend>${shown}
+<form class="inline" method="post" action="/admin" enctype="multipart/form-data"><input type="hidden" name="action" value="upload_icon">${hidden}
+<label>Ảnh PNG, JPEG hoặc WebP (tối đa 200 KB) <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label><button type="submit">Tải lên</button></form>
+${v ? `<form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_icon">${hidden}<button class="danger" type="submit">Về mặc định</button></form>` : ''}</fieldset>`;
+    }),
+  ).join('');
+  return page(
+    200,
+    `<h1>Icon nhân vật</h1><p><a href="/admin">Quay lại</a></p>
+<p>Tải ảnh lên để game dùng thay hình vẽ sẵn ở đúng nhân vật và dạng tiến hóa. Ô chưa tải vẫn dùng hình mặc định. Ảnh được xóa thông tin ẩn (vị trí, thiết bị) trước khi lưu.</p>${cells}`,
+    ICONS_HEADERS,
+  );
+}
+
 // GET /admin?kid=<uuid>: biểu đồ tiến bộ của một bé (STA-31..34).
 const invalidKid = () => page(400, `<h1>Hồ sơ không hợp lệ</h1>${BACK}`);
 // Đúng một giá trị kid và là UUID thì trả dạng chữ thường, ngược lại null.
@@ -174,6 +206,7 @@ export async function handleAdminGet({ request, env }: Ctx) {
   if (!cfg) return upstream();
   try {
     if (kid) return await progressView(kid, cfg);
+    if (!wantsKid && url.searchParams.getAll('view').join() === 'icons') return iconsPage(await listMeta(env));
     const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until&order=created_at.asc&limit=50');
     return dashboard(rows || []);
   } catch {
@@ -186,6 +219,11 @@ export async function handleAdminPost({ request, env }: Ctx) {
   if (isCrossSite(request)) return page(403, '<h1>Không hợp lệ</h1>');
   const password = adminPassword(env);
   if (!password) return notReady();
+  if ((request.headers.get('Content-Type') || '').toLowerCase().startsWith('multipart/form-data')) {
+    // Tải icon (ICO-06, ICO-08): kiểm phiên trước, không đọc body khi chưa đăng nhập.
+    if (!(await isAdmin(request, env, password))) return loginPage('Phiên đã hết hạn, đăng nhập lại nhé.');
+    return uploadIcon(request, env);
+  }
   const raw = await readLimited(request, 4096);
   if (raw === null) return bad('Dữ liệu quá dài.');
   const form = new URLSearchParams(raw);
@@ -218,6 +256,12 @@ export async function handleAdminPost({ request, env }: Ctx) {
       await sbJson(cfg, 'kid_profiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
       return redirect();
     }
+    if (action === 'reset_icon') {
+      const slot = parseSlot(form.get('name'), form.get('stage'));
+      if (!slot) return bad('Nhân vật hoặc dạng không hợp lệ.', ICONS_PATH);
+      await sbJson(cfg, `companion_icons?name=eq.${slot.name}&stage=eq.${slot.stage}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      return redirect({}, ICONS_PATH);
+    }
     const id = form.get('id') || '';
     if (!UUID_RE.test(id)) return bad('Hồ sơ không hợp lệ.');
     if (action === 'reset_pin') {
@@ -232,6 +276,44 @@ export async function handleAdminPost({ request, env }: Ctx) {
       return redirect();
     }
     return bad('Thao tác không hợp lệ.');
+  } catch {
+    return upstream();
+  }
+}
+
+const b64 = (bytes: Uint8Array) => {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) out += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(out);
+};
+
+// POST multipart action=upload_icon: kiểm tên, dạng, ảnh; lưu ảnh đã làm sạch (ICO-06). Tên file gốc không được dùng.
+async function uploadIcon(request: Request, env: Env) {
+  const cfg = supabaseConfig(env);
+  if (!cfg) return upstream();
+  const bytes = await readLimitedBytes(request, MAX_ICON_BODY);
+  if (bytes === null) return bad('Ảnh quá lớn, tối đa 200 KB.', ICONS_PATH);
+  let fd: FormData;
+  try {
+    fd = await new Response(new Blob([bytes as BlobPart]), { headers: { 'Content-Type': request.headers.get('Content-Type') || '' } }).formData();
+  } catch {
+    return bad('Dữ liệu không hợp lệ.', ICONS_PATH);
+  }
+  if (fd.get('action') !== 'upload_icon') return bad('Thao tác không hợp lệ.', ICONS_PATH);
+  const slot = parseSlot(fd.get('name'), fd.get('stage'));
+  if (!slot) return bad('Nhân vật hoặc dạng không hợp lệ.', ICONS_PATH);
+  const file = fd.get('file');
+  if (!file || typeof file === 'string' || file.size === 0) return bad('Chưa chọn ảnh.', ICONS_PATH);
+  const img = sanitizeIcon(new Uint8Array(await file.arrayBuffer()));
+  if (!img.ok) return bad(img.error, ICONS_PATH);
+  const row = { name: slot.name, stage: slot.stage, mime: img.mime, data: b64(img.bytes), updated_at: new Date().toISOString() };
+  try {
+    await sbJson(cfg, 'companion_icons?on_conflict=name,stage', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(row),
+    });
+    return redirect({}, ICONS_PATH);
   } catch {
     return upstream();
   }

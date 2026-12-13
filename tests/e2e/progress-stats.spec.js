@@ -310,14 +310,14 @@ test('STA-26: prefers-reduced-motion: reduce thì không có hoạt ảnh đang 
 });
 
 // ---------- STA-27: request ra ngoài ----------
-test('STA-27: mở /progress chỉ gọi GET /api/me và GET /api/stats (không query, không body), không POST, không host ngoài, không ghi localStorage hay cookie, không liên kết ra ngoài', async ({ page, external }) => {
+test('STA-27: mở /progress chỉ gọi GET /api/me, GET /api/stats và GET /api/companion-icons (không query, không body), không POST, không host ngoài, không ghi localStorage hay cookie, không liên kết ra ngoài', async ({ page, external }) => {
   const seen = [];
   page.on('request', (r) => seen.push({ method: r.method(), url: new URL(r.url()), type: r.resourceType(), body: r.postData() }));
   const { calls } = await open(page);
   await expect(chart(page)).toBeVisible();
   await page.waitForLoadState('networkidle');
   const api = seen.filter((r) => r.type === 'fetch' || r.type === 'xhr');
-  expect(api.map((r) => `${r.method} ${r.url.pathname}${r.url.search}`).sort()).toEqual(['GET /api/me', 'GET /api/stats']);
+  expect(api.map((r) => `${r.method} ${r.url.pathname}${r.url.search}`).sort()).toEqual(['GET /api/companion-icons', 'GET /api/me', 'GET /api/stats']); // ICO-12: Aquo tải danh sách icon
   expect(api.every((r) => r.body === null)).toBe(true);
   expect(seen.filter((r) => r.method !== 'GET' && r.method !== 'HEAD')).toEqual([]);
   expect(seen.filter((r) => r.url.hostname !== '127.0.0.1')).toEqual([]);
