@@ -147,7 +147,8 @@ describe('dòng lệnh', () => {
         return { code: e.status, out: String(e.stdout) + String(e.stderr) };
       }
     };
-    const fake = (changes) => ({ PREFLIGHT_FAKE_CHANGES: JSON.stringify(changes) });
+    // CI=false: máy CI tự đặt CI=true, mà script bỏ danh sách giả khi CI=true.
+    const fake = (changes) => ({ PREFLIGHT_FAKE_CHANGES: JSON.stringify(changes), CI: 'false' });
     const ok = run(fake([M('app/page.tsx'), M('specs/hub.md'), M('tests/unit/x.test.js')]));
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/security-reviewer/);
