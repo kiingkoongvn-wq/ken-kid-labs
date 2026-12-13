@@ -432,3 +432,35 @@ test('CQ-25: điện thoại 360 px, lưới 7×7 tầng 3 vừa chiều ngang, 
   await traceOf(page).getByRole('button', { name: 'Step', exact: true }).click();
   await check('sau khi bấm Step');
 });
+
+test('CQ-26: sau khi kiểm hiện khối Walkthrough liệt kê đủ mọi bước (không cần bấm Step), ở cả câu đúng lẫn sai; trước khi kiểm thì chưa có', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  const s = await openSession(page, 3, 777);
+  const steps = page.getByTestId('code-steps');
+  await expect(steps).toHaveCount(0);
+  const q = s[0];
+  await cellAt(page, q.puzzle.start.x, q.puzzle.start.y).click(); // chọn sai (ô xuất phát)
+  await checkBtn(page).click();
+  await expect(feedbackLive(page)).toContainText(/Correct ✓|Not quite ✗/);
+  await expect(steps).toBeVisible();
+  const items = steps.getByRole('listitem');
+  const { path, final } = q.result;
+  await expect(items).toHaveCount(path.length - 1);
+  await expect(steps).toContainText(`Start: ${posText(q.puzzle.start)}`);
+  await expect(steps).toContainText(`Ends at ${posText(final)}`);
+  for (let k = 1; k < path.length; k++) {
+    const a = path[k - 1];
+    const b = path[k];
+    const blocked = b.op === 'move' && a.x === b.x && a.y === b.y;
+    await expect(items.nth(k - 1)).toHaveText(blocked ? `move: blocked, stays at ${posText(b)}` : `${OP_TEXT[b.op]}: ${posText(b)}`);
+  }
+  // không nằm trong vùng aria-live của kết quả
+  await expect(feedbackLive(page).getByTestId('code-steps')).toHaveCount(0);
+  // câu đúng cũng có
+  await btn(page, 'Next').click();
+  await waitQuestion(page, 2);
+  await cellAt(page, s[1].result.final.x, s[1].result.final.y).click();
+  await checkBtn(page).click();
+  await expect(feedbackLive(page)).toContainText('Correct ✓');
+  await expect(page.getByTestId('code-steps').getByRole('listitem')).toHaveCount(s[1].result.path.length - 1);
+});
