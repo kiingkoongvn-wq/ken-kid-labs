@@ -20,7 +20,8 @@ export const api = {
   me: () => call('/api/me'),
   profiles: () => call('/api/profiles'),
   family: (code: string) => call('/api/session/family', { method: 'POST', body: JSON.stringify({ code }) }),
-  login: (profileId: string, pin: string) => call('/api/session/login', { method: 'POST', body: JSON.stringify({ profileId, pin }) }),
+  login: (profileId: string, pin?: string) =>
+    call('/api/session/login', { method: 'POST', body: JSON.stringify(pin === undefined ? { profileId } : { profileId, pin }) }),
   logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
   reviews: () => call('/api/reviews'),
   attempts: (attempts: unknown[]) => call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts }) }),

@@ -2,8 +2,10 @@
 export const KEN = { id: '11111111-2222-4333-8444-555555555555', name: 'Ken', grade: 7, color: 'mint' };
 export const AYA = { id: '99999999-8888-4777-8666-555555555555', name: 'Aya', grade: 8, color: 'pink' };
 
-export async function mockApi(page, { loggedIn = false } = {}) {
-  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0 };
+// skipPin: giả lập SKIP_PIN="1" (PRF-19): danh sách hồ sơ có pinRequired: false, login không cần PIN.
+export async function mockApi(page, { loggedIn = false, skipPin = false } = {}) {
+  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [] };
+  const list = () => (skipPin ? { profiles: [KEN, AYA], pinRequired: false } : { profiles: [KEN, AYA] });
   await page.route('**/api/**', async (route) => {
     const r = route.request();
     const url = new URL(r.url());
@@ -12,15 +14,16 @@ export async function mockApi(page, { loggedIn = false } = {}) {
       case 'GET /api/me':
         return state.loggedIn ? json(200, KEN) : json(401, { error: 'unauthorized' });
       case 'GET /api/profiles':
-        return state.family ? json(200, { profiles: [KEN, AYA] }) : json(401, { error: 'unauthorized' });
+        return state.family ? json(200, list()) : json(401, { error: 'unauthorized' });
       case 'POST /api/session/family':
         if (r.postDataJSON().code === 'fake-family-code') {
           state.family = true;
-          return json(200, { profiles: [KEN, AYA] });
+          return json(200, list());
         }
         return json(401, { error: 'wrong code' });
       case 'POST /api/session/login':
-        if (r.postDataJSON().pin === '2468') {
+        state.logins.push(r.postDataJSON());
+        if (r.postDataJSON().pin === '2468' || (skipPin && state.family)) {
           state.loggedIn = true;
           return json(200, { ok: true });
         }
