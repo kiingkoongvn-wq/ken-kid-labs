@@ -24,7 +24,7 @@ test('LGL-16: chưa đăng nhập thì /logic nhắc chọn người chơi và c
   await expect(cluesOf(page)).toHaveCount(0);
 });
 
-test('LGL-16: đã đăng nhập thì hiện Tier 1, 2, 3, 4 kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('LGL-16: đã đăng nhập thì hiện Tier 1, 2, 3, 4 kèm sao; mọi tầng bấm được, không còn Locked (OPN-02..03)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/logic');
   await expect(tierButton(page, 1)).toBeVisible();
@@ -33,8 +33,8 @@ test('LGL-16: đã đăng nhập thì hiện Tier 1, 2, 3, 4 kèm sao; tầng ch
   await expect(tierButton(page, 1)).not.toContainText('Locked');
   await expect(tierButton(page, 1)).toContainText('0 stars');
   for (const n of [2, 3, 4]) {
-    await expect(tierButton(page, n)).toBeDisabled();
-    await expect(tierButton(page, n)).toContainText('Locked');
+    await expect(tierButton(page, n)).toBeEnabled();
+    await expect(tierButton(page, n)).not.toContainText('Locked');
   }
 });
 
@@ -47,8 +47,8 @@ test('LGL-16: tầng đã mở bấm được và kèm số sao tốt nhất; b�
   await expect(tierButton(page, 2)).toContainText('1 star');
   await expect(tierButton(page, 2)).toBeEnabled();
   await expect(tierButton(page, 2)).not.toContainText('Locked');
-  await expect(tierButton(page, 3)).toBeDisabled();
-  await expect(tierButton(page, 3)).toContainText('Locked');
+  await expect(tierButton(page, 3)).toBeEnabled();
+  await expect(tierButton(page, 3)).not.toContainText('Locked');
   await tierButton(page, 2).click();
   await waitPuzzle(page);
   await expect(gridOf(page).getByRole('group')).toHaveCount(FULL[2]); // 3 người × 2 loại
@@ -263,14 +263,14 @@ test('LGL-20: "Show answer" chỉ có sau ít nhất 2 lần Check chưa đúng;
   await expect(resultOf(page)).not.toContainText('stars');
 });
 
-test('LGL-21: kết thúc thì có "Next puzzle" và "Choose tier"; giải xong không gợi ý ở tầng cao nhất thì hiện "Tier 2 unlocked" và lưu', async ({ page }) => {
+test('LGL-21: kết thúc thì có "Next puzzle" và "Choose tier"; giải xong không gợi ý ở tầng cao nhất thì không hiện "unlocked" (tiến độ vẫn lưu)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const pz = await openPuzzle(page, 1, 13);
   await expect(btn(page, 'Next puzzle')).toHaveCount(0);
   await fill(page, pz, pz.solution);
   await checkBtn(page).click();
   await expect(resultOf(page)).toContainText('Solved ✓');
-  await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
+  await expect(page.getByText(/unlocked/i)).toHaveCount(0);
   await expect(btn(page, 'Next puzzle')).toBeVisible();
   await expect(btn(page, 'Choose tier')).toBeVisible();
   await expect.poll(() => storedLogic(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });

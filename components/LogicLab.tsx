@@ -7,7 +7,7 @@ import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import type { Tier } from '@/lib/game/tiers.ts';
+import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
 import {
   generatePuzzle,
   start,
@@ -101,7 +101,7 @@ export default function LogicLab() {
     const after = afterPuzzle(progress, play.tier, res);
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
-    setDone({ result: res, unlocked: after.unlocked > progress.unlocked ? after.unlocked : null });
+    setDone({ result: res, unlocked: !ALL_TIERS_OPEN && after.unlocked > progress.unlocked ? after.unlocked : null });
   };
   const elapsed = () => Date.now() - shownAt.current;
 
@@ -123,10 +123,10 @@ export default function LogicLab() {
         <h1 className="text-3xl font-extrabold">
           Logic Lab <span className="ja block text-lg text-sun">論理パズル</span>
         </h1>
-        <p className="text-lilac">Read the clues and work out who has what. Solve a puzzle without a hint to unlock the next tier.</p>
+        <p className="text-lilac">Read the clues and work out who has what. Pick any tier you like.</p>
         <div className="flex flex-col gap-3">
           {TIERS.map((tier) => {
-            const open = tier <= (progress?.unlocked ?? 1);
+            const open = isTierOpen(tier, progress?.unlocked ?? 1);
             return (
               <button
                 key={tier}

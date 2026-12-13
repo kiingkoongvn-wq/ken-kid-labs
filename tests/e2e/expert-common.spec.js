@@ -22,20 +22,20 @@ test('EXP-35: bé có hồ sơ cũ ở cả bốn game cùng lúc (Science 3 sao
   }, [KEN.id]);
   await page.goto('/science');
   await expect(page.getByRole('button', { name: /^Expert/ }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Expert/ }).first()).toBeDisabled();
-  await expect(page.getByRole('button', { name: /^Expert/ }).first()).toContainText('Locked');
+  await expect(page.getByRole('button', { name: /^Expert/ }).first()).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Expert/ }).first()).not.toContainText('Locked');
   for (const [path, name] of [['/logic', /^Tier 4/], ['/code', /^Tier 4 · Expert/]]) {
     await page.goto(path);
     await expect(page.getByRole('button', { name: /^Tier 1/ })).toContainText('3 stars');
     await expect(page.getByRole('button', { name: /^Tier 3/ })).toBeEnabled();
-    await expect(page.getByRole('button', { name }), path).toBeDisabled();
-    await expect(page.getByRole('button', { name }), path).toContainText('Locked');
+    await expect(page.getByRole('button', { name }), path).toBeEnabled();
+    await expect(page.getByRole('button', { name }), path).not.toContainText('Locked');
   }
   await page.goto('/reading');
   const space = page.getByTestId('topic-space');
   await expect(space.getByRole('button', { name: /^B2/ })).toBeEnabled();
-  await expect(space.getByRole('button', { name: /^B3/ })).toBeDisabled();
-  await expect(space.getByRole('button', { name: /^B3/ })).toContainText('Locked');
+  await expect(space.getByRole('button', { name: /^B3/ })).toBeEnabled();
+  await expect(space.getByRole('button', { name: /^B3/ })).not.toContainText('Locked');
   expect(quietConsole(consoleErrors)).toEqual([]);
 });
 

@@ -11,6 +11,7 @@ import BoostBurst, { useBoost } from './Boost.tsx';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
+import { ALL_TIERS_OPEN, isTierOpen } from '@/lib/game/tiers.ts';
 import {
   TOPICS,
   isTopic,
@@ -154,7 +155,7 @@ export default function Reading() {
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
     const now = after.topics[play.topic].unlocked;
-    setDone({ result, unlocked: now > progress.topics[play.topic].unlocked ? now : null });
+    setDone({ result, unlocked: !ALL_TIERS_OPEN && now > progress.topics[play.topic].unlocked ? now : null });
   };
 
   const onNext = () => {
@@ -193,7 +194,7 @@ export default function Reading() {
         <h1 className="text-3xl font-extrabold">
           STEM Reading <span className="ja block text-lg text-sun">科学の読解</span>
         </h1>
-        <p className="text-lilac">Pick a topic and a level. Get 3 or more right to unlock the next level.</p>
+        <p className="text-lilac">Pick a topic and any level you like. Get more right to earn more stars.</p>
         {TOPICS.map((t) => {
           const p = progress?.topics[t] ?? { unlocked: 1 as Level, stars: [0, 0, 0] };
           return (
@@ -206,7 +207,7 @@ export default function Reading() {
               </h2>
               <div className="grid grid-cols-3 gap-2">
                 {LEVELS.map((level) => {
-                  const open = level <= p.unlocked;
+                  const open = isTierOpen(level, p.unlocked);
                   return (
                     <button
                       key={level}

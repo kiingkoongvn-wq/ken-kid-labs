@@ -21,7 +21,7 @@ const titlesOf = (topic, level) => (passagesOf(topic, level) ?? []).map((p) => p
 const STARS = /Stars: (\d)/;
 const B2_DONE = { topics: { space: { unlocked: 2, stars: [3, 1] } }, read: [] };
 
-test('EXP-34: /reading mỗi chủ đề hiện 3 nút B1, B2, B3 kèm sao; B3 disabled và ghi Locked khi chưa mở (cả 5 chủ đề)', async ({ page }) => {
+test('EXP-34: /reading mỗi chủ đề hiện 3 nút B1, B2, B3 kèm sao; B3 bấm được ngay, không Locked (cả 5 chủ đề)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/reading');
   await expect(page.getByTestId('topic-space')).toBeVisible();
@@ -29,39 +29,39 @@ test('EXP-34: /reading mỗi chủ đề hiện 3 nút B1, B2, B3 kèm sao; B3 d
     const box = page.getByTestId(`topic-${t}`);
     await expect(box, t).toContainText(TOPIC_NAME[t]);
     await expect(box.getByRole('button'), t).toHaveCount(3);
-    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).toBeDisabled();
-    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).toContainText('Locked');
-    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).not.toContainText(/\bstars?\b/);
+    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).toBeEnabled();
+    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).not.toContainText('Locked');
+    await expect(box.getByRole('button', { name: LEVEL_BTN[3] }), t).toContainText(/stars?/);
   }
 });
 
-test('EXP-34: đoạn B2 đạt ≥ 3 câu đúng khi B2 là mức cao nhất đã mở thì hiện "B3 unlocked" (không hiện "B2 unlocked"), B3 bấm được rồi mở màn đọc đoạn B3 của đúng chủ đề', async ({ page }) => {
+test('EXP-34: đoạn B2 đạt ≥ 3 câu đúng khi B2 là mức cao nhất đã mở thì không hiện "unlocked" (không hiện "unlocked"), B3 bấm được rồi mở màn đọc đoạn B3 của đúng chủ đề', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, B2_DONE);
   const { passage } = await openReading(page, 'space', 2, 4);
   await playPassage(page, { passage, wrong: new Set([2]) });
   await expect(resultBox(page)).toContainText('3 of 4 correct');
-  await expect(resultBox(page)).toContainText('B3 unlocked');
-  await expect(resultBox(page)).not.toContainText('B2 unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect.poll(async () => (await storedKen(page))?.topics?.space).toEqual({ unlocked: 3, stars: [3, 2, 0] });
   await resultBox(page).getByRole('button', { name: 'Choose topic', exact: true }).click();
   const b3btn = page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[3] });
   await expect(b3btn).toBeEnabled();
   await expect(b3btn).not.toContainText('Locked');
   await expect(b3btn).toContainText(/(?<!\d)0 stars/);
-  await expect(page.getByTestId('topic-body').getByRole('button', { name: LEVEL_BTN[3] })).toBeDisabled();
+  await expect(page.getByTestId('topic-body').getByRole('button', { name: LEVEL_BTN[3] })).toBeEnabled();
   await b3btn.click();
   const shown = await readScreen(page, 'space', 3);
   expect(titlesOf('space', 3)).toContain(shown.title);
 });
 
-test('EXP-34: B2 đạt dưới 3 câu đúng, hoặc chơi mức thấp hơn mức cao nhất đã mở, thì không mở B3; đoạn B1 mở B2 vẫn hiện "B2 unlocked"', async ({ page }) => {
+test('EXP-34: B2 đạt dưới 3 câu đúng, hoặc chơi mức thấp hơn mức cao nhất đã mở, thì không mở B3; đoạn B1 mở B2 vẫn hiện thì không hiện "unlocked"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, B2_DONE);
   let r = await openReading(page, 'space', 2, 5);
   await playPassage(page, { passage: r.passage, wrong: new Set([0, 1]) });
   await expect(resultBox(page)).toContainText('2 of 4 correct');
-  await expect(resultBox(page)).not.toContainText('B3 unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   expect((await storedKen(page)).topics.space.unlocked).toBe(2);
   r = await openReading(page, 'space', 1, 5);
   await playPassage(page, { passage: r.passage });
@@ -72,8 +72,8 @@ test('EXP-34: B2 đạt dưới 3 câu đúng, hoặc chơi mức thấp hơn m�
   r = await openReading(page, 'body', 1, 5);
   await playPassage(page, { passage: r.passage, wrong: new Set([0]) });
   await expect(resultBox(page)).toContainText('3 of 4 correct');
-  await expect(resultBox(page)).toContainText('B2 unlocked');
-  await expect(resultBox(page)).not.toContainText('B3 unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
 });
 
 test('EXP-34: URL ?topic&level=3&seed chơi đoạn B3 kể cả khi chưa mở, cùng seed cùng đoạn; &passage=<id> chỉ nhận id thuộc (chủ đề, mức 3); level=4 hay level=0 hiện màn chọn chủ đề', async ({ page }) => {
@@ -121,7 +121,7 @@ test('EXP-34: màn đọc B3 hiện tên mức "B3", heading là title, mỗi đ
   await expect.poll(async () => (await storedKen(page))?.read).toEqual([first.passage.id]);
 });
 
-test('EXP-35: hồ sơ cũ Reading { space: { unlocked: 2, stars: [3, 1] }, read: [] } hiện đúng sao, B1–B2 mở như trước, B3 Locked; chơi lại B2 đạt ngưỡng thì mở B3 mà sao cũ không mất', async ({ page }) => {
+test('EXP-35: hồ sơ cũ Reading { space: { unlocked: 2, stars: [3, 1] }, read: [] } hiện đúng sao, B1–B2 mở như trước, B3 mở sẵn; chơi lại B2 đạt ngưỡng thì mở B3 mà sao cũ không mất', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, B2_DONE);
   await page.goto('/reading');
@@ -130,12 +130,12 @@ test('EXP-35: hồ sơ cũ Reading { space: { unlocked: 2, stars: [3, 1] }, read
   await expect(box.getByRole('button', { name: LEVEL_BTN[2] })).toContainText(/(?<!\d)1 star(?!s)/);
   await expect(box.getByRole('button', { name: LEVEL_BTN[1] })).toBeEnabled();
   await expect(box.getByRole('button', { name: LEVEL_BTN[2] })).toBeEnabled();
-  await expect(box.getByRole('button', { name: LEVEL_BTN[3] })).toBeDisabled();
-  await expect(box.getByRole('button', { name: LEVEL_BTN[3] })).toContainText('Locked');
-  for (const t of TOPICS.filter((x) => x !== 'space')) await expect(page.getByTestId(`topic-${t}`).getByRole('button', { name: LEVEL_BTN[2] }), t).toBeDisabled();
+  await expect(box.getByRole('button', { name: LEVEL_BTN[3] })).toBeEnabled();
+  await expect(box.getByRole('button', { name: LEVEL_BTN[3] })).not.toContainText('Locked');
+  for (const t of TOPICS.filter((x) => x !== 'space')) await expect(page.getByTestId(`topic-${t}`).getByRole('button', { name: LEVEL_BTN[2] }), t).toBeEnabled();
   const { passage } = await openReading(page, 'space', 2, 8);
   await playPassage(page, { passage });
-  await expect(resultBox(page)).toContainText('B3 unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect.poll(async () => (await storedKen(page))?.topics?.space).toEqual({ unlocked: 3, stars: [3, 3, 0] });
   expect((await storedKen(page)).read).toEqual([passage.id]);
 });
@@ -160,14 +160,14 @@ test('EXP-35: dữ liệu bị sửa bậy (không phải JSON, unlocked 99, sta
     await expect(box.getByRole('button', { name: LEVEL_BTN[1] }), raw).toBeEnabled();
     await expect(box.getByRole('button', { name: LEVEL_BTN[1] }), raw).toContainText('0 stars');
     for (const level of [2, 3]) {
-      await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${raw} B${level}`).toBeDisabled();
-      await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${raw} B${level}`).toContainText('Locked');
+      await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${raw} B${level}`).toBeEnabled();
+      await expect(box.getByRole('button', { name: LEVEL_BTN[level] }), `${raw} B${level}`).not.toContainText('Locked');
     }
   }
   expect(consoleErrors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
-test('EXP-36: điện thoại 360 px: màn chọn chủ đề với ba nút B1–B3 (kể cả Locked) không cuộn ngang, mọi nút ≥ 44 px', async ({ page }) => {
+test('EXP-36: điện thoại 360 px: màn chọn chủ đề với ba nút B1–B3 (tầng cao nhất mở sẵn) không cuộn ngang, mọi nút ≥ 44 px', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/reading');
@@ -227,13 +227,13 @@ test('EXP-36: điện thoại 360 px, đoạn B3 dài nhất không cuộn ngang
   expect(await hasHScroll(page), 'cuộn ngang sau khi trả lời').toBe(false);
 });
 
-test('EXP-37: axe không có lỗi serious/critical ở màn chọn (B3 Locked và đã mở), màn đọc B3, màn câu hỏi, sau khi trả lời, màn kết thúc; chỉ gọi /api/*, không liên kết ra ngoài', async ({ page, external, baseURL }) => {
+test('EXP-37: axe không có lỗi serious/critical ở màn chọn (B3 mở sẵn và đã mở), màn đọc B3, màn câu hỏi, sau khi trả lời, màn kết thúc; chỉ gọi /api/*, không liên kết ra ngoài', async ({ page, external, baseURL }) => {
   await mockApi(page, { loggedIn: true });
   const requests = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto('/reading');
-  await expect(page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[3] })).toBeDisabled();
-  await expect(page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[3] })).toContainText('Locked');
+  await expect(page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[3] })).toBeEnabled();
+  await expect(page.getByTestId('topic-space').getByRole('button', { name: LEVEL_BTN[3] })).not.toContainText('Locked');
   await a11y(page, 'chọn chủ đề, B3 khóa');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ topics: { space: { unlocked: 3, stars: [3, 3, 0] } }, read: [] })]);
   await page.reload();
@@ -263,13 +263,13 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (B3 Locked v
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: xong đoạn B3 thì có celebration (Mebu cheer, "40 points", "Stars: 3"); reading-result vẫn đủ chữ và nút kể cả "B3 unlocked"', async ({ page }) => {
+test('EXP-38: xong đoạn B3 thì có celebration (Mebu cheer, "40 points", "Stars: 3"); reading-result vẫn đủ chữ và nút kể cả thì không hiện "unlocked"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, B2_DONE);
   const { passage } = await openReading(page, 'space', 2, 4);
   await playPassage(page, { passage });
   await expect(resultBox(page)).toContainText('4 of 4 correct');
-  await expect(resultBox(page)).toContainText('B3 unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect(resultBox(page).getByRole('button', { name: 'Next passage', exact: true })).toBeVisible();
   await expect(resultBox(page).getByRole('button', { name: 'Choose topic', exact: true })).toBeVisible();
   const cel = page.getByTestId('celebration');

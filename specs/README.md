@@ -28,6 +28,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |
 | [expert-tier.md](expert-tier.md) | Tầng Expert (達人) cho Science Quiz, Logic Lab, Code Quest; cấp B3 cho STEM Reading; migration `0007` nới `tier` lên 1–4 | `EXP-xx` |
+| [open-tiers.md](open-tiers.md) | Chơi mọi tầng không cần mở khóa (Science, Logic, Code, Reading) | `OPN-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
 | [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |

@@ -11,6 +11,7 @@ import BoostBurst, { useBoost } from './Boost.tsx';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
+import { ALL_TIERS_OPEN, isTierOpen } from '@/lib/game/tiers.ts';
 import {
   TOPICS,
   isTopic,
@@ -149,7 +150,7 @@ export default function Science() {
     const after = afterStation(progress, play.topic, play.tier, result);
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
-    setDone({ result, unlocked: after[play.topic].unlocked > progress[play.topic].unlocked ? after[play.topic].unlocked : null });
+    setDone({ result, unlocked: !ALL_TIERS_OPEN && after[play.topic].unlocked > progress[play.topic].unlocked ? after[play.topic].unlocked : null });
   };
 
   const onNext = () => {
@@ -182,7 +183,7 @@ export default function Science() {
         <h1 className="text-3xl font-extrabold">
           Science Quiz <span className="ja block text-lg text-sun">理科クイズ</span>
         </h1>
-        <p className="text-lilac">Pick a topic and a level. Get 6 or more right to unlock the next level.</p>
+        <p className="text-lilac">Pick a topic and any level you like. Get more right to earn more stars.</p>
         {TOPICS.map((t) => {
           const p = progress?.[t] ?? { unlocked: 1 as SciTier, stars: [0, 0, 0, 0] };
           return (
@@ -195,7 +196,7 @@ export default function Science() {
               </h2>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {TIERS.map((tier) => {
-                  const open = tier <= p.unlocked;
+                  const open = isTierOpen(tier, p.unlocked);
                   return (
                     <button
                       key={tier}
