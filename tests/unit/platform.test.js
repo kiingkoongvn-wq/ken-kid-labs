@@ -39,11 +39,16 @@ describe('wrangler.jsonc', () => {
 });
 
 describe('CI', () => {
-  it('PLT-05: CI chạy unit test, build, Playwright, cf:build và kiểm bản build Cloudflare', () => {
+  it('PLT-05: CI chạy unit test, build, cf:build và kiểm bản build Cloudflare; Playwright chạy trên bản build Next.js', () => {
     const ci = read('.github/workflows/ci.yml');
-    const order = ['npm ci', 'npm run build', 'npm run test:e2e', 'npm run cf:build', 'npm run test:cf'].map((c) => ci.indexOf(`run: ${c}`));
+    const order = ['npm ci', 'npm run build', 'npm run cf:build', 'npm run test:cf'].map((c) => ci.indexOf(`run: ${c}`));
     expect(order.every((i) => i > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    // Job Playwright (PFL-08): cài thư viện, build Next.js, rồi mới chạy test giao diện.
+    const e2e = ci.slice(ci.indexOf('\n  e2e:'));
+    const e2eOrder = ['run: npm ci', 'run: npx next build', 'run: npm run test:e2e'].map((c) => e2e.indexOf(c));
+    expect(e2eOrder.every((i) => i > 0)).toBe(true);
+    expect([...e2eOrder].sort((a, b) => a - b)).toEqual(e2eOrder);
     expect(ci).toMatch(/pull_request:/);
   });
 });

@@ -22,7 +22,7 @@ adapter OpenNext, dữ liệu ở một project Supabase Postgres riêng (không
 | PLT-02 | `wrangler.jsonc` trỏ `main` tới `worker/index.ts`, bật `nodejs_compat`, phục vụ file tĩnh từ `.open-next/assets`, và không chứa khóa bí mật hay biến `vars` nhạy cảm. | unit |
 | PLT-03 | Sau `npm run cf:build`, thư mục file tĩnh `.open-next/assets` không chứa file `.html`, nên mọi request đều đi qua worker (để header bảo mật và giới hạn số lần luôn áp dụng). | unit (sau cf:build) |
 | PLT-04 | Bản worker đã đóng gói (gzip) nhỏ hơn 3 MiB, giới hạn của gói Cloudflare Workers Free. | unit (sau cf:build) |
-| PLT-05 | CI trên GitHub chạy unit test, build Next.js, Playwright, rồi build cho Cloudflare và kiểm PLT-03/04 trên mỗi pull request. | unit (đọc `ci.yml`) |
+| PLT-05 | (Sửa 12/2026, xem PFL-08: Playwright tách thành nhiều phần chạy song song ở job riêng.) CI trên GitHub chạy unit test, build Next.js, build cho Cloudflare và kiểm PLT-03/04, và Playwright trên bản build Next.js, trên mỗi pull request. | unit (đọc `ci.yml`) |
 
 ## Bảo mật và dữ liệu cá nhân
 

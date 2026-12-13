@@ -1,0 +1,162 @@
+#!/usr/bin/env node
+// Kiểm trước khi mở PR và trước khi merge (specs/preflight.md, PFL-01..07).
+// Chỉ đọc repo và kết quả git; không gọi mạng, không đọc khóa bí mật, không chạy migration.
+//
+//   npm run preflight                      so với origin/main (cả file chưa commit)
+//   npm run preflight -- --base <nhánh>    so với nhánh khác
+//   PR_BODY="..." npm run preflight        kiểm thêm mô tả PR (CI làm sẵn trong pr-checklist.yml)
+import { execFileSync } from 'node:child_process';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const MIG_DIR = 'supabase/migrations/';
+const MIG_NAME = /^(\d{4})_[a-z0-9_]+\.sql$/;
+const isMigration = (path) => path.startsWith(MIG_DIR) && path.endsWith('.sql');
+const base = (path) => path.slice(path.lastIndexOf('/') + 1);
+// Dòng đã tick trong mô tả PR: "- [x] ..." hoặc "* [X] ..."
+const tickedLines = (body) => (body || '').split('\n').filter((l) => /^\s*[-*]\s*\[[xX]\]/.test(l));
+
+// PFL-01: tên NNNN_ten.sql, không trùng số, liên tục từ 0001.
+export function checkMigrationNames(names) {
+  const errors = [];
+  const nums = [];
+  for (const n of names.filter((x) => x.endsWith('.sql'))) {
+    const m = n.match(MIG_NAME);
+    if (!m) errors.push(`Migration ${n} sai tên: phải là NNNN_ten_chu_thuong.sql`);
+    else nums.push(Number(m[1]));
+  }
+  nums.sort((a, b) => a - b);
+  for (let i = 0; i < nums.length; i++) if (nums[i] === nums[i + 1]) errors.push(`Migration trùng số ${String(nums[i]).padStart(4, '0')}`);
+  const uniq = [...new Set(nums)];
+  for (let want = 1, i = 0; i < uniq.length; want++) {
+    if (uniq[i] === want) i++;
+    else errors.push(`Migration thiếu ${String(want).padStart(4, '0')} (số phải liên tục)`);
+  }
+  return errors;
+}
+
+// PFL-02: migration đã có ở nhánh gốc là đã chạy trên Supabase: không sửa, xóa hay đổi tên.
+export function checkMigrationChanges(changes) {
+  const errors = [];
+  const newMigrations = [];
+  for (const c of changes) {
+    const old = c.status === 'R' ? c.oldPath : c.path;
+    if (c.status !== 'A' && isMigration(old)) {
+      errors.push(`${old}: migration đã chạy trên Supabase không được sửa, xóa hay đổi tên. Thêm file migration mới thay vì sửa file cũ.`);
+    }
+    if ((c.status === 'A' || c.status === 'R') && isMigration(c.path)) {
+      const m = base(c.path).match(MIG_NAME);
+      if (m) newMigrations.push(m[1]);
+    }
+  }
+  return { errors, newMigrations: newMigrations.sort() };
+}
+
+// PFL-03: mỗi migration mới cần một dòng đã tick "migration NNNN ... Supabase" trong mô tả PR.
+export function checkPrBody(body, newMigrations) {
+  const lines = tickedLines(body).filter((l) => /migration/i.test(l) && /supabase/i.test(l));
+  return newMigrations
+    .filter((n) => !lines.some((l) => new RegExp(`\\b${n}\\b`).test(l)))
+    .map((n) => `Mô tả PR chưa có dòng đã tick "- [x] Đã chạy migration ${n} trên Supabase". Chạy migration trên Supabase TRƯỚC khi merge (Cloudflare deploy ngay khi merge), rồi tick dòng đó.`);
+}
+
+// PFL-04: .env.example và wrangler.jsonc bị test khóa cứng (EXP-42, PLT-02, STA-37).
+const FROZEN = {
+  '.env.example': 'EXP-42 và STA-37 khóa nội dung .env.example. Biến mới (kể cả cờ bật tắt tạm thời) đặt làm Cloudflare Secret và ghi vào README; muốn đổi thật thì sửa spec trước và hỏi chủ dự án.',
+  'wrangler.jsonc': 'PLT-02 giữ vars rỗng và EXP-42 khóa hash của wrangler.jsonc. Biến và khóa đặt ở Cloudflare > Settings > Variables and Secrets (loại Secret); muốn đổi thật thì sửa spec trước và hỏi chủ dự án.',
+};
+export function checkFrozenConfig(changes, body) {
+  const approved = tickedLines(body).filter((l) => /duyệt/i.test(l));
+  return changes
+    .filter((c) => FROZEN[c.path] || FROZEN[c.oldPath])
+    .map((c) => (FROZEN[c.path] ? c.path : c.oldPath))
+    .filter((f) => !approved.some((l) => l.includes(f)))
+    .map((f) => `${f} bị đổi. ${FROZEN[f]}`);
+}
+
+const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPath && re.test(c.oldPath)));
+const CODE = /^(app|lib|components|worker|scripts)\//;
+
+// PFL-05: các bẫy đã gặp, chỉ cảnh báo.
+export function collectWarnings(changes) {
+  const w = [];
+  if (changes.some((c) => c.status === 'A' && isMigration(c.path))) {
+    w.push('Thêm migration: STA-37 (tests/unit/progress-stats.test.js) giữ danh sách migration cố định và EXP-42 kiểm hash cấu hình. Sửa spec (ghi "Sửa 12/2026, xem ...") rồi mới sửa test.');
+  }
+  if (touches(changes, /^specs\//) && !touches(changes, /^tests\//)) w.push('Đổi specs/ mà không đổi tests/: mỗi tiêu chí mới cần test mang mã của nó (spec-coverage).');
+  if (touches(changes, /^(app|lib|components|worker)\//) && !touches(changes, /^specs\//)) w.push('Đổi code mà không đổi specs/: quy trình là spec → test đỏ → code (chỉ bỏ qua khi sửa chữ/CSS).');
+  return w;
+}
+
+// PFL-06: agent review bắt buộc theo bảng trong CLAUDE.md.
+export function requiredReviews(changes) {
+  const set = new Set();
+  const paths = changes.flatMap((c) => [c.path, c.oldPath].filter(Boolean));
+  for (const p of paths) {
+    if (CODE.test(p)) set.add('security-reviewer');
+    if (/^(supabase\/|\.github\/|wrangler\.jsonc$|\.env\.example$|next\.config\.)/.test(p)) set.add('secrets-and-config-auditor');
+    if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
+    if (/^(supabase\/|lib\/server\/)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
+  }
+  // File mới ở gốc repo (cấu hình mới)
+  if (changes.some((c) => c.status === 'A' && !c.path.includes('/') && !/^package(-lock)?\.json$/.test(c.path) && !/\.md$/.test(c.path))) set.add('secrets-and-config-auditor');
+  return ['security-reviewer', 'secrets-and-config-auditor', 'dependency-auditor'].filter((a) => set.has(a));
+}
+
+export function parseNameStatus(text) {
+  return text
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const [st, a, b] = line.split('\t');
+      const status = st[0];
+      return status === 'R' || status === 'C' ? { status: 'R', oldPath: a, path: b } : { status, path: a };
+    });
+}
+
+export function preflight({ migrationFiles, changes, prBody }) {
+  const mig = checkMigrationChanges(changes);
+  const errors = [...checkMigrationNames(migrationFiles), ...mig.errors, ...checkFrozenConfig(changes, prBody)];
+  const warnings = collectWarnings(changes);
+  if (mig.newMigrations.length) {
+    warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
+    if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
+  }
+  return { errors, warnings, reviews: requiredReviews(changes), newMigrations: mig.newMigrations };
+}
+
+// ---------- dòng lệnh ----------
+const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+
+function changedFiles(baseRef) {
+  // Chỉ dùng cho test: danh sách thay đổi giả, không gọi git.
+  if (process.env.PREFLIGHT_FAKE_CHANGES) return JSON.parse(process.env.PREFLIGHT_FAKE_CHANGES);
+  const mergeBase = git(['merge-base', baseRef, 'HEAD']).trim();
+  // So cây làm việc (cả file chưa commit) với điểm tách nhánh.
+  const changes = parseNameStatus(git(['diff', '--name-status', '-M', mergeBase]));
+  for (const f of git(['ls-files', '--others', '--exclude-standard']).split('\n').filter(Boolean)) changes.push({ status: 'A', path: f });
+  return changes;
+}
+
+function main(argv) {
+  const i = argv.indexOf('--base');
+  const baseRef = i >= 0 ? argv[i + 1] : 'origin/main';
+  const changes = changedFiles(baseRef);
+  const migrationFiles = existsSync(MIG_DIR) ? readdirSync(MIG_DIR) : [];
+  const j = argv.indexOf('--pr-body-file');
+  const prBody = j >= 0 ? readFileSync(argv[j + 1], 'utf8') : process.env.PR_BODY;
+  const r = preflight({ migrationFiles, changes, prBody });
+
+  console.log(`Preflight so với ${baseRef}: ${changes.length} file đổi.`);
+  console.log(`Agent review bắt buộc: ${r.reviews.length ? r.reviews.join(', ') : 'không (chỉ chữ/tài liệu; CI bảo mật vẫn phải xanh)'}`);
+  for (const w of r.warnings) console.log(`Cảnh báo: ${w}`);
+  for (const e of r.errors) console.error(`Lỗi: ${e}`);
+  if (r.errors.length) {
+    console.error(`Preflight CHƯA ĐẠT: ${r.errors.length} lỗi.`);
+    return 1;
+  }
+  console.log('Preflight ĐẠT.');
+  return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));

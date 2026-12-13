@@ -1,6 +1,10 @@
 # Chạy build và toàn bộ test trên mỗi pull request và mỗi commit vào main.
 # Bật branch protection cho main với check "Build và test" để chỉ merge được khi CI xanh
 # (Cloudflare chỉ deploy từ main, nên chặn merge = chặn deploy). Xem docs/chan-deploy-khi-test-do.md.
+#
+# Smoke test giao diện (Playwright) tách thành 4 phần chạy song song (PFL-08): chạy một job thì gần 19 phút,
+# PR #18 từng bị hủy vì chạm giới hạn 20 phút. Job "Build và test" ở cuối chỉ xanh khi mọi job xanh.
+# Xem thời gian thật: npm run ci:thoi-gian.
 name: CI
 
 on:
@@ -17,10 +21,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: Build và test
+  build:
+    name: Unit test và build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -39,12 +43,6 @@ jobs:
       - name: Unit test và build Next.js
         run: npm run build
 
-      - name: Cài trình duyệt cho Playwright
-        run: npx playwright install --with-deps chromium
-
-      - name: Smoke test giao diện (Playwright)
-        run: npm run test:e2e
-
       # Build đúng như Cloudflare Workers Builds (OpenNext + wrangler dry-run), không deploy.
       - name: Build cho Cloudflare Workers
         run: npm run cf:build
@@ -52,12 +50,56 @@ jobs:
       - name: Kiểm bản build Cloudflare (không có trang HTML tĩnh, worker < 3 MiB)
         run: npm run test:cf
 
+  e2e:
+    name: Smoke test giao diện (phần ${{ matrix.shard }}/4)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Cài thư viện
+        run: npm ci
+
+      # Unit test đã chạy ở job "Unit test và build"; ở đây chỉ build Next.js cho Playwright.
+      - name: Build Next.js
+        run: npx next build
+
+      - name: Cài trình duyệt cho Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test giao diện (Playwright)
+        run: npm run test:e2e -- --shard=${{ matrix.shard }}/4
+
       - name: Lưu báo cáo Playwright khi lỗi
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
+
+  gate:
+    name: Build và test
+    needs: [build, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Mọi job phải xanh
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          echo "Unit test và build: $BUILD_RESULT, smoke test giao diện: $E2E_RESULT"
+          test "$BUILD_RESULT" = success && test "$E2E_RESULT" = success
