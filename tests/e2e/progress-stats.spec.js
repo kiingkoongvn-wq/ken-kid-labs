@@ -233,16 +233,16 @@ test('STA-24: /api/stats trả 401 thì như chưa đăng nhập: "Please choose
 });
 
 // ---------- STA-25: nhân vật ----------
-test('STA-25: đúng một Mochi, cheer khi có dữ liệu, happy khi trống; câu cổ vũ là câu có sẵn của Mochi; điểm và chuỗi vẫn là chữ; không role=status', async ({ page }) => {
+test('STA-25: đúng một Aquo, cheer khi có dữ liệu, happy khi trống; câu cổ vũ là câu có sẵn của Aquo; điểm và chuỗi vẫn là chữ; không role=status', async ({ page }) => {
   const { LINES } = await import('../../lib/game/companions.ts');
-  const mochi = [...LINES.Mochi.start, ...LINES.Mochi.correct, ...LINES.Mochi.wrong];
+  const aquo = [...LINES.Aquo.start, ...LINES.Aquo.correct, ...LINES.Aquo.wrong];
   await open(page);
   await expect(chart(page)).toBeVisible();
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'mochi');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'aquo');
   await expect(page.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
   await expect(page.getByTestId('companion-line')).toHaveCount(1);
-  expect(mochi).toContain((await page.getByTestId('companion-line').innerText()).trim());
+  expect(aquo).toContain((await page.getByTestId('companion-line').innerText()).trim());
   await expect(page.getByTestId('stats-streak')).toContainText(/\d/);
   await expect(page.getByTestId('stats-total')).toContainText(/\d+ points/);
   await expect(page.getByRole('status')).toHaveCount(0);
@@ -252,9 +252,9 @@ test('STA-25: đúng một Mochi, cheer khi có dữ liệu, happy khi trống; 
   await page.goto('/progress');
   await expect(page.getByTestId('stats-empty')).toBeVisible();
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'mochi');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'aquo');
   await expect(page.getByTestId('companion')).toHaveAttribute('data-expression', 'happy');
-  expect(mochi).toContain((await page.getByTestId('companion-line').innerText()).trim());
+  expect(aquo).toContain((await page.getByTestId('companion-line').innerText()).trim());
   await expect(page.getByRole('status')).toHaveCount(0);
 });
 

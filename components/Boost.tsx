@@ -3,12 +3,13 @@
 // Hình trang trí aria-hidden; chữ nằm trong vùng aria-live; tắt hoạt ảnh khi giảm chuyển động (globals.css).
 import { useEffect, useRef, useState } from 'react';
 import { initialBoost, nextBoost, type Boost } from '@/lib/game/boost.ts';
+import { stageFor, stageName, type Name, type Stage } from '@/lib/game/companions.ts';
 
 // key: mã duy nhất của câu vừa trả lời (đổi khi sang câu mới); ok: null khi chưa trả lời.
 export function useBoost(key: string, ok: boolean | null, hard: boolean) {
   const state = useRef(initialBoost());
   const seen = useRef<string | null>(null);
-  const [view, setView] = useState<{ boost: Boost | null; streak: number }>({ boost: null, streak: 0 });
+  const [view, setView] = useState<{ boost: Boost | null; streak: number; stage: Stage }>({ boost: null, streak: 0, stage: 1 });
   useEffect(() => {
     if (ok === null) {
       setView((v) => (v.boost ? { ...v, boost: null } : v));
@@ -18,7 +19,7 @@ export function useBoost(key: string, ok: boolean | null, hard: boolean) {
     seen.current = key;
     const r = nextBoost(state.current, { ok, hard });
     state.current = r.state;
-    setView({ boost: r.boost, streak: r.state.streak });
+    setView({ boost: r.boost, streak: r.state.streak, stage: stageFor(r.state.best) });
   }, [key, ok, hard]);
   return view;
 }
@@ -30,13 +31,20 @@ const STYLE: Record<Boost['kind'], { bg: string; ray: string; icon: string }> = 
 };
 const SPARKS = Array.from({ length: 10 }, (_, i) => ({ angle: i * 36, color: ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff', '#b388ff'][i % 5] }));
 
-export default function BoostBurst({ boost, streak }: { boost: Boost | null; streak: number }) {
+// character: nhân vật của game, để báo tiến hóa "<tên cũ> evolved into <tên mới>!" (CMP-35).
+export default function BoostBurst({ boost, streak, character }: { boost: Boost | null; streak: number; character: Name }) {
   return (
     <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-2 empty:hidden">
       {streak >= 2 && (
         <p data-testid="streak" className="boost-chip self-start rounded-full bg-night-2 px-3 py-1 text-base font-extrabold text-orange">
           <span aria-hidden="true">🔥 </span>
           {`${streak} streak`}
+        </p>
+      )}
+      {boost?.evolved && (
+        <p key={`evolve-${boost.stage}`} data-testid="evolve" className="boost-pop rounded-3xl bg-grape px-4 py-3 text-xl font-extrabold text-night">
+          <span aria-hidden="true">✨ </span>
+          {`${stageName(character, boost.stage - 1)} evolved into ${stageName(character, boost.stage)}!`}
         </p>
       )}
       {boost && (

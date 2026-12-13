@@ -263,7 +263,7 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (B3 Locked v
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: xong đoạn B3 thì có celebration (Hoshi cheer, "40 points", "Stars: 3"); reading-result vẫn đủ chữ và nút kể cả "B3 unlocked"', async ({ page }) => {
+test('EXP-38: xong đoạn B3 thì có celebration (Mebu cheer, "40 points", "Stars: 3"); reading-result vẫn đủ chữ và nút kể cả "B3 unlocked"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, B2_DONE);
   const { passage } = await openReading(page, 'space', 2, 4);
@@ -275,17 +275,17 @@ test('EXP-38: xong đoạn B3 thì có celebration (Hoshi cheer, "40 points", "S
   const cel = page.getByTestId('celebration');
   await expect(cel).toBeVisible();
   await expect(cel.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
-  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'hoshi');
+  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'mebu');
   await expect(page.getByTestId('celebration-score')).toHaveText(/^40 points$/);
   expect(Number(STARS.exec(await cel.innerText())[1])).toBe(3);
 });
 
-test('EXP-38: xong đoạn B3 (4 đúng) cũng có celebration "40 points" và "Stars: 3"; nhân vật Hoshi hiện ở màn câu hỏi B3', async ({ page }) => {
+test('EXP-38: xong đoạn B3 (4 đúng) cũng có celebration "40 points" và "Stars: 3"; nhân vật Mebu hiện ở màn câu hỏi B3', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const { passage } = await openReading(page, 'technology', 3, 5);
   await startQuestions(page);
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'hoshi');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'mebu');
   await playPassage(page, { passage, skipStart: true });
   await expect(resultBox(page)).toContainText('4 of 4 correct');
   await expect(resultBox(page)).not.toContainText('unlocked');

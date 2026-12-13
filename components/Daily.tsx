@@ -179,8 +179,8 @@ export default function Daily() {
   return (
     <Shell>
       <p className="font-bold text-lilac">Question {q.n} of 5</p>
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
-      <BoostBurst boost={boost.boost} streak={boost.streak} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       {q.type === 'science' ? (
         <>
           <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">

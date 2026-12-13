@@ -128,7 +128,8 @@ export default function MathDojo() {
           index={index}
           item={item}
           onJudged={(key, ok) => setJudged({ key, ok, hard: isHard('math', item.tier) })}
-          boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} />}
+          boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} character="Aquo" />}
+          stage={boost.stage}
           onFinish={(attempts, allCorrect) => {
             if (me) {
               queue?.add(attempts);
@@ -216,6 +217,7 @@ function ProblemView({
   onNext,
   onJudged,
   boostSlot,
+  stage,
 }: {
   item: PlanItem;
   index: number;
@@ -223,6 +225,7 @@ function ProblemView({
   onNext: () => void;
   onJudged: (key: string, ok: boolean | null) => void;
   boostSlot: React.ReactNode;
+  stage: number;
 }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
@@ -317,7 +320,7 @@ function ProblemView({
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
-      <Companion character={who} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} />
+      <Companion character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} />
       {boostSlot}
       <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}

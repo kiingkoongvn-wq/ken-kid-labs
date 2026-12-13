@@ -138,3 +138,39 @@ test('BST-13: Daily Challenge sai cả lượt thì không có hiệu ứng; đ�
     },
   });
 });
+
+test('CMP-35: Science đúng 3 câu liên tiếp thì Mebu tiến hóa thành Leafy, 5 câu thành Sylvagon; sai sau đó dạng giữ nguyên', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.goto(sci.stationUrl('life', 1, 3));
+  const comp = page.getByTestId('companion');
+  const evolve = page.getByTestId('evolve');
+  await expect(comp).toHaveAttribute('data-stage', '1');
+  for (let k = 1; k <= 5; k++) {
+    await answerScience(page, 'life', 1, true);
+    if (k === 3) {
+      await expect(comp).toHaveAttribute('data-stage', '2');
+      await expect(evolve).toHaveText(/Mebu evolved into Leafy!/);
+      expect(await evolve.evaluate((el) => el.closest('[aria-live="polite"]') !== null)).toBe(true);
+    } else if (k === 5) {
+      await expect(comp).toHaveAttribute('data-stage', '3');
+      await expect(evolve).toHaveText(/Leafy evolved into Sylvagon!/);
+    } else await expect(evolve).toHaveCount(0);
+    await sci.nextButton(page).click();
+  }
+  await answerScience(page, 'life', 1, false);
+  await expect(comp).toHaveAttribute('data-stage', '3');
+  await expect(evolve).toHaveCount(0);
+});
+
+test('CMP-35: Code Quest đúng 3 câu thì Pip tiến hóa thành Voltowl', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  const session = await code.openSession(page, 1, 11);
+  await code.playSession(page, session, {
+    afterCheck: async ({ n }) => {
+      if (n === 3) {
+        await expect(page.getByTestId('evolve')).toHaveText(/Pip evolved into Voltowl!/);
+        await expect(page.getByTestId('companion')).toHaveAttribute('data-stage', '2');
+      }
+    },
+  });
+});

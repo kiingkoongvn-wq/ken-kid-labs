@@ -263,8 +263,8 @@ export default function Science() {
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
-      <BoostBurst boost={boost.boost} streak={boost.streak} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
 
       <div className="flex flex-wrap items-center gap-2">
         {canSpeak && (

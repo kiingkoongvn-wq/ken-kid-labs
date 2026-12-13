@@ -20,7 +20,7 @@ const H = { ok: true, hard: true };
 describe('nextBoost', () => {
   it('BST-01: sai thì streak về 0, missed true, không có boost', () => {
     const { state, out } = run([R, R, W]);
-    expect(state).toEqual({ streak: 0, missed: true });
+    expect(state).toEqual({ streak: 0, missed: true, best: 2 });
     expect(out[2]).toBeNull();
     expect(run([{ ok: false, hard: true }]).out[0]).toBeNull();
   });
@@ -63,7 +63,7 @@ describe('nextBoost', () => {
   it('BST-06: đầu vào lạ không ném lỗi', () => {
     for (const s of [null, undefined, 5, 'x', { streak: -3, missed: 'y' }, { streak: NaN }]) {
       expect(() => nextBoost(s, R)).not.toThrow();
-      expect(nextBoost(s, R).state).toEqual({ streak: 1, missed: false });
+      expect(nextBoost(s, R).state).toEqual({ streak: 1, missed: false, best: 1 });
     }
     for (const ok of ['true', 1, null, undefined]) expect(nextBoost(initialBoost(), { ok, hard: true }).boost).toBeNull();
     expect(() => nextBoost(initialBoost(), undefined)).not.toThrow();

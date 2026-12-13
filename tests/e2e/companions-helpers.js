@@ -1,7 +1,7 @@
 // Dùng chung cho e2e Nhân vật hỗ trợ và màn chúc mừng (specs/companions.md, CMP-09..30). Không phải file test.
 //
 // Hợp đồng giao diện mà các test dựa vào (implementer phải theo):
-// - `<Companion>`: phần tử bao `data-testid="companion"` có `data-companion` = mochi | pochi | hoshi | kumo (chữ thường) và
+// - `<Companion>`: phần tử bao `data-testid="companion"` có `data-companion` = aquo | fuwa | mebu | pip (chữ thường) và
 //   `data-expression` = happy | thinking | cheer; dòng thoại `data-testid="companion-line"` (aria-live=polite, aria-atomic=true; không dùng role=status).
 //   Lời thoại là một phần tử của LINES[<Tên>][start|correct|wrong] trong lib/game/companions.ts.
 // - Màn chơi của cả 7 game có đúng một `companion` (trước khu câu hỏi trong DOM); màn chọn tầng/chủ đề/đăng nhập thì không có.
@@ -21,8 +21,8 @@ import { openReading, startQuestions, currentQuestion, choiceByText as rdgChoice
 
 export { hasHScroll };
 export const GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'];
-export const CAST = { math: 'mochi', memory: 'pochi', science: 'hoshi', reading: 'hoshi', logic: 'kumo', code: 'kumo', daily: 'kumo' };
-export const NAME_OF = { mochi: 'Mochi', pochi: 'Pochi', hoshi: 'Hoshi', kumo: 'Kumo' };
+export const CAST = { math: 'aquo', memory: 'fuwa', science: 'mebu', reading: 'mebu', logic: 'pip', code: 'pip', daily: 'pip' };
+export const NAME_OF = { aquo: 'Aquo', fuwa: 'Fuwa', mebu: 'Mebu', pip: 'Pip' };
 // Số kết quả gửi lên /api/attempts khi chơi hết một bộ toàn đúng (không đổi so với trước PR, CMP-12).
 export const ATTEMPTS = { math: 5, memory: 1, science: 10, daily: 5, logic: 1, code: 5, reading: 4 };
 export const BEST_KEY = `kl_best_${KEN.id}`;

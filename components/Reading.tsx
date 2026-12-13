@@ -279,8 +279,8 @@ export default function Reading() {
         </span>
       </h1>
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
-      <BoostBurst boost={boost.boost} streak={boost.streak} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
 
       <div className="flex flex-wrap items-center gap-2">
         {quiz && (

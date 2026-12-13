@@ -236,11 +236,11 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Tier 4 Lock
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: giải câu đố tầng 4 thì có celebration (Kumo cheer, "<điểm> points" bội của 10 và > 0, "Stars: <S>" khớp logic-result); logic-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu đố tầng 4', async ({ page }) => {
+test('EXP-38: giải câu đố tầng 4 thì có celebration (Pip cheer, "<điểm> points" bội của 10 và > 0, "Stars: <S>" khớp logic-result); logic-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu đố tầng 4', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const pz = await openPuzzle(page, 4, 11);
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'kumo');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'pip');
   await fill(page, pz, pz.solution);
   await checkBtn(page).click();
   await expect(resultOf(page)).toContainText('Solved ✓');
@@ -250,7 +250,7 @@ test('EXP-38: giải câu đố tầng 4 thì có celebration (Kumo cheer, "<đi
   const cel = page.getByTestId('celebration');
   await expect(cel).toBeVisible();
   await expect(cel.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
-  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'kumo');
+  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'pip');
   const score = Number(/^(\d+) points?$/.exec((await page.getByTestId('celebration-score').innerText()).trim())[1]);
   expect(score).toBeGreaterThan(0);
   expect(score % 10).toBe(0);

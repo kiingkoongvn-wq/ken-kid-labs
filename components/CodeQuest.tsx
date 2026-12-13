@@ -223,8 +223,8 @@ export default function CodeQuest() {
       <p className="font-bold text-lilac">
         Question {q.number} of {q.of}
       </p>
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
-      <BoostBurst boost={boost.boost} streak={boost.streak} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       {play.tier === 2 && (
         <p className="font-extrabold text-sky">
           Loop · <span className="ja">繰り返し</span>

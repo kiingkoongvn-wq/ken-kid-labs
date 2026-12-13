@@ -245,18 +245,18 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Expert Lock
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: xong trạm Expert thì có celebration (nhân vật Hoshi cheer, "<điểm> points" = correct × 10, "Stars: <S>"); science-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu hỏi tầng 4; "Expert unlocked" khi mở', async ({ page }) => {
+test('EXP-38: xong trạm Expert thì có celebration (nhân vật Mebu cheer, "<điểm> points" = correct × 10, "Stars: <S>"); science-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu hỏi tầng 4; "Expert unlocked" khi mở', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await open4(page, 'earth_space', 4);
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'hoshi');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'mebu');
   await playStation(page, { topic: 'earth_space', tier: 4, wrong: new Set([2, 6]) }); // 8 đúng → 2 sao
   await expect(resultBox(page)).toContainText('8 of 10 correct');
   await expect(resultBox(page)).toContainText(/\b2 stars\b/);
   const cel = page.getByTestId('celebration');
   await expect(cel).toBeVisible();
   await expect(cel.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
-  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'hoshi');
+  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'mebu');
   await expect(page.getByTestId('celebration-score')).toHaveText('80 points');
   await expect(cel).toContainText('Stars: 2');
   await expect(resultBox(page).getByRole('button', { name: 'Play again' })).toBeVisible();

@@ -24,7 +24,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [daily-challenge.md](daily-challenge.md) | Daily Challenge: 5 câu mỗi ngày, chuỗi ngày, dãy số | `DLY-xx` |
 | [reading.md](reading.md) | STEM Reading: đoạn văn khoa học B1/B2, 4 câu đọc hiểu và suy luận | `RDG-xx` |
 | [boost.md](boost.md) | Hiệu ứng động viên sau câu khó: Power up!, Comeback!, chuỗi đúng liên tiếp | `BST-xx` |
-| [companions.md](companions.md) | Nhân vật hỗ trợ (Mochi, Pochi, Hoshi, Kumo) và màn chúc mừng chung, kỷ lục trên máy | `CMP-xx` |
+| [companions.md](companions.md) | Nhân vật hỗ trợ (Aquo, Fuwa, Mebu, Pip, có tiến hóa) và màn chúc mừng chung, kỷ lục trên máy | `CMP-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |
 | [expert-tier.md](expert-tier.md) | Tầng Expert (達人) cho Science Quiz, Logic Lab, Code Quest; cấp B3 cho STEM Reading; migration `0007` nới `tier` lên 1–4 | `EXP-xx` |

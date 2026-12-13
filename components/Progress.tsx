@@ -107,7 +107,7 @@ function Ready({ stats }: { stats: Stats }) {
   if (!stats.totalQuestions) {
     return (
       <>
-        <Companion character="Mochi" expression="happy" line={pickLine('Mochi', 'start', 0)} />
+        <Companion character="Aquo" expression="happy" line={pickLine('Aquo', 'start', 0)} />
         <div data-testid="stats-empty" className="flex flex-col items-start gap-3 rounded-3xl bg-night-2 p-5">
           <p className="text-xl font-bold">No games yet. Play one to start your chart!</p>
           <a href="/" className="inline-flex h-12 items-center rounded-full bg-sun px-6 text-lg font-extrabold text-night">
@@ -120,7 +120,7 @@ function Ready({ stats }: { stats: Stats }) {
   const max = Math.max(1, ...stats.days.map((d) => d.points));
   return (
     <>
-      <Companion character="Mochi" expression="cheer" line={pickLine('Mochi', 'correct', stats.streak)} />
+      <Companion character="Aquo" expression="cheer" line={pickLine('Aquo', 'correct', stats.streak)} />
       <div className="flex flex-wrap gap-3">
         <p data-testid="stats-streak" className="rounded-2xl bg-night-2 px-4 py-2 text-xl font-extrabold">
           <span aria-hidden="true">🔥 </span>

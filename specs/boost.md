@@ -16,18 +16,19 @@ không đổi cách chấm, không đổi dữ liệu gửi lên máy chủ.
 - Đổi API, `lib/server/`, `worker/`, Supabase, `package.json` (không thêm thư viện), ảnh hay âm thanh ngoài.
 - Lưu chuỗi đúng lên máy chủ hay `localStorage`: chuỗi chỉ tính trong một lượt chơi đang mở.
 - Logic Lab và Memory Match (không có dạng câu hỏi lần lượt): chưa làm ở bản này.
-- Thay nhân vật (chờ quyết định riêng).
+- Tiến hóa nhân vật: xem `specs/companions.md` CMP-32..35.
 
 ## Tiêu chí chấp nhận
 
 ### Logic thuần (`lib/game/boost.ts`)
 
-`nextBoost(state, { ok, hard })` trả `{ state, boost }`; `state = { streak, missed }` bắt đầu bằng `initialBoost()`
-(`{ streak: 0, missed: false }`); `boost` là `null` hoặc `{ kind, title, line, streak }`.
+`nextBoost(state, { ok, hard })` trả `{ state, boost }`; `state = { streak, missed, best }` bắt đầu bằng `initialBoost()`
+(`{ streak: 0, missed: false, best: 0 }`, `best` là chuỗi đúng dài nhất của lượt, dùng cho tiến hóa CMP-32..35);
+`boost` là `null` hoặc `{ kind, title, line, streak, stage, evolved? }`.
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| BST-01 | Khi trả lời sai thì `streak` về 0, `missed` thành `true` và `boost` là `null`. | unit |
+| BST-01 | Khi trả lời sai thì `streak` về 0, `missed` thành `true`, `best` giữ nguyên và `boost` là `null`. | unit |
 | BST-02 | Khi trả lời đúng câu khó (`hard: true`) thì `boost.kind = 'hard'`, `title` là `"Power up!"`, `streak` tăng 1. Câu khó luôn được ưu tiên hơn comeback và mốc chuỗi. | unit |
 | BST-03 | Khi trả lời đúng (không khó) ngay sau một câu sai thì `boost.kind = 'comeback'`, `title` là `"Comeback!"`; sau đó `missed` về `false`. | unit |
 | BST-04 | Khi trả lời đúng (không khó, không comeback) và `streak` mới là 3, 5, 10 hoặc bội của 5 lớn hơn 10 thì `boost.kind = 'streak'`, `title` là `"<n> in a row!"`; các số khác thì `boost` là `null`. | unit |
