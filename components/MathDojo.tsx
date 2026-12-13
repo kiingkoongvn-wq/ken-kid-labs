@@ -270,7 +270,7 @@ function ProblemView({
       res = checkValue(p, vals.value);
       record(null, vals.value, res);
       // Đề dạng câu (代入, 比例) thì chỉ hiện đáp số.
-      reveal = p.kind === 'value' ? (p.template.startsWith('neg.') ? `${p.prompt} = ${fmt(p.answer)}` : fmt(p.answer)) : undefined;
+      reveal = p.kind === 'value' ? ((p.template.startsWith('neg.') || p.template.startsWith('sqrt.')) ? `${p.prompt} = ${fmt(p.answer)}` : fmt(p.answer)) : undefined;
     } else if (step === 1) {
       if (!vals.coef || !vals.rhs) return;
       res = checkStep1(p, vals.coef, vals.rhs);

@@ -48,7 +48,7 @@ function expected(t, p) {
 describe('mẫu đề giai đoạn 2', () => {
   it('MTH-12: có thêm 5 mẫu đề 文字の式 và 比例と反比例', () => {
     requireNew();
-    expect(TEMPLATES).toHaveLength(14);
+    expect(TEMPLATES).toHaveLength(17); // Sửa 12/2026 (SQR-01): 14 mẫu 中1 + 3 mẫu 平方根
   });
 
   it('MTH-12: cùng mẫu, tầng, seed thì cùng đề; seed khác thì thường khác', () => {
@@ -253,7 +253,9 @@ describe('thứ tự bài học và 例題', () => {
   const ORDER = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'expr.simplify', 'expr.distribute', 'expr.subst', 'eq.basic', 'eq.both', 'eq.paren', 'prop.direct', 'prop.inverse'];
 
   it('MTH-17: thứ tự bài học theo sách giáo khoa 中1', () => {
-    expect(LESSON_ORDER).toEqual(ORDER);
+    // Sửa 12/2026 (SQR-05): 14 dạng 中1 giữ nguyên thứ tự, 3 dạng 平方根 nối thêm ở cuối.
+    expect(LESSON_ORDER.slice(0, 14)).toEqual(ORDER);
+    expect(LESSON_ORDER).toHaveLength(17);
   });
 
   it('MTH-17: dạng mới chỉ đưa vào sau khi các dạng đứng trước đã học', () => {

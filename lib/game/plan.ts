@@ -19,6 +19,10 @@ export const LESSON_ORDER: Template[] = [
   'eq.paren',
   'prop.direct',
   'prop.inverse',
+  // 平方根 (SQR-05): sau khi học hết 14 dạng 中1.
+  'sqrt.basic',
+  'sqrt.calc',
+  'sqrt.mix',
 ];
 export const REVIEW_PROBLEMS = 3;
 export const NEW_PROBLEMS = 5;

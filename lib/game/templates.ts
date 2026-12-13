@@ -1,4 +1,4 @@
-// Mẫu đề toán 中1 (MTH-01, MTH-02, MTH-12, MTH-13): 正負の数, 文字の式, 一次方程式 và 比例と反比例.
+// Mẫu đề toán 中1 (MTH-01, MTH-02, MTH-12, MTH-13): 正負の数, 文字の式, 一次方程式 và 比例と反比例; thêm 平方根 (SQR-01..04).
 // Đề sinh từ (mẫu, tầng, seed) nên tái tạo được; lời giải mẫu viết theo cách trình bày của sách giáo khoa Nhật.
 import { rng, nonZero, type Rng } from './rng.ts';
 
@@ -18,6 +18,9 @@ export const TEMPLATES = [
   'expr.subst',
   'prop.direct',
   'prop.inverse',
+  'sqrt.basic',
+  'sqrt.calc',
+  'sqrt.mix',
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
 export type Tier = 1 | 2 | 3;
@@ -53,7 +56,19 @@ export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
   'expr.subst': { en: 'Substitute a number for x', ja: '式の値（代入）' },
   'prop.direct': { en: 'Direct proportion: y = ax', ja: '比例' },
   'prop.inverse': { en: 'Inverse proportion: y = a/x', ja: '反比例' },
+  'sqrt.basic': { en: 'Square roots: what is √?', ja: '平方根の意味' },
+  'sqrt.calc': { en: 'Multiplying and dividing square roots', ja: '平方根の乗法・除法' },
+  'sqrt.mix': { en: 'Adding and subtracting square roots', ja: '平方根の加法・減法' },
 };
+
+// 平方根 (SQR-03): số lớn nhất dưới dấu căn theo tầng; căn nhỏ nhất của sqrt.mix và hệ số c, d tối đa theo tầng.
+export const RADICAND_LIMIT: Record<Tier, number> = { 1: 144, 2: 400, 3: 900 };
+const ROOT_MAX: Record<Tier, number> = { 1: 12, 2: 20, 3: 30 };
+const SQRT_COEF: Record<Tier, number> = { 1: 5, 2: 9, 3: 12 };
+const SQRT_FACTOR: Record<Tier, number> = { 1: 3, 2: 5, 3: 8 };
+const FREE_RADICAND: Record<Tier, number> = { 1: 30, 2: 100, 3: 500 };
+// Số nhân chung m không phải số chính phương (không chứa bình phương): √(m·p²) không khai được.
+const SQRT_M = [2, 3, 5, 6, 7, 10, 11, 13];
 
 export const TIER_LIMIT: Record<Tier, number> = { 1: 9, 2: 20, 3: 50 };
 export const POW_LIMIT: Record<Tier, number> = { 1: 5, 2: 9, 3: 12 };
@@ -197,6 +212,50 @@ export function makeProblem(template: Template, params: Params): Problem {
       const prompt = `y is proportional to x. When x = ${fmt(q)}, y = ${fmt(p)}. Find y when x = ${fmt(r)}.`;
       const steps = [`y = ax, so ${fmt(p)} = a × ${par(q)}`, `a = ${fmt(p)} ÷ ${par(q)} = ${fmt(k)}`, `y = ${fmt(k)} × ${par(r)} = ${fmt(k * r)}`];
       return { template, kind: 'value', prompt, answer: k * r, steps, params };
+    }
+    case 'sqrt.basic': {
+      const n = params.n ?? 2;
+      const form = params.form ?? 1;
+      if (form === 3) {
+        const prompt = `(√${n})${sup2}`;
+        return { template, kind: 'value', prompt, answer: n, steps: [`${prompt} = √${n} × √${n} = √(${n} × ${n})`, `= √${n * n} = ${n}`], params };
+      }
+      const sq = n * n;
+      if (form === 2) {
+        const prompt = `${M}√${sq}`;
+        return { template, kind: 'value', prompt, answer: -n, steps: [`√${sq} = ${n}`, `${prompt} = ${fmt(-n)}`], params };
+      }
+      const prompt = `√${sq}`;
+      return { template, kind: 'value', prompt, answer: n, steps: [`${n} × ${n} = ${sq}`, `${prompt} = ${n}`], params };
+    }
+    case 'sqrt.calc': {
+      const { m = 2, p = 2, q = 2 } = params;
+      if (params.form === 2) {
+        const A = m * p * p * q * q;
+        const B = m * q * q;
+        const prompt = `√${A} ÷ √${B}`;
+        return { template, kind: 'value', prompt, answer: p, steps: [`${prompt} = √(${A} ÷ ${B}) = √${A / B}`, `√${A / B} = ${p}`], params };
+      }
+      const A = m * p * p;
+      const B = m * q * q;
+      const prompt = `√${A} × √${B}`;
+      return { template, kind: 'value', prompt, answer: m * p * q, steps: [`${prompt} = √(${A} × ${B}) = √${A * B}`, `√${A * B} = ${m * p * q}`], params };
+    }
+    case 'sqrt.mix': {
+      const { u = 2, v = 3, c = 0, d = 0 } = params;
+      const A = u * u;
+      const B = v * v;
+      if (params.form === 3) {
+        const answer = c * u - d * v;
+        const prompt = `${c}√${A} ${M} ${d}√${B}`;
+        return { template, kind: 'value', prompt, answer, steps: [`${prompt} = ${c} × ${u} ${M} ${d} × ${v}`, `= ${c * u} ${M} ${d * v}`, `= ${fmt(answer)}`], params };
+      }
+      if (params.form === 2) {
+        const prompt = `√${A} ${M} √${B}`;
+        return { template, kind: 'value', prompt, answer: u - v, steps: [`${prompt} = ${u} ${M} ${v}`, `= ${fmt(u - v)}`], params };
+      }
+      const prompt = `√${A} + √${B}`;
+      return { template, kind: 'value', prompt, answer: u + v, steps: [`${prompt} = ${u} + ${v}`, `= ${u + v}`], params };
     }
     case 'prop.inverse': {
       const { p = 0, q = 1, r = 1 } = params;
@@ -349,6 +408,44 @@ function paramsFor(template: Template, tier: Tier, r: Rng): Params {
         },
         { p: 6, q: 2, r: 3 },
       );
+    case 'sqrt.basic': {
+      const form = r.int(1, 3);
+      return form === 3 ? { n: r.int(2, FREE_RADICAND[tier]), form } : { n: r.int(2, ROOT_MAX[tier]), form };
+    }
+    case 'sqrt.calc': {
+      const L = RADICAND_LIMIT[tier];
+      const F = SQRT_FACTOR[tier];
+      return sample(
+        r,
+        () => {
+          const m = SQRT_M[r.int(0, SQRT_M.length - 1)];
+          const form = r.next() < 0.5 ? 1 : 2;
+          const q = r.int(1, F);
+          const p = form === 1 ? r.int(1, F) : r.int(2, F);
+          if (form === 1 && (p === q || m * p * p > L || m * q * q > L)) return null;
+          if (form === 2 && m * p * p * q * q > L) return null;
+          return { m, p, q, form };
+        },
+        { m: 2, p: 2, q: 3, form: 1 },
+      );
+    }
+    case 'sqrt.mix': {
+      const form = tier === 1 ? r.int(1, 2) : r.int(1, 3);
+      return sample(
+        r,
+        () => {
+          const u = r.int(2, ROOT_MAX[tier]);
+          const v = r.int(2, ROOT_MAX[tier]);
+          if (u === v) return null;
+          if (form < 3) return { u, v, c: 0, d: 0, form };
+          const c = r.int(2, SQRT_COEF[tier]);
+          const d = r.int(2, SQRT_COEF[tier]);
+          if (c * u === d * v) return null;
+          return { u, v, c, d, form };
+        },
+        { u: 4, v: 3, c: 2, d: 3, form: 3 },
+      );
+    }
     case 'prop.inverse':
       return sample(
         r,
