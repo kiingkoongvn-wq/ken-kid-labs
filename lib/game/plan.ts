@@ -28,28 +28,46 @@ export const REVIEW_PROBLEMS = 3;
 export const NEW_PROBLEMS = 5;
 export const MAX_DUE = 3;
 
+// Phần toán mới thêm vào: lên chơi trước các dạng cũ cho thú vị (MDO-03). Thêm dạng mới sau này vào đây.
+export const PRIORITY_TEMPLATES: Template[] = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
+const LESSON_QUEUE: Template[] = [...PRIORITY_TEMPLATES, ...LESSON_ORDER.filter((t) => !PRIORITY_TEMPLATES.includes(t))];
+
 export type PlanItem = { type: 'example' | 'problem'; template: Template; tier: Tier; seed: number; retry?: boolean };
 
 type PlanInput = { due: string[]; learned: string[]; tiers: Partial<Record<string, Tier>>; seed: number; focus?: Template };
+
+// Khởi động 百ます chỉ hiện lần đầu mỗi ngày (MDO-01): false chỉ khi lần cuối đúng bằng hôm nay.
+export const warmupNeeded = (lastDay: unknown, today: string): boolean => !(typeof lastDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(lastDay) && lastDay === today);
+
+// Chỉ bài ở đúng tầng hiện tại của dạng mới tính cho đổi tầng (MDO-06).
+export const countsForTier = (itemTier: unknown, currentTier: unknown): boolean => typeof itemTier === 'number' && Number.isInteger(itemTier) && itemTier === currentTier;
 
 export function planSession({ due, learned, tiers, seed, focus }: PlanInput): PlanItem[] {
   const r = rng(seed);
   const newSeed = () => r.int(1, 2 ** 31 - 1);
   const items: PlanItem[] = [];
+  // Dạng ở tầng T ≥ 2: 例題 và hai bài đầu ở tầng T − 1 (dễ), rồi khó (tầng T) xen kẽ với dễ (MDO-05).
   const block = (template: Template, count: number) => {
-    const tier = (tiers[template] ?? 1) as Tier;
-    items.push({ type: 'example', template, tier, seed: newSeed() });
-    for (let i = 0; i < count; i++) items.push({ type: 'problem', template, tier, seed: newSeed() });
+    // Tầng lạ (dữ liệu máy bị sửa) coi như tầng 1.
+    const raw = tiers[template];
+    const t = (raw === 2 || raw === 3 ? raw : 1) as Tier;
+    const easy = (t > 1 ? t - 1 : 1) as Tier;
+    items.push({ type: 'example', template, tier: easy, seed: newSeed() });
+    for (let i = 0; i < count; i++) {
+      const hard = t > 1 && i >= 2 && i % 2 === 0;
+      items.push({ type: 'problem', template, tier: hard ? t : easy, seed: newSeed() });
+    }
   };
   if (focus) {
     block(focus, NEW_PROBLEMS);
     return items;
   }
-  const dueList = [...new Set(due.filter(isTemplate))].slice(0, MAX_DUE);
-  for (const t of dueList) block(t, REVIEW_PROBLEMS);
-  const next = LESSON_ORDER.find((t) => !learned.includes(t) && !dueList.includes(t));
+  // Dạng mới xếp trước các dạng đến hạn ôn (MDO-04).
+  const next = LESSON_QUEUE.find((t) => !learned.includes(t));
   if (next) block(next, NEW_PROBLEMS);
-  // Đã học hết và không có gì đến hạn: luyện lại dạng đầu tiên chưa thuộc.
+  const dueList = [...new Set(due.filter(isTemplate))].filter((t) => t !== next).slice(0, MAX_DUE);
+  for (const t of dueList) block(t, REVIEW_PROBLEMS);
+  // Đã học hết và không có gì đến hạn: luyện lại một dạng ngẫu nhiên.
   if (items.length === 0) block(LESSON_ORDER[Math.floor(r.next() * LESSON_ORDER.length)], NEW_PROBLEMS);
   return items;
 }

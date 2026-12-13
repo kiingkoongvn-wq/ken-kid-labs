@@ -13,16 +13,18 @@ import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
 import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
-import { planSession, insertRetry, type PlanItem } from '@/lib/game/plan.ts';
+import { planSession, insertRetry, warmupNeeded, countsForTier, type PlanItem } from '@/lib/game/plan.ts';
+import { tokyoToday } from '@/lib/game/schedule.ts';
 import { nextTier } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 
-type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]> };
+// warmup: ngày giờ Nhật bé đã xong hoặc bỏ qua khởi động (MDO-02); chung bản ghi tiến độ, không thêm khóa mới.
+type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]>; warmup?: string };
 const localKey = (id: string) => `kl_progress_${id}`;
 function loadLocal(id: string): Local {
   try {
     const v = JSON.parse(localStorage.getItem(localKey(id)) || '{}');
-    return { learned: Array.isArray(v.learned) ? v.learned : [], tiers: v.tiers && typeof v.tiers === 'object' ? v.tiers : {}, history: v.history && typeof v.history === 'object' ? v.history : {} };
+    return { learned: Array.isArray(v.learned) ? v.learned : [], tiers: v.tiers && typeof v.tiers === 'object' ? v.tiers : {}, history: v.history && typeof v.history === 'object' ? v.history : {}, warmup: typeof v.warmup === 'string' ? v.warmup : undefined };
   } catch {
     return { learned: [], tiers: {}, history: {} };
   }
@@ -74,7 +76,7 @@ export default function MathDojo() {
       const local = loadLocal(profile.id);
       setSeed(sd);
       setItems(planSession({ due, learned: local.learned, tiers: local.tiers, seed: sd, focus: isTemplate(skill) ? skill : undefined }));
-      setState('warmup');
+      setState(warmupNeeded(local.warmup, tokyoToday()) ? 'warmup' : 'lesson');
     })();
   }, []);
 
@@ -102,7 +104,13 @@ export default function MathDojo() {
         </a>
       </Shell>
     );
-  if (state === 'warmup') return <Shell><Warmup seed={seed} onDone={() => setState('lesson')} /></Shell>;
+  if (state === 'warmup') return <Shell><Warmup
+            seed={seed}
+            onDone={() => {
+              if (me) saveLocal(me.id, { ...loadLocal(me.id), warmup: tokyoToday() });
+              setState('lesson');
+            }}
+          /></Shell>;
   if (state === 'done' || index >= items.length)
     return (
       <Shell>
@@ -139,10 +147,13 @@ export default function MathDojo() {
               flush();
               const local = loadLocal(me.id);
               const t = item.template;
-              const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
-              const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
-              local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
-              local.tiers[t] = tier;
+              // Chỉ bài ở đúng tầng hiện tại mới tính cho đổi tầng; bài dễ (tầng thấp hơn) không làm lên hay xuống tầng (MDO-06).
+              if (countsForTier(item.tier, local.tiers[t] ?? 1)) {
+                const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
+                const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
+                local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
+                local.tiers[t] = tier;
+              }
               if (!local.learned.includes(t)) local.learned.push(t);
               saveLocal(me.id, local);
             }

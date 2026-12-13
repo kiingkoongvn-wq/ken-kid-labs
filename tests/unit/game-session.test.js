@@ -22,12 +22,14 @@ describe('đổi tầng', () => {
 });
 
 describe('kế hoạch buổi học', () => {
-  it('MTH-08: dạng đến hạn ôn xếp trước, rồi dạng mới theo thứ tự bài học, mỗi dạng mở đầu bằng 例題', () => {
-    const items = planSession({ due: ['eq.both'], learned: ['neg.add', 'neg.sub', 'eq.both'], tiers: {}, seed: 1 });
-    expect(items[0]).toMatchObject({ type: 'example', template: 'eq.both' });
-    const firstNew = LESSON_ORDER.find((t) => !['neg.add', 'neg.sub', 'eq.both'].includes(t));
+  it('MTH-08: có dạng đến hạn ôn và dạng mới theo thứ tự bài học, mỗi dạng mở đầu bằng 例題', () => {
+    // Sửa 12/2026 (MDO-03, MDO-04): dạng mới nay xếp trước dạng ôn; ba dạng 平方根 coi như đã học để kiểm thứ tự cũ.
+    const learned = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'neg.add', 'neg.sub', 'eq.both'];
+    const items = planSession({ due: ['eq.both'], learned, tiers: {}, seed: 1 });
+    const firstNew = LESSON_ORDER.find((t) => !learned.includes(t));
+    expect(items[0]).toMatchObject({ type: 'example', template: firstNew });
     const exampleOrder = items.filter((i) => i.type === 'example').map((i) => i.template);
-    expect(exampleOrder).toEqual(['eq.both', firstNew]);
+    expect(exampleOrder).toEqual([firstNew, 'eq.both']);
     for (const tpl of exampleOrder) {
       const at = items.findIndex((i) => i.type === 'example' && i.template === tpl);
       expect(items[at + 1]).toMatchObject({ type: 'problem', template: tpl });
@@ -35,7 +37,8 @@ describe('kế hoạch buổi học', () => {
   });
 
   it('MTH-08: bé mới bắt đầu học từ dạng đầu tiên', () => {
-    const items = planSession({ due: [], learned: [], tiers: {}, seed: 5 });
+    // Sửa 12/2026 (MDO-03): bài mới ưu tiên 平方根 lên trước; khi đã học hết thì bắt đầu từ dạng đầu của LESSON_ORDER.
+    const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'], tiers: {}, seed: 5 });
     expect(items[0]).toMatchObject({ type: 'example', template: LESSON_ORDER[0] });
     expect(items.filter((i) => i.type === 'problem').length).toBeGreaterThanOrEqual(5);
   });
