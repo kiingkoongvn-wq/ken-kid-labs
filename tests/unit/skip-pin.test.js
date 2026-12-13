@@ -1,7 +1,7 @@
 // PRF-16..18: chế độ thử nhanh không cần PIN (SKIP_PIN = "1"), mã gia đình vẫn giữ.
 import { describe, it, expect, vi } from 'vitest';
 import { FAKE_ENV, KID_ID, mockFetch, jsonRes, req, cookieFrom, setCookies } from '../helpers/fake.js';
-import { handleFamily, handleProfiles, handleLogin, signFamily, readKid } from '../../lib/server/profiles.ts';
+import { handleFamily, handleProfiles, handleLogin, handleMe, signFamily, signKid, readKid } from '../../lib/server/profiles.ts';
 
 const ON = { ...FAKE_ENV, SKIP_PIN: '1' };
 const PROFILES = [{ id: KID_ID, display_name: 'Ken', grade: 7, color: 'mint' }];
@@ -84,5 +84,24 @@ describe('PRF-18: các lớp chặn khác vẫn còn khi bật SKIP_PIN', () => 
     const res = await handleLogin(req('/api/session/login', { method: 'POST', body: { profileId: KID_ID }, cookie: await familyCookie() }), FAKE_ENV);
     expect(res.status).toBe(400);
     expect(f).not.toHaveBeenCalled();
+  });
+});
+
+describe('PRF-20: tắt SKIP_PIN thì phiên vào không cần PIN hết hiệu lực', () => {
+  it('PRF-20: cookie cấp khi không PIN bị /api/me từ chối sau khi tắt SKIP_PIN', async () => {
+    mockFetch(() => jsonRes([{ id: KID_ID }]));
+    const res = await handleLogin(req('/api/session/login', { method: 'POST', body: { profileId: KID_ID }, cookie: await familyCookie() }), ON);
+    const kid = cookieFrom(res, 'kl_kid');
+    expect(await readKid(req('/api/me', { cookie: kid }), ON)).toBe(KID_ID);
+    expect(await readKid(req('/api/me', { cookie: kid }), FAKE_ENV)).toBeNull();
+    const f = mockFetch(() => jsonRes(PROFILES));
+    expect((await handleMe(req('/api/me', { cookie: kid }), FAKE_ENV)).status).toBe(401);
+    expect(f).not.toHaveBeenCalled();
+  });
+
+  it('PRF-20: cookie cấp bằng PIN vẫn hợp lệ cả khi bật lẫn tắt SKIP_PIN', async () => {
+    const kid = `kl_kid=${await signKid(FAKE_ENV, KID_ID)}`;
+    expect(await readKid(req('/api/me', { cookie: kid }), ON)).toBe(KID_ID);
+    expect(await readKid(req('/api/me', { cookie: kid }), FAKE_ENV)).toBe(KID_ID);
   });
 });

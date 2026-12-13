@@ -22,6 +22,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    - `ADMIN_PASSWORD`: mật khẩu trang `/admin`, ít nhất 12 ký tự.
    - `SESSION_SECRET`: chuỗi ngẫu nhiên ít nhất 32 ký tự (ví dụ `openssl rand -base64 48`).
    - `FAMILY_CODE`: mã gia đình bé nhập một lần trên mỗi máy, ít nhất 8 ký tự.
+   - `SKIP_PIN` (tùy chọn, chỉ để thử nghiệm): đặt `1` thì chọn hồ sơ là vào luôn, không hỏi PIN; mã gia đình vẫn cần.
+     Xóa biến này trước khi các bé dùng thật: PIN bật lại và các phiên đã vào không cần PIN hết hiệu lực (PRF-16..20).
 4. Vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
 
 ## Dữ liệu của bé

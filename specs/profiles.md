@@ -48,6 +48,7 @@ biến đó. Không đặt trong `wrangler.jsonc` (PLT-02 giữ `vars` rỗng). 
 | PRF-16 | Khi `SKIP_PIN` đúng bằng `"1"` thì `POST /api/session/family` (mã đúng) và `GET /api/profiles` trả thêm `pinRequired: false`; khi `SKIP_PIN` vắng hoặc giá trị khác (`"0"`, `"true"`, `""`) thì phản hồi giữ nguyên như PRF-01, PRF-02 (không có trường `pinRequired`). | unit |
 | PRF-17 | Khi `SKIP_PIN = "1"`, có cookie gia đình hợp lệ và `profileId` là UUID của hồ sơ có thật thì `POST /api/session/login` không cần `pin` (thiếu hoặc rỗng) vẫn trả 200 và đặt cookie `kl_kid` như PRF-03; không đọc `pin_hash`, không đổi số lần sai. | unit |
 | PRF-18 | Khi `SKIP_PIN = "1"` mà thiếu cookie gia đình thì vẫn 401; hồ sơ không tồn tại thì 401; `profileId` sai dạng thì 400; request khác trang thì 403. Khi `SKIP_PIN` tắt thì login thiếu PIN trả 400 như cũ. | unit |
+| PRF-20 | Cookie `kl_kid` cấp ở chế độ không PIN được ký với nhãn riêng: khi `SKIP_PIN` còn bật thì `/api/me` nhận; khi `SKIP_PIN` đã tắt thì `/api/me` trả 401 (bé phải đăng nhập lại bằng PIN). Cookie cấp bằng PIN đúng vẫn hợp lệ ở cả hai chế độ. | unit |
 | PRF-19 | Khi `/api/profiles` trả `pinRequired: false` thì trên trang `/` chọn hồ sơ là vào thẳng sảnh, không hiện bàn phím PIN; khi không có trường đó thì vẫn hỏi PIN như PRF-15. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân

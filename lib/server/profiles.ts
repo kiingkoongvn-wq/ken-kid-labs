@@ -2,7 +2,7 @@
 import 'server-only';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, readFamily, readKid } from './session.ts';
+import { sessionReady, signFamily, signKid, readFamily, readKid, skipPin } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
 
@@ -15,8 +15,7 @@ type ProfileRow = { id: string; display_name: string; grade: number; color: stri
 const PUBLIC_COLS = 'id,display_name,grade,color';
 const toPublic = (r: ProfileRow) => ({ id: r.id, name: r.display_name, grade: r.grade, color: r.color });
 
-// Chế độ thử nhanh (PRF-16..18): chỉ đúng chuỗi "1" mới bật. Mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
-export const skipPin = (env: Env) => env.SKIP_PIN === '1';
+// Chế độ thử nhanh (PRF-16..20): mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
 const withPinFlag = (env: Env, data: Record<string, unknown>) => (skipPin(env) ? { ...data, pinRequired: false } : data);
 
 const NOT_READY = 'Kids Lab chưa được cấu hình xong.';
@@ -84,7 +83,7 @@ export async function handleLogin(request: Request, env: Env) {
         await delay;
         return fail(401, 'Không tìm thấy hồ sơ.');
       }
-      return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId)) });
+      return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), true)) });
     } catch {
       return upstream();
     }
