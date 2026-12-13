@@ -80,6 +80,12 @@ describe('MDO-05: dễ trước, khó xen kẽ', () => {
     expect(tiersOf(planSession({ due: [], learned: [], tiers: { 'sqrt.basic': 1 }, seed: 7 }), 'sqrt.basic')).toEqual([1, 1, 1, 1, 1]);
     expect(tiersOf(planSession({ due: [], learned: [], tiers: {}, seed: 7 }), 'sqrt.basic')).toEqual([1, 1, 1, 1, 1]);
   });
+  it('MDO-05: tầng lạ trong dữ liệu máy (99, 0, chữ, null) coi như tầng 1 và không ném lỗi', () => {
+    for (const bad of [99, 0, -1, 1.5, 'x', null, {}, NaN]) {
+      const items = planSession({ due: [], learned: [], tiers: { 'sqrt.basic': bad }, seed: 7 });
+      expect(tiersOf(items, 'sqrt.basic'), String(bad)).toEqual([1, 1, 1, 1, 1]);
+    }
+  });
   it('MDO-05: xác định theo seed; seed các bài khác nhau; retry giữ tầng của bài sai', () => {
     const a = planSession({ due: [], learned: [], tiers: { 'sqrt.calc': 2 }, seed: 11, focus: 'sqrt.calc' });
     expect(planSession({ due: [], learned: [], tiers: { 'sqrt.calc': 2 }, seed: 11, focus: 'sqrt.calc' })).toEqual(a);

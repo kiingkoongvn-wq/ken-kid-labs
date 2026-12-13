@@ -48,7 +48,9 @@ export function planSession({ due, learned, tiers, seed, focus }: PlanInput): Pl
   const items: PlanItem[] = [];
   // Dạng ở tầng T ≥ 2: 例題 và hai bài đầu ở tầng T − 1 (dễ), rồi khó (tầng T) xen kẽ với dễ (MDO-05).
   const block = (template: Template, count: number) => {
-    const t = (tiers[template] ?? 1) as Tier;
+    // Tầng lạ (dữ liệu máy bị sửa) coi như tầng 1.
+    const raw = tiers[template];
+    const t = (raw === 2 || raw === 3 ? raw : 1) as Tier;
     const easy = (t > 1 ? t - 1 : 1) as Tier;
     items.push({ type: 'example', template, tier: easy, seed: newSeed() });
     for (let i = 0; i < count; i++) {
