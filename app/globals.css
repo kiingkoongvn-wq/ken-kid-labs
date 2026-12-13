@@ -137,3 +137,31 @@ body {
     display: none;
   }
 }
+
+/* Rương bí mật (STK-06): lắc nhẹ khi chờ, bật ra khi mở; tắt khi giảm chuyển động. */
+.chest-wiggle {
+  animation: chest-wiggle 0.7s ease-in-out 3;
+}
+.chest-open,
+.chest-reveal {
+  animation: boost-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1 both;
+}
+@keyframes chest-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chest-wiggle,
+  .chest-open,
+  .chest-reveal {
+    animation: none;
+  }
+}

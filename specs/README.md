@@ -26,6 +26,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [boost.md](boost.md) | Hiệu ứng động viên sau câu khó: Power up!, Comeback!, chuỗi đúng liên tiếp | `BST-xx` |
 | [companions.md](companions.md) | Nhân vật hỗ trợ (Aquo, Fuwa, Mebu, Pip, có tiến hóa) và màn chúc mừng chung, kỷ lục trên máy | `CMP-xx` |
 | [companion-icons.md](companion-icons.md) | Bố mẹ tải icon nhân vật ở /admin thay hình mặc định: kiểm tra và làm sạch ảnh, API, hiển thị trong game | `ICO-xx` |
+| [stickers.md](stickers.md) | Rương bí mật sau câu khó và Sổ sticker sưu tầm (12 sticker nhân vật, thường và hiếm) | `STK-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |
 | [admin-skills.md](admin-skills.md) | Giao diện admin dễ dùng hơn và biểu đồ kỹ năng đa giác (Toán, Trí nhớ, Khoa học, Suy luận, Lập trình, Đọc hiểu) của từng bé | `SKL-xx` |

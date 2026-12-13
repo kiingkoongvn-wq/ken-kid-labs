@@ -143,24 +143,32 @@ function Shape({ name, stage }: { name: Name; stage: Stage }) {
   }
 }
 
-export default function Companion({ character, expression, line, stage, icon }: { character: Name; expression?: string; line?: string; stage?: number; icon?: unknown }) {
+// Hình nhân vật (không kèm lời thoại): icon bố mẹ tải lên nếu có, ngược lại SVG vẽ sẵn. Dùng cho Companion, rương và Sổ sticker.
+export function CompanionArt({ character, stage, expression, icon, className = 'h-16 w-16 shrink-0' }: { character: Name; stage?: number; expression?: string; icon?: unknown; className?: string }) {
   const name: Name = isName(character) ? character : 'Pip';
   const st: Stage = isStage(stage) ? stage : 1;
   const mood: Expression = (EXPRESSIONS as readonly string[]).includes(expression as string) ? (expression as Expression) : 'happy';
   // Icon do bố mẹ tải lên (ICO-11, ICO-12): prop icon, nếu không có thì tra theo (nhân vật, dạng); sai dạng thì vẽ SVG mặc định.
   const loaded = useCompanionIcons();
   const src = safeIcon(icon ?? loaded[`${name}/${st}`], name, st);
+  return src ? (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="" aria-hidden="true" width={64} height={64} className={`${className} object-contain`} />
+  ) : (
+    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className={className}>
+      <Shape name={name} stage={st} />
+      <Face expression={mood} />
+    </svg>
+  );
+}
+
+export default function Companion({ character, expression, line, stage, icon }: { character: Name; expression?: string; line?: string; stage?: number; icon?: unknown }) {
+  const name: Name = isName(character) ? character : 'Pip';
+  const st: Stage = isStage(stage) ? stage : 1;
+  const mood: Expression = (EXPRESSIONS as readonly string[]).includes(expression as string) ? (expression as Expression) : 'happy';
   return (
     <div data-testid="companion" data-companion={name.toLowerCase()} data-expression={mood} data-stage={st} className="flex max-h-28 items-center gap-3 overflow-hidden">
-      {src ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" aria-hidden="true" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" />
-      ) : (
-        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="h-16 w-16 shrink-0">
-          <Shape name={name} stage={st} />
-          <Face expression={mood} />
-        </svg>
-      )}
+      <CompanionArt character={name} stage={st} expression={mood} icon={icon} />
       <p data-testid="companion-line" aria-live="polite" aria-atomic="true" className="rounded-2xl bg-night-2 px-3 py-2 text-lg font-bold text-white">
         {line}
       </p>
