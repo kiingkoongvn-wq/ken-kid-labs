@@ -2,7 +2,7 @@
 import 'server-only';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, readFamily, readKid } from './session.ts';
+import { sessionReady, signFamily, signKid, readFamily, readKid, skipPin } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
 
@@ -14,6 +14,9 @@ export const LOCK_MINUTES = 15;
 type ProfileRow = { id: string; display_name: string; grade: number; color: string };
 const PUBLIC_COLS = 'id,display_name,grade,color';
 const toPublic = (r: ProfileRow) => ({ id: r.id, name: r.display_name, grade: r.grade, color: r.color });
+
+// Chế độ thử nhanh (PRF-16..20): mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
+const withPinFlag = (env: Env, data: Record<string, unknown>) => (skipPin(env) ? { ...data, pinRequired: false } : data);
 
 const NOT_READY = 'Kids Lab chưa được cấu hình xong.';
 const upstream = () => fail(502, 'Tạm thời không kết nối được. Thử lại sau nhé.');
@@ -40,7 +43,7 @@ export async function handleFamily(request: Request, env: Env) {
   }
   try {
     const profiles = await listProfiles(env);
-    return json(200, { profiles }, { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
+    return json(200, withPinFlag(env, { profiles }), { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
   } catch {
     return upstream();
   }
@@ -50,7 +53,7 @@ export async function handleFamily(request: Request, env: Env) {
 export async function handleProfiles(request: Request, env: Env) {
   if (!(await readFamily(request, env))) return fail(401, 'Cần mã gia đình.');
   try {
-    return json(200, { profiles: await listProfiles(env) });
+    return json(200, withPinFlag(env, { profiles: await listProfiles(env) }));
   } catch {
     return upstream();
   }
@@ -67,9 +70,24 @@ export async function handleLogin(request: Request, env: Env) {
   const body = await readJsonObject(request);
   const id = body?.profileId;
   const pin = body?.pin;
-  if (typeof id !== 'string' || !UUID_RE.test(id) || typeof pin !== 'string' || !PIN_RE.test(pin)) return fail(400, 'Dữ liệu không hợp lệ.');
+  const noPin = skipPin(env);
+  if (typeof id !== 'string' || !UUID_RE.test(id)) return fail(400, 'Dữ liệu không hợp lệ.');
+  if (!noPin && (typeof pin !== 'string' || !PIN_RE.test(pin))) return fail(400, 'Dữ liệu không hợp lệ.');
   if (!(await readFamily(request, env))) return fail(401, 'Cần mã gia đình.');
   const profileId = id.toLowerCase();
+  if (noPin) {
+    // PRF-17: chỉ kiểm hồ sơ có thật, không đọc pin_hash, không đổi số lần sai.
+    try {
+      const rows = await sbJson<{ id: string }[]>(cfg, `kid_profiles?id=eq.${profileId}&select=id`);
+      if (!rows?.[0]) {
+        await delay;
+        return fail(401, 'Không tìm thấy hồ sơ.');
+      }
+      return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), true)) });
+    } catch {
+      return upstream();
+    }
+  }
   try {
     const rows = await sbJson<LoginRow[]>(cfg, `kid_profiles?id=eq.${profileId}&select=id,pin_hash,failed_attempts,locked_until`);
     const row = rows?.[0];
@@ -82,7 +100,7 @@ export async function handleLogin(request: Request, env: Env) {
     }
     const patch = (data: Record<string, unknown>) =>
       sbJson(cfg, `kid_profiles?id=eq.${profileId}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
-    if (await verifyPin(pin, row.pin_hash)) {
+    if (await verifyPin(String(pin), row.pin_hash)) {
       await patch({ failed_attempts: 0, locked_until: null });
       return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId)) });
     }

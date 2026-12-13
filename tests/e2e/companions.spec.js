@@ -44,7 +44,7 @@ async function replay(page, game, ctx) {
   await d.complete(page, next);
   return next;
 }
-const ATTEMPT_RE = /points|best|mochi|pochi|hoshi|kumo|celebration|companion|kl_best/i;
+const ATTEMPT_RE = /points|best|aquo|fuwa|mebu|pip|celebration|companion|kl_best/i;
 
 // ---------- CMP-09: xuất hiện trong game ----------
 for (const game of GAMES) {
@@ -95,7 +95,7 @@ test('CMP-09: màn chọn chủ đề hay tầng (Memory, Science, Logic, Code, 
   await page.goto('/reading');
   await page.getByTestId('topic-space').getByRole('button', { name: /^B1/ }).click();
   await expect(companion(page)).toHaveCount(1);
-  await expect(companion(page)).toHaveAttribute('data-companion', 'hoshi');
+  await expect(companion(page)).toHaveAttribute('data-companion', 'mebu');
 });
 
 // ---------- CMP-10, CMP-11: lời thoại đổi theo đúng/sai ----------
@@ -325,7 +325,7 @@ test('CMP-18: reading: 0 sao thì màn chúc mừng có lời động viên, v�
   expect(rest.length, `lời động viên trong: ${text}`).toBeGreaterThanOrEqual(8);
   await expect(box.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
   const said = (await box.getByTestId('companion-line').first().innerText()).trim();
-  expect(await kindsOf(said, 'Hoshi')).toContain('correct');
+  expect(await kindsOf(said, 'Mebu')).toContain('correct');
   await expect(page.getByTestId('celebration-best'), 'điểm 0 không bao giờ là kỷ lục').toHaveCount(0);
   expect(await storedBest(page)).toBeNull();
 });
@@ -580,7 +580,7 @@ for (const game of GAMES) {
       expect(new URL(r.url).pathname, 'chỉ POST /api/attempts').toBe('/api/attempts');
       expect(r.body).not.toMatch(ATTEMPT_RE);
     }
-    for (const r of requests) expect(decodeURIComponent(r.url), 'URL không mang điểm hay lời thoại').not.toMatch(/points|best|celebration|mochi|pochi|hoshi|kumo/i);
+    for (const r of requests) expect(decodeURIComponent(r.url), 'URL không mang điểm hay lời thoại').not.toMatch(/points|best|celebration|aquo|fuwa|mebu|pip/i);
     const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
     expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
     expect(external).toEqual([]);

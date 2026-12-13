@@ -1,12 +1,12 @@
 // CMP-01..08, CMP-13..17, CMP-28..31: nhân vật hỗ trợ, lời thoại, điểm và kỷ lục (specs/companions.md).
 //
 // Hợp đồng (implementer phải theo):
-// - lib/game/companions.ts xuất: NAMES (['Mochi','Pochi','Hoshi','Kumo']), EXPRESSIONS (['happy','thinking','cheer']),
-//   LINES: { [Tên]: { start: string[], correct: string[], wrong: string[] } }, companionFor(game) -> tên ('Mochi'…),
+// - lib/game/companions.ts xuất: NAMES (['Aquo','Fuwa','Mebu','Pip']), EXPRESSIONS (['happy','thinking','cheer']),
+//   LINES: { [Tên]: { start: string[], correct: string[], wrong: string[] } }, companionFor(game) -> tên ('Aquo'…),
 //   pickLine(tên, kind, index) -> string.
 // - lib/game/celebration.ts xuất: scoreOf({correct,total,stars}), loadBest(profileId) -> { math, memory, science, daily, logic, code, reading },
 //   recordScore(profileId, game, score) -> { isBest, best }. Đọc/ghi qua globalThis.localStorage tại thời điểm gọi (không giữ tham chiếu lúc nạp module).
-// - components/Companion.tsx: export default Companion, props { character: 'Mochi'|…, expression?: string, line?: string }.
+// - components/Companion.tsx: export default Companion, props { character: 'Aquo'|…, expression?: string, line?: string }.
 // - components/Celebration.tsx: export default Celebration.
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
@@ -22,10 +22,10 @@ const celeb = () => import('@/lib/game/celebration.ts');
 const Comp = async () => (await import('@/components/Companion.tsx')).default;
 
 const GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'];
-const NAMES = ['Mochi', 'Pochi', 'Hoshi', 'Kumo'];
+const NAMES = ['Aquo', 'Fuwa', 'Mebu', 'Pip'];
 const EXPR = ['happy', 'thinking', 'cheer'];
 const KINDS = ['start', 'correct', 'wrong'];
-const CAST = { math: 'Mochi', memory: 'Pochi', science: 'Hoshi', reading: 'Hoshi', logic: 'Kumo', code: 'Kumo', daily: 'Kumo' };
+const CAST = { math: 'Aquo', memory: 'Fuwa', science: 'Mebu', reading: 'Mebu', logic: 'Pip', code: 'Pip', daily: 'Pip' };
 const FORBIDDEN = ['failed', 'fail', 'game over', 'wrong', 'incorrect', 'loser', 'stupid'];
 
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -76,11 +76,11 @@ describe('CMP-01: companionFor', () => {
     for (const g of GAMES) expect(companionFor(g), g).toBe(CAST[g]);
   });
 
-  it('CMP-01: game lạ hoặc không phải chuỗi thì trả Kumo, không lỗi; bốn tên đúng là Mochi, Pochi, Hoshi, Kumo', async () => {
+  it('CMP-01: game lạ hoặc không phải chuỗi thì trả Pip, không lỗi; bốn tên đúng là Aquo, Fuwa, Mebu, Pip', async () => {
     const { companionFor, NAMES: names } = await comp();
     for (const bad of ['', 'chess', 'MATH', ' math', undefined, null, 7, NaN, {}, [], ['math'], () => 'math', Symbol.iterator, '__proto__', 'constructor', 'toString']) {
       expect(() => companionFor(bad), String(typeof bad)).not.toThrow();
-      expect(companionFor(bad), String(typeof bad)).toBe('Kumo');
+      expect(companionFor(bad), String(typeof bad)).toBe('Pip');
     }
     expect([...names].sort()).toEqual([...NAMES].sort());
   });
@@ -105,7 +105,7 @@ describe('CMP-02, CMP-03, CMP-04: SVG nhân vật', () => {
       const happy = await render(n, 'happy');
       for (const bad of ['angry', '', undefined, null, 5, '<script>', 'CHEER', {}]) expect(await render(n, bad), `${n} ${String(bad)}`).toBe(happy);
     }
-    expect(await render('Mochi', 'bogus')).toContain('data-expression="happy"');
+    expect(await render('Aquo', 'bogus')).toContain('data-expression="happy"');
   });
 
   it('CMP-03: SVG inline có viewBox, không ảnh, không foreignObject, không script, không địa chỉ ngoài', async () => {
@@ -139,7 +139,7 @@ describe('CMP-02, CMP-03, CMP-04: SVG nhân vật', () => {
   });
 
   it('CMP-04: lời thoại là chữ thật trong DOM (không chỉ nằm trong SVG hay màu)', async () => {
-    const html = await render('Mochi', 'cheer', 'Great job, friend');
+    const html = await render('Aquo', 'cheer', 'Great job, friend');
     const line = /<[^>]*data-testid="companion-line"[^>]*>([\s\S]*?)<\/[a-z]+>/.exec(html);
     expect(line?.[1]).toContain('Great job, friend');
   });
@@ -226,9 +226,9 @@ describe('CMP-05, CMP-06, CMP-07: lời thoại', () => {
 
 describe('CMP-08: <Companion> truy cập', () => {
   it('CMP-08: bao ngoài data-testid="companion" (kèm data-companion, data-expression) và dòng thoại aria-live=polite aria-atomic (không role=status)', async () => {
-    const html = await render('Pochi', 'cheer', 'Nice try!');
+    const html = await render('Fuwa', 'cheer', 'Nice try!');
     expect(html).toMatch(/data-testid="companion"/);
-    expect(html).toMatch(/data-companion="pochi"/);
+    expect(html).toMatch(/data-companion="fuwa"/);
     expect(html).toMatch(/data-expression="cheer"/);
     const line = /<[a-z]+\b[^>]*data-testid="companion-line"[^>]*>/.exec(html)?.[0] ?? '';
     expect(line, 'companion-line').not.toBe('');

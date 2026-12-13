@@ -222,11 +222,11 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Tier 4 Lock
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: xong phiên Code tầng 4 thì có celebration (Kumo cheer, 50 points, "Stars: 3"); code-result vẫn đủ chữ và nút; nhân vật Kumo hiện ở màn câu hỏi tầng 4', async ({ page }) => {
+test('EXP-38: xong phiên Code tầng 4 thì có celebration (Pip cheer, 50 points, "Stars: 3"); code-result vẫn đủ chữ và nút; nhân vật Pip hiện ở màn câu hỏi tầng 4', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const s = await openSession(page, 4, 11);
   await expect(page.getByTestId('companion')).toHaveCount(1);
-  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'kumo');
+  await expect(page.getByTestId('companion')).toHaveAttribute('data-companion', 'pip');
   await playSession(page, s);
   await expect(resultOf(page)).toContainText('5 of 5 correct');
   await expect(resultOf(page)).toContainText('3 stars');
@@ -235,7 +235,7 @@ test('EXP-38: xong phiên Code tầng 4 thì có celebration (Kumo cheer, 50 poi
   const cel = page.getByTestId('celebration');
   await expect(cel).toBeVisible();
   await expect(cel.getByTestId('companion')).toHaveAttribute('data-expression', 'cheer');
-  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'kumo');
+  await expect(cel.getByTestId('companion')).toHaveAttribute('data-companion', 'pip');
   await expect(page.getByTestId('celebration-score')).toHaveText(/^50 points$/);
   expect(Number(STARS.exec(await cel.innerText())[1])).toBe(3);
 });

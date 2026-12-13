@@ -7,6 +7,8 @@ import { api, type Profile } from './api.ts';
 import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
+import BoostBurst, { useBoost } from './Boost.tsx';
+import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
@@ -62,6 +64,7 @@ export default function Reading() {
   const [canSpeak, setCanSpeak] = useState(false);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const [round, setRound] = useState(0);
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
   const flush = useCallback(() => {
@@ -74,6 +77,7 @@ export default function Reading() {
 
   // Mở một đoạn: `forced` (RDG-18) chỉ có hiệu lực nếu đoạn thuộc đúng (chủ đề, mức).
   const begin = useCallback((topic: Topic, level: Level, seed: number, readIds: string[], forced?: string | null) => {
+    setRound((r) => r + 1);
     const list = passagesOf(topic, level);
     const passage: RawPassage = (forced ? list.find((x) => x.id === forced) : undefined) ?? pickPassage(topic, level, seed, readIds).passage;
     synth()?.cancel?.();
@@ -166,6 +170,10 @@ export default function Reading() {
     shownAt.current = Date.now();
     setView('quiz');
   };
+
+  // Hiệu ứng động viên (BST-09..13): gọi hook trước mọi lần return sớm.
+  const boostFb = play && view === 'quiz' ? feedback(play.state) : null;
+  const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('reading', play.level) : false);
 
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
@@ -271,7 +279,8 @@ export default function Reading() {
         </span>
       </h1>
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
 
       <div className="flex flex-wrap items-center gap-2">
         {quiz && (

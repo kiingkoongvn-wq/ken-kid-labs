@@ -7,6 +7,8 @@ import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName 
 import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
+import BoostBurst, { useBoost } from './Boost.tsx';
+import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
@@ -130,6 +132,9 @@ export default function Daily() {
     setView('play');
   };
 
+  // Hiệu ứng động viên (BST-09..13): Daily không có câu khó, chỉ có comeback và chuỗi đúng.
+  const boost = useBoost(String(index), view === 'play' && fb ? fb.ok : null, isHard('daily', index));
+
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
     return (
@@ -174,7 +179,8 @@ export default function Daily() {
   return (
     <Shell>
       <p className="font-bold text-lilac">Question {q.n} of 5</p>
-      <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
+      <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       {q.type === 'science' ? (
         <>
           <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">

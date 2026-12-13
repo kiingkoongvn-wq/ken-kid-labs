@@ -36,11 +36,29 @@ Bé nhập mã gia đình một lần trên mỗi máy, chọn hồ sơ của m�
 | PRF-14 | `POST /api/session/family`, `POST /api/session/login` và `POST /admin` bị giới hạn số lần theo IP bằng binding `LOGIN_LIMITER`; vượt giới hạn thì 429. IP chỉ dùng làm khóa đếm, không lưu. | unit |
 | PRF-15 | Khi mở `/` chưa đăng nhập thì thấy ô nhập mã gia đình; nhập đúng thì thấy các hồ sơ; chọn hồ sơ, nhập PIN thì vào sảnh có tên bé. | e2e |
 
+### Chế độ thử nhanh không cần PIN (tạm thời)
+
+Bố mẹ muốn vào thử game nhanh mà không phải nhập PIN. Bật bằng biến `SKIP_PIN` = `1` đặt ở Cloudflare > Workers & Pages >
+ken-kid-labs > Settings > Variables and Secrets (chọn loại Secret để mỗi lần deploy không bị xóa); khôi phục PIN bằng cách xóa
+biến đó. Không đặt trong `wrangler.jsonc` (PLT-02 giữ `vars` rỗng). Mã gia đình **vẫn giữ** (nhập một lần mỗi máy, cookie 30 ngày)
+để tên các bé không lộ ra Internet và người lạ không ghi được kết quả. PIN đã lưu trong Supabase không bị xóa hay đổi.
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| PRF-16 | Khi `SKIP_PIN` đúng bằng `"1"` thì `POST /api/session/family` (mã đúng) và `GET /api/profiles` trả thêm `pinRequired: false`; khi `SKIP_PIN` vắng hoặc giá trị khác (`"0"`, `"true"`, `""`) thì phản hồi giữ nguyên như PRF-01, PRF-02 (không có trường `pinRequired`). | unit |
+| PRF-17 | Khi `SKIP_PIN = "1"`, có cookie gia đình hợp lệ và `profileId` là UUID của hồ sơ có thật thì `POST /api/session/login` không cần `pin` (thiếu hoặc rỗng) vẫn trả 200 và đặt cookie `kl_kid` như PRF-03; không đọc `pin_hash`, không đổi số lần sai. | unit |
+| PRF-18 | Khi `SKIP_PIN = "1"` mà thiếu cookie gia đình thì vẫn 401; hồ sơ không tồn tại thì 401; `profileId` sai dạng thì 400; request khác trang thì 403. Khi `SKIP_PIN` tắt thì login thiếu PIN trả 400 như cũ. | unit |
+| PRF-20 | Cookie `kl_kid` cấp ở chế độ không PIN được ký với nhãn riêng: khi `SKIP_PIN` còn bật thì `/api/me` nhận; khi `SKIP_PIN` đã tắt thì `/api/me` trả 401 (bé phải đăng nhập lại bằng PIN). Cookie cấp bằng PIN đúng vẫn hợp lệ ở cả hai chế độ. | unit |
+| PRF-19 | Khi `/api/profiles` trả `pinRequired: false` thì trên trang `/` chọn hồ sơ là vào thẳng sảnh, không hiện bàn phím PIN; khi không có trường đó thì vẫn hỏi PIN như PRF-15. | e2e |
+
 ## Bảo mật và dữ liệu cá nhân
 
 - Supabase chỉ được gọi từ máy chủ bằng `SUPABASE_SECRET_KEY`; bảng bật RLS, không có quyền cho `anon`.
 - `SESSION_SECRET`, `FAMILY_CODE`, `ADMIN_PASSWORD` là Secret trên Cloudflare, không nằm trong repo hay `wrangler.jsonc`.
 - Trang tĩnh không chứa tên các bé; tên chỉ trả qua API sau khi nhập mã gia đình.
+
+- `SKIP_PIN` chỉ bỏ PIN, không bỏ mã gia đình, không bỏ giới hạn số lần (PRF-14) hay kiểm khác trang (PRF-08). Đây là chế độ
+  tạm để thử nghiệm: khi các bé dùng thật thì xóa biến `SKIP_PIN` trên Cloudflare để bật lại PIN, không cần sửa code.
 
 ## Câu hỏi còn mở
 

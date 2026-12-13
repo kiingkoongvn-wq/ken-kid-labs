@@ -1,5 +1,5 @@
 'use client';
-// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08, HUB-10, HUB-11).
+// Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, PRF-19 bỏ bước PIN khi máy chủ báo pinRequired: false, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08, HUB-10, HUB-11).
 // Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
@@ -7,7 +7,7 @@ import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
 
-type View = { name: 'loading' } | { name: 'code' } | { name: 'pick'; profiles: Profile[] } | { name: 'pin'; profiles: Profile[]; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
+type View = { name: 'loading' } | { name: 'code' } | { name: 'pick'; profiles: Profile[]; noPin: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
 export default function Home() {
   const [view, setView] = useState<View>({ name: 'loading' });
@@ -21,9 +21,20 @@ export default function Home() {
 
   const toProfiles = useCallback(async () => {
     const r = await api.profiles().catch(() => null);
-    if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[] });
+    if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[], noPin: r.data!.pinRequired === false });
     else setView({ name: 'code' });
   }, []);
+
+  // PRF-19: chế độ thử nhanh, chọn hồ sơ là đăng nhập luôn.
+  const quickLogin = useCallback(
+    async (profiles: Profile[], who: Profile) => {
+      const r = await api.login(who.id).catch(() => null);
+      const me = r?.ok ? await api.me().catch(() => null) : null;
+      if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
+      else setView({ name: 'pick', profiles, noPin: true, error: 'Cannot start right now. Try again soon.' });
+    },
+    [toHub],
+  );
 
   useEffect(() => {
     (async () => {
@@ -39,12 +50,18 @@ export default function Home() {
         Kids Lab <span className="ja text-sm text-lilac">あたまの体そう</span>
       </p>
       {view.name === 'loading' && <p className="text-lilac">Loading…</p>}
-      {view.name === 'code' && <FamilyCode onDone={(profiles) => setView({ name: 'pick', profiles })} />}
-      {view.name === 'pick' && <PickProfile profiles={view.profiles} onPick={(who) => setView({ name: 'pin', profiles: view.profiles, who })} />}
+      {view.name === 'code' && <FamilyCode onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin })} />}
+      {view.name === 'pick' && (
+        <PickProfile
+          profiles={view.profiles}
+          error={view.error}
+          onPick={(who) => (view.noPin ? quickLogin(view.profiles, who) : setView({ name: 'pin', profiles: view.profiles, who }))}
+        />
+      )}
       {view.name === 'pin' && (
         <PinPad
           who={view.who}
-          onBack={() => setView({ name: 'pick', profiles: view.profiles })}
+          onBack={() => setView({ name: 'pick', profiles: view.profiles, noPin: false })}
           onDone={async () => {
             const me = await api.me().catch(() => null);
             if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
@@ -65,7 +82,7 @@ export default function Home() {
   );
 }
 
-function FamilyCode({ onDone }: { onDone: (p: Profile[]) => void }) {
+function FamilyCode({ onDone }: { onDone: (p: Profile[], noPin: boolean) => void }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,7 +96,7 @@ function FamilyCode({ onDone }: { onDone: (p: Profile[]) => void }) {
         setError('');
         const r = await api.family(code.trim()).catch(() => null);
         setBusy(false);
-        if (r?.ok && Array.isArray(r.data?.profiles)) onDone(r.data!.profiles as Profile[]);
+        if (r?.ok && Array.isArray(r.data?.profiles)) onDone(r.data!.profiles as Profile[], r.data!.pinRequired === false);
         else if (r?.status === 429) setError('Too many tries. Wait a minute, then try again.');
         else if (r?.status === 401) setError('That code is not right. Ask Mom or Dad.');
         else setError('Cannot connect right now. Try again soon.');
@@ -111,11 +128,16 @@ function FamilyCode({ onDone }: { onDone: (p: Profile[]) => void }) {
   );
 }
 
-function PickProfile({ profiles, onPick }: { profiles: Profile[]; onPick: (p: Profile) => void }) {
+function PickProfile({ profiles, error, onPick }: { profiles: Profile[]; error?: string; onPick: (p: Profile) => void }) {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-4xl font-extrabold">Who is playing?</h1>
       {profiles.length === 0 && <p className="text-lilac">No players yet. Ask Mom or Dad to add you.</p>}
+      {error && (
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+          {error}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-4">
         {profiles.map((p) => (
           <button
