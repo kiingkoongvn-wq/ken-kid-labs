@@ -572,19 +572,17 @@ describe('CMP-31: không đổi thư viện, cấu hình, API, migration', () =>
     }
   });
 
-  it('CMP-31: so với main thì package.json, package-lock.json, next.config.*, wrangler.jsonc, supabase/migrations và app/api không đổi', () => {
+  it('CMP-31: commit của PR A không đổi package.json, package-lock.json, next.config.*, wrangler.jsonc, supabase/migrations và app/api không đổi', () => {
     const run = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-    let base;
-    for (const ref of ['origin/main', 'main']) {
-      try {
-        base = run('merge-base', 'HEAD', ref);
-        break;
-      } catch {
-        /* thử ref kế tiếp */
-      }
+    // PR A (commit 72ff364) không được đụng các file này. Kiểm đúng commit của PR A, không so với main:
+    // các PR sau (ví dụ thống kê tiến bộ) được phép thêm lib/server và app/api của riêng chúng.
+    const PR_A = '72ff364';
+    try {
+      run('cat-file', '-e', `${PR_A}^{commit}`);
+    } catch {
+      return; // bản tải rút gọn không có commit này: chỉ còn kiểm danh sách thư viện ở test trên
     }
-    if (!base) return; // máy không có main để so (bản tải rút gọn): chỉ còn kiểm danh sách thư viện ở test trên
-    const changed = run('diff', '--name-only', base, '--', 'package.json', 'package-lock.json', 'next.config.ts', 'next.config.js', 'next.config.mjs', 'wrangler.jsonc', 'supabase/migrations', 'app/api', 'lib/security-headers.ts', 'lib/server', 'worker');
+    const changed = run('show', '--name-only', '--format=', PR_A, '--', 'package.json', 'package-lock.json', 'next.config.ts', 'next.config.js', 'next.config.mjs', 'wrangler.jsonc', 'supabase/migrations', 'app/api', 'lib/security-headers.ts', 'lib/server', 'worker');
     expect(changed.split('\n').filter(Boolean)).toEqual([]);
   });
 

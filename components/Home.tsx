@@ -274,6 +274,13 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Read short science stories, then answer 4 questions</span>
       </a>
 
+      {/* Liên kết thường (không next/link) để không prefetch RSC (STA-29). */}
+      <a href="/progress" className="block rounded-3xl bg-night-2 p-5 text-white shadow-[0_6px_0_rgba(0,0,0,.35)]">
+        <span className="block text-3xl font-extrabold">My Progress</span>
+        <span className="ja block text-lg font-bold">がんばりきろく</span>
+        <span className="mt-1 block font-bold">See your days, points and streak</span>
+      </a>
+
       <div className="mt-4 flex items-center justify-between">
         <button type="button" onClick={onSwitch} className="h-12 rounded-full border-2 border-lilac px-5 font-bold text-lilac">
           Switch player
