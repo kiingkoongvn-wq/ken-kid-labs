@@ -1,5 +1,5 @@
 // Nhân vật bạn đồng hành (CMP-02..04, CMP-08, CMP-33): SVG inline tự vẽ (aria-hidden) kèm dòng thoại bằng chữ.
-// Nhân vật riêng của Kids Lab, 3 dạng tiến hóa. Không có phần tử bấm được, không hoạt ảnh lặp, không tài nguyên ngoài.
+// Nhân vật riêng của Kids Lab, 3 dạng tiến hóa. Chỉ bấm được khi game truyền onTap (HLP-04); không hoạt ảnh lặp, không tài nguyên ngoài.
 'use client';
 import { EXPRESSIONS, isName, isStage, type Expression, type Name, type Stage } from '@/lib/game/companions.ts';
 import { safeIcon } from '@/lib/game/companion-icons.ts';
@@ -162,13 +162,21 @@ export function CompanionArt({ character, stage, expression, icon, className = '
   );
 }
 
-export default function Companion({ character, expression, line, stage, icon }: { character: Name; expression?: string; line?: string; stage?: number; icon?: unknown }) {
+export default function Companion({ character, expression, line, stage, icon, onTap }: { character: Name; expression?: string; line?: string; stage?: number; icon?: unknown; onTap?: () => void }) {
   const name: Name = isName(character) ? character : 'Pip';
   const st: Stage = isStage(stage) ? stage : 1;
   const mood: Expression = (EXPRESSIONS as readonly string[]).includes(expression as string) ? (expression as Expression) : 'happy';
+  const art = <CompanionArt character={name} stage={st} expression={mood} icon={icon} />;
   return (
     <div data-testid="companion" data-companion={name.toLowerCase()} data-expression={mood} data-stage={st} className="flex max-h-28 items-center gap-3 overflow-hidden">
-      <CompanionArt character={name} stage={st} expression={mood} icon={icon} />
+      {/* Chạm nhân vật nghe cổ vũ (HLP-04): chỉ có nút khi game truyền onTap. */}
+      {typeof onTap === 'function' ? (
+        <button type="button" onClick={onTap} aria-label={`Tap ${name} for a cheer`} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-sun">
+          {art}
+        </button>
+      ) : (
+        art
+      )}
       <p data-testid="companion-line" aria-live="polite" aria-atomic="true" className="rounded-2xl bg-night-2 px-3 py-2 text-lg font-bold text-white">
         {line}
       </p>

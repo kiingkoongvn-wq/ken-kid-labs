@@ -182,12 +182,20 @@ for (const game of Object.keys(LIVE)) {
     await d.answer(page, ctx, true);
     const own = page.locator(':is([aria-live], [role="status"]):not([data-testid="companion-line"])').filter({ hasText: LIVE[game] });
     await expect(own.first(), 'vùng aria-live của game vẫn là nguồn thông báo chính').toBeVisible();
-    await expect(companion(page).locator('a, button, input, select, textarea, summary, [tabindex], [contenteditable]')).toHaveCount(0);
-    // Tab không bao giờ dừng trong nhân vật.
+    // Sửa 12/2026 (HLP-04): math, science, code, reading có đúng một nút chạm nhân vật "Tap <tên> for a cheer"; daily vẫn không có gì bấm được.
+    const tapGame = game !== 'daily';
+    await expect(companion(page).locator('a, input, select, textarea, summary, [tabindex], [contenteditable]')).toHaveCount(0);
+    await expect(companion(page).locator('button')).toHaveCount(tapGame ? 1 : 0);
+    // Tab chỉ có thể dừng ở nút chạm nhân vật (nếu có), không dừng ở phần tử nào khác trong nhân vật.
     const startTag = await page.evaluate(() => document.activeElement?.tagName);
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="companion"]')), `Tab lần ${i + 1} (bắt đầu ở ${startTag})`).toBe(false);
+      const where = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el?.closest('[data-testid="companion"]')) return 'outside';
+        return el.matches('button[aria-label^="Tap "]') ? 'tap' : 'other';
+      });
+      expect(tapGame ? where !== 'other' : where === 'outside', `Tab lần ${i + 1} (bắt đầu ở ${startTag})`).toBe(true);
     }
   });
 }
@@ -199,7 +207,9 @@ test('CMP-12: logic: "Not yet — N of M correct" vẫn là vùng aria-live củ
   await expect(companion(page)).toHaveCount(1);
   await logic.answer(page, lctx, false);
   await expect(page.locator(':is([aria-live], [role="status"]):not([data-testid="companion-line"])').filter({ hasText: /Not yet — \d+ of \d+ correct/ })).toBeVisible();
-  await expect(companion(page).locator('a, button, input, [tabindex]')).toHaveCount(0);
+  // Sửa 12/2026 (HLP-04): Logic Lab có nút chạm nhân vật; Memory Match thì không.
+  await expect(companion(page).locator('a, input, [tabindex]')).toHaveCount(0);
+  await expect(companion(page).locator('button')).toHaveCount(1);
   const memory = driver('memory');
   await memory.open(page);
   await expect(companion(page)).toHaveCount(1);

@@ -5,7 +5,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
-import Companion from './Companion.tsx';
+import HelpCompanion from './HelpCompanion.tsx';
+import { useHelps, type Helps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import { isHard } from '@/lib/game/boost.ts';
@@ -88,6 +89,7 @@ export default function MathDojo() {
   // Hiệu ứng động viên (BST-09..13): chuỗi đúng giữ qua các bài, nên hook nằm ở đây; ProblemView báo kết quả lên.
   const [judged, setJudged] = useState<{ key: string; ok: boolean | null; hard: boolean }>({ key: '', ok: null, hard: false });
   const boost = useBoost(judged.key, judged.ok, judged.hard);
+  const helps = useHelps();
 
   if (state === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (state === 'signin')
@@ -130,6 +132,7 @@ export default function MathDojo() {
           onJudged={(key, ok) => setJudged({ key, ok, hard: isHard('math', item.tier) })}
           boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} character="Aquo" />}
           stage={boost.stage}
+          helps={helps}
           onFinish={(attempts, allCorrect) => {
             if (me) {
               queue?.add(attempts);
@@ -218,6 +221,7 @@ function ProblemView({
   onJudged,
   boostSlot,
   stage,
+  helps,
 }: {
   item: PlanItem;
   index: number;
@@ -226,6 +230,7 @@ function ProblemView({
   onJudged: (key: string, ok: boolean | null) => void;
   boostSlot: React.ReactNode;
   stage: number;
+  helps: Helps;
 }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
@@ -320,7 +325,7 @@ function ProblemView({
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
-      <Companion character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} />
+      <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} />
       {boostSlot}
       <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}
