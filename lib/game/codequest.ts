@@ -57,6 +57,24 @@ export function run(program: readonly Node[], startPos: Pos, grid: Grid): RunRes
   return { final: { x, y, dir }, path, steps: path.length - 1, capped };
 }
 
+// ---------- hướng dẫn từng bước (CQ-26) ----------
+const WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
+const OPNAME = { move: 'move', left: 'turn left', right: 'turn right' } as const;
+const at = (p: Pos) => `row ${p.y + 1}, column ${p.x + 1}, facing ${WORD[p.dir]}`;
+
+// Các dòng: "Start: …", mỗi lệnh đã chạy một dòng ("<k>. <lệnh>: <vị trí>"), "Ends at …".
+export function walkthrough(start: Pos, result: RunResult): string[] {
+  const lines = [`Start: ${at(start)}`];
+  for (let k = 1; k < result.path.length; k++) {
+    const a = result.path[k - 1];
+    const b = result.path[k];
+    const stuck = b.op === 'move' && a.x === b.x && a.y === b.y;
+    lines.push(stuck ? `${k}. move: blocked, stays at ${at(b)}` : `${k}. ${OPNAME[b.op!]}: ${at(b)}`);
+  }
+  lines.push(`Ends at ${at(result.final)}`);
+  return lines;
+}
+
 // ---------- hiển thị chương trình (CQ-05) ----------
 export function renderProgram(program: readonly Node[], depth = 0): string[] {
   const pad = '  '.repeat(depth);
