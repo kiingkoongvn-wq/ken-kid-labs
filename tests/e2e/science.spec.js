@@ -31,7 +31,7 @@ test('SCI-13: chưa đăng nhập thì /science nhắc chọn người chơi và
   await expect(page.getByTestId('topic-life')).toHaveCount(0);
 });
 
-test('SCI-13: đã đăng nhập thì hiện 5 chủ đề, mỗi chủ đề 4 nút tầng (Easy, Medium, Hard, Expert); tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('SCI-13: đã đăng nhập thì hiện 5 chủ đề, mỗi chủ đề 4 nút tầng (Easy, Medium, Hard, Expert); mọi tầng bấm được, không còn Locked (OPN-02..03)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/science');
   await expect(page.getByTestId('topic-life')).toBeVisible();
@@ -43,8 +43,8 @@ test('SCI-13: đã đăng nhập thì hiện 5 chủ đề, mỗi chủ đề 4 
     await expect(box.getByRole('button', { name: TIER_BTN[1] })).toBeEnabled();
     await expect(box.getByRole('button', { name: TIER_BTN[1] })).not.toContainText('Locked');
     for (const tier of [2, 3, 4]) {
-      await expect(box.getByRole('button', { name: TIER_BTN[tier] })).toBeDisabled();
-      await expect(box.getByRole('button', { name: TIER_BTN[tier] })).toContainText('Locked');
+      await expect(box.getByRole('button', { name: TIER_BTN[tier] })).toBeEnabled();
+      await expect(box.getByRole('button', { name: TIER_BTN[tier] })).not.toContainText('Locked');
     }
     await expect(box.getByRole('button', { name: TIER_BTN[1] })).toContainText(/\b0 stars\b/);
   }
@@ -60,10 +60,10 @@ test('SCI-13: tầng đã mở bấm được và kèm số sao tốt nhất; b�
   await expect(life.getByRole('button', { name: TIER_BTN[2] })).toContainText(/\b1 star\b/);
   await expect(life.getByRole('button', { name: TIER_BTN[2] })).toBeEnabled();
   await expect(life.getByRole('button', { name: TIER_BTN[2] })).not.toContainText('Locked');
-  await expect(life.getByRole('button', { name: TIER_BTN[3] })).toBeDisabled();
-  await expect(life.getByRole('button', { name: TIER_BTN[3] })).toContainText('Locked');
+  await expect(life.getByRole('button', { name: TIER_BTN[3] })).toBeEnabled();
+  await expect(life.getByRole('button', { name: TIER_BTN[3] })).not.toContainText('Locked');
   await expect(page.getByTestId('topic-body').getByRole('button', { name: TIER_BTN[1] })).toContainText(/\b2 stars\b/);
-  await expect(page.getByTestId('topic-matter').getByRole('button', { name: TIER_BTN[2] })).toBeDisabled(); // chủ đề khác không đổi
+  await expect(page.getByTestId('topic-matter').getByRole('button', { name: TIER_BTN[2] })).toBeEnabled(); // chủ đề khác không đổi
   await life.getByRole('button', { name: TIER_BTN[2] }).click();
   await expect(header(page, 1)).toBeVisible();
   const text = (await questionOf(page).innerText()).trim();
@@ -239,14 +239,14 @@ test('SCI-18: 50:50 ẩn hoặc khóa lựa chọn sai (không bao giờ đáp �
   for (let i = 0; i < (await c2.count()); i++) expect(await usable(c2.nth(i)), `câu 2, lựa chọn ${i}`).toBe(true);
 });
 
-test('SCI-19: trạm 10/10 hiện "10 of 10 correct", "3 stars", "Medium unlocked"; Play again chơi lại cùng tầng, Choose topic mở được tầng mới', async ({ page }) => {
+test('SCI-19: trạm 10/10 hiện "10 of 10 correct", "3 stars", không hiện "unlocked"; Play again chơi lại cùng tầng, Choose topic mở được tầng mới', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto(stationUrl('life', 1, 9));
   await playStation(page, { topic: 'life', tier: 1 });
   const result = page.getByTestId('science-result');
   await expect(result).toContainText('10 of 10 correct');
   await expect(result).toContainText(/\b3 stars\b/);
-  await expect(result).toContainText('Medium unlocked');
+  await expect(result).not.toContainText('unlocked');
   await page.getByRole('button', { name: 'Play again' }).click();
   await expect(header(page, 1)).toBeVisible();
   const text = (await questionOf(page).innerText()).trim();
@@ -266,7 +266,7 @@ test('SCI-19: 7 đúng thì "7 of 10 correct", "1 star"; câu sai được hỏi
   const result = page.getByTestId('science-result');
   await expect(result).toContainText('7 of 10 correct');
   await expect(result).toContainText(/\b1 star\b/);
-  await expect(result).toContainText('Medium unlocked');
+  await expect(result).not.toContainText('unlocked');
 });
 
 test('SCI-19: dưới 6 đúng thì 0 sao, có lời động viên, không có Failed hay Game over, không mở tầng, vẫn chơi lại được', async ({ page }) => {

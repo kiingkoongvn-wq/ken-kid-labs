@@ -27,7 +27,7 @@ async function open4(page, topic = 'life', seed = 7) {
   return { text, ...findIn(topic, 4, text) };
 }
 
-test('EXP-30: /science mỗi chủ đề hiện 4 nút Easy, Medium, Hard, Expert; Expert disabled, ghi Locked và không hiện sao khi chưa mở', async ({ page }) => {
+test('EXP-30: /science mỗi chủ đề hiện 4 nút Easy, Medium, Hard, Expert; Expert bấm được ngay, hiện sao, không Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/science');
   await expect(box(page, 'life')).toBeVisible();
@@ -36,30 +36,30 @@ test('EXP-30: /science mỗi chủ đề hiện 4 nút Easy, Medium, Hard, Exper
     for (const tier of [1, 2, 3, 4]) await expect(btnOf(page, t, tier), `${t} tầng ${tier}`).toHaveCount(1);
     await expect(btnOf(page, t, 1)).toBeEnabled();
     await expect(btnOf(page, t, 1)).toContainText(/(?<!\d)0 stars/);
-    await expect(btnOf(page, t, 4)).toBeDisabled();
-    await expect(btnOf(page, t, 4)).toContainText('Locked');
-    await expect(btnOf(page, t, 4)).not.toContainText(/\bstars?\b/);
+    await expect(btnOf(page, t, 4)).toBeEnabled();
+    await expect(btnOf(page, t, 4)).not.toContainText('Locked');
+    await expect(btnOf(page, t, 4)).toContainText(/stars?/);
   }
 });
 
-test('EXP-30: đạt ≥ 6 đúng ở Hard khi Hard là tầng cao nhất đã mở thì hiện "Expert unlocked"; sau đó Expert bấm được và bắt đầu trạm tầng 4 có tiêu đề Expert', async ({ page }) => {
+test('EXP-30: đạt ≥ 6 đúng ở Hard khi Hard là tầng cao nhất đã mở thì không hiện "unlocked"; sau đó Expert bấm được và bắt đầu trạm tầng 4 có tiêu đề Expert', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, { life: { unlocked: 3, stars: [3, 2, 0, 0] } });
   await page.goto('/science');
-  await expect(btnOf(page, 'life', 4)).toBeDisabled();
-  await expect(btnOf(page, 'matter', 4)).toBeDisabled();
+  await expect(btnOf(page, 'life', 4)).toBeEnabled();
+  await expect(btnOf(page, 'matter', 4)).toBeEnabled();
   await btnOf(page, 'life', 3).click();
   await expect(header(page, 1)).toBeVisible();
   const log = await playStation(page, { topic: 'life', tier: 3, wrong: new Set([0, 1, 2, 3]) }); // 6 đúng là vừa đủ
   expect(log).toHaveLength(10);
   await expect(resultBox(page)).toContainText('6 of 10 correct');
-  await expect(resultBox(page)).toContainText('Expert unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect.poll(() => stored(page)).toMatchObject({ life: { unlocked: 4, stars: [3, 2, 1, 0] } });
   await resultBox(page).getByRole('button', { name: 'Choose topic' }).click();
   await expect(btnOf(page, 'life', 4)).toBeEnabled();
   await expect(btnOf(page, 'life', 4)).not.toContainText('Locked');
   await expect(btnOf(page, 'life', 4)).toContainText(/(?<!\d)0 stars/);
-  await expect(btnOf(page, 'matter', 4), 'chủ đề khác không đổi').toBeDisabled();
+  await expect(btnOf(page, 'matter', 4), 'chủ đề khác không đổi').toBeEnabled();
   await btnOf(page, 'life', 4).click();
   await expect(header(page, 1)).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Expert');
@@ -128,7 +128,7 @@ test('EXP-31: tier là 0, 5, abc, 04 hay để trống, hoặc topic không hợ
   }
 });
 
-test('EXP-35: hồ sơ cũ Science { life: { unlocked: 3, stars: [3, 2, 1] } } hiện đúng sao, tầng 1–3 mở như trước, Expert Locked; chơi lại Hard đạt ngưỡng thì mở Expert mà sao cũ không mất', async ({ page }) => {
+test('EXP-35: hồ sơ cũ Science { life: { unlocked: 3, stars: [3, 2, 1] } } hiện đúng sao, tầng 1–3 mở như trước, Expert mở sẵn; chơi lại Hard đạt ngưỡng thì mở Expert mà sao cũ không mất', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seedProgress(page, KEN.id, { life: { unlocked: 3, stars: [3, 2, 1] } });
   await page.goto('/science');
@@ -137,13 +137,13 @@ test('EXP-35: hồ sơ cũ Science { life: { unlocked: 3, stars: [3, 2, 1] } } h
   await expect(btnOf(page, 'life', 2)).toContainText(/(?<!\d)2 stars/);
   await expect(btnOf(page, 'life', 3)).toContainText(/(?<!\d)1 star(?!s)/);
   for (const tier of [1, 2, 3]) await expect(btnOf(page, 'life', tier)).toBeEnabled();
-  await expect(btnOf(page, 'life', 4)).toBeDisabled();
-  await expect(btnOf(page, 'life', 4)).toContainText('Locked');
-  await expect(btnOf(page, 'matter', 2)).toBeDisabled(); // chủ đề khác vẫn mặc định
+  await expect(btnOf(page, 'life', 4)).toBeEnabled();
+  await expect(btnOf(page, 'life', 4)).not.toContainText('Locked');
+  await expect(btnOf(page, 'matter', 2)).toBeEnabled(); // chủ đề khác vẫn mặc định
   await btnOf(page, 'life', 3).click();
   await expect(header(page, 1)).toBeVisible();
   await playStation(page, { topic: 'life', tier: 3, wrong: new Set([0, 1, 2]) }); // 7 đúng: 1 sao, đủ để mở
-  await expect(resultBox(page)).toContainText('Expert unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect.poll(() => stored(page)).toMatchObject({ life: { unlocked: 4, stars: [3, 2, 1, 0] } });
 });
 
@@ -167,14 +167,14 @@ test('EXP-35: dữ liệu bị sửa bậy (không phải JSON, unlocked 99, sta
     await expect(btnOf(page, 'life', 1)).toBeEnabled();
     await expect(btnOf(page, 'life', 1)).toContainText(/(?<!\d)0 stars/);
     for (const tier of [2, 3, 4]) {
-      await expect(btnOf(page, 'life', tier), `${raw} tầng ${tier}`).toBeDisabled();
-      await expect(btnOf(page, 'life', tier), `${raw} tầng ${tier}`).toContainText('Locked');
+      await expect(btnOf(page, 'life', tier), `${raw} tầng ${tier}`).toBeEnabled();
+      await expect(btnOf(page, 'life', tier), `${raw} tầng ${tier}`).not.toContainText('Locked');
     }
   }
   expect(consoleErrors.filter((e) => !/Failed to load resource/.test(e))).toEqual([]);
 });
 
-test('EXP-36: điện thoại 360 px: màn chọn chủ đề bốn nút tầng (kể cả Locked) không cuộn ngang, cao rộng ≥ 44 px; màn câu hỏi tầng 4 lựa chọn, Next, 50:50 ≥ 44 px', async ({ page }) => {
+test('EXP-36: điện thoại 360 px: màn chọn chủ đề bốn nút tầng (tầng cao nhất mở sẵn) không cuộn ngang, cao rộng ≥ 44 px; màn câu hỏi tầng 4 lựa chọn, Next, 50:50 ≥ 44 px', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/science');
@@ -184,8 +184,8 @@ test('EXP-36: điện thoại 360 px: màn chọn chủ đề bốn nút tầng 
   expect(await smallButtons(page), 'nút nhỏ ở màn chọn').toEqual([]);
   for (const t of TOPICS) {
     const b = await btnOf(page, t, 4).boundingBox();
-    expect(b.width, `${t} Expert (Locked) rộng`).toBeGreaterThanOrEqual(43.5);
-    expect(b.height, `${t} Expert (Locked) cao`).toBeGreaterThanOrEqual(43.5);
+    expect(b.width, `${t} Expert rộng`).toBeGreaterThanOrEqual(43.5);
+    expect(b.height, `${t} Expert cao`).toBeGreaterThanOrEqual(43.5);
     expect(b.x + b.width).toBeLessThanOrEqual(360 + 0.5);
   }
   const { item } = await open4(page, 'energy', 7);
@@ -208,14 +208,14 @@ test('EXP-36: điện thoại 360 px: màn chọn chủ đề bốn nút tầng 
   expect(await smallButtons(page)).toEqual([]);
 });
 
-test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Expert Locked và đã mở), câu hỏi tầng 4, sau khi trả lời, kết thúc; chỉ gọi /api/*, không liên kết ra ngoài; Expert khóa có disabled và chữ Locked', async ({ page, external, baseURL }) => {
+test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Expert mở sẵn và đã mở), câu hỏi tầng 4, sau khi trả lời, kết thúc; chỉ gọi /api/*, không liên kết ra ngoài; Expert khóa có disabled và chữ Locked', async ({ page, external, baseURL }) => {
   await mockApi(page, { loggedIn: true });
   const requests = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto('/science');
   await expect(box(page, 'life')).toBeVisible();
-  await expect(btnOf(page, 'life', 4)).toBeDisabled();
-  await expect(btnOf(page, 'life', 4)).toContainText('Locked');
+  await expect(btnOf(page, 'life', 4)).toBeEnabled();
+  await expect(btnOf(page, 'life', 4)).not.toContainText('Locked');
   await a11y(page, 'chọn chủ đề, Expert khóa');
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ life: { unlocked: 4, stars: [3, 3, 3, 0] } })]);
   await page.reload();
@@ -245,7 +245,7 @@ test('EXP-37: axe không có lỗi serious/critical ở màn chọn (Expert Lock
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
-test('EXP-38: xong trạm Expert thì có celebration (nhân vật Mebu cheer, "<điểm> points" = correct × 10, "Stars: <S>"); science-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu hỏi tầng 4; "Expert unlocked" khi mở', async ({ page }) => {
+test('EXP-38: xong trạm Expert thì có celebration (nhân vật Mebu cheer, "<điểm> points" = correct × 10, "Stars: <S>"); science-result vẫn đủ chữ và nút; nhân vật hiện ở màn câu hỏi tầng 4; thì không hiện "unlocked" khi mở', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await open4(page, 'earth_space', 4);
   await expect(page.getByTestId('companion')).toHaveCount(1);
@@ -265,7 +265,7 @@ test('EXP-38: xong trạm Expert thì có celebration (nhân vật Mebu cheer, "
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify({ matter: { unlocked: 3, stars: [3, 3, 0, 0] } })]);
   await page.goto(stationUrl('matter', 3, 6));
   await playStation(page, { topic: 'matter', tier: 3 });
-  await expect(resultBox(page)).toContainText('Expert unlocked');
+  await expect(resultBox(page)).not.toContainText('unlocked');
   await expect(page.getByTestId('celebration')).toBeVisible();
   await expect(page.getByTestId('celebration-score')).toHaveText('100 points');
 });

@@ -10,7 +10,7 @@ import BoostBurst, { useBoost } from './Boost.tsx';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import type { Tier } from '@/lib/game/tiers.ts';
+import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
 import {
   renderProgram,
   start,
@@ -119,7 +119,7 @@ export default function CodeQuest() {
     const after = afterSession(progress, play.tier, result);
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
-    setDone({ result, unlocked: after.unlocked > progress.unlocked ? after.unlocked : null });
+    setDone({ result, unlocked: !ALL_TIERS_OPEN && after.unlocked > progress.unlocked ? after.unlocked : null });
   };
 
   const onNext = () => {
@@ -153,10 +153,10 @@ export default function CodeQuest() {
         <h1 className="text-3xl font-extrabold">
           Code Quest <span className="ja block text-lg text-sun">プログラミング</span>
         </h1>
-        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Get 3 of 5 right to unlock the next tier.</p>
+        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Pick any tier you like. Get more right to earn more stars.</p>
         <div className="flex flex-col gap-3">
           {TIERS.map((tier) => {
-            const open = tier <= (progress?.unlocked ?? 1);
+            const open = isTierOpen(tier, progress?.unlocked ?? 1);
             return (
               <button
                 key={tier}
