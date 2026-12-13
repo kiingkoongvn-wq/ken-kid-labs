@@ -23,6 +23,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [code-quest.md](code-quest.md) | Code Quest: dự đoán robot đi đâu, lặp và điều kiện, sinh tự động | `CQ-xx` |
 | [daily-challenge.md](daily-challenge.md) | Daily Challenge: 5 câu mỗi ngày, chuỗi ngày, dãy số | `DLY-xx` |
 | [reading.md](reading.md) | STEM Reading: đoạn văn khoa học B1/B2, 4 câu đọc hiểu và suy luận | `RDG-xx` |
+| [boost.md](boost.md) | Hiệu ứng động viên sau câu khó: Power up!, Comeback!, chuỗi đúng liên tiếp | `BST-xx` |
 | [companions.md](companions.md) | Nhân vật hỗ trợ (Mochi, Pochi, Hoshi, Kumo) và màn chúc mừng chung, kỷ lục trên máy | `CMP-xx` |
 | [progress.md](progress.md) | Ghi kết quả vào Supabase, lịch ôn ngắt quãng | `PRG-xx` |
 | [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |

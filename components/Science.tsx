@@ -7,6 +7,8 @@ import { api, type Profile } from './api.ts';
 import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
+import BoostBurst, { useBoost } from './Boost.tsx';
+import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
@@ -61,6 +63,7 @@ export default function Science() {
   const [canSpeak, setCanSpeak] = useState(false);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const [round, setRound] = useState(0);
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
   const flush = useCallback(() => {
@@ -72,6 +75,7 @@ export default function Science() {
   }, [queue]);
 
   const begin = useCallback((topic: Topic, tier: SciTier, seed: number) => {
+    setRound((r) => r + 1);
     setDone(null);
     setPlay({ topic, tier, state: start(buildStation(topic, tier, seed)) });
     shownAt.current = Date.now();
@@ -155,6 +159,10 @@ export default function Science() {
     setPlay({ ...play, state: next(play.state) });
     shownAt.current = Date.now();
   };
+
+  // Hiệu ứng động viên (BST-09..13): gọi hook trước mọi lần return sớm.
+  const boostFb = play && view === 'play' ? feedback(play.state) : null;
+  const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('science', play.tier) : false);
 
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
@@ -256,6 +264,7 @@ export default function Science() {
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
       <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />
+      <BoostBurst boost={boost.boost} streak={boost.streak} />
 
       <div className="flex flex-wrap items-center gap-2">
         {canSpeak && (
