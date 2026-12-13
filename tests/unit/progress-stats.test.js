@@ -544,7 +544,8 @@ describe('admin: biểu đồ từng bé', () => {
     expect(html).toContain('scope="row"');
     expect(html).toContain('67%');
     for (const h of ['Ngày', 'Số câu', 'Số đúng', 'Tỉ lệ đúng', 'Điểm', 'Số game']) expect(html, h).toContain(h);
-    expect(html).toMatch(/<a [^>]*href="\/admin"[^>]*>\s*Quay lại/);
+    expect(html).toMatch(/<a [^>]*href="\/admin"[^>]*>\s*(Quay lại|← Hồ sơ các bé)/); // SKL-07: đường dẫn "← Hồ sơ các bé"
+
   });
 
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
@@ -597,7 +598,7 @@ describe('admin: biểu đồ từng bé', () => {
       expect(call[0].toLowerCase()).not.toContain(OTHER_ID);
     }
     const tables = f.mock.calls.map((c) => new URL(c[0]).pathname.split('/').pop()).sort();
-    expect(tables).toEqual(['kid_attempts', 'kid_profiles']);
+    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_profiles']); // SKL-03: thêm một truy vấn cho biểu đồ kỹ năng
     const prof = urlOf(f.mock.calls.find((c) => c[0].includes('/kid_profiles')));
     expect(prof.searchParams.get('select')).toBe('id,display_name');
     expect(prof.searchParams.get('id')).toBe(`eq.${KID_ID}`);
