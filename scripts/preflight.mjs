@@ -94,7 +94,7 @@ export function requiredReviews(changes) {
   const paths = changes.flatMap((c) => [c.path, c.oldPath].filter(Boolean));
   for (const p of paths) {
     if (CODE.test(p)) set.add('security-reviewer');
-    if (/^(supabase\/|\.github\/|wrangler\.jsonc$|\.env\.example$|next\.config\.)/.test(p)) set.add('secrets-and-config-auditor');
+    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|next\.config\.|scripts\/preflight\.mjs$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
     if (/^(supabase\/|lib\/server\/)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
   }
@@ -110,7 +110,10 @@ export function parseNameStatus(text) {
     .map((line) => {
       const [st, a, b] = line.split('\t');
       const status = st[0];
-      return status === 'R' || status === 'C' ? { status: 'R', oldPath: a, path: b } : { status, path: a };
+      if (status === 'R') return { status: 'R', oldPath: a, path: b };
+      // Bản sao (copy): file cũ vẫn còn nguyên, chỉ tính là file mới.
+      if (status === 'C') return { status: 'A', path: b };
+      return { status, path: a };
     });
 }
 
@@ -130,7 +133,8 @@ const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ign
 
 function changedFiles(baseRef) {
   // Chỉ dùng cho test: danh sách thay đổi giả, không gọi git.
-  if (process.env.PREFLIGHT_FAKE_CHANGES) return JSON.parse(process.env.PREFLIGHT_FAKE_CHANGES);
+  // Trên CI luôn đọc git thật, không nhận danh sách giả.
+  if (process.env.PREFLIGHT_FAKE_CHANGES && process.env.CI !== 'true') return JSON.parse(process.env.PREFLIGHT_FAKE_CHANGES);
   const mergeBase = git(['merge-base', baseRef, 'HEAD']).trim();
   // So cây làm việc (cả file chưa commit) với điểm tách nhánh.
   const changes = parseNameStatus(git(['diff', '--name-status', '-M', mergeBase]));

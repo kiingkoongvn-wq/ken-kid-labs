@@ -6,7 +6,7 @@
 //   npm run test:e2e:local                               toàn bộ e2e
 //   npm run test:e2e:local -- tests/e2e/sqrt.spec.js     một file (tham số chuyển thẳng cho Playwright)
 import { spawnSync } from 'node:child_process';
-import { existsSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, statSync, lstatSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,7 +27,8 @@ export const playwrightArgs = (extra) => ['playwright', 'test', '--trace', 'off'
 
 function mtimes(path) {
   if (!existsSync(path)) return [];
-  const st = statSync(path);
+  const st = lstatSync(path);
+  if (st.isSymbolicLink()) return []; // bỏ qua symlink, tránh vòng lặp
   if (!st.isDirectory()) return [st.mtimeMs];
   return readdirSync(path).flatMap((f) => mtimes(join(path, f)));
 }

@@ -113,6 +113,9 @@ describe('review bắt buộc', () => {
     expect(requiredReviews([A('supabase/migrations/0009_x.sql')])).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
     expect(requiredReviews([M('lib/server/progress.ts')])).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
     expect(requiredReviews([M('README.md'), M('specs/x.md')])).toEqual([]);
+    // agent, skill và chính script preflight quyết định cách review: coi là cấu hình
+    expect(requiredReviews([M('.claude/agents/security-reviewer.md')])).toEqual(['secrets-and-config-auditor']);
+    expect(requiredReviews([M('scripts/preflight.mjs')])).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
   });
 });
 
@@ -121,6 +124,8 @@ describe('dòng lệnh', () => {
     expect(parseNameStatus('A\tsupabase/migrations/0009_x.sql\nM\tlib/a.ts\nR100\told.md\tnew.md\nD\tb.js\n')).toEqual([
       A('supabase/migrations/0009_x.sql'), M('lib/a.ts'), R('old.md', 'new.md'), D('b.js'),
     ]);
+    // PFL-02: copy từ migration cũ không bị báo là sửa migration
+    expect(parseNameStatus('C90\tsupabase/migrations/0008_a.sql\tsupabase/migrations/0009_a.sql\n')).toEqual([A('supabase/migrations/0009_a.sql')]);
   });
 
   it('PFL-07: script chỉ dùng thư viện Node và git, không đọc khóa bí mật, không gọi mạng', () => {
@@ -152,6 +157,10 @@ describe('dòng lệnh', () => {
     const bad = run(fake([M('wrangler.jsonc')]));
     expect(bad.code).toBe(1);
     expect(bad.out).toMatch(/Lỗi/);
+    // trên CI không nhận danh sách giả: so HEAD với HEAD thì không có file đổi
+    const ci = run({ ...fake([M('wrangler.jsonc')]), CI: 'true' });
+    expect(ci.out).not.toMatch(/wrangler\.jsonc bị đổi/);
+    expect(ci.code).toBe(0);
   });
 });
 
