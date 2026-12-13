@@ -28,15 +28,15 @@ test('CQ-16: chưa đăng nhập thì /code nhắc chọn người chơi và có
   await expect(programOf(page)).toHaveCount(0);
 });
 
-test('CQ-16: đã đăng nhập thì hiện 3 nút tầng kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
+test('CQ-16: đã đăng nhập thì hiện 4 nút tầng kèm sao; tầng chưa mở disabled và ghi Locked', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await page.goto('/code');
   await expect(tierButton(page, 1)).toBeVisible();
-  for (const n of [1, 2, 3]) await expect(tierButton(page, n), `Tier ${n}`).toHaveCount(1);
+  for (const n of [1, 2, 3, 4]) await expect(tierButton(page, n), `Tier ${n}`).toHaveCount(1);
   await expect(tierButton(page, 1)).toBeEnabled();
   await expect(tierButton(page, 1)).not.toContainText('Locked');
   await expect(tierButton(page, 1)).toContainText('0 stars');
-  for (const n of [2, 3]) {
+  for (const n of [2, 3, 4]) {
     await expect(tierButton(page, n)).toBeDisabled();
     await expect(tierButton(page, n)).toContainText('Locked');
   }
@@ -71,7 +71,7 @@ test('CQ-17: URL có tier và seed thì bỏ qua màn chọn, kể cả tầng c
 
 test('CQ-17: tier thiếu hay không hợp lệ thì hiện màn chọn tầng; seed thiếu hay sai thì vẫn chơi (ngẫu nhiên)', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
-  for (const q of ['seed=5', 'tier=0&seed=5', 'tier=4&seed=5', 'tier=abc&seed=5', 'tier=%3Cscript%3E&seed=5']) {
+  for (const q of ['seed=5', 'tier=0&seed=5', 'tier=5&seed=5', 'tier=abc&seed=5', 'tier=%3Cscript%3E&seed=5']) {
     await page.goto(`/code?${q}`);
     await expect(tierButton(page, 1), q).toBeVisible();
     await expect(programOf(page), q).toHaveCount(0);
@@ -88,11 +88,11 @@ test('CQ-17: chơi qua URL vẫn cập nhật tiến độ theo CQ-13 (đúng t�
   let s = await openSession(page, 1, 3);
   await playSession(page, s);
   await expect(resultOf(page)).toContainText('5 of 5 correct');
-  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   s = await openSession(page, 3, 4); // tầng 3 khi mới mở tới tầng 2: sao tăng, tầng đã mở không nhảy
   await playSession(page, s, { right: (i) => i !== 2 });
   await expect(resultOf(page)).toContainText('4 of 5 correct');
-  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 2] });
+  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 2, 0] });
 });
 
 test('CQ-18: màn câu hỏi có "Question N of 5", câu hỏi, chương trình đúng các dòng renderProgram và không có nút hay ô nhập bên trong', async ({ page }) => {
@@ -285,7 +285,7 @@ test('CQ-22: 5 đúng thì "5 of 5 correct", "3 stars", "Tier 2 unlocked", có "
   await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
   await expect(btn(page, 'Choose tier')).toBeVisible();
   await expect(btn(page, 'Play again')).toBeVisible();
-  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   await btn(page, 'Choose tier').click();
   await expect(tierButton(page, 2)).toBeEnabled();
   await expect(tierButton(page, 1)).toContainText('3 stars');
@@ -298,7 +298,7 @@ test('CQ-22: 4 câu đúng thì "4 of 5 correct", "2 stars" và mở tầng', as
   await expect(resultOf(page)).toContainText('4 of 5 correct');
   await expect(resultOf(page)).toContainText('2 stars');
   await expect(page.getByText('Tier 2 unlocked')).toBeVisible();
-  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [2, 0, 0] });
+  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
 });
 
 test('CQ-22: đúng 3 câu thì "3 of 5 correct", "1 star" và mở tầng; chơi lại tầng đã mở thì không mở thêm', async ({ page }) => {
@@ -312,7 +312,7 @@ test('CQ-22: đúng 3 câu thì "3 of 5 correct", "1 star" và mở tầng; chơ
   await playSession(page, s);
   await expect(resultOf(page)).toContainText('5 of 5 correct');
   await expect(resultOf(page)).not.toContainText('unlocked'); // tầng 1 không còn là tầng cao nhất đã mở
-  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+  await expect.poll(() => storedCode(page, KEN.id)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
 });
 
 test('CQ-22: dưới 3 câu đúng thì 0 sao, có lời động viên, không có Failed hay Game over, không mở tầng, chơi lại được', async ({ page }) => {
@@ -327,7 +327,7 @@ test('CQ-22: dưới 3 câu đúng thì 0 sao, có lời động viên, không c
   expect(text).not.toContain('unlocked');
   const rest = text.replace(/\d+ of 5 correct|\d+ stars?|Play again|Choose tier/g, '').replace(/[^A-Za-z]/g, '');
   expect(rest.length, `lời động viên trong: ${text}`).toBeGreaterThanOrEqual(8);
-  expect([null, { unlocked: 1, stars: [0, 0, 0] }]).toContainEqual(await storedCode(page, KEN.id));
+  expect([null, { unlocked: 1, stars: [0, 0, 0, 0] }]).toContainEqual(await storedCode(page, KEN.id));
   await btn(page, 'Play again').click();
   await waitQuestion(page, 1);
   await expect(page.getByText('Loop · 繰り返し')).toBeVisible(); // vẫn cùng tầng

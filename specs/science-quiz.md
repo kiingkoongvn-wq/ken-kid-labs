@@ -2,6 +2,7 @@
 
 - **Mã tiền tố:** `SCI`
 - **Trạng thái:** nháp (giai đoạn 3a)
+- **Sửa đổi sau:** giai đoạn Expert thêm tầng 4 "Expert" (xem [expert-tier.md](expert-tier.md)); chỗ nào trong file này nói "3 tầng" hay "1–3" thì đọc là 4 tầng, 1–4.
 - **File liên quan:** `content/science.json`, `lib/game/science.ts`, `components/Science.tsx`, `components/ScienceChoices.tsx`, `app/science/page.tsx`,
   `lib/server/progress.ts`, `supabase/migrations/0004_science_daily.sql`
 
@@ -28,7 +29,7 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| SCI-01 | `content/science.json` có đúng 5 chủ đề `life`, `matter`, `earth_space`, `body`, `energy`; mỗi chủ đề có đủ 3 tầng `1`, `2`, `3`; mỗi (chủ đề, tầng) có ít nhất 12 câu (tổng ít nhất 180). Mỗi câu có `id` khớp `^[a-z0-9_]{1,40}$`, `question` 1–120 ký tự, `choices` gồm 3 hoặc 4 chuỗi 1–50 ký tự, `answer` là số nguyên nằm trong `choices`, `explanation` 1–140 ký tự. | unit |
+| SCI-01 | (Sửa ở giai đoạn Expert, xem EXP-05: thêm tầng `4` với ít nhất 14 câu mỗi chủ đề, tổng cả file ít nhất 250.) `content/science.json` có đúng 5 chủ đề `life`, `matter`, `earth_space`, `body`, `energy`; mỗi chủ đề có đủ 3 tầng `1`, `2`, `3`; mỗi (chủ đề, tầng) có ít nhất 12 câu (tổng ít nhất 180). Mỗi câu có `id` khớp `^[a-z0-9_]{1,40}$`, `question` 1–120 ký tự, `choices` gồm 3 hoặc 4 chuỗi 1–50 ký tự, `answer` là số nguyên nằm trong `choices`, `explanation` 1–140 ký tự. | unit |
 | SCI-02 | `id` không trùng trong cả file; trong một câu không có hai lựa chọn giống nhau (không phân biệt hoa thường, bỏ khoảng trắng đầu cuối); `explanation` không rỗng sau khi bỏ khoảng trắng và khác `question`. | unit |
 | SCI-03 | Không chuỗi nào trong `content/science.json` chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`. | unit |
 
@@ -47,8 +48,8 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| SCI-10 | Trạm có `correct` ≥ 6 thì tầng cao nhất đã mở của chủ đề đó tăng lên tầng kế tiếp nếu đang chơi đúng tầng cao nhất đã mở (tối đa 3); chơi tầng thấp hơn tầng đã mở thì không đổi; `correct` ≤ 5 thì không đổi; tầng đã mở không bao giờ giảm. Số sao tốt nhất của từng tầng chỉ tăng, không giảm. | unit |
-| SCI-11 | Tầng đã mở và sao tốt nhất lưu trong `localStorage` khóa `kl_science_<profileId>`, JSON `{ <topic>: { unlocked, stars: [s1, s2, s3] } }`; theo hồ sơ bé và theo chủ đề (chủ đề này không đổi chủ đề khác, bé khác trên cùng máy có tiến độ riêng); giá trị lưu hỏng, không phải JSON, hay ngoài khoảng (tầng ngoài 1–3, sao ngoài 0–3) thì dùng tầng 1 và 0 sao. Không gửi tầng đã mở lên máy chủ ngoài trường `tier` của kết quả (SCI-12). | unit |
+| SCI-10 | (Sửa ở giai đoạn Expert, xem EXP-09: tối đa 4.) Trạm có `correct` ≥ 6 thì tầng cao nhất đã mở của chủ đề đó tăng lên tầng kế tiếp nếu đang chơi đúng tầng cao nhất đã mở (tối đa 3); chơi tầng thấp hơn tầng đã mở thì không đổi; `correct` ≤ 5 thì không đổi; tầng đã mở không bao giờ giảm. Số sao tốt nhất của từng tầng chỉ tăng, không giảm. | unit |
+| SCI-11 | (Sửa ở giai đoạn Expert, xem EXP-09: `stars` bốn số, tầng 1–4, bản ghi cũ ba sao vẫn đọc được.) Tầng đã mở và sao tốt nhất lưu trong `localStorage` khóa `kl_science_<profileId>`, JSON `{ <topic>: { unlocked, stars: [s1, s2, s3] } }`; theo hồ sơ bé và theo chủ đề (chủ đề này không đổi chủ đề khác, bé khác trên cùng máy có tiến độ riêng); giá trị lưu hỏng, không phải JSON, hay ngoài khoảng (tầng ngoài 1–3, sao ngoài 0–3) thì dùng tầng 1 và 0 sao. Không gửi tầng đã mở lên máy chủ ngoài trường `tier` của kết quả (SCI-12). | unit |
 
 ### Ghi kết quả
 
@@ -60,8 +61,8 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| SCI-13 | Khi chưa đăng nhập, `/science` báo "Please choose your player first." và có liên kết về `/`; khi đã đăng nhập, `/science` hiện 5 chủ đề, mỗi chủ đề có 3 nút tầng Easy / Medium / Hard kèm số sao tốt nhất; tầng chưa mở có `disabled` và ghi "Locked"; bấm một tầng đã mở thì bắt đầu trạm. | e2e |
-| SCI-14 | `/science?topic=<topic>&tier=<1-3>&seed=<số nguyên dương>` bỏ qua màn chọn chủ đề và chơi `buildStation(topic, tier, seed)`, kể cả khi tầng chưa mở; kết thúc trạm vẫn cập nhật tiến độ theo SCI-10; thiếu `seed` thì ngẫu nhiên; `topic` hay `tier` không hợp lệ thì hiện màn chọn chủ đề. | e2e |
+| SCI-13 | (Sửa ở giai đoạn Expert, xem EXP-30: thêm nút thứ tư "Expert".) Khi chưa đăng nhập, `/science` báo "Please choose your player first." và có liên kết về `/`; khi đã đăng nhập, `/science` hiện 5 chủ đề, mỗi chủ đề có 3 nút tầng Easy / Medium / Hard kèm số sao tốt nhất; tầng chưa mở có `disabled` và ghi "Locked"; bấm một tầng đã mở thì bắt đầu trạm. | e2e |
+| SCI-14 | (Sửa ở giai đoạn Expert, xem EXP-31: `tier` 1–4.) `/science?topic=<topic>&tier=<1-3>&seed=<số nguyên dương>` bỏ qua màn chọn chủ đề và chơi `buildStation(topic, tier, seed)`, kể cả khi tầng chưa mở; kết thúc trạm vẫn cập nhật tiến độ theo SCI-10; thiếu `seed` thì ngẫu nhiên; `topic` hay `tier` không hợp lệ thì hiện màn chọn chủ đề. | e2e |
 | SCI-15 | Màn câu hỏi hiện "Question N of 10" (lượt hỏi lại hiện "Try again: question M of K"), câu hỏi, và mỗi lựa chọn là một `<button>` có tên truy cập đúng chữ lựa chọn; chọn được bằng Tab rồi Enter hoặc Space. | e2e |
 | SCI-16 | Sau khi chọn, vùng `aria-live` hiện "Correct ✓" hoặc "Not quite ✗" và `explanation` của câu; lựa chọn đúng có dấu ✓ trong chữ, lựa chọn bé chọn sai có dấu ✗ (không chỉ dựa vào màu); các lựa chọn khác bị khóa; nút "Next" xuất hiện và nhận focus. | e2e |
 | SCI-17 | Khi trình duyệt có `speechSynthesis`: nút "Read aloud" đọc câu hỏi và các lựa chọn, sau khi trả lời thì đọc `explanation`, đều với `lang` `en-US`; nút "Mute" có `aria-pressed`, mặc định không bật; khi bật Mute thì không đọc gì. Khi trình duyệt không có `speechSynthesis` thì không hiện nút "Read aloud", game vẫn chơi được, không lỗi trên console và không request nào để đọc chữ. Không tự đọc khi chưa bấm. | e2e |

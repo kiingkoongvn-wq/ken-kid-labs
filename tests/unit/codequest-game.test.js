@@ -23,7 +23,7 @@
 //   finish(state) => null | { correct, total: 5, stars }     (CQ-12)
 //
 //   Tiến độ trên máy (CQ-13, CQ-14):
-//   loadProgress(storage, profileId) => { unlocked, stars: [n, n, n] }    khóa `kl_code_<profileId>`
+//   loadProgress(storage, profileId) => { unlocked: 1..4, stars: [n, n, n, n] }    khóa `kl_code_<profileId>`
 //   saveProgress(storage, profileId, progress) => void                    không bao giờ ném lỗi
 //   afterSession(progress, tier, result /* đọc correct */) => progress    thuần
 //
@@ -133,8 +133,8 @@ describe('bộ sinh chương trình', () => {
     }
   });
 
-  it('CQ-01: tier ngoài 1–3 hay seed không phải số nguyên dương thì ném lỗi', () => {
-    for (const tier of [0, 4, -1, 1.5, NaN, '1', null, undefined]) expect(() => generateProgram(tier, 5), `tier ${String(tier)}`).toThrow();
+  it('CQ-01: tier ngoài 1–4 hay seed không phải số nguyên dương thì ném lỗi', () => {
+    for (const tier of [0, 5, -1, 1.5, NaN, '1', null, undefined]) expect(() => generateProgram(tier, 5), `tier ${String(tier)}`).toThrow();
     for (const seed of [0, -3, 1.5, NaN, Infinity, '5', null, undefined]) expect(() => generateProgram(1, seed), `seed ${String(seed)}`).toThrow();
   });
 
@@ -503,69 +503,72 @@ describe('phiên 5 câu', () => {
 });
 
 describe('mở tầng và lưu trên máy', () => {
-  const fresh = () => ({ unlocked: 1, stars: [0, 0, 0] });
+  // Sửa ở giai đoạn Expert (spec expert-tier.md, EXP-01..04, EXP-19): `stars` bốn số, `unlocked` tối đa 4.
+  const fresh = () => ({ unlocked: 1, stars: [0, 0, 0, 0] });
   const res = (correct) => ({ correct, total: 5, stars: correct <= 2 ? 0 : correct - 2 });
 
-  it('CQ-13: ≥ 3 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 3); ≤ 2 đúng thì không đổi', () => {
+  it('CQ-13: ≥ 3 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 4); ≤ 2 đúng thì không đổi', () => {
     let p = afterSession(fresh(), 1, res(2));
-    expect(p).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(p).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     p = afterSession(p, 1, res(3));
-    expect(p).toEqual({ unlocked: 2, stars: [1, 0, 0] });
+    expect(p).toEqual({ unlocked: 2, stars: [1, 0, 0, 0] });
     p = afterSession(p, 2, res(5));
-    expect(p).toEqual({ unlocked: 3, stars: [1, 3, 0] });
+    expect(p).toEqual({ unlocked: 3, stars: [1, 3, 0, 0] });
     p = afterSession(p, 3, res(4));
-    expect(p).toEqual({ unlocked: 3, stars: [1, 3, 2] });
-    expect(afterSession({ unlocked: 2, stars: [1, 0, 0] }, 2, res(0))).toEqual({ unlocked: 2, stars: [1, 0, 0] });
+    expect(p).toEqual({ unlocked: 4, stars: [1, 3, 2, 0] });
+    p = afterSession(p, 4, res(5));
+    expect(p).toEqual({ unlocked: 4, stars: [1, 3, 2, 3] });
+    expect(afterSession({ unlocked: 2, stars: [1, 0, 0, 0] }, 2, res(0))).toEqual({ unlocked: 2, stars: [1, 0, 0, 0] });
   });
 
   it('CQ-13: chơi tầng thấp hơn hay cao hơn tầng đã mở thì không đổi tầng; sao chỉ tăng; thuần', () => {
-    const p0 = { unlocked: 2, stars: [2, 0, 0] };
+    const p0 = { unlocked: 2, stars: [2, 0, 0, 0] };
     const before = structuredClone(p0);
-    expect(afterSession(p0, 1, res(5))).toEqual({ unlocked: 2, stars: [3, 0, 0] });
-    expect(afterSession(p0, 1, res(3))).toEqual({ unlocked: 2, stars: [2, 0, 0] }); // 1 sao không hạ 2 sao
-    expect(afterSession(p0, 3, res(5))).toEqual({ unlocked: 2, stars: [2, 0, 3] }); // tầng cao hơn qua URL: sao tăng, tầng không nhảy
+    expect(afterSession(p0, 1, res(5))).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
+    expect(afterSession(p0, 1, res(3))).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] }); // 1 sao không hạ 2 sao
+    expect(afterSession(p0, 3, res(5))).toEqual({ unlocked: 2, stars: [2, 0, 3, 0] }); // tầng cao hơn qua URL: sao tăng, tầng không nhảy
     expect(p0).toEqual(before);
-    const top = { unlocked: 3, stars: [3, 2, 1] };
-    expect(afterSession(top, 3, res(1))).toEqual(top);
-    expect(afterSession(top, 1, res(3)).unlocked).toBe(3);
+    const top = { unlocked: 4, stars: [3, 2, 1, 1] };
+    expect(afterSession(top, 4, res(1))).toEqual(top);
+    expect(afterSession(top, 1, res(3)).unlocked).toBe(4);
   });
 
   it('CQ-14: lưu trong khóa kl_code_<profileId> theo hồ sơ, JSON { unlocked, stars }', () => {
     const st = memStorage();
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     saveProgress(st, KID_ID, afterSession(loadProgress(st, KID_ID), 1, res(4)));
     expect([...st.map.keys()]).toEqual([`kl_code_${KID_ID}`]);
-    expect(JSON.parse(st.map.get(`kl_code_${KID_ID}`))).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0] });
+    expect(JSON.parse(st.map.get(`kl_code_${KID_ID}`))).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 1, stars: [0, 0, 0, 0] });
     saveProgress(st, OTHER_ID, afterSession(loadProgress(st, OTHER_ID), 1, res(5)));
-    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0] });
-    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 2, stars: [3, 0, 0] });
+    expect(loadProgress(st, KID_ID)).toEqual({ unlocked: 2, stars: [2, 0, 0, 0] });
+    expect(loadProgress(st, OTHER_ID)).toEqual({ unlocked: 2, stars: [3, 0, 0, 0] });
   });
 
   it('CQ-14: giá trị hỏng, không phải JSON, không phải object, hay ngoài khoảng thì dùng tầng 1 và 0 sao; bộ nhớ bị chặn không ném lỗi', () => {
     const key = `kl_code_${KID_ID}`;
-    const dflt = { unlocked: 1, stars: [0, 0, 0] };
+    const dflt = { unlocked: 1, stars: [0, 0, 0, 0] };
     for (const bad of ['not json{', '[]', '"x"', 'null', '123', 'true']) expect(loadProgress(memStorage({ [key]: bad }), KID_ID), bad).toEqual(dflt);
     const bads = [
-      { unlocked: 4, stars: [0, 0, 0] },
-      { unlocked: 0, stars: [0, 0, 0] },
-      { unlocked: 1.5, stars: [0, 0, 0] },
-      { unlocked: '2', stars: [0, 0, 0] },
-      { unlocked: 2, stars: [0, 4, 0] },
-      { unlocked: 2, stars: [0, -1, 0] },
+      { unlocked: 5, stars: [0, 0, 0, 0] },
+      { unlocked: 0, stars: [0, 0, 0, 0] },
+      { unlocked: 1.5, stars: [0, 0, 0, 0] },
+      { unlocked: '2', stars: [0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 4, 0, 0] },
+      { unlocked: 2, stars: [0, -1, 0, 0] },
       { unlocked: 2, stars: [0, 0] },
-      { unlocked: 2, stars: [0, 0, 0, 0] },
-      { unlocked: 2, stars: [0, 1.5, 0] },
-      { unlocked: 2, stars: ['1', 0, 0] },
+      { unlocked: 2, stars: [0, 0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 1.5, 0, 0] },
+      { unlocked: 2, stars: ['1', 0, 0, 0] },
       { unlocked: 2, stars: 'abc' },
       { unlocked: 2 },
-      { stars: [1, 1, 1] },
+      { stars: [1, 1, 1, 1] },
     ];
     for (const b of bads) expect(loadProgress(memStorage({ [key]: JSON.stringify(b) }), KID_ID), JSON.stringify(b)).toEqual(dflt);
-    expect(loadProgress(memStorage({ [key]: JSON.stringify({ unlocked: 3, stars: [3, 0, 2] }) }), KID_ID)).toEqual({ unlocked: 3, stars: [3, 0, 2] });
+    expect(loadProgress(memStorage({ [key]: JSON.stringify({ unlocked: 3, stars: [3, 0, 2, 0] }) }), KID_ID)).toEqual({ unlocked: 3, stars: [3, 0, 2, 0] });
     const throwing = { getItem: () => null, setItem: () => { throw new Error('QuotaExceededError'); } };
-    expect(() => saveProgress(throwing, KID_ID, { unlocked: 2, stars: [1, 0, 0] })).not.toThrow();
+    expect(() => saveProgress(throwing, KID_ID, { unlocked: 2, stars: [1, 0, 0, 0] })).not.toThrow();
     const blockedRead = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => {} };
     expect(loadProgress(blockedRead, KID_ID)).toEqual(dflt);
   });

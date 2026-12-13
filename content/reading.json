@@ -579,6 +579,304 @@
           }
         ]
       }
+    ],
+    "3": [
+      {
+        "id": "space_3_exoplanets",
+        "title": "Finding Worlds Around Other Stars",
+        "text": [
+          "Astronomers have now confirmed thousands of planets that orbit stars other than the Sun. These worlds are called exoplanets, and almost all of them are far too dim to photograph directly, because a star outshines its planets by a factor of millions or even billions.",
+          "One successful strategy is the transit method. When a planet passes in front of its star as seen from Earth, it blocks a tiny fraction of the starlight. A telescope in space can measure this slight dip in brightness. If the dip repeats at regular intervals, the planet is probably real, and the time between dips reveals how long the planet takes to complete one orbit.",
+          "The size of the dip also carries information. A large planet blocks more light than a small one, so scientists can estimate the planet's diameter. Combined with other measurements, such as the star's gentle wobble caused by the planet's gravity, they can even estimate the planet's mass and density, and judge whether it is rocky like Earth or a giant ball of gas.",
+          "The method has an important limitation. The planet's orbit must be lined up almost perfectly with our line of sight, which happens for only a small fraction of planetary systems. Therefore, for every planet found by transits, many more probably exist that we cannot detect in this way."
+        ],
+        "glossary": [
+          {
+            "word": "outshines",
+            "meaning": "shines much brighter than something else"
+          },
+          {
+            "word": "transit",
+            "meaning": "a crossing in front of a star"
+          },
+          {
+            "word": "density",
+            "meaning": "how much mass fits in a given space"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does a space telescope measure during a transit?",
+            "choices": [
+              "A small dip in the brightness of the star",
+              "A brief flash of light from the planet",
+              "A change in the color of the star only",
+              "The shadow that the planet casts on Earth"
+            ],
+            "answer": 0,
+            "explanation": "The text says the planet blocks a tiny fraction of starlight, and the telescope measures that slight dip."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word limitation most nearly mean?",
+            "choices": [
+              "A prize given for a discovery",
+              "A weakness that restricts what can be done",
+              "A rule that every astronomer must follow",
+              "A tool that makes distant objects look larger"
+            ],
+            "answer": 1,
+            "explanation": "A limitation is a restriction. Here it means the method cannot find planets whose orbits are tilted."
+          },
+          {
+            "type": "inference",
+            "question": "A star has planets, but a telescope sees no dips in its light. What is the most likely explanation?",
+            "choices": [
+              "The planets are too big, so their own light fills the dips",
+              "Stars with planets are too bright for a telescope to measure",
+              "The orbits are tilted so no planet crosses the star's face",
+              "The telescope is blocking the starlight by itself"
+            ],
+            "answer": 2,
+            "explanation": "Transits happen only when an orbit lines up with our view, so a tilted orbit would show no dips."
+          },
+          {
+            "type": "reasoning",
+            "question": "Planet A makes a dip twice as deep as planet B around similar stars. What is most likely true?",
+            "choices": [
+              "Planet A orbits more slowly than planet B",
+              "Planet A is made of rock while planet B is gas",
+              "Planet A is closer to Earth than planet B",
+              "Planet A has a larger diameter than planet B"
+            ],
+            "answer": 3,
+            "explanation": "A bigger planet blocks more starlight, so a deeper dip points to a larger diameter."
+          }
+        ]
+      },
+      {
+        "id": "space_3_gravity_assist",
+        "title": "Borrowing Speed from a Planet",
+        "text": [
+          "A spacecraft cannot carry unlimited fuel, because every extra kilogram of fuel must itself be lifted and pushed through space. Mission designers therefore look for ways to change a probe's speed without burning much fuel. One of the cleverest tricks is the gravity assist, sometimes called a slingshot.",
+          "In a gravity assist, a probe flies close to a moving planet. The planet's gravity pulls the probe in, bends its path, and then lets it go. If the probe approaches from behind the planet and swings around in front of it, it steals a tiny amount of the planet's orbital energy and leaves with a higher speed relative to the Sun.",
+          "The planet does lose a little energy, but it is so massive that the change in its motion is far too small to measure. The probe, on the other hand, can gain several kilometers per second. This is why several probes sent to the outer solar system, including the Voyager spacecraft, passed near Jupiter or Saturn on their way out.",
+          "A gravity assist can also slow a probe down. If the spacecraft approaches from the opposite direction, it gives up some energy to the planet instead, which helps when a mission needs to travel toward the Sun. Either way, the maneuver must be planned with great precision, since a small error in the approach can send the probe to a completely different place."
+        ],
+        "glossary": [
+          {
+            "word": "slingshot",
+            "meaning": "a device that throws something at high speed"
+          },
+          {
+            "word": "maneuver",
+            "meaning": "a planned movement to change direction"
+          },
+          {
+            "word": "massive",
+            "meaning": "having a very large amount of mass"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Why do mission designers use gravity assists?",
+            "choices": [
+              "To make a probe heavier so that it stays on its course",
+              "To change a probe's speed without burning much fuel",
+              "To protect the probe from the heat of the Sun",
+              "To let a probe land on a planet more gently"
+            ],
+            "answer": 1,
+            "explanation": "The text says designers look for ways to change speed without burning much fuel, and a gravity assist does this."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word precision most nearly mean?",
+            "choices": [
+              "Moving at a very high speed",
+              "Having a great amount of power",
+              "Being exact and free of mistakes",
+              "Being far away from other objects"
+            ],
+            "answer": 2,
+            "explanation": "Precision means exactness. A small error in the approach could send the probe to a completely different place."
+          },
+          {
+            "type": "inference",
+            "question": "Why is the planet's motion not measurably changed by a probe?",
+            "choices": [
+              "The probe takes energy from the Sun and not from the planet",
+              "The planet is moving too fast to be affected",
+              "The probe is traveling away from the planet's gravity",
+              "The planet has far more mass than the probe"
+            ],
+            "answer": 3,
+            "explanation": "The planet loses energy, but its huge mass makes the change too small to notice. The probe is tiny by comparison."
+          },
+          {
+            "type": "reasoning",
+            "question": "A probe must travel toward the Sun. Which plan fits the text best?",
+            "choices": [
+              "Approach a planet from the opposite direction to lose speed",
+              "Approach a planet from behind so that the probe gains speed",
+              "Avoid every planet so that gravity cannot change the path",
+              "Carry extra fuel so that no maneuver is ever needed"
+            ],
+            "answer": 0,
+            "explanation": "The text says that approaching from the opposite direction slows a probe, which helps when traveling toward the Sun."
+          }
+        ]
+      },
+      {
+        "id": "space_3_redshift",
+        "title": "Light That Stretches",
+        "text": [
+          "When an ambulance drives toward you, its siren sounds higher, and when it drives away, the pitch drops. This happens because the sound waves are squeezed together as the source approaches and stretched apart as it leaves. Light behaves in a similar way, and astronomers use this fact to study the whole universe.",
+          "Each chemical element absorbs light at particular wavelengths, leaving dark lines in a spectrum, which is light spread out into its colors. In the 1920s, Edwin Hubble and others noticed that the lines in the light from distant galaxies were shifted toward the red end of the spectrum. This effect is called redshift, and it means the light waves have been stretched.",
+          "The astonishing discovery was that more distant galaxies show larger redshifts. In other words, the farther away a galaxy is, the faster it appears to be moving away from us. The simplest explanation is that space itself is expanding, carrying the galaxies apart much as raisins in a rising loaf of bread move away from one another.",
+          "Importantly, this does not mean that Earth sits at the center of the expansion. A raisin in the dough would see every other raisin moving away from it, and so would an astronomer in any other galaxy. The pattern of redshifts is one of the main pieces of evidence that the universe began in a hot, dense state billions of years ago."
+        ],
+        "glossary": [
+          {
+            "word": "wavelengths",
+            "meaning": "distances between the peaks of a wave"
+          },
+          {
+            "word": "spectrum",
+            "meaning": "light spread out into its colors"
+          },
+          {
+            "word": "expanding",
+            "meaning": "growing larger in size"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What did astronomers notice about the light from distant galaxies?",
+            "choices": [
+              "It was brighter than the light from nearby stars",
+              "It had no dark lines at all in the spectrum",
+              "Its dark lines were shifted toward the red end",
+              "Its colors were shifted toward the blue end"
+            ],
+            "answer": 2,
+            "explanation": "The text says the lines in the light from distant galaxies were shifted toward the red end of the spectrum."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word astonishing most nearly mean?",
+            "choices": [
+              "Easy to explain",
+              "Slightly boring",
+              "Completely wrong",
+              "Very surprising"
+            ],
+            "answer": 3,
+            "explanation": "Astonishing means very surprising. The discovery that farther galaxies move away faster surprised scientists."
+          },
+          {
+            "type": "inference",
+            "question": "Galaxy X has a larger redshift than galaxy Y. What can be inferred?",
+            "choices": [
+              "Galaxy X is probably farther from us than galaxy Y",
+              "Galaxy X is smaller than galaxy Y, but just as bright",
+              "Galaxy X is older than every other galaxy in the sky",
+              "Galaxy X is moving toward the center of space"
+            ],
+            "answer": 0,
+            "explanation": "More distant galaxies show larger redshifts, so a larger redshift suggests a greater distance."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why does the raisin bread comparison show that Earth is not at the center?",
+            "choices": [
+              "Raisins in the middle of the loaf move the fastest",
+              "Every raisin sees the others moving away from it",
+              "The bread rises in only one direction",
+              "Only the raisins near the crust can move"
+            ],
+            "answer": 1,
+            "explanation": "In rising dough, every raisin sees the others drift away, so astronomers in any galaxy would see the same pattern."
+          }
+        ]
+      },
+      {
+        "id": "space_3_tides",
+        "title": "How the Moon Moves the Oceans",
+        "text": [
+          "Along many coasts, the sea rises and falls twice a day. People once thought the cause was mysterious, but the main reason is gravity. The Moon pulls on everything on Earth, and the pull is slightly stronger on the side facing the Moon than on the far side, because gravity weakens with distance.",
+          "This difference in pull stretches Earth's oceans into two bulges, one facing the Moon and one on the opposite side. As Earth rotates once a day, any given coastline passes through both bulges, which produces two high tides and two low tides. The Moon also circles Earth, so the tides arrive about fifty minutes later each day.",
+          "The Sun's gravity creates tides as well, although they are less than half as strong as the Moon's because the Sun is so much farther away. When the Sun, Earth, and Moon line up, at new Moon and full Moon, the two effects add together and produce unusually large tides called spring tides. When the Sun and Moon pull at right angles, at the quarter phases, they partly cancel, and the tides are smaller.",
+          "Tides are not only a curiosity. Harbors must schedule ships according to water depth, and some power stations capture the energy of moving tidal water to generate electricity. Scientists also believe that tidal friction is slowly draining energy from Earth's rotation, making our days a tiny fraction of a second longer each century."
+        ],
+        "glossary": [
+          {
+            "word": "bulges",
+            "meaning": "parts that stick out and swell"
+          },
+          {
+            "word": "friction",
+            "meaning": "a force that slows moving things"
+          },
+          {
+            "word": "curiosity",
+            "meaning": "something strange but of little use"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What makes the Moon's pull stronger on one side of Earth?",
+            "choices": [
+              "The near side is made of heavier rock",
+              "The far side is always in the Sun's shadow",
+              "The far side spins faster than the near side",
+              "The near side is closer to the Moon"
+            ],
+            "answer": 3,
+            "explanation": "The text says the pull is stronger on the side facing the Moon because gravity weakens with distance."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word capture most nearly mean?",
+            "choices": [
+              "Take hold of and put to use",
+              "Photograph from far away",
+              "Stop completely forever",
+              "Hide it from other people"
+            ],
+            "answer": 0,
+            "explanation": "Here capture means to take hold of and use. Power stations use the energy of moving tidal water."
+          },
+          {
+            "type": "inference",
+            "question": "A fisher notes that high tide was at noon today. When is high tide likely tomorrow?",
+            "choices": [
+              "Around eleven in the morning, earlier than today",
+              "Around one in the afternoon, later than today",
+              "Exactly at noon again",
+              "Around midnight, twelve hours later"
+            ],
+            "answer": 1,
+            "explanation": "The tides arrive about fifty minutes later each day, so tomorrow's high tide will come a little before one."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why are tides larger at full Moon than at the quarter phases?",
+            "choices": [
+              "The full Moon is closer to Earth than the quarter Moon is",
+              "The Sun's gravity switches off at the quarter phases",
+              "The Sun and Moon pull along one line and add together",
+              "The full Moon is brighter, so it pulls much harder"
+            ],
+            "answer": 2,
+            "explanation": "At full Moon the Sun, Earth, and Moon line up, so the pulls add. At the quarter phases they partly cancel."
+          }
+        ]
+      }
     ]
   },
   "technology": {
@@ -1152,6 +1450,304 @@
             ],
             "answer": 0,
             "explanation": "A feedback loop uses the result of its own action as new information. This timer ignores the room temperature."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "id": "technology_3_public_key",
+        "title": "Sending Secrets in Plain Sight",
+        "text": [
+          "When you send a password over the internet, your message passes through many computers owned by strangers. To keep it private, the message is scrambled by a process called encryption, so that anyone who intercepts it sees only meaningless symbols. For centuries, encryption had one serious weakness: the sender and the receiver had to share the same secret key in advance.",
+          "In the 1970s, mathematicians invented public-key cryptography, which solved this problem in a surprising way. Each person has two linked keys. The public key can be shared with everyone and is used only to lock a message. The private key is kept secret and is the only key that can unlock it. A useful comparison is a mailbox with a slot: anyone can drop a letter in, but only the owner holds the key to open it.",
+          "The system works because some calculations are easy in one direction and extremely hard in reverse. Multiplying two huge prime numbers takes a computer a fraction of a second, but finding those two primes when given only their product could take thousands of years with current methods. The public key contains the product, while the private key depends on the original primes.",
+          "Today this technique protects online shopping, banking, and messaging. Its security rests on an assumption, however: that no one finds a fast way to reverse the calculation. For that reason, researchers keep studying new mathematical problems that would remain hard even for much more powerful computers."
+        ],
+        "glossary": [
+          {
+            "word": "intercepts",
+            "meaning": "catches something sent to someone else"
+          },
+          {
+            "word": "encryption",
+            "meaning": "scrambling a message to keep it secret"
+          },
+          {
+            "word": "assumption",
+            "meaning": "something believed to be true without proof"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is the public key used for?",
+            "choices": [
+              "To lock a message so only the owner can open it",
+              "To unlock every message that is sent across the internet",
+              "To store the secret password of the person sending it",
+              "To share the private key with strangers online"
+            ],
+            "answer": 0,
+            "explanation": "The text says the public key is shared with everyone and is used only to lock a message."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word reverse mean in the phrase hard in reverse?",
+            "choices": [
+              "In a very careful way",
+              "With the help of a friend",
+              "At a much higher speed",
+              "In the opposite direction"
+            ],
+            "answer": 3,
+            "explanation": "Hard in reverse means hard to calculate in the opposite direction, from the product back to the primes."
+          },
+          {
+            "type": "inference",
+            "question": "What would most likely happen if someone found a fast way to split a product into primes?",
+            "choices": [
+              "Computers would be unable to multiply large numbers at all",
+              "Private keys would become much easier to keep secret",
+              "Locked messages would no longer be safe",
+              "Encryption would become unnecessary for banks"
+            ],
+            "answer": 2,
+            "explanation": "Security depends on that calculation staying hard. A fast method would let attackers rebuild the private key."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why can the public key be shared with everyone without danger?",
+            "choices": [
+              "It is too long for anyone to remember",
+              "It can lock messages but cannot unlock them",
+              "It changes every time that someone looks at it",
+              "It is hidden inside the private key"
+            ],
+            "answer": 1,
+            "explanation": "The public key only locks. Only the private key, which stays secret, can unlock, so sharing the public key is safe."
+          }
+        ]
+      },
+      {
+        "id": "technology_3_gps",
+        "title": "How a Phone Knows Where It Is",
+        "text": [
+          "A navigation app can show your position within a few meters, yet your phone has no idea where it is until it listens to the sky. About thirty satellites orbit Earth at a height of roughly twenty thousand kilometers, and each one continuously broadcasts a radio signal containing its location and the exact time the signal was sent.",
+          "Radio waves travel at the speed of light, so a signal needs a measurable time to arrive. By comparing the time of sending with the time of arrival, your phone calculates how far away that satellite is. One satellite alone says only that you are somewhere on a huge imaginary sphere around it. With two satellites, the possible positions shrink to a circle, and with three, to just two points, one of which is usually far out in space.",
+          "In practice a fourth satellite is needed. The clock in a phone is far less accurate than the atomic clocks aboard the satellites, and an error of just one millionth of a second would place you three hundred meters off. The extra signal lets the phone correct its own clock as part of the calculation.",
+          "Engineers must also account for Einstein's theories. Because the satellites move quickly and sit higher in Earth's gravity, their clocks run slightly differently from clocks on the ground. Without a correction, the errors would pile up to several kilometers each day, and the system would soon become useless."
+        ],
+        "glossary": [
+          {
+            "word": "broadcasts",
+            "meaning": "sends out a signal to many receivers"
+          },
+          {
+            "word": "sphere",
+            "meaning": "a perfectly round three-dimensional shape"
+          },
+          {
+            "word": "atomic clocks",
+            "meaning": "clocks that keep time with extreme exactness"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What information does each satellite's signal contain?",
+            "choices": [
+              "The names of all the phones that are nearby",
+              "Its location and the exact time of sending",
+              "A map of the streets below it",
+              "The speed of the phone that receives it"
+            ],
+            "answer": 1,
+            "explanation": "The text says each satellite broadcasts a signal with its location and the exact time the signal was sent."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word accurate mean?",
+            "choices": [
+              "Correct and very close to the true value",
+              "Cheap and easy to make for every phone",
+              "Strong enough to resist damage in space",
+              "Quick to respond when someone touches it"
+            ],
+            "answer": 0,
+            "explanation": "Accurate means very close to the true value. Atomic clocks keep time far more precisely than phone clocks."
+          },
+          {
+            "type": "inference",
+            "question": "Why does a phone need a fourth satellite signal?",
+            "choices": [
+              "The first three satellites often stop working",
+              "Radio waves from three satellites cannot reach it",
+              "The fourth satellite is closer than the others",
+              "Its own clock is not exact enough for the timing"
+            ],
+            "answer": 3,
+            "explanation": "A tiny clock error causes a large distance error, so the fourth signal lets the phone fix its own clock."
+          },
+          {
+            "type": "reasoning",
+            "question": "A signal takes about 0.07 seconds to arrive. What can the phone conclude?",
+            "choices": [
+              "It is about twenty meters away from that satellite",
+              "It is exactly beneath the satellite in the sky",
+              "It is about twenty thousand kilometers from that satellite",
+              "It must be on the far side of Earth from it"
+            ],
+            "answer": 2,
+            "explanation": "Distance equals the speed of light times the travel time. At 300,000 km per second, 0.07 seconds is about 21,000 km."
+          }
+        ]
+      },
+      {
+        "id": "technology_3_lithium_battery",
+        "title": "Inside a Rechargeable Battery",
+        "text": [
+          "The phone in your pocket and the electric car on the road are powered by the same basic invention: the lithium-ion battery. Inside it, two solid layers called electrodes are separated by a liquid, the electrolyte. One electrode is the anode and the other is the cathode, and tiny charged particles called ions can travel between them.",
+          "When the battery powers a device, lithium ions move from the anode through the electrolyte to the cathode. The electrons that were attached to those atoms cannot pass through the liquid, so they are forced to travel through the outside circuit instead. That flow of electrons is the electric current that lights a screen or turns a motor.",
+          "Charging reverses the journey. A charger pushes electrons back to the anode, and the lithium ions follow through the electrolyte, returning to their starting place. Because no material is permanently used up, this cycle can be repeated hundreds or thousands of times, unlike a disposable battery in which the chemical reaction goes only one way.",
+          "Still, batteries slowly wear out. Every cycle causes small changes to the electrodes, and heat speeds up the damage. A battery left at full charge in a hot place ages faster, which is why engineers add cooling systems to electric cars, and why a phone is happier kept at moderate charge. Scientists are testing solid electrolytes that may be safer and store more energy."
+        ],
+        "glossary": [
+          {
+            "word": "electrodes",
+            "meaning": "solid parts where charge enters or leaves"
+          },
+          {
+            "word": "electrolyte",
+            "meaning": "the liquid that ions travel through"
+          },
+          {
+            "word": "disposable",
+            "meaning": "made to be thrown away after use"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Which part of a lithium-ion battery do the electrons travel through while powering a device?",
+            "choices": [
+              "The liquid electrolyte",
+              "The wall of the battery",
+              "The outside circuit",
+              "The charger's cooling system"
+            ],
+            "answer": 2,
+            "explanation": "The text says electrons cannot pass through the liquid, so they travel through the outside circuit."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word moderate mean in moderate charge?",
+            "choices": [
+              "Completely empty and unused",
+              "Neither very high nor very low",
+              "Faster than it was before",
+              "Controlled by a small computer"
+            ],
+            "answer": 1,
+            "explanation": "Moderate means in the middle, not extreme. A phone ages more slowly when it is not kept at full charge."
+          },
+          {
+            "type": "inference",
+            "question": "Why can a rechargeable battery be used so many times?",
+            "choices": [
+              "The reaction can be reversed during charging",
+              "It makes new lithium out of the surrounding air",
+              "Its electrolyte is replaced by the charger each night",
+              "It never gets warm while it is being used"
+            ],
+            "answer": 0,
+            "explanation": "Charging pushes the ions and electrons back, so the process runs backward and the materials are not permanently used up."
+          },
+          {
+            "type": "reasoning",
+            "question": "A delivery company parks electric vans in the sun at full charge. What is likely to happen to the batteries?",
+            "choices": [
+              "They will last longer, because the heat helps the charging",
+              "They will turn into disposable batteries after one use",
+              "They will keep exactly the same capacity forever",
+              "They will probably lose capacity sooner than expected"
+            ],
+            "answer": 3,
+            "explanation": "Heat speeds up damage, and a full charge ages a battery faster, so the vans' batteries will wear out sooner."
+          }
+        ]
+      },
+      {
+        "id": "technology_3_machine_learning",
+        "title": "Teaching Computers by Example",
+        "text": [
+          "Traditionally, a programmer writes exact instructions that tell a computer what to do. That approach fails for tasks like recognizing a cat in a photograph, because no one can list every rule that separates cats from dogs. Machine learning takes a different path: instead of rules, the computer is given thousands of labeled examples and finds patterns on its own.",
+          "During training, a program called a model makes a guess for each example and compares it with the correct label. Whenever the guess is wrong, the model slightly adjusts millions of internal numbers, called parameters, so that the same mistake becomes less likely. After many rounds, the model can often label images it has never seen before.",
+          "The quality of the examples matters enormously. If a face-recognition system is trained mostly on photographs of one group of people, it will work well for them but make more errors for everyone else. The model is not being unfair on purpose; it has simply learned a biased picture of the world from biased data.",
+          "For this reason, engineers test models on separate data that were kept hidden during training. If a model scores well on the training examples but poorly on new ones, it has memorized instead of learned, a problem known as overfitting. Careful testing, and a diverse set of examples, are essential before such a system is trusted with important decisions."
+        ],
+        "glossary": [
+          {
+            "word": "labeled",
+            "meaning": "marked with the correct answer"
+          },
+          {
+            "word": "parameters",
+            "meaning": "numbers inside a model that are adjusted"
+          },
+          {
+            "word": "overfitting",
+            "meaning": "remembering examples instead of learning patterns"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does a model do when its guess is wrong during training?",
+            "choices": [
+              "It deletes the example from the data",
+              "It asks the programmer to write a new rule",
+              "It stops training completely",
+              "It adjusts its internal numbers a little"
+            ],
+            "answer": 3,
+            "explanation": "The text says the model slightly adjusts its parameters so the same mistake becomes less likely."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word diverse mean?",
+            "choices": [
+              "Very large and heavy",
+              "Easy for people to read",
+              "Including many different kinds",
+              "Chosen without any thought"
+            ],
+            "answer": 2,
+            "explanation": "Diverse means made up of many different kinds. A diverse set of examples covers many types of people or things."
+          },
+          {
+            "type": "inference",
+            "question": "A model gets nearly every training example right but fails on new photographs. What is the most likely problem?",
+            "choices": [
+              "It was trained with too few parameters to remember anything",
+              "It memorized the examples and did not learn general patterns",
+              "It was tested on photographs that were far too easy",
+              "Its labels were corrected by the programmer"
+            ],
+            "answer": 1,
+            "explanation": "High training scores with poor results on new data is the sign of overfitting, which means memorizing the examples."
+          },
+          {
+            "type": "reasoning",
+            "question": "A system for reading handwriting was trained only on adults' writing. What would you expect?",
+            "choices": [
+              "More mistakes when it reads children's handwriting",
+              "Perfect results for every kind of handwriting that exists",
+              "Better results for children than for adults",
+              "No change, because handwriting never differs"
+            ],
+            "answer": 0,
+            "explanation": "Biased data lead to a biased model, so a system trained only on adults' writing is likely to make more errors on children's."
           }
         ]
       }
@@ -1734,6 +2330,304 @@
             ],
             "answer": 2,
             "explanation": "A small part of the body that uses a fifth of the energy is using a lot for its size."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "id": "body_3_neurons",
+        "title": "How Nerves Carry Messages",
+        "text": [
+          "When you touch a hot pan, your hand jerks away before you even feel the pain. This quick response is possible because your nervous system is built from billions of specialized cells called neurons. A neuron has a cell body, short branches that receive messages, and a long, thin fiber called an axon that sends them onward.",
+          "Inside an axon, a message travels as an electrical signal. Normally the cell holds more charged particles on one side of its membrane than the other. When the neuron is stimulated enough, channels in the membrane open for a moment, charged particles rush through, and a wave of electrical change moves down the fiber, much like a line of falling dominoes.",
+          "The electrical signal cannot jump directly to the next neuron, because a tiny gap called a synapse separates them. At the end of the axon, the signal triggers the release of chemical messengers known as neurotransmitters. These cross the gap, attach to the next cell, and may start a new signal there. The whole trip can take a few thousandths of a second.",
+          "Many axons are wrapped in a fatty layer called myelin, which acts like insulation on a wire and makes the signal travel much faster, in some fibers more than a hundred meters per second. In diseases such as multiple sclerosis, myelin is damaged, and messages slow down or become confused, which shows how much the nervous system depends on its structure."
+        ],
+        "glossary": [
+          {
+            "word": "neurons",
+            "meaning": "cells that carry messages in the body"
+          },
+          {
+            "word": "synapse",
+            "meaning": "the tiny gap between two nerve cells"
+          },
+          {
+            "word": "insulation",
+            "meaning": "a covering that helps a wire carry current"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What crosses the synapse to reach the next neuron?",
+            "choices": [
+              "Chemical messengers called neurotransmitters",
+              "The whole electrical signal in a single jump across it",
+              "A thick layer of fatty myelin from the axon",
+              "The cell body of the first neuron in the chain"
+            ],
+            "answer": 0,
+            "explanation": "The text says the signal triggers neurotransmitters, which cross the gap and attach to the next cell."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word stimulated most nearly mean?",
+            "choices": [
+              "Covered with a protective layer of fat",
+              "Activated by a trigger",
+              "Divided into smaller parts",
+              "Slowed down on purpose"
+            ],
+            "answer": 1,
+            "explanation": "Stimulated means activated by a trigger. Channels open only when the neuron is stimulated enough."
+          },
+          {
+            "type": "inference",
+            "question": "Why would damaged myelin cause confused movements?",
+            "choices": [
+              "Neurons would stop having any cell bodies at all",
+              "Synapses would become much wider and longer",
+              "Signals would travel more slowly and unreliably",
+              "The brain would always send each message twice"
+            ],
+            "answer": 2,
+            "explanation": "Myelin speeds up signals. If it is damaged, messages slow down or get confused, so movements can become confused."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why is the response to a hot pan so quick?",
+            "choices": [
+              "Pain is felt before any signal is sent",
+              "The hand thinks without using nerves",
+              "Neurotransmitters drift through the air to the muscle",
+              "Signals race along fibers in thousandths of a second"
+            ],
+            "answer": 3,
+            "explanation": "Signals move rapidly along myelinated axons and cross synapses in a few thousandths of a second, so the reaction is quick."
+          }
+        ]
+      },
+      {
+        "id": "body_3_blood_sugar",
+        "title": "Keeping Blood Sugar in Balance",
+        "text": [
+          "After a meal, sugar from your food enters the bloodstream, and the amount of glucose in the blood rises. Yet a healthy body keeps this level within a narrow range at all times. This steady condition is called homeostasis, and it depends on feedback: the body senses a change and then triggers a response that pushes it back toward normal.",
+          "The pancreas, an organ near the stomach, acts as the sensor. When glucose rises, it releases a hormone called insulin into the blood. Insulin works like a key that tells muscle and fat cells to take in glucose, and it signals the liver to store extra glucose as a starchy substance called glycogen. As a result, the level in the blood falls.",
+          "Between meals, the opposite problem appears. Cells keep burning glucose, so the level slowly drops. The pancreas then releases a different hormone, glucagon, which tells the liver to break down glycogen and release glucose back into the blood. Because the two hormones work in opposite directions, the body can correct a change in either direction.",
+          "In diabetes, this control system fails. In one form, the pancreas makes almost no insulin. In another, the cells respond poorly to it, so glucose stays in the blood and slowly damages vessels and nerves. People with diabetes monitor their blood sugar and may take insulin, medicine, or adjust their meals to do manually what a healthy body does automatically."
+        ],
+        "glossary": [
+          {
+            "word": "homeostasis",
+            "meaning": "keeping the inside of the body steady"
+          },
+          {
+            "word": "hormone",
+            "meaning": "a chemical messenger carried in the blood"
+          },
+          {
+            "word": "glycogen",
+            "meaning": "a stored form of sugar in the liver"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does the liver do when it receives the signal from insulin?",
+            "choices": [
+              "It releases more glucose into the blood",
+              "It stores extra glucose as glycogen",
+              "It makes new insulin for the pancreas",
+              "It sends glucose straight to the brain"
+            ],
+            "answer": 1,
+            "explanation": "The text says insulin signals the liver to store extra glucose as glycogen."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word monitor most nearly mean?",
+            "choices": [
+              "Remove completely from the body",
+              "Pay no attention to",
+              "Check regularly and keep track of",
+              "Make larger by exercising"
+            ],
+            "answer": 2,
+            "explanation": "To monitor is to check something regularly. People with diabetes keep track of their blood sugar."
+          },
+          {
+            "type": "inference",
+            "question": "A person skips lunch and does not eat for many hours. What will probably happen?",
+            "choices": [
+              "Insulin will rise sharply in the blood vessels",
+              "Glycogen will be made in large amounts by the liver",
+              "The pancreas will stop sensing glucose forever",
+              "Glucagon will cause the liver to release glucose"
+            ],
+            "answer": 3,
+            "explanation": "Without food, glucose falls, so the pancreas releases glucagon, which tells the liver to break down glycogen."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why does the body need two hormones, insulin and glucagon, and not only one?",
+            "choices": [
+              "Together they can push the level up or down as needed",
+              "One hormone is always stronger than the other",
+              "They are made in different parts of the liver",
+              "Insulin works only before meals and glucagon after meals"
+            ],
+            "answer": 0,
+            "explanation": "Because they act in opposite directions, the body can correct a change in either direction and hold the level steady."
+          }
+        ]
+      },
+      {
+        "id": "body_3_sleep",
+        "title": "What Your Brain Does at Night",
+        "text": [
+          "Many people think of sleep as the brain switching off, but recordings of brain activity tell a different story. During a night, a healthy sleeper moves through repeating cycles of about ninety minutes, and each cycle contains several stages. The brain stays remarkably busy throughout, although it does different work from the work it does during the day.",
+          "In deep sleep, the brain produces slow, large waves, heart rate and breathing become steady, and the body repairs tissues and releases growth hormone. Researchers also believe that during this stage the brain moves recent experiences from short-term storage into long-term memory, strengthening some connections between neurons and letting others fade.",
+          "In the stage known as REM sleep, named for the rapid eye movements beneath the eyelids, brain activity looks surprisingly similar to being awake. Most vivid dreams occur now. Yet the muscles of the body are temporarily paralyzed, which normally prevents a sleeper from acting out dreams. REM sleep appears to play a role in learning and in managing emotions.",
+          "Teenagers need roughly eight to ten hours of sleep, but many get less. Experiments show that a student who sleeps too little has more difficulty concentrating, remembers new facts less well, and reacts more slowly. Because the final cycles of the night contain the most REM sleep, going to bed late and waking early removes exactly the stage that matters for learning."
+        ],
+        "glossary": [
+          {
+            "word": "cycles",
+            "meaning": "sets of events that repeat in order"
+          },
+          {
+            "word": "paralyzed",
+            "meaning": "unable to move for a time"
+          },
+          {
+            "word": "vivid",
+            "meaning": "very clear and full of detail"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What happens to the muscles during REM sleep?",
+            "choices": [
+              "They become much stronger",
+              "They repair themselves completely",
+              "They are temporarily paralyzed",
+              "They move in time with the dream"
+            ],
+            "answer": 2,
+            "explanation": "The text says the muscles are temporarily paralyzed, which prevents a sleeper from acting out dreams."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word remarkably mean in remarkably busy?",
+            "choices": [
+              "Not at all, as expected",
+              "Only a little, at times",
+              "Quietly and slowly, in turn",
+              "Unusually and surprisingly"
+            ],
+            "answer": 3,
+            "explanation": "Remarkably means surprisingly or unusually. The brain is far busier during sleep than many people expect."
+          },
+          {
+            "type": "inference",
+            "question": "A student sleeps from midnight to five in the morning. Which part of sleep is most likely cut short?",
+            "choices": [
+              "The later cycles with the most REM sleep",
+              "The first cycle, which is the longest of the night",
+              "The ninety minutes before midnight",
+              "The deep sleep that happens before any dream"
+            ],
+            "answer": 0,
+            "explanation": "The final cycles of the night contain the most REM sleep, so waking early removes much of it."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why might studying and then sleeping help a student remember facts?",
+            "choices": [
+              "The eyes learn while they move under the eyelids at night",
+              "The brain strengthens new memories during deep sleep",
+              "The body stores facts in its muscles until morning",
+              "Dreams repeat the facts out loud to the sleeper"
+            ],
+            "answer": 1,
+            "explanation": "Researchers believe deep sleep moves recent experiences into long-term memory, so sleeping after studying helps recall."
+          }
+        ]
+      },
+      {
+        "id": "body_3_antibiotics",
+        "title": "Antibiotics and the Rise of Resistant Bacteria",
+        "text": [
+          "Before 1928, a small cut could turn deadly if bacteria invaded the wound. That year, Alexander Fleming noticed that a mold growing on one of his dishes killed the bacteria around it. The mold produced penicillin, the first antibiotic, and in the following decades, antibiotics saved millions of lives.",
+          "An antibiotic works by attacking something that bacteria have but human cells do not. Penicillin, for example, prevents bacteria from building their cell walls, so the cells burst. Because our own cells have no walls, they are not harmed. Antibiotics are useless against viruses, which are not bacteria and have a very different structure, so they do not help with a cold or the flu.",
+          "Unfortunately, bacteria reproduce very quickly, sometimes dividing every twenty minutes, and random changes in their genes appear regularly. Occasionally, such a change allows a bacterium to survive a drug. When an antibiotic kills the sensitive bacteria, the resistant survivors face less competition and multiply, and soon the whole population consists of resistant bacteria. This is natural selection occurring within a single patient.",
+          "Each unnecessary use of an antibiotic gives resistance another chance to spread. Doctors therefore prescribe antibiotics only when needed, and patients are told to finish the full course so that no partly weakened bacteria are left to recover. Scientists are racing to develop new medicines, because infections that no drug can cure are becoming a serious threat."
+        ],
+        "glossary": [
+          {
+            "word": "antibiotic",
+            "meaning": "a drug that kills bacteria"
+          },
+          {
+            "word": "resistant",
+            "meaning": "not harmed by a drug or poison"
+          },
+          {
+            "word": "natural selection",
+            "meaning": "survival of the best-suited living things"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How does penicillin kill bacteria?",
+            "choices": [
+              "It makes them too warm to survive for long",
+              "It turns them into harmless viruses overnight",
+              "It removes the water from every human cell",
+              "It stops them from building their cell walls"
+            ],
+            "answer": 3,
+            "explanation": "The text says penicillin stops bacteria from building cell walls, so the cells burst."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word prescribe most nearly mean?",
+            "choices": [
+              "Officially order a medicine for a patient",
+              "Look for the signs of a disease in a dish",
+              "Mix two medicines into a single drink",
+              "Hide the cause of an infection from the patient"
+            ],
+            "answer": 0,
+            "explanation": "Doctors prescribe a medicine when they officially order it for a patient to take."
+          },
+          {
+            "type": "inference",
+            "question": "Why do antibiotics not help a person with the flu?",
+            "choices": [
+              "The flu is not really an infection at all",
+              "The flu is caused by a virus, which has no cell wall",
+              "Human cells reject the medicine in that case",
+              "Viruses reproduce too slowly for the drug to work"
+            ],
+            "answer": 1,
+            "explanation": "Antibiotics attack bacterial features. A virus has a very different structure, so antibiotics are useless against it."
+          },
+          {
+            "type": "reasoning",
+            "question": "A patient stops taking antibiotics early when the symptoms fade. Why could this be a problem?",
+            "choices": [
+              "The medicine becomes poisonous after a few days",
+              "Fleming's mold will begin to grow inside the body",
+              "Survivors may include resistant bacteria that multiply",
+              "Human cells will begin building cell walls instead"
+            ],
+            "answer": 2,
+            "explanation": "Stopping early may leave survivors, some resistant, that multiply once there is less competition, so resistance can spread."
           }
         ]
       }
@@ -2326,6 +3220,304 @@
           }
         ]
       }
+    ],
+    "3": [
+      {
+        "id": "environment_3_carbon_cycle",
+        "title": "The Carbon Cycle and Its Imbalance",
+        "text": [
+          "Every living thing contains carbon, and the same carbon atoms are used over and over as they move between the air, the oceans, the soil, and living organisms. This continuous movement is called the carbon cycle. For thousands of years before the Industrial Revolution, it was nearly balanced: about as much carbon entered the atmosphere as left it.",
+          "Plants and algae remove carbon dioxide from the air through photosynthesis and build it into sugars. Animals eat the plants and release carbon dioxide through respiration, and decomposers do the same when they break down dead material. The oceans also absorb large amounts of carbon dioxide directly from the air, which makes them one of the planet's biggest carbon reservoirs.",
+          "Some carbon escapes the fast cycle entirely. Long ago, the remains of ancient plants and plankton were buried and, over millions of years, were transformed into coal, oil, and natural gas. These fossil fuels held carbon out of circulation for ages. When we burn them, we release in a few generations carbon that took millions of years to store.",
+          "As a result, the concentration of carbon dioxide in the atmosphere has risen by about half since the 1800s. Because this gas traps heat, the added amount strengthens the greenhouse effect and warms the planet. Forests and oceans absorb roughly half of our emissions, but they cannot keep pace, so reducing the amount we release remains essential."
+        ],
+        "glossary": [
+          {
+            "word": "photosynthesis",
+            "meaning": "how plants use light to make sugars"
+          },
+          {
+            "word": "decomposers",
+            "meaning": "living things that break down dead matter"
+          },
+          {
+            "word": "reservoirs",
+            "meaning": "places where much is stored"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How do plants take carbon out of the air?",
+            "choices": [
+              "By photosynthesis, which turns carbon dioxide into sugars",
+              "By respiration, which releases it as sugar into the soil",
+              "By burning it slowly inside their roots",
+              "By passing it to the ocean as fossils"
+            ],
+            "answer": 0,
+            "explanation": "The text says plants remove carbon dioxide through photosynthesis and build it into sugars."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word concentration mean in concentration of carbon dioxide?",
+            "choices": [
+              "The ability to think without being distracted",
+              "The act of moving something to the center",
+              "The speed at which a gas escapes",
+              "The amount present in a given volume"
+            ],
+            "answer": 3,
+            "explanation": "A concentration is how much of a substance is present in a certain amount of air or liquid."
+          },
+          {
+            "type": "inference",
+            "question": "Why was the carbon cycle nearly balanced before the Industrial Revolution?",
+            "choices": [
+              "No living thing released any carbon dioxide at all",
+              "The oceans were not able to absorb any carbon",
+              "Carbon entering the air was about equal to carbon leaving it",
+              "Carbon left the air much faster than it entered"
+            ],
+            "answer": 2,
+            "explanation": "The text says about as much carbon entered the atmosphere as left it, so the amounts stayed almost steady."
+          },
+          {
+            "type": "reasoning",
+            "question": "Humans cut their emissions by a tenth, but the carbon dioxide level still rises. What explains this?",
+            "choices": [
+              "Plants have completely stopped doing photosynthesis",
+              "Emissions still add more than natural processes remove",
+              "Fossil fuels have started to form again at the surface",
+              "The oceans have started releasing all their carbon"
+            ],
+            "answer": 1,
+            "explanation": "Forests and oceans absorb about half of our emissions, so if emissions still exceed what they absorb, the level keeps rising."
+          }
+        ]
+      },
+      {
+        "id": "environment_3_ocean_acidification",
+        "title": "Why the Oceans Are Becoming More Acidic",
+        "text": [
+          "The oceans take in about a quarter of the carbon dioxide that people release into the air, which slows climate change but has a hidden cost. When carbon dioxide dissolves in seawater, it reacts with the water to form carbonic acid, the same weak acid that gives soda its sharp taste. The acid releases hydrogen ions, and the more hydrogen ions a liquid contains, the more acidic it is.",
+          "Scientists measure acidity on the pH scale, where lower numbers mean more acidic. Since the 1800s, the average pH of surface seawater has dropped from about 8.2 to about 8.1. That may seem tiny, but the scale is logarithmic, so this small change means that the ocean now holds roughly thirty percent more hydrogen ions than it did before.",
+          "The extra hydrogen ions cause trouble for animals that build shells and skeletons from calcium carbonate, including corals, oysters, and tiny floating snails called pteropods. The ions combine with the carbonate that these animals need, leaving less available for construction. In acidic water, young shells grow thinner and may even begin to dissolve.",
+          "Because these small animals form part of the base of the marine food web, the effects may spread upward to fish, seabirds, and the people who depend on fisheries. Coral reefs also shelter a quarter of all marine species. The only reliable way to slow acidification is to reduce the carbon dioxide released into the atmosphere in the first place."
+        ],
+        "glossary": [
+          {
+            "word": "dissolves",
+            "meaning": "mixes completely into a liquid"
+          },
+          {
+            "word": "logarithmic",
+            "meaning": "growing by multiples, not by equal steps"
+          },
+          {
+            "word": "pteropods",
+            "meaning": "tiny swimming sea snails"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What forms when carbon dioxide dissolves in seawater?",
+            "choices": [
+              "Calcium carbonate",
+              "Carbonic acid",
+              "Pure hydrogen",
+              "Soda water only"
+            ],
+            "answer": 1,
+            "explanation": "The text says carbon dioxide reacts with water to form carbonic acid."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word reliable most nearly mean?",
+            "choices": [
+              "Able to be trusted to work",
+              "Hard to understand without help",
+              "Likely to change from year to year",
+              "Quick to disappear"
+            ],
+            "answer": 0,
+            "explanation": "A reliable method can be trusted to work. Reducing carbon dioxide is the dependable way to slow acidification."
+          },
+          {
+            "type": "inference",
+            "question": "Why does a small drop in pH matter so much?",
+            "choices": [
+              "The scale measures temperature, not acidity at all",
+              "Seawater is normally a very strong acid already",
+              "Even tiny changes make every shell burst",
+              "Each step on the scale means a big change in acidity"
+            ],
+            "answer": 3,
+            "explanation": "The pH scale is logarithmic, so a drop of 0.1 means about thirty percent more hydrogen ions."
+          },
+          {
+            "type": "reasoning",
+            "question": "How could acidification reduce the number of fish in an area?",
+            "choices": [
+              "Fish are poisoned when they drink soda from the sea",
+              "Warm water forces all fish to dive to the bottom",
+              "Shell-building prey at the base of the web may decline",
+              "Fisheries release extra carbon dioxide into the water"
+            ],
+            "answer": 2,
+            "explanation": "Shell builders such as pteropods form the base of the food web, so fewer of them means less food for animals above."
+          }
+        ]
+      },
+      {
+        "id": "environment_3_keystone_species",
+        "title": "The Keystone Species",
+        "text": [
+          "Ecologists use the term keystone species for an organism that affects its ecosystem far more than its numbers would suggest. The name comes from architecture. In a stone arch, the keystone is the wedge at the top; remove it, and the whole arch collapses, though it is only one stone among many.",
+          "A classic example is the sea otter of the Pacific coast. Sea otters eat sea urchins, which graze on kelp, the tall brown seaweed that grows in dense underwater forests. In the nineteenth century, hunters nearly wiped out the otters. Without them, the urchins multiplied and ate the kelp down to bare rock, creating what scientists call urchin barrens, where few other animals could live.",
+          "When otters were protected and returned to some coasts, the kelp forests recovered. The restored forests sheltered fish and crabs, protected the shoreline from waves, and even removed carbon dioxide from the water as the kelp grew. A single predator had changed the entire community.",
+          "Similar chains of events, known as trophic cascades, have been found in other places. In Yellowstone National Park, the return of wolves in 1995 changed how elk moved through river valleys, which allowed willow trees to regrow. Not every scientist agrees on how large each effect was, but the idea has changed conservation: protecting one key species can sometimes help many others."
+        ],
+        "glossary": [
+          {
+            "word": "keystone",
+            "meaning": "the central piece that holds an arch together"
+          },
+          {
+            "word": "graze",
+            "meaning": "to feed on growing plants"
+          },
+          {
+            "word": "trophic cascades",
+            "meaning": "chain reactions that start with a predator"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What did sea urchins do when the sea otters disappeared?",
+            "choices": [
+              "They moved away to deeper and colder water",
+              "They built new kelp forests along the coast",
+              "They multiplied and ate the kelp down to bare rock",
+              "They were eaten by crabs and fish instead"
+            ],
+            "answer": 2,
+            "explanation": "The text says that without otters, urchins multiplied and ate the kelp until only bare rock was left."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word dense mean in dense underwater forests?",
+            "choices": [
+              "Located far out from the shore",
+              "Growing very close together",
+              "Easily damaged by strong waves",
+              "Covered in tiny hard shells"
+            ],
+            "answer": 1,
+            "explanation": "Dense means packed closely together. Kelp grows in thick, crowded forests."
+          },
+          {
+            "type": "inference",
+            "question": "What does the arch comparison suggest about a keystone species?",
+            "choices": [
+              "Its loss can cause a collapse despite its small numbers",
+              "It is the largest animal in its whole ecosystem",
+              "It is always found at the very top of the food web",
+              "It can be replaced easily by any other animal"
+            ],
+            "answer": 0,
+            "explanation": "Removing the keystone collapses the arch, just as losing a keystone species can collapse an ecosystem."
+          },
+          {
+            "type": "reasoning",
+            "question": "A scientist wants to restore a bare rocky reef once covered with kelp. What plan fits the text?",
+            "choices": [
+              "Plant more sea urchins on the bare rocks",
+              "Hunt the fish that live near the reef",
+              "Remove all the crabs and other animals from it",
+              "Bring back the predators that eat the urchins"
+            ],
+            "answer": 3,
+            "explanation": "Predators such as otters keep urchins in check, so returning them allows the kelp to regrow."
+          }
+        ]
+      },
+      {
+        "id": "environment_3_urban_heat",
+        "title": "Why Cities Are Hotter Than the Countryside",
+        "text": [
+          "On a summer evening, the air in the center of a large city can be five or even ten degrees warmer than in the farmland just outside it. This difference is called the urban heat island effect, and it is not an illusion. Weather stations in cities regularly record higher temperatures than stations in nearby rural areas.",
+          "One cause is the materials used to build cities. Dark asphalt and roofs absorb most of the sunlight that hits them and release the heat slowly after sunset, while light-colored surfaces reflect more of it. Another cause is the lack of vegetation. Plants cool the air through transpiration, the process in which water evaporates from leaves and carries heat away, but a concrete surface offers no such cooling.",
+          "Tall buildings add to the problem by trapping heat between them and blocking the wind that would carry it away. Cars, air conditioners, and factories also release waste heat. At night, when the countryside cools quickly, the city keeps most of its warmth, so people may find it hard to sleep.",
+          "The consequences go beyond comfort. Heat waves in cities increase illness and deaths, especially among older people, and higher air-conditioning use raises energy demand and pollution. Planners are therefore adding parks, planting trees along streets, and painting roofs white or covering them with plants. Studies suggest that such changes can lower local temperatures by several degrees."
+        ],
+        "glossary": [
+          {
+            "word": "asphalt",
+            "meaning": "the black material used to pave roads"
+          },
+          {
+            "word": "transpiration",
+            "meaning": "water leaving a plant through its leaves"
+          },
+          {
+            "word": "vegetation",
+            "meaning": "plants that cover an area"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Why do plants help to cool the air in a city?",
+            "choices": [
+              "Their roots take heat down into the cold soil",
+              "Their leaves are painted white by the city",
+              "They block all of the sunshine from the sky",
+              "Water evaporating from their leaves carries heat away"
+            ],
+            "answer": 3,
+            "explanation": "The text says transpiration, water evaporating from leaves, carries heat away."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word illusion mean?",
+            "choices": [
+              "A very large and tall building",
+              "A sudden change in the weather",
+              "Something that seems real but is not",
+              "A tool used for measuring heat"
+            ],
+            "answer": 2,
+            "explanation": "An illusion only seems to be real. The text says the heat island effect is real, as stations record higher temperatures."
+          },
+          {
+            "type": "inference",
+            "question": "Why might a city stay warm after the countryside has cooled at night?",
+            "choices": [
+              "The city has more wind that brings in warm air",
+              "Its surfaces release stored heat slowly after sunset",
+              "The countryside receives no sunlight at all during the day",
+              "The thermometers in the city are placed too low"
+            ],
+            "answer": 1,
+            "explanation": "Dark surfaces absorb sunlight and release the heat slowly after sunset, so the city cools more slowly."
+          },
+          {
+            "type": "reasoning",
+            "question": "A city wants to cool a crowded neighborhood. Which change would probably help the most?",
+            "choices": [
+              "Planting trees and painting roofs a light color",
+              "Replacing the windows with dark glass panels",
+              "Widening the roads so that more cars fit",
+              "Building taller towers close together"
+            ],
+            "answer": 0,
+            "explanation": "Trees add transpiration cooling and light roofs reflect sunlight, which the text says can lower temperatures by several degrees."
+          }
+        ]
+      }
     ]
   },
   "math_logic": {
@@ -2886,6 +4078,304 @@
             ],
             "answer": 3,
             "explanation": "One eighth doubles to one quarter, then one half, then the whole pond: 3 days."
+          }
+        ]
+      }
+    ],
+    "3": [
+      {
+        "id": "math_logic_3_sieve",
+        "title": "Primes: The Atoms of Numbers",
+        "text": [
+          "A prime number is a whole number greater than one that has no divisors except one and itself. The numbers 2, 3, 5, and 7 are prime, while 6 is not, because it can be divided by 2 and 3. Primes matter because every whole number greater than one is either prime or can be written as a product of primes in exactly one way, apart from the order. For instance, 60 equals 2 times 2 times 3 times 5. For this reason, primes are often called the atoms of arithmetic.",
+          "More than two thousand years ago, the Greek mathematician Eratosthenes described a simple way to find them, now known as the sieve. Write the numbers from 2 up to some limit. Circle 2, then cross out every second number after it. Circle the next uncrossed number, 3, and cross out every third number, and continue. The circled numbers that remain are exactly the primes.",
+          "There is a useful shortcut. To test whether a number n is prime, it is enough to check divisors up to the square root of n. If n has a factor larger than its square root, it must also have a partner factor smaller than the square root, and that smaller one would be found first. So 97 needs only to be tested by 2, 3, 5, and 7, since 11 times 11 is already greater than 97.",
+          "Although primes seem simple, they hide mysteries. Euclid proved that they never end, yet no one has found a formula that produces every prime. Mathematicians still look for patterns, and the search for ever larger primes, using computers, continues to this day."
+        ],
+        "glossary": [
+          {
+            "word": "divisors",
+            "meaning": "numbers that divide another exactly"
+          },
+          {
+            "word": "sieve",
+            "meaning": "a tool that separates some things from others"
+          },
+          {
+            "word": "factor",
+            "meaning": "a number that divides another exactly"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "In the sieve of Eratosthenes, which numbers remain circled at the end?",
+            "choices": [
+              "The prime numbers",
+              "The multiples of two",
+              "The numbers that were crossed out",
+              "Only the numbers below ten"
+            ],
+            "answer": 0,
+            "explanation": "The text says the circled numbers that remain are exactly the primes."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word hide mean in they hide mysteries?",
+            "choices": [
+              "Cover things so that they cannot be seen",
+              "Contain things that are not yet understood",
+              "Run away from every question that is asked",
+              "Make every problem much easier to solve"
+            ],
+            "answer": 1,
+            "explanation": "Here hide means that primes still contain puzzles that no one has solved, not that they are physically covered."
+          },
+          {
+            "type": "inference",
+            "question": "Why is it enough to test 97 only with 2, 3, 5, and 7?",
+            "choices": [
+              "97 is smaller than every other prime number",
+              "Only odd numbers are able to divide 97",
+              "Any factor above its square root has a smaller partner",
+              "The sieve has already crossed out 97"
+            ],
+            "answer": 2,
+            "explanation": "The square root of 97 is under 10, and a larger factor would pair with a smaller one, which would already have been found."
+          },
+          {
+            "type": "reasoning",
+            "question": "Why is 91 not prime, even though it is not divisible by 2, 3, or 5?",
+            "choices": [
+              "It is larger than 90",
+              "It ends in the digit one",
+              "It is the square of a prime",
+              "It equals 7 times 13"
+            ],
+            "answer": 3,
+            "explanation": "Testing divisors up to the square root, 7 divides 91, giving 13, so 91 has factors other than one and itself."
+          }
+        ]
+      },
+      {
+        "id": "math_logic_3_probability",
+        "title": "Why Coins Have No Memory",
+        "text": [
+          "Imagine that you flip a fair coin five times and get heads every time. Many people feel that tails is now due, because the coin must even things out. This belief is known as the gambler's fallacy, and it is a mistake. A coin has no memory. Each flip is independent, so the chance of tails on the next flip remains exactly one half.",
+          "The confusion arises from mixing up two different questions. The probability of getting six heads in a row before you start is one half multiplied by itself six times, which is only about one and a half percent. But once five heads have already happened, the question is no longer about six flips; only the last flip is still unknown, and its probability is one half.",
+          "What does even out is the proportion, not the difference. This principle is called the law of large numbers. If you flip a coin ten thousand times, the fraction of heads will be very close to one half, even though the number of heads may differ from the number of tails by a hundred or so. A few early heads become a tiny part of a huge total, so they are not corrected; they are simply diluted.",
+          "Understanding independence helps people judge risk. A lottery number that has not appeared for months is no more likely to appear next week, and a baseball player who has hit three times in a row is not guaranteed to miss the next time. Whenever events truly do not influence one another, the past offers no information about the future."
+        ],
+        "glossary": [
+          {
+            "word": "fallacy",
+            "meaning": "a mistaken belief based on faulty reasoning"
+          },
+          {
+            "word": "independent",
+            "meaning": "not affected by what happened before"
+          },
+          {
+            "word": "diluted",
+            "meaning": "made weaker by being mixed with more"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is the probability of tails on the next flip after five heads in a row?",
+            "choices": [
+              "More than one half",
+              "One half",
+              "Less than one half",
+              "Exactly one in six"
+            ],
+            "answer": 1,
+            "explanation": "The text says that each flip is independent, so the chance of tails stays exactly one half."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word proportion mean?",
+            "choices": [
+              "The total number of times that a coin is tossed",
+              "The difference between two heavy objects",
+              "The fraction of the whole that a part makes up",
+              "The luck that a player is born with at birth"
+            ],
+            "answer": 2,
+            "explanation": "A proportion compares a part with the whole, such as the fraction of flips that land heads."
+          },
+          {
+            "type": "inference",
+            "question": "What happens to the early run of five heads as the number of flips grows to ten thousand?",
+            "choices": [
+              "It is canceled by the same number of tails later",
+              "It makes later heads less likely to appear",
+              "It causes the coin to change its weight",
+              "It matters less and less in the overall fraction"
+            ],
+            "answer": 3,
+            "explanation": "The text says early heads become a tiny part of a huge total, so they are diluted, not corrected."
+          },
+          {
+            "type": "reasoning",
+            "question": "A friend says: I have lost ten games, so I am sure to win the next. What is the best reply?",
+            "choices": [
+              "Independent games do not owe you a win after losses",
+              "You must be due for a win, so you should play again",
+              "The law says that wins always follow ten losses",
+              "Luck changes after every tenth game that you play"
+            ],
+            "answer": 0,
+            "explanation": "If the games are independent, past results give no information about the next game, which is the gambler's fallacy."
+          }
+        ]
+      },
+      {
+        "id": "math_logic_3_contradiction",
+        "title": "Proof by Contradiction",
+        "text": [
+          "Some mathematical facts are so surprising that a direct proof seems impossible. In such cases, mathematicians often use a clever strategy called proof by contradiction. Instead of showing that a statement is true, they assume that it is false and follow the logic step by step. If the assumption leads to something impossible, then the assumption itself must have been wrong, and the original statement is true.",
+          "A famous example is the claim that the square root of 2 cannot be written as a fraction of two whole numbers. Suppose it could. Then we could write it as a over b, where the fraction is in lowest terms, meaning that a and b share no common factor. Squaring both sides gives 2 equal to a squared over b squared, so a squared equals 2 times b squared.",
+          "This equation says that a squared is even. A number whose square is even must itself be even, so a equals 2 times some number c. Replacing a gives 4 times c squared equals 2 times b squared, which simplifies to b squared equals 2 times c squared. Now b squared is even, so b is even too. But if both a and b are even, they share the factor 2, which contradicts our claim that the fraction was in lowest terms.",
+          "The assumption has led to an impossibility, so it must be false. Therefore the square root of 2 is irrational, meaning that its decimal digits never end and never repeat. The Greeks were reportedly shocked by this discovery, since they had believed that every length could be expressed as a ratio of whole numbers."
+        ],
+        "glossary": [
+          {
+            "word": "contradiction",
+            "meaning": "two statements that cannot both be true"
+          },
+          {
+            "word": "irrational",
+            "meaning": "not able to be written as a fraction"
+          },
+          {
+            "word": "lowest terms",
+            "meaning": "a fraction that cannot be simplified"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What is the first step in a proof by contradiction?",
+            "choices": [
+              "Check many examples of the statement",
+              "Draw a picture of the numbers",
+              "Assume that the statement is false",
+              "Show that the statement is obvious"
+            ],
+            "answer": 2,
+            "explanation": "The text says mathematicians assume the statement is false and follow the logic."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word strategy most nearly mean?",
+            "choices": [
+              "A small mistake in a long calculation",
+              "A kind of whole number",
+              "A shape with many sides",
+              "A planned way of achieving a goal"
+            ],
+            "answer": 3,
+            "explanation": "A strategy is a plan for reaching a goal. Proof by contradiction is a plan for showing something is true."
+          },
+          {
+            "type": "inference",
+            "question": "Why must the original fraction a over b have been in lowest terms?",
+            "choices": [
+              "So that a and b both being even would be impossible",
+              "So that a squared could be an odd number",
+              "So that b would equal zero",
+              "So that the square root of 2 would be a whole number"
+            ],
+            "answer": 0,
+            "explanation": "If the fraction is in lowest terms, a and b share no factor. Finding that both are even is therefore a contradiction."
+          },
+          {
+            "type": "reasoning",
+            "question": "Suppose a proof assumes that a statement is false and finds that 3 equals 4. What follows?",
+            "choices": [
+              "The statement itself must be false",
+              "The assumption was wrong, so the statement is true",
+              "Three and four are in fact equal numbers",
+              "Nothing can be concluded from this at all"
+            ],
+            "answer": 1,
+            "explanation": "An impossible result such as 3 equals 4 shows the assumption was wrong, which proves the original statement."
+          }
+        ]
+      },
+      {
+        "id": "math_logic_3_binary",
+        "title": "Why Computers Count in Twos",
+        "text": [
+          "People count in tens, probably because we have ten fingers. In our everyday system, each digit's value depends on its place: in 305, the 3 stands for three hundreds, the 0 for no tens, and the 5 for five ones. Each place is worth ten times the place to its right. This idea is called place value, and it works with any base, not only ten.",
+          "Computers use base two, called binary, because their circuits are built from switches that can be only on or off. A binary number has only the digits 0 and 1, and each place is worth twice the place to its right: 1, 2, 4, 8, 16, and so on. To read the binary number 1101, add the values of the places that contain a 1, which gives 8 plus 4 plus 1, or 13.",
+          "A single binary digit is called a bit, and eight bits form a byte, which can represent 256 different values, from 0 to 255. Everything that a computer stores, including text, music, and photographs, is coded as long strings of bits. Each letter, for instance, is assigned a number, and that number is stored in binary form.",
+          "Binary also shows how quickly doubling grows. With one bit, you can distinguish two possibilities. With two bits, there are four, with three, eight, and with ten bits, 1,024. In general, n bits can represent two to the power of n different values. This is why adding just one extra bit doubles the number of colors or sounds that a device can record."
+        ],
+        "glossary": [
+          {
+            "word": "place value",
+            "meaning": "the worth of a digit based on its position"
+          },
+          {
+            "word": "binary",
+            "meaning": "a number system that uses only 0 and 1"
+          },
+          {
+            "word": "represent",
+            "meaning": "to stand for or show something else"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "How many different values can one byte, which has eight bits, represent?",
+            "choices": [
+              "8 values",
+              "16 values",
+              "1,024 values",
+              "256 values"
+            ],
+            "answer": 3,
+            "explanation": "The text says eight bits form a byte, which can represent 256 different values."
+          },
+          {
+            "type": "vocabulary",
+            "question": "In the text, what does the word distinguish mean in distinguish two possibilities?",
+            "choices": [
+              "Tell apart as different",
+              "Make exactly equal to each other",
+              "Remove from a long list",
+              "Write in a much larger size"
+            ],
+            "answer": 0,
+            "explanation": "To distinguish things is to tell them apart. One bit can tell apart two possibilities, such as 0 and 1."
+          },
+          {
+            "type": "inference",
+            "question": "Why do computers use binary and not base ten?",
+            "choices": [
+              "Computers have only two fingers on each hand",
+              "Their circuits are made of switches with two states",
+              "Base ten cannot show very large numbers",
+              "Binary numbers are always shorter to write down"
+            ],
+            "answer": 1,
+            "explanation": "The text says circuits are built from switches that can be only on or off, which matches the two digits of binary."
+          },
+          {
+            "type": "reasoning",
+            "question": "A game stores a score with 12 bits. What is the largest number of different values it can hold?",
+            "choices": [
+              "24, because it is two times twelve",
+              "144, because it is twelve times twelve",
+              "4,096, because two multiplied by itself twelve times",
+              "1,200, because it is twelve hundreds"
+            ],
+            "answer": 2,
+            "explanation": "Following the rule that n bits give two to the power of n values, 12 bits give 2 multiplied twelve times, which is 4,096."
           }
         ]
       }

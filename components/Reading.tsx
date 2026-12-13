@@ -41,13 +41,13 @@ const TOPIC_INFO: Record<Topic, { name: string; ja: string; emoji: string }> = {
   environment: { name: 'Environment', ja: '環境', emoji: '🌍' },
   math_logic: { name: 'Math & Logic', ja: '算数と論理', emoji: '🧩' },
 };
-const LEVELS: Level[] = [1, 2];
-const LEVEL_NAME: Record<Level, string> = { 1: 'B1', 2: 'B2' };
+const LEVELS: Level[] = [1, 2, 3];
+const LEVEL_NAME: Record<Level, string> = { 1: 'B1', 2: 'B2', 3: 'B3' };
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 
 type Attempt = Record<string, unknown>;
 type Play = { topic: Topic; level: Level; state: State };
-type Done = { result: SessionResult; unlockedB2: boolean };
+type Done = { result: SessionResult; unlocked: Level | null };
 
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
 
@@ -97,7 +97,7 @@ export default function Reading() {
       const topic = q.get('topic');
       const level = q.get('level') ?? '';
       const s = Number(q.get('seed'));
-      if (isTopic(topic) && /^[12]$/.test(level)) begin(topic, Number(level) as Level, Number.isInteger(s) && s > 0 ? s : randomSeed(), prog.read, q.get('passage'));
+      if (isTopic(topic) && /^[123]$/.test(level)) begin(topic, Number(level) as Level, Number.isInteger(s) && s > 0 ? s : randomSeed(), prog.read, q.get('passage'));
       else setView('pick');
     })();
   }, [begin]);
@@ -149,7 +149,8 @@ export default function Reading() {
     const after = afterSession(progress, state.session, result);
     saveProgress(window.localStorage, me.id, after);
     setProgress(after);
-    setDone({ result, unlockedB2: after.topics[play.topic].unlocked > progress.topics[play.topic].unlocked });
+    const now = after.topics[play.topic].unlocked;
+    setDone({ result, unlocked: now > progress.topics[play.topic].unlocked ? now : null });
   };
 
   const onNext = () => {
@@ -184,9 +185,9 @@ export default function Reading() {
         <h1 className="text-3xl font-extrabold">
           STEM Reading <span className="ja block text-lg text-sun">科学の読解</span>
         </h1>
-        <p className="text-lilac">Pick a topic and a level. Get 3 or more right in B1 to unlock B2.</p>
+        <p className="text-lilac">Pick a topic and a level. Get 3 or more right to unlock the next level.</p>
         {TOPICS.map((t) => {
-          const p = progress?.topics[t] ?? { unlocked: 1 as Level, stars: [0, 0] };
+          const p = progress?.topics[t] ?? { unlocked: 1 as Level, stars: [0, 0, 0] };
           return (
             <section key={t} data-testid={`topic-${t}`} className="rounded-3xl bg-night-2 p-4">
               <h2 className="mb-2 text-xl font-extrabold">
@@ -195,7 +196,7 @@ export default function Reading() {
                 </span>
                 {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
               </h2>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 {LEVELS.map((level) => {
                   const open = level <= p.unlocked;
                   return (
@@ -223,7 +224,7 @@ export default function Reading() {
   const btn = 'h-11 min-w-11 shrink-0 rounded-full border-2 px-4 font-bold';
 
   if (view === 'result' && done) {
-    const { result, unlockedB2 } = done;
+    const { result, unlocked } = done;
     return (
       <Shell>
         <Celebration game="reading" profileId={me?.id ?? ''} result={{ correct: result.correct, total: 4, stars: result.stars }} />
@@ -239,7 +240,7 @@ export default function Reading() {
             </span>
             <span>{starsText(result.stars)}</span>{' '}
           </p>
-          {unlockedB2 && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">B2 unlocked</p>}
+          {unlocked && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">{LEVEL_NAME[unlocked]} unlocked</p>}
           {result.stars === 0 && <p className="text-lg text-lilac">Good try! Read the text again and try another passage. You can do it!</p>}
           <div className="mt-2 flex flex-wrap gap-3">
             <button type="button" onClick={() => begin(play.topic, play.level, randomSeed(), progress.read)} className="h-12 rounded-full bg-sun px-5 text-lg font-extrabold text-night shadow-[0_4px_0_#c99a00]">
@@ -264,7 +265,10 @@ export default function Reading() {
   return (
     <Shell>
       <h1 className="text-2xl font-extrabold">
-        {info.name} <span className="text-base font-bold text-lilac">· {LEVEL_NAME[play.level]}</span>
+        {info.name} <span className="text-base font-bold text-lilac">
+          <span aria-hidden="true">· </span>
+          <span>{LEVEL_NAME[play.level]}</span>
+        </span>
       </h1>
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
       <Companion character={who} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} />

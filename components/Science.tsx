@@ -41,8 +41,8 @@ const TOPIC_INFO: Record<Topic, { name: string; ja: string; emoji: string }> = {
   body: { name: 'Human Body', ja: '人体', emoji: '🧠' },
   energy: { name: 'Energy', ja: 'エネルギー', emoji: '⚡' },
 };
-const TIER_NAME: Record<SciTier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
-const TIERS: SciTier[] = [1, 2, 3];
+const TIER_NAME: Record<SciTier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
+const TIERS: SciTier[] = [1, 2, 3, 4];
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 
 type Attempt = Record<string, unknown>;
@@ -91,7 +91,7 @@ export default function Science() {
       const topic = q.get('topic');
       const tier = q.get('tier') ?? '';
       const s = Number(q.get('seed'));
-      if (isTopic(topic) && /^[123]$/.test(tier)) begin(topic, Number(tier) as SciTier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      if (isTopic(topic) && /^[1234]$/.test(tier)) begin(topic, Number(tier) as SciTier, Number.isInteger(s) && s > 0 ? s : randomSeed());
       else setView('pick');
     })();
   }, [begin]);
@@ -176,7 +176,7 @@ export default function Science() {
         </h1>
         <p className="text-lilac">Pick a topic and a level. Get 6 or more right to unlock the next level.</p>
         {TOPICS.map((t) => {
-          const p = progress?.[t] ?? { unlocked: 1 as SciTier, stars: [0, 0, 0] };
+          const p = progress?.[t] ?? { unlocked: 1 as SciTier, stars: [0, 0, 0, 0] };
           return (
             <section key={t} data-testid={`topic-${t}`} className="rounded-3xl bg-night-2 p-4">
               <h2 className="mb-2 text-xl font-extrabold">
@@ -185,7 +185,7 @@ export default function Science() {
                 </span>
                 {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
               </h2>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {TIERS.map((tier) => {
                   const open = tier <= p.unlocked;
                   return (

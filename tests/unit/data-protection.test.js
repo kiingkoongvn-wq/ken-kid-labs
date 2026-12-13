@@ -140,7 +140,7 @@ describe('nội dung và dữ liệu trên máy của Science Quiz, Daily Challe
 });
 
 describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
-  it('SEC-11: localStorage của hai game chỉ gồm unlocked (1–3) và stars (ba số 0–3); khóa chỉ có mã hồ sơ', async () => {
+  it('SEC-11: localStorage của hai game chỉ gồm unlocked (1–4) và stars (bốn số 0–3); khóa chỉ có mã hồ sơ', async () => {
     const lgl = await import('../../lib/game/logiclab.ts');
     const cq = await import('../../lib/game/codequest.ts');
     const m = new Map();
@@ -153,8 +153,8 @@ describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
       expect(k).toMatch(/^kl_(logic|code)_[0-9a-f-]{36}$/);
       const v = JSON.parse(raw);
       expect(Object.keys(v).sort(), k).toEqual(['stars', 'unlocked']);
-      expect([1, 2, 3], k).toContain(v.unlocked);
-      expect(v.stars, k).toHaveLength(3);
+      expect([1, 2, 3, 4], k).toContain(v.unlocked);
+      expect(v.stars, k).toHaveLength(4);
       for (const x of v.stars) expect(Number.isInteger(x) && x >= 0 && x <= 3, k).toBe(true);
     }
     const everything = [...m.entries()].flat().join('\n');
@@ -191,7 +191,7 @@ describe('nội dung và dữ liệu trên máy của STEM Reading', () => {
     expect(['<script>', 'http://x', 'www.x', 'a://b', 'x > y'].every((s) => bad.test(s))).toBe(true);
   });
 
-  it('SEC-13: localStorage của STEM Reading chỉ gồm topics (khóa chủ đề cố định, unlocked 1–2, stars hai số 0–3) và read (id có thật, tối đa 200); khóa chỉ có mã hồ sơ', async () => {
+  it('SEC-13: localStorage của STEM Reading chỉ gồm topics (khóa chủ đề cố định, unlocked 1–3, stars ba số 0–3) và read (id có thật, tối đa 200); khóa chỉ có mã hồ sơ', async () => {
     const rd = await import('../../lib/game/reading.ts');
     const c = JSON.parse(read('content/reading.json'));
     const realIds = Object.values(c).flatMap((t) => Object.values(t).flat().map((p) => p.id));
@@ -210,8 +210,8 @@ describe('nội dung và dữ liệu trên máy của STEM Reading', () => {
     for (const [topic, t] of Object.entries(v.topics)) {
       expect(topics, topic).toContain(topic);
       expect(Object.keys(t).sort(), topic).toEqual(['stars', 'unlocked']);
-      expect([1, 2], topic).toContain(t.unlocked);
-      expect(t.stars, topic).toHaveLength(2);
+      expect([1, 2, 3], topic).toContain(t.unlocked);
+      expect(t.stars, topic).toHaveLength(3);
       for (const x of t.stars) expect(Number.isInteger(x) && x >= 0 && x <= 3, topic).toBe(true);
     }
     expect(Array.isArray(v.read)).toBe(true);
@@ -262,12 +262,17 @@ describe('quyền trong database (supabase/migrations)', () => {
       'check (char_length(display_name) between 1 and 20)',
       'check (grade between 7 and 9)',
       'check (char_length(answer) <= 40)',
-      'check (tier between 1 and 3)',
       'check (time_ms between 0 and 3600000)',
       'check (level between 1 and 5)',
     ])
       expect(sql).toContain(c);
     expect(sql).toContain("check (skill ~ '^[a-z0-9_.]{1,40}$')");
+    // Sửa ở giai đoạn Expert (EXP-27): ràng buộc `tier` bản cuối là 0007 (between 1 and 4); 0001 vẫn là bản đầu (between 1 and 3).
+    const withTier = files.filter((f) => /check\s*\(\s*tier\s+between/i.test(readFileSync(new URL(f, dir), 'utf8')));
+    expect(withTier[0]).toBe('0001_init.sql');
+    expect(withTier.at(-1)).toBe('0007_expert_tier.sql');
+    expect(readFileSync(new URL('0001_init.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 3)');
+    expect(readFileSync(new URL('0007_expert_tier.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 4)');
     expect(sql).toContain('primary key (profile_id, skill)');
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
   });

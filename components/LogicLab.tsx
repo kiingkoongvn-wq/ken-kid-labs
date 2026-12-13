@@ -33,7 +33,7 @@ import {
   type State,
 } from '@/lib/game/logiclab.ts';
 
-const TIERS: Tier[] = [1, 2, 3];
+const TIERS: Tier[] = [1, 2, 3, 4];
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
 
@@ -76,7 +76,7 @@ export default function LogicLab() {
       const q = new URLSearchParams(window.location.search);
       const tier = q.get('tier') ?? '';
       const s = Number(q.get('seed'));
-      if (/^[123]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      if (/^[1234]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
       else setView('pick');
     })();
   }, [begin]);
@@ -135,7 +135,7 @@ export default function LogicLab() {
                 onClick={() => begin(tier, randomSeed())}
                 className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
               >
-                <span className="text-xl">Tier {tier}</span>{' '}
+                <span className="text-xl">Tier {tier}{tier === 4 ? ' · Expert' : ''}</span>{' '}
                 <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
               </button>
             );

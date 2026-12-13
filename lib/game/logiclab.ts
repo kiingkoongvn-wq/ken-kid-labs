@@ -39,6 +39,7 @@ const SHAPE: Record<Tier, { n: number; k: number; lo: number; hi: number }> = {
   1: { n: 3, k: 1, lo: 3, hi: 4 },
   2: { n: 3, k: 2, lo: 5, hi: 6 },
   3: { n: 4, k: 2, lo: 7, hi: 8 },
+  4: { n: 4, k: 3, lo: 10, hi: 13 }, // EXP-12: 4 người × 3 loại, 13824 cách gán
 };
 const MAX_MS = 3600000;
 
@@ -161,6 +162,8 @@ function attempt(tier: Tier, seed: number, a: number): Puzzle | null {
     const cl = r.pick(pool);
     if (!chosen.includes(cl) && (tier > 1 || cl.kind !== 'cross')) chosen.push(cl);
   }
+  // Tầng 4 cần suy luận chéo giữa các loại: ít nhất 3 manh mối cross (EXP-13).
+  if (tier === 4 && chosen.filter((cl) => cl.kind === 'cross').length < 3) return null;
   const clues = shuffle(r, chosen).map((cl) => ({ ...cl, text: textOf(people, categories, cl) }) as Clue);
   const puzzle: Puzzle = { tier, seed, people, categories, clues, solution };
   // Chứng minh duy nhất bằng chính bộ giải của sản phẩm trước khi trả về.
@@ -169,7 +172,7 @@ function attempt(tier: Tier, seed: number, a: number): Puzzle | null {
 }
 
 export function generatePuzzle(tier: number, seed: number): Puzzle {
-  if (![1, 2, 3].includes(tier)) throw new Error('Invalid tier');
+  if (![1, 2, 3, 4].includes(tier)) throw new Error('Invalid tier');
   if (!Number.isInteger(seed) || seed < 1) throw new Error('Invalid seed');
   for (let a = 0; a < 500; a++) {
     const pz = attempt(tier as Tier, seed, a);

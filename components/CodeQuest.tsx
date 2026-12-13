@@ -28,8 +28,8 @@ import {
   type State,
 } from '@/lib/game/codequest.ts';
 
-const TIERS: Tier[] = [1, 2, 3];
-const TIER_NAME: Record<Tier, string> = { 1: 'Basic', 2: 'Loop', 3: 'Condition' };
+const TIERS: Tier[] = [1, 2, 3, 4];
+const TIER_NAME: Record<Tier, string> = { 1: 'Basic', 2: 'Loop', 3: 'Condition', 4: 'Expert' };
 const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 const DIR_ARROW: Record<Dir, string> = { N: '▲', E: '►', S: '▼', W: '◄' };
 const OP_TEXT = { move: 'move', left: 'turn left', right: 'turn right' } as const;
@@ -81,7 +81,7 @@ export default function CodeQuest() {
       const q = new URLSearchParams(window.location.search);
       const tier = q.get('tier') ?? '';
       const s = Number(q.get('seed'));
-      if (/^[123]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      if (/^[1234]$/.test(tier)) begin(Number(tier) as Tier, Number.isInteger(s) && s > 0 ? s : randomSeed());
       else setView('pick');
     })();
   }, [begin]);
@@ -224,6 +224,11 @@ export default function CodeQuest() {
       {play.tier === 3 && (
         <p className="font-extrabold text-sky">
           Condition · <span className="ja">条件分岐</span>
+        </p>
+      )}
+      {play.tier === 4 && (
+        <p className="font-extrabold text-sky">
+          Expert · <span className="ja">達人</span>
         </p>
       )}
       <p className="text-xl font-extrabold">Where does the robot end up?</p>

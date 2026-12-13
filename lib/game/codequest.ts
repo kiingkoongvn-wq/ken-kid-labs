@@ -70,9 +70,9 @@ export function renderProgram(program: readonly Node[], depth = 0): string[] {
 }
 
 // ---------- bộ sinh (CQ-01..04) ----------
-const SIZE: Record<Tier, number> = { 1: 5, 2: 6, 3: 7 };
-const WALLS: Record<Tier, [number, number]> = { 1: [0, 0], 2: [2, 4], 3: [4, 7] };
-const CMDS: Record<Tier, [number, number]> = { 1: [4, 10], 2: [5, 12], 3: [6, 16] };
+const SIZE: Record<Tier, number> = { 1: 5, 2: 6, 3: 7, 4: 7 };
+const WALLS: Record<Tier, [number, number]> = { 1: [0, 0], 2: [2, 4], 3: [4, 7], 4: [5, 8] };
+const CMDS: Record<Tier, [number, number]> = { 1: [4, 10], 2: [5, 12], 3: [6, 16], 4: [10, 22] };
 
 const count = (nodes: readonly Node[]): number => nodes.reduce((a, n) => a + 1 + (n.op === 'repeat' ? count(n.body) : n.op === 'if' ? count(n.then) + count(n.else) : 0), 0);
 const flat = (nodes: readonly Node[]): Node[] => nodes.flatMap((n) => [n, ...(n.op === 'repeat' ? flat(n.body) : n.op === 'if' ? [...flat(n.then), ...flat(n.else)] : [])]);
@@ -92,6 +92,20 @@ function seq(r: Rng, tier: Tier, len: number, rep: number, inIf: boolean): Node[
   });
 }
 
+// Tầng 4 (EXP-15, EXP-16): repeat lồng tối đa 3 cấp, if lồng tối đa 2 cấp (if có thể nằm trong repeat và ngược lại).
+function seq4(r: Rng, len: number, rep: number, ifs: number): Node[] {
+  return Array.from({ length: len }, (): Node => {
+    const x = r.next();
+    if (rep < 3 && x < 0.3) return { op: 'repeat', n: r.int(2, 4), body: seq4(r, r.int(1, 3), rep + 1, ifs) };
+    if (ifs < 2 && x >= 0.3 && x < 0.5) return { op: 'if', then: seq4(r, r.int(1, 2), rep, ifs + 1), else: seq4(r, r.int(1, 2), rep, ifs + 1) };
+    return leaf(r);
+  });
+}
+
+// Có khối điều khiển nằm trong khối điều khiển khác không?
+const nested = (nodes: readonly Node[], inCtl = false): boolean =>
+  nodes.some((n) => (n.op === 'repeat' ? inCtl || nested(n.body, true) : n.op === 'if' ? inCtl || nested(n.then, true) || nested(n.else, true) : false));
+
 function shuffle<T>(r: Rng, xs: readonly T[]): T[] {
   const a = xs.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -102,7 +116,7 @@ function shuffle<T>(r: Rng, xs: readonly T[]): T[] {
 }
 
 export function generateProgram(tier: number, seed: number): Program {
-  if (![1, 2, 3].includes(tier)) throw new Error('Invalid tier');
+  if (![1, 2, 3, 4].includes(tier)) throw new Error('Invalid tier');
   if (!Number.isInteger(seed) || seed < 1) throw new Error('Invalid seed');
   const t = tier as Tier;
   const size = SIZE[t];
@@ -115,14 +129,15 @@ export function generateProgram(tier: number, seed: number): Program {
     const walls = order.slice(0, nWalls);
     const s = order[nWalls];
     const startPos: Pos = { x: s.x, y: s.y, dir: r.pick(DIRS) };
-    const program = seq(r, t, t === 1 ? r.int(4, 10) : t === 2 ? r.int(2, 5) : r.int(3, 6), 0, false);
+    const program = t === 4 ? seq4(r, r.int(3, 6), 0, 0) : seq(r, t, t === 1 ? r.int(4, 10) : t === 2 ? r.int(2, 5) : r.int(3, 6), 0, false);
     const n = count(program);
     if (n < CMDS[t][0] || n > CMDS[t][1]) continue;
     const ops = new Set(flat(program).map((nd) => nd.op));
     if (t >= 2 && !ops.has('repeat')) continue;
-    if (t === 3 && !ops.has('if')) continue;
+    if (t >= 3 && !ops.has('if')) continue;
+    if (t === 4 && !nested(program)) continue;
     const out = run(program, startPos, { size, walls });
-    if (out.capped || out.steps > 100 || (out.final.x === startPos.x && out.final.y === startPos.y)) continue;
+    if (out.capped || out.steps > (t === 4 ? 200 : 100) || (out.final.x === startPos.x && out.final.y === startPos.y)) continue;
     return { tier: t, seed, size, walls, start: startPos, program };
   }
   throw new Error('Cannot build program');
@@ -197,7 +212,7 @@ export const afterSession = (progress: Progress, tier: Tier, r: { correct: numbe
   bumpTiers(progress, tier, r.stars ?? (r.correct <= 2 ? 0 : r.correct - 2), r.correct >= 3);
 
 // ---------- kết quả gửi lên (CQ-15) ----------
-const SKILL: Record<Tier, string> = { 1: 'code.basic', 2: 'code.loop', 3: 'code.cond' };
+const SKILL: Record<Tier, string> = { 1: 'code.basic', 2: 'code.loop', 3: 'code.cond', 4: 'code.expert' };
 export function toAttempts(s: State) {
   return s.slots.flatMap((q, i) => {
     if (!q.pick) return [];
