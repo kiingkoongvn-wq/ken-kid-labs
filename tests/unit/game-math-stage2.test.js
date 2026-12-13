@@ -260,7 +260,8 @@ describe('thứ tự bài học và 例題', () => {
 
   it('MTH-17: dạng mới chỉ đưa vào sau khi các dạng đứng trước đã học', () => {
     for (let k = 0; k < ORDER.length; k++) {
-      const items = planSession({ due: [], learned: ORDER.slice(0, k), tiers: {}, seed: 3 });
+      // Sửa 12/2026 (MDO-03): ba dạng 平方根 ưu tiên lên trước, nên coi như đã học để kiểm thứ tự 中1.
+      const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', ...ORDER.slice(0, k)], tiers: {}, seed: 3 });
       expect(items[0], `đã học ${k} dạng`).toMatchObject({ type: 'example', template: ORDER[k] });
     }
   });

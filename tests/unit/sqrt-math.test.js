@@ -159,13 +159,14 @@ describe('SQR-05: thứ tự bài học', () => {
     const mth17 = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'expr.simplify', 'expr.distribute', 'expr.subst', 'eq.basic', 'eq.both', 'eq.paren', 'prop.direct', 'prop.inverse'];
     expect(LESSON_ORDER).toEqual([...mth17, ...NEW]);
   });
-  it('SQR-05: học hết 14 dạng đầu thì sqrt.basic, rồi sqrt.calc, rồi sqrt.mix; chưa hết thì chưa gặp căn', () => {
+  it('SQR-05: sqrt.basic, rồi sqrt.calc, rồi sqrt.mix; học hết ba dạng thì tới các dạng 中1 theo thứ tự cũ', () => {
+    // Sửa 12/2026 (MDO-03): 平方根 nay ưu tiên lên trước cả khi bé chưa học hết 14 dạng 中1.
     const first = (learned) => planSession({ due: [], learned, tiers: {}, seed: 5 })[0].template;
     expect(first(OLD)).toBe('sqrt.basic');
     expect(first([...OLD, 'sqrt.basic'])).toBe('sqrt.calc');
     expect(first([...OLD, 'sqrt.basic', 'sqrt.calc'])).toBe('sqrt.mix');
-    expect(first(OLD.filter((t) => t !== 'prop.inverse'))).toBe('prop.inverse');
-    for (let i = 0; i < 14; i++) expect(NEW).not.toContain(first(OLD.slice(0, i)));
+    expect(first([...NEW, ...OLD.filter((t) => t !== 'prop.inverse')])).toBe('prop.inverse');
+    for (let i = 0; i < 14; i++) expect(first([...NEW, ...LESSON_ORDER.slice(0, i)])).toBe(LESSON_ORDER[i]);
   });
 });
 
