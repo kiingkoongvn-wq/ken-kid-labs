@@ -31,6 +31,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [progress-stats.md](progress-stats.md) | Điểm số và thống kê tiến bộ theo ngày: `/api/stats`, trang My Progress, biểu đồ cho bố mẹ ở `/admin` | `STA-xx` |
 | [admin-skills.md](admin-skills.md) | Giao diện admin dễ dùng hơn và biểu đồ kỹ năng đa giác (Toán, Trí nhớ, Khoa học, Suy luận, Lập trình, Đọc hiểu) của từng bé | `SKL-xx` |
 | [sqrt.md](sqrt.md) | Math Dojo: bài tập căn bậc hai 平方根 (ba mẫu mới, ba tầng) | `SQR-xx` |
+| [math-chu2.md](math-chu2.md) | Math Dojo: hai dạng 中2 đầu tiên, 式の値 với x, y và 一次関数 | `CHU-xx` |
 | [math-order.md](math-order.md) | Math Dojo: khởi động một lần mỗi ngày, bài mới lên trước, câu dễ trước rồi xen câu khó | `MDO-xx` |
 | [helps.md](helps.md) | Chạm nhân vật nghe cổ vũ và thẻ gợi ý (tối đa 3 lần mỗi buổi) trong game | `HLP-xx` |
 | [skip.md](skip.md) | Thẻ Skip: bỏ qua một câu khó mỗi buổi chơi (Science, Code Quest, Math Dojo) | `SKP-xx` |

@@ -19,7 +19,7 @@
 ## Quy ước
 
 - "Câu khó" của dạng đang ở tầng T (2 hoặc 3) là câu tầng T; "câu dễ" là câu tầng T − 1. Dạng đang ở tầng 1 chỉ có câu tầng 1 (không có gì dễ hơn) nên giữ nguyên thứ tự và tầng.
-- Danh sách ưu tiên `PRIORITY_TEMPLATES` hiện là `sqrt.basic`, `sqrt.calc`, `sqrt.mix` (theo thứ tự đó). Phần toán mới thêm sau này đưa vào danh sách này.
+- Danh sách ưu tiên `PRIORITY_TEMPLATES` hiện là `sqrt.basic`, `sqrt.calc`, `sqrt.mix`, `expr.xy`, `func.linear` (theo thứ tự đó; hai dạng 中2 thêm 12/2026, xem CHU-05). Phần toán mới thêm sau này đưa vào danh sách này.
 
 ## Tiêu chí chấp nhận
 

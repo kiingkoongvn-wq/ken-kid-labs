@@ -12,7 +12,7 @@ bài mẫu (例題) rồi bài cùng dạng (類題) làm từng bước, chẩn
 
 ## Ngoài phạm vi
 
-- 中2 (giai đoạn 3); hình học; đồ thị và tọa độ của 比例と反比例.
+- 中2 (giai đoạn 3; hai dạng đầu `expr.xy`, `func.linear` đã thêm 12/2026, xem [math-chu2.md](math-chu2.md)); hình học; đồ thị và tọa độ của 比例と反比例.
 - Nhập biểu thức chữ tự do: bước giải nhập theo khung có sẵn (`□x = □`, `x = □`, `□x + □`).
 - 文字の式 có nhiều chữ (x và y), phân số trong hệ số, phép chia biểu thức chữ.
 - 比例と反比例 có đáp số không nguyên hoặc hệ số tỉ lệ không nguyên.
@@ -22,7 +22,7 @@ bài mẫu (例題) rồi bài cùng dạng (類題) làm từng bước, chẩn
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| MTH-01 | (Sửa 12/2026, xem SQR-01: 3 mẫu 平方根 thêm ở cuối.) Có 9 mẫu đề của giai đoạn 1 (sửa ở giai đoạn 2: trước là "Có 9 mẫu đề", nay tổng cộng 14 mẫu, 5 mẫu mới ở MTH-12): `neg.add`, `neg.sub`, `neg.mul`, `neg.div`, `neg.order`, `neg.pow`, `eq.basic` (ax + b = c), `eq.both` (ax + b = cx + d), `eq.paren` (a(x + b) = c). Cùng mẫu, tầng và seed thì sinh cùng đề; với 500 seed mỗi mẫu, đáp số là số nguyên, phép chia chia hết, hệ số của x ở phương trình khác 0 và a ≠ c. | unit |
+| MTH-01 | (Sửa 12/2026, xem SQR-01: 3 mẫu 平方根 thêm ở cuối; xem CHU-01: thêm 2 mẫu 中2 `expr.xy`, `func.linear` ở cuối.) Có 9 mẫu đề của giai đoạn 1 (sửa ở giai đoạn 2: trước là "Có 9 mẫu đề", nay tổng cộng 14 mẫu, 5 mẫu mới ở MTH-12): `neg.add`, `neg.sub`, `neg.mul`, `neg.div`, `neg.order`, `neg.pow`, `eq.basic` (ax + b = c), `eq.both` (ax + b = cx + d), `eq.paren` (a(x + b) = c). Cùng mẫu, tầng và seed thì sinh cùng đề; với 500 seed mỗi mẫu, đáp số là số nguyên, phép chia chia hết, hệ số của x ở phương trình khác 0 và a ≠ c. | unit |
 | MTH-02 | Mỗi mẫu có 3 tầng 基本 / 標準 / 応用: số trong đề có giá trị tuyệt đối tối đa 9 / 20 / 50 (lũy thừa: cơ số tối đa 5 / 9 / 12). | unit |
 | MTH-03 | Ô trả lời nhận số nguyên có dấu `-` hoặc `−`, có khoảng trắng, và phân số `a/b` (rút gọn, dấu đặt ở tử); chuỗi khác (rỗng, chữ, `1/0`, quá 12 ký tự) trả null. | unit |
 | MTH-04 | Phương trình giải 2 bước: bước 1 khung `□x = □` (đúng khi tỉ lệ với dạng chuẩn sau chuyển vế, ví dụ `2x = 12` hay `−2x = −12`; hệ số 0 là sai), bước 2 khung `x = □`. Mỗi bước được chấm riêng. | unit |
@@ -38,7 +38,7 @@ bài mẫu (例題) rồi bài cùng dạng (類題) làm từng bước, chẩn
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| MTH-12 | (Sửa 12/2026, xem SQR-01: tổng mẫu nay là 17 vì có thêm 3 mẫu 平方根.) Có thêm 5 mẫu đề: `expr.simplify` (rút gọn ax + b + cx + d, các dấu có thể là trừ; a, b, c, d khác 0 và a + c ≠ 0), `expr.distribute` (a(bx + c) với a ∉ {0, 1}, b ≠ 0, c ≠ 0), `expr.subst` (giá trị của biểu thức khi x = n, n ≠ 0), `prop.direct` (比例 y = ax, a nguyên khác 0: cho y = p khi x = q, hỏi y khi x = r), `prop.inverse` (反比例 y = a/x, a nguyên khác 0: cho y = p khi x = q, hỏi y khi x = r, q và r chia hết a). Cùng mẫu, tầng và seed thì sinh cùng đề; với 500 seed mỗi mẫu ở mỗi tầng: đáp số nguyên (với `expr.*` rút gọn: hệ số và hằng số nguyên, hệ số ≠ 0), q, r khác 0 và r ≠ q, `expr.subst` có cả n âm và n dương. Đề hiển thị không có `+ −`, `− −` hay `1x`. | unit |
+| MTH-12 | (Sửa 12/2026, xem SQR-01: tổng mẫu nay là 17 vì có thêm 3 mẫu 平方根; xem CHU-01: nay là 19 với 2 mẫu 中2.) Có thêm 5 mẫu đề: `expr.simplify` (rút gọn ax + b + cx + d, các dấu có thể là trừ; a, b, c, d khác 0 và a + c ≠ 0), `expr.distribute` (a(bx + c) với a ∉ {0, 1}, b ≠ 0, c ≠ 0), `expr.subst` (giá trị của biểu thức khi x = n, n ≠ 0), `prop.direct` (比例 y = ax, a nguyên khác 0: cho y = p khi x = q, hỏi y khi x = r), `prop.inverse` (反比例 y = a/x, a nguyên khác 0: cho y = p khi x = q, hỏi y khi x = r, q và r chia hết a). Cùng mẫu, tầng và seed thì sinh cùng đề; với 500 seed mỗi mẫu ở mỗi tầng: đáp số nguyên (với `expr.*` rút gọn: hệ số và hằng số nguyên, hệ số ≠ 0), q, r khác 0 và r ≠ q, `expr.subst` có cả n âm và n dương. Đề hiển thị không có `+ −`, `− −` hay `1x`. | unit |
 | MTH-13 | Giới hạn tầng của MTH-02 áp cho mọi số xuất hiện trong đề của 5 mẫu mới (hệ số, hằng số, n, p, q, r): giá trị tuyệt đối tối đa 9 / 20 / 50. `expr.subst` tầng 1, 2 có dạng ax + b; tầng 3 có dạng ax² + b (khi đó \|n\| ≤ 12) hoặc a − bx. | unit |
 | MTH-14 | Kiểu trả lời mới `linear`: hai ô theo khung `□x + □` (hệ số, hằng số), mỗi ô chỉ nhận số nguyên (dấu như MTH-03, không nhận phân số); đúng khi cả hai ô bằng đáp số (hằng số 0 phải nhập `0`), sai một ô là sai cả bài; còn ô trống thì không gửi được. `expr.simplify` và `expr.distribute` dùng `linear`; `expr.subst`, `prop.direct`, `prop.inverse` dùng ô một số như `neg.*`. Kết quả `linear` ghi `step` null và `answer` dạng `<ô 1>x+<ô 2>`. | unit |
 | MTH-15 | Khi sai ở mẫu mới thì gán mã lỗi: `combine_like` (`expr.simplify`: trả (a + c + b, d), (a + c + d, b), (a + c + b + d, 0), (a, b + c + d) hoặc (c, a + b + d), tức là gộp hằng số với hạng tử chứa x); `distribute` (`expr.distribute`: trả (ab, c)); `subst_sign` (`expr.subst` với n < 0: trả giá trị tính với \|n\|, hoặc với ax² + b trả −a·n² + b); `prop_mixup` (`prop.direct` trả p·q/r, `prop.inverse` trả p·r/q, tức là dùng nhầm quan hệ kia); không khớp thì `other`. Đáp án sai trùng với đáp án đúng không bao giờ bị gán mã lỗi. | unit |

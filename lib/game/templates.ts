@@ -1,4 +1,5 @@
-// Mẫu đề toán 中1 (MTH-01, MTH-02, MTH-12, MTH-13): 正負の数, 文字の式, 一次方程式 và 比例と反比例; thêm 平方根 (SQR-01..04).
+// Mẫu đề toán 中1 (MTH-01, MTH-02, MTH-12, MTH-13): 正負の数, 文字の式, 一次方程式 và 比例と反比例; thêm 平方根 (SQR-01..04)
+// và hai dạng 中2: 式の値 với x, y và 一次関数 (CHU-01..04).
 // Đề sinh từ (mẫu, tầng, seed) nên tái tạo được; lời giải mẫu viết theo cách trình bày của sách giáo khoa Nhật.
 import { rng, nonZero, type Rng } from './rng.ts';
 
@@ -21,6 +22,9 @@ export const TEMPLATES = [
   'sqrt.basic',
   'sqrt.calc',
   'sqrt.mix',
+  // 中2 (CHU-01): 式の値 với hai chữ và 一次関数.
+  'expr.xy',
+  'func.linear',
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
 export type Tier = 1 | 2 | 3;
@@ -59,6 +63,8 @@ export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
   'sqrt.basic': { en: 'Square roots: what is √?', ja: '平方根の意味' },
   'sqrt.calc': { en: 'Multiplying and dividing square roots', ja: '平方根の乗法・除法' },
   'sqrt.mix': { en: 'Adding and subtracting square roots', ja: '平方根の加法・減法' },
+  'expr.xy': { en: 'Value of an expression with x and y', ja: '式の値（2つの文字）' },
+  'func.linear': { en: 'Linear functions: y = ax + b', ja: '一次関数' },
 };
 
 // 平方根 (SQR-03): số lớn nhất dưới dấu căn theo tầng; căn nhỏ nhất của sqrt.mix và hệ số c, d tối đa theo tầng.
@@ -257,6 +263,51 @@ export function makeProblem(template: Template, params: Params): Problem {
       const prompt = `√${A} + √${B}`;
       return { template, kind: 'value', prompt, answer: u + v, steps: [`${prompt} = ${u} + ${v}`, `= ${u + v}`], params };
     }
+    case 'expr.xy': {
+      // 式の値 (CHU-04): số âm thay vào x, y luôn đặt trong ngoặc.
+      const { x = 1, y = -1 } = params;
+      const form = params.form ?? 1;
+      const mono = (k: number, v: string) => (k === 1 ? v : k === -1 ? `${M}${v}` : `${fmt(k)}${v}`);
+      let expr: string;
+      let answer: number;
+      let steps: string[];
+      if (form === 3) {
+        expr = mono(a, `x${sup2}y`);
+        answer = a * x * x * y;
+        steps = [`${expr} = ${fmt(a)} × ${par(x)}${sup2} × ${par(y)}`, `= ${fmt(a)} × ${x * x} × ${par(y)}`, `= ${fmt(answer)}`];
+      } else if (form === 2) {
+        expr = mono(a, 'xy');
+        answer = a * x * y;
+        steps = [`${expr} = ${fmt(a)} × ${par(x)} × ${par(y)}`, `= ${fmt(answer)}`];
+      } else {
+        expr = `${mono(a, 'x')} ${b < 0 ? M : '+'} ${mono(Math.abs(b), 'y')}`;
+        answer = a * x + b * y;
+        steps = [`${expr} = ${fmt(a)} × ${par(x)} ${b < 0 ? M : '+'} ${Math.abs(b)} × ${par(y)}`, `= ${fmt(a * x)} ${plus(b * y)}`, `= ${fmt(answer)}`];
+      }
+      return { template, kind: 'value', prompt: `When x = ${fmt(x)}, y = ${fmt(y)}, find the value of ${expr}`, answer, steps, params };
+    }
+    case 'func.linear': {
+      // 一次関数 y = ax + b (CHU-04): giá trị tại x = n; 変化の割合 qua hai điểm; 切片 b qua hai điểm.
+      const { n = 1, p = 1, q = 2 } = params;
+      const form = params.form ?? 1;
+      if (form === 1) {
+        const answer = a * n + b;
+        const prompt = `y = ${linText(a, b)}. Find y when x = ${fmt(n)}.`;
+        return { template, kind: 'value', prompt, answer, steps: [`y = ${fmt(a)} × ${par(n)} ${plus(b)}`, `= ${fmt(a * n)} ${plus(b)}`, `= ${fmt(answer)}`], params };
+      }
+      const y1 = a * p + b;
+      const y2 = a * q + b;
+      const pts = `(${fmt(p)}, ${fmt(y1)}) and (${fmt(q)}, ${fmt(y2)})`;
+      const rate = `(${fmt(y2)} ${M} ${par(y1)}) ÷ (${fmt(q)} ${M} ${par(p)})`;
+      if (form === 2) {
+        const prompt = `A linear function passes through ${pts}. Find the rate of change.`;
+        const steps = [`rate of change = (increase in y) ÷ (increase in x)`, `= ${rate}`, `= ${fmt(y2 - y1)} ÷ ${q - p}`, `= ${fmt(a)}`];
+        return { template, kind: 'value', prompt, answer: a, steps, params };
+      }
+      const prompt = `The line y = ax + b passes through ${pts}. Find b.`;
+      const steps = [`a = ${rate} = ${fmt(a)}`, `${fmt(y1)} = ${fmt(a)} × ${par(p)} + b`, `b = ${fmt(y1)} ${plus(-a * p)}`, `b = ${fmt(b)}`];
+      return { template, kind: 'value', prompt, answer: b, steps, params };
+    }
     case 'prop.inverse': {
       const { p = 0, q = 1, r = 1 } = params;
       const k = p * q;
@@ -444,6 +495,32 @@ function paramsFor(template: Template, tier: Tier, r: Rng): Params {
           return { u, v, c, d, form };
         },
         { u: 4, v: 3, c: 2, d: 3, form: 3 },
+      );
+    }
+    case 'expr.xy': {
+      // Tầng 1: ax + by; tầng 2 thêm axy; tầng 3 thêm ax²y (|x| ≤ 5). Luôn có ít nhất một số âm trong x, y.
+      const form = tier === 1 ? 1 : r.int(1, tier);
+      const a = nonZero(r, K);
+      const x = nonZero(r, form === 3 ? 5 : Math.min(L, 12));
+      let y = nonZero(r, Math.min(L, form === 3 ? 9 : 12));
+      if (x > 0 && y > 0) y = -y;
+      return form === 1 ? { a, b: nonZero(r, K), x, y, form } : { a, x, y, form };
+    }
+    case 'func.linear': {
+      // Tầng 1: dạng 1, 2; tầng 2, 3 thêm dạng 3 (切片).
+      const form = tier === 1 ? r.int(1, 2) : r.int(1, 3);
+      if (form === 1) return { a: nonZero(r, K), b: nonZero(r, L), n: nonZero(r, Math.min(L, 12)), form };
+      return sample(
+        r,
+        () => {
+          const a = nonZero(r, K);
+          const b = nonZero(r, L);
+          const p = nonZero(r, Math.min(L, 12));
+          const q = nonZero(r, Math.min(L, 12));
+          if (p >= q || !within(L, a * p + b, a * q + b)) return null;
+          return { a, b, p, q, form };
+        },
+        { a: 2, b: 1, p: 1, q: 3, form },
       );
     }
     case 'prop.inverse':
