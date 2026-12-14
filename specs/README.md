@@ -33,6 +33,8 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [sqrt.md](sqrt.md) | Math Dojo: bài tập căn bậc hai 平方根 (ba mẫu mới, ba tầng) | `SQR-xx` |
 | [math-order.md](math-order.md) | Math Dojo: khởi động một lần mỗi ngày, bài mới lên trước, câu dễ trước rồi xen câu khó | `MDO-xx` |
 | [helps.md](helps.md) | Chạm nhân vật nghe cổ vũ và thẻ gợi ý (tối đa 3 lần mỗi buổi) trong game | `HLP-xx` |
+| [skip.md](skip.md) | Thẻ Skip: bỏ qua một câu khó mỗi buổi chơi (Science, Code Quest, Math Dojo) | `SKP-xx` |
+| [more-sets.md](more-sets.md) | Thêm bộ đề mới phong phú hơn cho Science và Reading | `SET-xx` |
 | [expert-tier.md](expert-tier.md) | Tầng Expert (達人) cho Science Quiz, Logic Lab, Code Quest; cấp B3 cho STEM Reading; migration `0007` nới `tier` lên 1–4 | `EXP-xx` |
 | [open-tiers.md](open-tiers.md) | Chơi mọi tầng không cần mở khóa (Science, Logic, Code, Reading) | `OPN-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |

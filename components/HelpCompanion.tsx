@@ -16,9 +16,11 @@ type Props = {
   line?: string;
   answered?: boolean;
   questionKey: string;
+  // Thẻ Skip (SKP-05, SKP-06): used = đã dùng hết lượt; canSkip = câu hiện tại bỏ qua được.
+  skip?: { used: boolean; canSkip: boolean; onSkip: () => void };
 };
 
-export default function HelpCompanion({ helps, game, character, stage, expression, line, answered = false, questionKey }: Props) {
+export default function HelpCompanion({ helps, game, character, stage, expression, line, answered = false, questionKey, skip }: Props) {
   const { clear } = helps;
   useEffect(() => {
     clear();
@@ -28,6 +30,18 @@ export default function HelpCompanion({ helps, game, character, stage, expressio
   return (
     <>
       <Companion character={name} stage={stage} expression={expression} line={helps.shown?.text ?? line} onTap={() => helps.tap(name)} />
+      {skip && (
+        <button
+          type="button"
+          disabled={answered || skip.used || !skip.canSkip}
+          aria-label={skip.used ? 'Skip used' : 'Skip, 1 left'}
+          onClick={skip.onSkip}
+          className="min-h-11 min-w-11 self-start rounded-full border-2 border-sky px-4 font-bold text-sky disabled:border-night-3 disabled:text-night-3"
+        >
+          <span aria-hidden="true">⏭ </span>
+          {skip.used ? 'Skip used' : 'Skip (1 left)'}
+        </button>
+      )}
       {game && (
         <button
           type="button"

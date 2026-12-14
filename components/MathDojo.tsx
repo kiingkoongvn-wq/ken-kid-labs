@@ -13,7 +13,7 @@ import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
 import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
-import { planSession, insertRetry, warmupNeeded, countsForTier, type PlanItem } from '@/lib/game/plan.ts';
+import { planSession, insertRetry, skipItem, warmupNeeded, countsForTier, type PlanItem } from '@/lib/game/plan.ts';
 import { tokyoToday } from '@/lib/game/schedule.ts';
 import { nextTier } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -92,6 +92,7 @@ export default function MathDojo() {
   const [judged, setJudged] = useState<{ key: string; ok: boolean | null; hard: boolean }>({ key: '', ok: null, hard: false });
   const boost = useBoost(judged.key, judged.ok, judged.hard);
   const helps = useHelps();
+  const [skipUsed, setSkipUsed] = useState(false); // Skip: một lần mỗi lần mở Math Dojo (SKP-05)
 
   if (state === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (state === 'signin')
@@ -134,13 +135,14 @@ export default function MathDojo() {
         <Example key={index} item={item} onNext={() => setIndex(index + 1)} />
       ) : (
         <ProblemView
-          key={index}
+          key={`${index}:${item.seed}`}
           index={index}
           item={item}
           onJudged={(key, ok) => setJudged({ key, ok, hard: isHard('math', item.tier) })}
           boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} character="Aquo" />}
           stage={boost.stage}
           helps={helps}
+          skip={{ used: skipUsed, onSkip: () => { setItems((xs) => skipItem(xs, index)); setSkipUsed(true); } }}
           onFinish={(attempts, allCorrect) => {
             if (me) {
               queue?.add(attempts);
@@ -233,6 +235,7 @@ function ProblemView({
   boostSlot,
   stage,
   helps,
+  skip,
 }: {
   item: PlanItem;
   index: number;
@@ -242,6 +245,7 @@ function ProblemView({
   boostSlot: React.ReactNode;
   stage: number;
   helps: Helps;
+  skip: { used: boolean; onSkip: () => void };
 }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
@@ -336,7 +340,7 @@ function ProblemView({
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
-      <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} />
+      <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} skip={{ used: skip.used, canSkip: step === 1, onSkip: skip.onSkip }} />
       {boostSlot}
       <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}

@@ -80,3 +80,13 @@ export function insertRetry(items: PlanItem[], i: number): PlanItem[] {
   out.splice(Math.min(i + 3, out.length), 0, { type: 'problem', template: src.template, tier: src.tier, seed: seed === src.seed ? seed + 1 : seed, retry: true });
   return out;
 }
+
+// Skip (SKP-04): thay bài `problem` ở index bằng bài cùng mẫu và tầng, seed khác; còn lại giữ nguyên.
+export function skipItem(items: PlanItem[], index: number): PlanItem[] {
+  const src = Number.isInteger(index) ? items[index] : undefined;
+  if (!src || src.type !== 'problem') return items;
+  const seed = (src.seed * 69621 + 7) % 2147483647 || 1;
+  const out = items.slice();
+  out[index] = { ...src, seed: seed === src.seed ? seed + 1 : seed };
+  return out;
+}
