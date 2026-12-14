@@ -49,7 +49,8 @@ describe('nội dung Reading B3', () => {
       math_logic: ['d2ae424fecf75253', 'fb759d108a0e82fe'],
     };
     for (const t of TOPICS) {
-      const got = ['1', '2'].map((r) => createHash('sha256').update(JSON.stringify(c[t][r])).digest('hex').slice(0, 16));
+      // Sửa 12/2026 (SET-05): chỉ khóa 4 đoạn gốc đầu mỗi mức; đoạn mới thêm vào cuối danh sách thì được (xem specs/more-sets.md).
+      const got = ['1', '2'].map((r) => createHash('sha256').update(JSON.stringify(c[t][r].slice(0, 4))).digest('hex').slice(0, 16));
       expect(got, `${t}: mức 1 và 2 không đổi`).toEqual(GOLD[t]);
     }
   });

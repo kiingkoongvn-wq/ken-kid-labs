@@ -26,6 +26,8 @@ import {
   next,
   isDone,
   help5050,
+  canSkip,
+  skip,
   eliminated,
   canHelp,
   finish,
@@ -268,7 +270,7 @@ export default function Science() {
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
-      <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
+      <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skip(play.state) }); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       <Chest show={!!fb?.ok && isChestHard('science', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
 

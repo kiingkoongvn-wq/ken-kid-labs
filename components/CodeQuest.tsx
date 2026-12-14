@@ -30,6 +30,8 @@ import {
   toAttempts,
   type Dir,
   type Progress,
+  canSkip,
+  skip as skipQuestion,
   type SessionResult,
   type State,
 } from '@/lib/game/codequest.ts';
@@ -229,7 +231,7 @@ export default function CodeQuest() {
       <p className="font-bold text-lilac">
         Question {q.number} of {q.of}
       </p>
-      <HelpCompanion helps={helps} game="code" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
+      <HelpCompanion helps={helps} game="code" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skipQuestion(play.state) }); setPicked(null); setStep(0); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       <Chest show={!!fb?.ok && isChestHard('code', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {play.tier === 2 && (

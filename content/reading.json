@@ -280,6 +280,74 @@
             "explanation": "Light takes years to travel here, so we see the star as it was when the light left."
           }
         ]
+      },
+      {
+        "id": "space_1_twinkle",
+        "title": "Why Stars Twinkle",
+        "text": [
+          "On a clear night, stars seem to twinkle. They look like tiny lights that blink on and off. But stars do not really blink. A star is a huge ball of hot gas, and it shines with a steady light.",
+          "So why do they twinkle? The light from a star travels a very long way. At the end of its trip it must pass through the air around Earth. The air is always moving, so it bends the light a little. This makes the star look like it is shaking or blinking. Planets are much closer than stars, so their light stays steadier and they twinkle less."
+        ],
+        "glossary": [
+          {
+            "word": "steady",
+            "meaning": "not changing or shaking"
+          },
+          {
+            "word": "bends",
+            "meaning": "turns the light in a new direction"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What makes the light of a star look like it is twinkling?",
+            "choices": [
+              "The moving air around Earth bends the light",
+              "The star turns its light on and off",
+              "Clouds block the star every second",
+              "The star gets hot and cold"
+            ],
+            "answer": 0,
+            "explanation": "The air around Earth keeps moving and bends the starlight, so the star seems to shake."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word steady correctly?",
+            "choices": [
+              "The steady jumped over the fence",
+              "She steady the rainbow quickly",
+              "The lamp gave a steady light all night",
+              "A steady is a kind of fruit"
+            ],
+            "answer": 2,
+            "explanation": "Steady means not changing or shaking, like a lamp that keeps the same light."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Stars are closer to Earth than planets",
+              "Planets are closer to Earth than stars are",
+              "Planets are bigger than all stars",
+              "Stars make no light of their own"
+            ],
+            "answer": 1,
+            "explanation": "The text says planets are much closer than stars, so their light is steadier."
+          },
+          {
+            "type": "reasoning",
+            "question": "Imagine you watch a star from a space station above the air. What would you most likely see?",
+            "choices": [
+              "A faster blinking light",
+              "No light at all",
+              "A light that changes color every second",
+              "A steady light"
+            ],
+            "answer": 3,
+            "explanation": "Without air to bend the light, the star would look steady."
+          }
+        ]
       }
     ],
     "2": [
@@ -576,6 +644,79 @@
             ],
             "answer": 3,
             "explanation": "Its light has traveled for about 10 billion years, so we see it as it was then."
+          }
+        ]
+      },
+      {
+        "id": "space_2_red_mars",
+        "title": "Why Mars Looks Red",
+        "text": [
+          "Mars is called the Red Planet, and you can see its reddish color in the night sky without a telescope. The color comes from the ground. The soil and rocks of Mars hold a lot of iron. When iron mixes with oxygen it rusts, just like an old bike left out in the rain. Rusty iron is red-brown, so the dust on Mars is red-brown too.",
+          "Mars is a cold, dry world. Its air is very thin and is made mostly of carbon dioxide, so people could not breathe it. Strong winds sometimes lift the red dust and cover huge parts of the planet in giant storms.",
+          "Robots called rovers have driven across Mars to study its rocks. They found dry riverbeds and shapes that look like old lakes. Scientists think that long ago Mars had flowing water, and some of the iron may have rusted then."
+        ],
+        "glossary": [
+          {
+            "word": "rusts",
+            "meaning": "turns red-brown when iron meets oxygen"
+          },
+          {
+            "word": "rovers",
+            "meaning": "robots that drive across another world"
+          },
+          {
+            "word": "riverbeds",
+            "meaning": "the ground where a river once ran"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "Why is the ground on Mars red-brown?",
+            "choices": [
+              "Red plants grow there",
+              "Iron in the soil has rusted",
+              "Fire burns on the surface",
+              "The planet is close to the Sun"
+            ],
+            "answer": 1,
+            "explanation": "The soil holds iron, and rusty iron is red-brown."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word rovers correctly?",
+            "choices": [
+              "Rovers drove across the planet and studied rocks",
+              "The rovers is a type of cloud",
+              "I ate three rovers for lunch",
+              "Rovers are the coldest part of the Sun"
+            ],
+            "answer": 0,
+            "explanation": "Rovers are robots that drive across another world to study it."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Mars has always been completely dry",
+              "People can breathe the air on Mars",
+              "Mars is hotter than Earth",
+              "Mars may once have had flowing water"
+            ],
+            "answer": 3,
+            "explanation": "Dry riverbeds and lake shapes suggest that water once flowed on Mars."
+          },
+          {
+            "type": "reasoning",
+            "question": "A rock on Earth turns red-brown in the rain. What is the best explanation from the text?",
+            "choices": [
+              "It is growing red plants",
+              "It has fallen from the Moon",
+              "The iron in it is rusting",
+              "It has turned into water"
+            ],
+            "answer": 2,
+            "explanation": "Iron that meets oxygen and water rusts and turns red-brown."
           }
         ]
       }
@@ -1156,6 +1297,74 @@
             "explanation": "The screen finds touches by sensing a change in charge. No change means no finger or other conductor touches there."
           }
         ]
+      },
+      {
+        "id": "tech_1_touch_screen",
+        "title": "How a Touch Screen Works",
+        "text": [
+          "When you tap a phone screen, it knows exactly where your finger is. How does it do that? Your body can carry a tiny bit of electricity. The glass of a touch screen has a thin layer under it that holds a small electric charge.",
+          "When your finger touches the glass, it pulls a little of that charge toward the spot you touched. Sensors in the phone feel the change and find the place. Then the phone does what you asked, such as opening a game or a photo. This is why a plain plastic pen does not work on most phone screens. It cannot change the charge. Thick gloves can block it too, unless they are made with special thread."
+        ],
+        "glossary": [
+          {
+            "word": "charge",
+            "meaning": "a small amount of electricity"
+          },
+          {
+            "word": "sensors",
+            "meaning": "parts that notice changes"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What happens when your finger touches the glass?",
+            "choices": [
+              "It melts a layer of the glass",
+              "It makes the screen colder",
+              "It pulls a little charge toward the touched spot",
+              "It takes a photo of the finger"
+            ],
+            "answer": 2,
+            "explanation": "The finger pulls some of the electric charge toward the spot, and sensors notice it."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word sensors correctly?",
+            "choices": [
+              "Sensors in the car notice when a door is open",
+              "The sensors painted the old wall",
+              "I sensors my lunch every day",
+              "Sensors are the sweet part of a peach"
+            ],
+            "answer": 0,
+            "explanation": "Sensors are parts that notice changes, such as an open door."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "All pens work on every screen",
+              "A pen that can change the charge might work on the screen",
+              "Phone screens have no electricity",
+              "Gloves always work better than fingers"
+            ],
+            "answer": 1,
+            "explanation": "The plastic pen fails because it cannot change the charge, so one that can might work."
+          },
+          {
+            "type": "reasoning",
+            "question": "You wear thick wool gloves and the screen does not respond. What is the most likely reason?",
+            "choices": [
+              "The phone is too hot",
+              "The screen has no glass",
+              "The sensors are asleep",
+              "The gloves block your finger from changing the charge"
+            ],
+            "answer": 3,
+            "explanation": "Thick gloves can block the charge change, so the phone cannot find your touch."
+          }
+        ]
       }
     ],
     "2": [
@@ -1450,6 +1659,79 @@
             ],
             "answer": 0,
             "explanation": "A feedback loop uses the result of its own action as new information. This timer ignores the room temperature."
+          }
+        ]
+      },
+      {
+        "id": "tech_2_wifi_waves",
+        "title": "How Wi-Fi Sends Information",
+        "text": [
+          "Wi-Fi lets your tablet get websites and videos without a cable. A small box called a router connects to the internet through a wire. The router then sends the information through the air as invisible radio waves, a little like a radio station that your tablet can listen to.",
+          "Your tablet has a tiny antenna that catches those waves and turns them back into pictures and sounds. The tablet can also send waves back to the router, such as when you ask for a new web page. All of this happens in a fraction of a second.",
+          "Radio waves get weaker as they travel and as they pass through thick walls, so the signal is strongest close to the router. If your video keeps stopping, moving nearer to the router can help. Many people also put the router in the middle of the house so the signal can reach every room."
+        ],
+        "glossary": [
+          {
+            "word": "router",
+            "meaning": "a box that sends internet signals through the air"
+          },
+          {
+            "word": "antenna",
+            "meaning": "a part that catches radio waves"
+          },
+          {
+            "word": "signal",
+            "meaning": "the radio waves that carry information"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does a router send through the air?",
+            "choices": [
+              "Hot air to cool the tablet",
+              "Pieces of wire",
+              "Pictures printed on paper",
+              "Information carried by radio waves"
+            ],
+            "answer": 3,
+            "explanation": "The router sends information through the air as invisible radio waves."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word antenna correctly?",
+            "choices": [
+              "The antenna ate my homework quickly",
+              "The antenna on the radio catches waves from far away",
+              "An antenna is a sweet and cold dessert",
+              "I wore an antenna on my left foot"
+            ],
+            "answer": 1,
+            "explanation": "An antenna is a part that catches radio waves."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "A tablet in a far room may get a weaker signal",
+              "Wi-Fi works only outdoors",
+              "Thick walls make the signal stronger",
+              "A router has no link to the internet"
+            ],
+            "answer": 0,
+            "explanation": "Waves get weaker with distance and walls, so a far room can have a weaker signal."
+          },
+          {
+            "type": "reasoning",
+            "question": "A video stops often when you sit far from the router. What could you try first?",
+            "choices": [
+              "Turn the router upside down",
+              "Cover the tablet screen",
+              "Move closer to the router",
+              "Move farther from the router"
+            ],
+            "answer": 2,
+            "explanation": "The signal is strongest near the router, so moving closer should help."
           }
         ]
       }
@@ -2034,6 +2316,74 @@
             "explanation": "Sweat cools you as it dries and takes heat away. Moving air helps it dry faster, so you feel cooler."
           }
         ]
+      },
+      {
+        "id": "body_1_yawning",
+        "title": "Why We Yawn",
+        "text": [
+          "Yawning is something almost everybody does. Your mouth opens wide, you take a long breath in, and then you breathe out slowly. You may yawn when you feel tired or bored.",
+          "Scientists are still learning why we yawn. One idea is that a big breath brings in cool air that helps keep the brain from getting too warm, so we feel more awake. Another idea is that yawning stretches the muscles of the face and jaw. Yawns can also spread. If you see someone yawn, you might yawn too. Even dogs and cats can yawn."
+        ],
+        "glossary": [
+          {
+            "word": "stretches",
+            "meaning": "pulls long and loose"
+          },
+          {
+            "word": "spread",
+            "meaning": "pass from one person to another"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "When might a person yawn, according to the text?",
+            "choices": [
+              "Only when they eat",
+              "When they feel tired or bored",
+              "Only when they run",
+              "Only in the morning"
+            ],
+            "answer": 1,
+            "explanation": "The text says you may yawn when you feel tired or bored."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word spread correctly?",
+            "choices": [
+              "The spread drank a glass of milk",
+              "I spread to nine o clock at night",
+              "Spread is the color of my shoes",
+              "The news spread quickly through the school"
+            ],
+            "answer": 3,
+            "explanation": "Spread means to pass from one person to another, like news or a yawn."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Scientists do not yet agree on why we yawn",
+              "Scientists know exactly why we yawn",
+              "Only people can yawn",
+              "Yawning makes the brain hotter"
+            ],
+            "answer": 0,
+            "explanation": "The text gives more than one idea because scientists are still learning."
+          },
+          {
+            "type": "reasoning",
+            "question": "Your friend yawns in class. Why might you yawn right after?",
+            "choices": [
+              "You must be hungry",
+              "The room is too cold",
+              "Yawns can spread from person to person",
+              "Yawning is a way to talk"
+            ],
+            "answer": 2,
+            "explanation": "The text says that seeing someone yawn can make you yawn too."
+          }
+        ]
       }
     ],
     "2": [
@@ -2330,6 +2680,79 @@
             ],
             "answer": 2,
             "explanation": "A small part of the body that uses a fifth of the energy is using a lot for its size."
+          }
+        ]
+      },
+      {
+        "id": "body_2_ear_balance",
+        "title": "How Your Ears Keep You Balanced",
+        "text": [
+          "Your ears do two jobs. The outer ear catches sound, and the parts inside send it to the brain. But deep inside each ear there is a second system that helps you keep your balance.",
+          "This system is made of three tiny curved tubes filled with liquid. When you move your head, the liquid slides inside the tubes and moves tiny hairs. The hairs send a message to your brain about which way you are moving. The brain then tells your muscles how to stay steady.",
+          "When you spin around many times and stop, the liquid keeps moving for a short time. The brain gets mixed-up messages, so you feel dizzy. After a few seconds the liquid settles and the world seems still again. This is also why some people feel sick in a car or boat. Their eyes see one kind of movement, but their ears feel another."
+        ],
+        "glossary": [
+          {
+            "word": "balance",
+            "meaning": "staying steady without falling"
+          },
+          {
+            "word": "dizzy",
+            "meaning": "feeling as if everything is spinning"
+          },
+          {
+            "word": "settles",
+            "meaning": "becomes still and calm"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What moves inside the tiny tubes when you move your head?",
+            "choices": [
+              "Air",
+              "Sand",
+              "Liquid",
+              "Blood"
+            ],
+            "answer": 2,
+            "explanation": "The tubes are filled with liquid that slides when you move."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word dizzy correctly?",
+            "choices": [
+              "After spinning, I felt dizzy and sat down",
+              "The dizzy is a part of a bike",
+              "I painted a dizzy on the wall",
+              "My dizzy lives in the ocean"
+            ],
+            "answer": 0,
+            "explanation": "Dizzy means feeling as if everything is spinning."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Ears only help us hear",
+              "Balance comes from the feet alone",
+              "The brain does not use the ears",
+              "Ears help with balance as well as hearing"
+            ],
+            "answer": 3,
+            "explanation": "The text says ears have a second system that helps you keep your balance."
+          },
+          {
+            "type": "reasoning",
+            "question": "A boy reads a book in a moving car and feels sick. What is the best explanation?",
+            "choices": [
+              "The book is too heavy",
+              "His eyes and ears give different messages about movement",
+              "His feet are too cold",
+              "The car makes the book louder"
+            ],
+            "answer": 1,
+            "explanation": "His eyes see the still book, but his ears feel the car moving."
           }
         ]
       }
@@ -2922,6 +3345,74 @@
             "explanation": "Energy is lost at each step, so little reaches the top and only a few hawks can live."
           }
         ]
+      },
+      {
+        "id": "env_1_leaf_colors",
+        "title": "Why Leaves Change Color",
+        "text": [
+          "In autumn, many trees put on a show. Green leaves turn yellow, orange and red before they fall. Why does this happen?",
+          "Leaves are green because they hold a green substance called chlorophyll. It helps the tree turn sunlight into food. In autumn the days get shorter and cooler, so the tree stops making chlorophyll. The green fades away. Then other colors that were hiding in the leaf show up. Yellow and orange were there all summer. Red colors are made by the leaf in the fall. Soon the tree lets the leaves drop and rests until spring."
+        ],
+        "glossary": [
+          {
+            "word": "chlorophyll",
+            "meaning": "the green substance in leaves"
+          },
+          {
+            "word": "fades",
+            "meaning": "slowly becomes lighter"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What makes leaves green?",
+            "choices": [
+              "Rain",
+              "Wind",
+              "Soil",
+              "Chlorophyll"
+            ],
+            "answer": 3,
+            "explanation": "Leaves are green because they hold a green substance called chlorophyll."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word fades correctly?",
+            "choices": [
+              "The color of the old poster fades in the sun",
+              "The fades jumped into the lake",
+              "I fades two apples yesterday",
+              "A fades is a round shoe"
+            ],
+            "answer": 0,
+            "explanation": "Fades means slowly becomes lighter, like a poster in the sun."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Leaves are red all year",
+              "Trees grow new leaves in winter",
+              "Yellow colors are in the leaf even in summer",
+              "Leaves make food in the dark"
+            ],
+            "answer": 2,
+            "explanation": "The text says yellow and orange were there all summer, hidden by the green."
+          },
+          {
+            "type": "reasoning",
+            "question": "A tree stops making chlorophyll. What will most likely happen to its leaves?",
+            "choices": [
+              "They grow bigger and greener",
+              "They lose their green color",
+              "They start to make more food",
+              "They turn into flowers"
+            ],
+            "answer": 1,
+            "explanation": "Without new chlorophyll the green fades and other colors show."
+          }
+        ]
       }
     ],
     "2": [
@@ -3217,6 +3708,79 @@
             ],
             "answer": 3,
             "explanation": "If flowers bloom at different times, nectar and pollen are available over a longer period."
+          }
+        ]
+      },
+      {
+        "id": "env_2_wetlands",
+        "title": "How Wetlands Help Clean Water",
+        "text": [
+          "A wetland is land that is covered with shallow water for much of the year. Marshes and swamps are wetlands. They may look muddy, but they do an important job: they clean water.",
+          "When rain washes over streets and farms, the water can carry dirt and chemicals. As this water flows into a wetland, it slows down. The dirt sinks to the bottom. Plants with thick roots soak up some of the extra nutrients and chemicals, and tiny living things in the mud break down harmful materials. By the time the water leaves, it is cleaner.",
+          "Wetlands also soak up heavy rain like a sponge, which helps stop floods. They are home to frogs, fish, birds and many plants. Sadly, people have filled in many wetlands to build towns. Protecting the ones that are left helps both wildlife and people."
+        ],
+        "glossary": [
+          {
+            "word": "marshes",
+            "meaning": "wet land with grasses and few trees"
+          },
+          {
+            "word": "nutrients",
+            "meaning": "things that living things need to grow"
+          },
+          {
+            "word": "floods",
+            "meaning": "too much water covering dry land"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What happens to the dirt when water slows down in a wetland?",
+            "choices": [
+              "It turns into plants",
+              "It sinks to the bottom",
+              "It floats away faster",
+              "It becomes rain"
+            ],
+            "answer": 1,
+            "explanation": "The text says the dirt sinks to the bottom when the water slows down."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word floods correctly?",
+            "choices": [
+              "Heavy rain can cause floods in low towns",
+              "The floods sing a quiet song",
+              "I put floods on my sandwich",
+              "Floods are small round seeds"
+            ],
+            "answer": 0,
+            "explanation": "Floods are times when too much water covers dry land."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Wetlands cause floods",
+              "Wetlands have no animals",
+              "Wetlands make rain dirty",
+              "Losing wetlands could make water dirtier and floods worse"
+            ],
+            "answer": 3,
+            "explanation": "Wetlands clean water and soak up rain, so losing them could cause both problems."
+          },
+          {
+            "type": "reasoning",
+            "question": "A town drains a wetland to build houses. What is a likely result?",
+            "choices": [
+              "The water will become cleaner",
+              "More frogs will move in",
+              "Rain water will be less clean and floods may rise",
+              "The rain will stop"
+            ],
+            "answer": 2,
+            "explanation": "Without the wetland there is nothing to slow, clean or soak up the water."
           }
         ]
       }
@@ -3796,6 +4360,74 @@
             "explanation": "The average is 5, yet no one has about 5 pets. The median shows what most kids have."
           }
         ]
+      },
+      {
+        "id": "math_1_zero",
+        "title": "Why Zero Is Special",
+        "text": [
+          "Zero is a very special number. It means there is nothing there. If you have zero apples, you have no apples at all. Zero also holds a place in bigger numbers.",
+          "Look at the number 205. The zero tells us there are no tens, so the 2 means two hundreds and the 5 means five ones. Without zero, we could not tell 205 from 25. Long ago, some people wrote numbers without a zero, and counting big numbers was much harder. Adding zero to any number does not change it. But if you multiply any number by zero, the answer is always zero."
+        ],
+        "glossary": [
+          {
+            "word": "place",
+            "meaning": "a spot in a number"
+          },
+          {
+            "word": "multiply",
+            "meaning": "to add the same number again and again"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does the zero in 205 show?",
+            "choices": [
+              "There are no ones",
+              "There are no hundreds",
+              "There are no tens",
+              "The number is even"
+            ],
+            "answer": 2,
+            "explanation": "The zero holds the tens place and shows that there are no tens."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word multiply correctly?",
+            "choices": [
+              "I multiply my shoes with a wall",
+              "If you multiply 6 by 0, you get 0",
+              "The multiply of the cat is blue",
+              "He multiply the sky at noon"
+            ],
+            "answer": 1,
+            "explanation": "To multiply is to add the same number again and again."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Without zero, 205 and 25 would be easy to mix up",
+              "Zero is the biggest number",
+              "Adding zero changes a number a lot",
+              "205 is smaller than 25"
+            ],
+            "answer": 0,
+            "explanation": "The text says we could not tell 205 from 25 without the zero."
+          },
+          {
+            "type": "reasoning",
+            "question": "What is 9 + 0, and what is 9 × 0?",
+            "choices": [
+              "0 and 9",
+              "9 and 9",
+              "0 and 0",
+              "9 and 0"
+            ],
+            "answer": 3,
+            "explanation": "Adding zero changes nothing, so 9 + 0 is 9. Multiplying by zero gives 0."
+          }
+        ]
       }
     ],
     "2": [
@@ -4078,6 +4710,79 @@
             ],
             "answer": 3,
             "explanation": "One eighth doubles to one quarter, then one half, then the whole pond: 3 days."
+          }
+        ]
+      },
+      {
+        "id": "math_2_coordinates",
+        "title": "How Maps Use Coordinates",
+        "text": [
+          "A treasure map often says something like: go 3 steps east and 2 steps north. Mathematicians use the same idea to name any spot on a flat surface. They draw two lines that cross each other. One line goes across, and the other goes up and down.",
+          "To name a point, we write two numbers inside brackets, such as (3, 2). The first number tells how far to go across. The second number tells how far to go up. The spot where the two lines cross is (0, 0), and every trip starts there. The order of the numbers matters: (3, 2) is not the same place as (2, 3).",
+          "Coordinates are used in many places. A ship can use them to share where it is on the sea, and a video game uses them to know where each character stands."
+        ],
+        "glossary": [
+          {
+            "word": "mathematicians",
+            "meaning": "people who study numbers and shapes"
+          },
+          {
+            "word": "brackets",
+            "meaning": "curved marks that hold the numbers"
+          },
+          {
+            "word": "coordinates",
+            "meaning": "numbers that name a spot"
+          }
+        ],
+        "questions": [
+          {
+            "type": "detail",
+            "question": "What does the second number in (3, 2) tell you?",
+            "choices": [
+              "How far to go across",
+              "How far to go up",
+              "How many lines to draw",
+              "How many steps to rest"
+            ],
+            "answer": 1,
+            "explanation": "The first number is across and the second number is up."
+          },
+          {
+            "type": "vocabulary",
+            "question": "Which sentence uses the word mathematicians correctly?",
+            "choices": [
+              "The mathematicians is a purple lake",
+              "I mathematicians a sandwich",
+              "Mathematicians grow in the rain like corn",
+              "Mathematicians study numbers and shapes"
+            ],
+            "answer": 3,
+            "explanation": "Mathematicians are people who study numbers and shapes."
+          },
+          {
+            "type": "inference",
+            "question": "Which statement is best supported by the text?",
+            "choices": [
+              "Switching the two numbers can name a different spot",
+              "The two numbers can be swapped without changing the spot",
+              "(0, 0) is far from every other spot",
+              "Coordinates are used only on treasure maps"
+            ],
+            "answer": 0,
+            "explanation": "The text says (3, 2) is not the same place as (2, 3)."
+          },
+          {
+            "type": "reasoning",
+            "question": "A player is at (4, 1). She moves 2 steps up. Where is she now?",
+            "choices": [
+              "(6, 1)",
+              "(2, 1)",
+              "(4, 3)",
+              "(4, 2)"
+            ],
+            "answer": 2,
+            "explanation": "Up changes the second number, so (4, 1) becomes (4, 3)."
           }
         ]
       }

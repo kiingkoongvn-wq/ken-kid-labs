@@ -175,14 +175,14 @@ export function sessionSeeds(base: number): number[] {
 }
 
 type Slot = { puzzle: Program; result: RunResult; pick: { x: number; y: number; ms: number } | null };
-export type State = { tier: Tier; pos: number; slots: Slot[] };
+export type State = { tier: Tier; pos: number; slots: Slot[]; base?: number; skipped?: boolean };
 
 export function start(tier: number, base: number): State {
   const slots = sessionSeeds(base).map((seed): Slot => {
     const puzzle = generateProgram(tier, seed);
     return { puzzle, result: run(puzzle.program, puzzle.start, puzzle), pick: null };
   });
-  return { tier: tier as Tier, pos: 0, slots };
+  return { tier: tier as Tier, pos: 0, slots, base };
 }
 
 export const question = (s: State) => ({ number: s.pos + 1, of: ROUNDS as 5, puzzle: s.slots[s.pos].puzzle, result: s.slots[s.pos].result });
@@ -204,6 +204,20 @@ export function answer(s: State, x: number, y: number, elapsedMs = 0): State {
   const slots = s.slots.slice();
   slots[s.pos] = { ...slot, pick: { x, y, ms } };
   return { ...s, slots };
+}
+
+// Skip (SKP-03): một lần mỗi phiên, câu chưa trả lời; câu thay sinh từ một seed khác 5 seed của phiên.
+export const canSkip = (s: State) => !s.skipped && !isDone(s) && s.slots[s.pos].pick === null;
+export function skip(s: State): State {
+  if (!canSkip(s)) return s;
+  const taken = new Set(s.slots.map((q) => q.puzzle.seed));
+  const r = rng(Math.imul((s.base ?? s.slots[0].puzzle.seed) + s.pos + 1, 0x85ebca6b) ^ 0x27d4eb2f);
+  let seed = r.int(1, 2 ** 30);
+  while (taken.has(seed)) seed = r.int(1, 2 ** 30);
+  const puzzle = generateProgram(s.tier, seed);
+  const slots = s.slots.slice();
+  slots[s.pos] = { puzzle, result: run(puzzle.program, puzzle.start, puzzle), pick: null };
+  return { ...s, slots, skipped: true };
 }
 
 export function next(s: State): State {
