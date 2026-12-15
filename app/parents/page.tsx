@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = { title: 'Dành cho bố mẹ · Kids Lab' };
 
-// HUB-02, HUB-05, HUB-09, HUB-12: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
+// HUB-02, HUB-05, HUB-09, HUB-12, QVT-21: trang tiếng Việt cho bố mẹ, nói rõ ghi gì, không ghi gì, giữ bao lâu và cách xóa.
 export default function Parents() {
   return (
     <main lang="vi" className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-8 leading-relaxed">
@@ -60,6 +60,10 @@ export default function Parents() {
           <li>
             Còn tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
             trình duyệt thì các thông tin này mất.
+          </li>
+          <li>
+            Quái Vật Tiếng Việt (game chính tả tiếng Việt) chỉ lưu trên máy của bé: tên dũng sĩ bé tự đặt, màu khăn, số sao, xu, Thẻ Quái Vật
+            và các chữ bé vừa trượt để ôn lại; không gửi lên máy chủ. Xóa dữ liệu trình duyệt thì các thông tin này mất.
           </li>
           <li>
             Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm

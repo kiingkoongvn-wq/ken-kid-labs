@@ -326,7 +326,8 @@ describe('bề mặt dữ liệu cá nhân không đổi', () => {
 
   it('EXP-42: content/ vẫn chỉ có memory.json, science.json, reading.json; SEC-09, SEC-12 quét cả phần mới (không http, www., ://, <, >)', () => {
     const files = readdirSync(new URL('content/', ROOT)).sort();
-    expect(files).toEqual(['memory.json', 'reading.json', 'science.json']);
+    // Sửa 12/2026: thêm spelling.json của Quái Vật Tiếng Việt (QVT-01), cũng được quét như các file khác.
+    expect(files).toEqual(['memory.json', 'reading.json', 'science.json', 'spelling.json']);
     const bad = /http|www\.|:\/\/|[<>]/i;
     const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
     const sci = JSON.parse(read('content/science.json'));

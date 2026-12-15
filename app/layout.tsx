@@ -3,7 +3,7 @@ import { Baloo_2, Zen_Maru_Gothic } from 'next/font/google';
 import './globals.css';
 
 // Font được Next.js tải lúc build và phục vụ từ chính ứng dụng: trình duyệt của bé không gọi Google Fonts.
-const baloo = Baloo_2({ subsets: ['latin'], weight: ['500', '700', '800'], variable: '--font-baloo', display: 'swap' });
+const baloo = Baloo_2({ subsets: ['latin', 'vietnamese'], weight: ['500', '700', '800'], variable: '--font-baloo', display: 'swap' });
 const zen = Zen_Maru_Gothic({ weight: ['500', '700'], variable: '--font-zen', display: 'swap', preload: false });
 
 export const metadata: Metadata = {

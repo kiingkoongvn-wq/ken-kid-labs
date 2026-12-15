@@ -37,6 +37,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [more-sets.md](more-sets.md) | Thêm bộ đề mới phong phú hơn cho Science và Reading | `SET-xx` |
 | [expert-tier.md](expert-tier.md) | Tầng Expert (達人) cho Science Quiz, Logic Lab, Code Quest; cấp B3 cho STEM Reading; migration `0007` nới `tier` lên 1–4 | `EXP-xx` |
 | [open-tiers.md](open-tiers.md) | Chơi mọi tầng không cần mở khóa (Science, Logic, Code, Reading) | `OPN-xx` |
+| [quai-vat.md](quai-vat.md) | Quái Vật Tiếng Việt: game chính tả tiếng Việt, dũng sĩ đánh 10 quái vật lỗi chính tả (chơi trên máy) | `QVT-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
 | [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |
