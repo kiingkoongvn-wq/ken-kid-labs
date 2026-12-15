@@ -165,7 +165,7 @@ describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
 
   it('SEC-11: hai game không thêm file *.json vào content/ (ngoài memory, science và reading của game khác), code không nhắc tên bé, PIN, hay import lib/server/', () => {
     const files = readdirSync(new URL('content/', ROOT)).filter((f) => f.endsWith('.json')).sort();
-    expect(files.filter((f) => !['memory.json', 'science.json', 'reading.json'].includes(f))).toEqual([]); // giai đoạn 3c thêm reading.json (STEM Reading)
+    expect(files.filter((f) => !['memory.json', 'science.json', 'reading.json', 'spelling.json'].includes(f))).toEqual([]); // giai đoạn 3c thêm reading.json (STEM Reading); Sửa 12/2026: spelling.json của Quái Vật Tiếng Việt (QVT-01)
     expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json']));
     for (const f of ['lib/game/logiclab.ts', 'lib/game/codequest.ts', 'components/LogicLab.tsx', 'components/CodeQuest.tsx', 'app/logic/page.tsx', 'app/code/page.tsx']) {
       const text = read(f);
