@@ -548,6 +548,26 @@ describe('admin: biểu đồ từng bé', () => {
 
   });
 
+  it('STA-40: ô tổng số câu và tỉ lệ đúng 14 ngày, chú thích cột hôm nay, nhãn tách số; không có khi chưa có kết quả', async () => {
+    db({
+      profiles: [PROFILE],
+      attempts: [
+        row({ game: 'math', correct: true }), row({ game: 'memory', correct: true }), row({ game: 'memory', correct: false }),
+        row({ game: 'math', correct: true, created_at: atDay(1) }),
+      ],
+    });
+    const html = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
+    expect(textOf(elementOf(html, 'stats-questions'))).toMatch(/\b4\b/);
+    expect(textOf(elementOf(html, 'stats-accuracy'))).toMatch(/\b75\s*%/);
+    expect(textOf(elementOf(html, 'stats-streak'))).toMatch(/[a-zà-ỹ]\s+2\s/i);
+    expect(html).toMatch(/hôm nay/i);
+    const f = db({ profiles: [PROFILE], attempts: [] });
+    const empty = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
+    expect(empty).not.toContain('data-testid="stats-questions"');
+    expect(empty).not.toContain('data-testid="stats-accuracy"');
+    expect(f.mock.calls.length).toBe(3);
+  });
+
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
     db({ profiles: [PROFILE], attempts: [] });
     const res = await adminGet(`/admin?kid=${KID_ID}`, await adminCookie());
