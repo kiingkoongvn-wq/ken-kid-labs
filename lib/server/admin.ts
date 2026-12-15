@@ -121,7 +121,7 @@ details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .privacy{margin-top:2rem;font-size:.875rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.75rem;margin:0}
 .tile{margin:0;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:.75rem 1rem;display:flex;flex-direction:column}
-.tile-k{font-size:.9rem;color:var(--soft);font-weight:600}.tile-v{font-size:1.9rem;font-weight:800;line-height:1.2}.tile-v small{font-size:1rem;font-weight:600;color:var(--soft);margin-left:.3rem}.tile-v small.pct{margin-left:.05rem}
+.tile-k{font-size:.9rem;color:var(--soft);font-weight:600}.tile-v{font-size:1.9rem;font-weight:800;line-height:1.2}.tile-v small{font-size:1rem;font-weight:600;color:var(--soft)}.tile-v small.pct{margin-left:-.2rem}
 .skills-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1rem 2rem;align-items:start}
 .insight{margin:.4rem 0;padding:.5rem .8rem;border-radius:10px;background:#f1f5f9}
 .insight.good{background:var(--hl)}.insight.weak{background:#ffedd5}
@@ -308,10 +308,10 @@ function progressPage(name: string, s: Stats, k: Skills) {
       `<li data-testid="stats-game-${g}"><b>${GAME_VI[g]}</b><span class="track" aria-hidden="true"><span class="fill" style="width:${Math.round((s.byGame[g] * 100) / maxGame)}%"></span></span><span class="n">${s.byGame[g]} câu</span></li>`,
   ).join('');
   const tile = (testid: string, k: string, v: number, unit: string) =>
-    `<p class="tile"${testid ? ` data-testid="${testid}"` : ''}><span class="tile-k">${k}</span><span class="tile-v">${v}<small${unit === '%' ? ' class="pct"' : ''}>${unit}</small></span></p>`;
+    `<p class="tile" data-testid="${testid}"><span class="tile-k">${k}</span> <span class="tile-v">${v} <small${unit === '%' ? ' class="pct"' : ''}>${unit}</small></span></p>`;
   return page(
     200,
-    `${head}<div class="stats">${tile('stats-streak', 'Chuỗi ngày chơi', s.streak, 'ngày')}${tile('stats-total', 'Tổng điểm 14 ngày gần nhất', s.totalPoints, 'điểm')}${tile('', 'Số câu đã làm', s.totalQuestions, 'câu')}${tile('', 'Tỉ lệ đúng', accuracy, '%')}</div>
+    `${head}<div class="stats">${tile('stats-streak', 'Chuỗi ngày chơi', s.streak, 'ngày')}${tile('stats-total', 'Tổng điểm 14 ngày gần nhất', s.totalPoints, 'điểm')}${tile('stats-questions', 'Số câu đã làm', s.totalQuestions, 'câu')}${tile('stats-accuracy', 'Tỉ lệ đúng', accuracy, '%')}</div>
 ${skills}
 <section class="panel" aria-labelledby="days-h"><h2 id="days-h">14 ngày gần nhất</h2><p class="note">Cột cam là hôm nay. Chiều cao cột theo điểm.</p><div class="chart" data-testid="stats-chart">${cols}</div>
 <div class="scroll"><table><caption>Kết quả theo ngày, 14 ngày gần nhất</caption><thead><tr><th scope="col">Ngày</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Điểm</th><th scope="col">Số game</th></tr></thead><tbody>${rows}</tbody></table></div></section>
