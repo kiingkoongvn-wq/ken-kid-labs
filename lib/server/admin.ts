@@ -198,7 +198,7 @@ function dashboard(rows: Row[]) {
       ? '<p class="status lock">Đang khóa do nhập sai PIN</p>'
       : `<p class="status ${fails > 0 ? 'mid' : 'ok'}">Sai PIN: ${esc(r.failed_attempts ?? 0)} lần</p>`;
     const initial = esc([...String(r.display_name ?? '')][0] ?? '?');
-    const jp = GRADE_JP[String(r.grade)] ? ` (${GRADE_JP[String(r.grade)]})` : '';
+    const jp = Object.hasOwn(GRADE_JP, String(r.grade)) ? ` (${esc(GRADE_JP[String(r.grade)])})` : '';
     return `<article class="card kid" aria-labelledby="kid-${esc(r.id)}">
 <div class="kid-head"><span class="seal ${color}" aria-hidden="true">${initial}</span><div><h2 id="kid-${esc(r.id)}">${esc(r.display_name)}</h2>
 <ul class="tags"><li class="chip">Lớp ${esc(r.grade)}${jp}</li><li class="chip"><span class="dot ${color}" aria-hidden="true"></span>màu ${esc(r.color)}</li></ul></div></div>

@@ -249,6 +249,15 @@ describe('SKL-07..10: giao diện admin', () => {
     return { res, html: await res.text() };
   };
 
+  it('SKL-06: con dấu chữ cái đầu của biệt danh và chip lớp cũng được escape', async () => {
+    const { html } = await dash([{ ...PROFILE, display_name: '<x', grade: 7 }, { ...PROFILE, id: OTHER_ID, display_name: '"y', grade: '__proto__' }]);
+    expect(html).toContain('aria-hidden="true">&lt;</span>');
+    expect(html).toContain('aria-hidden="true">&quot;</span>');
+    expect(html).not.toMatch(/aria-hidden="true">[<"]<\/span>/);
+    expect(html).toContain('Lớp 7 (中1)');
+    expect(html).not.toMatch(/Lớp __proto__ \(/);
+  });
+
   it('SKL-07: thanh điều hướng, aria-current, liên kết bỏ qua, main và một h1', async () => {
     const { html } = await dash();
     expect(html).toMatch(/<nav[^>]*aria-label="Quản lý"/);
