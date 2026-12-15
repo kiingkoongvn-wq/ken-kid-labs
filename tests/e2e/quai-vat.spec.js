@@ -45,6 +45,7 @@ test('QVT-15: lần đầu: màn bắt đầu, đặt tên, chọn khăn, 3 khun
   await mockApi(page, { loggedIn: true });
   await page.goto('/quai-vat');
   await expect(page.getByRole('heading', { name: 'Quái Vật Tiếng Việt' })).toBeVisible();
+  await expect(page.getByText('Đặt biệt danh, không cần tên thật.', { exact: false })).toBeVisible(); // QVT-22
   await page.getByLabel('Tên dũng sĩ của bé').fill('Bin');
   const scarves = page.getByRole('button', { name: /^Khăn quàng/ });
   await expect(scarves).toHaveCount(4);
@@ -199,4 +200,6 @@ test('QVT-21: trang bố mẹ nói Quái Vật Tiếng Việt chỉ lưu trên m
   expect(t).toMatch(/chỉ lưu trên máy/);
   for (const s of ['tên dũng sĩ', 'màu khăn', 'số sao', 'xu', 'thẻ quái vật', 'không gửi lên máy chủ']) expect(t, s).toContain(s);
   expect(t).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/);
+  const del = (await page.locator('main section').filter({ hasText: 'Giữ bao lâu và cách xóa' }).innerText()).toLowerCase();
+  expect(del).toMatch(/chỉ lưu trên máy[^.]*không bị xóa theo hồ sơ/);
 });

@@ -125,9 +125,13 @@ function StartScreen({ onPlay, initial }: { onPlay: (name: string, scarf: string
             maxLength={MAX_NAME}
             autoComplete="off"
             onChange={(e) => setName(e.target.value)}
-            placeholder={DEFAULT_NAME}
+            placeholder="Ví dụ: Bin"
+            aria-describedby="qvt-name-hint"
             className="mt-2 h-14 w-full rounded-2xl border-[3px] border-[#4027B8] px-4 text-2xl font-extrabold text-[#1B2340] placeholder:text-[#5A6380]"
           />
+          <p id="qvt-name-hint" className="mt-1 text-sm font-bold text-[#3A4258]">
+            Đặt biệt danh, không cần tên thật. Tên chỉ lưu trên máy này.
+          </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="text-lg font-extrabold" id="qvt-scarf">
               Khăn quàng:
@@ -176,7 +180,7 @@ function StoryScreen({ name, scarf, onDone }: { name: string; scarf: string; onD
           {i === 2 && <Hero size={200} scarf={scarf} />}
         </div>
         <h1 className="text-4xl font-extrabold text-[#4027B8]">{s.title}</h1>
-        <p className="text-xl font-bold leading-relaxed">{s.text.replace('NAME', name)}</p>
+        <p className="text-xl font-bold leading-relaxed">{s.text.split('NAME').join(name)}</p>
         <div className="flex gap-3">
           <Btn kind="ghost" onClick={onDone} className="flex-1">
             Bỏ qua

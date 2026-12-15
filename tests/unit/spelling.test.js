@@ -305,6 +305,21 @@ describe('tiến độ', () => {
     }
   });
 
+  it('QVT-22: giá trị lưu chỉ có các khóa cho phép, không chứa mã hồ sơ; tên bỏ ký tự ẩn', () => {
+    const st = memStorage();
+    const kid = '11111111-2222-4333-8444-555555555555';
+    let p = setHero(emptyProgress(), '\u202Eab\u200Bc\u0007', SCARVES[1]);
+    expect(p.hero.name).toBe('abc');
+    p = recordWin({ ...p, story: true }, 'nong-noc', 3, ['c1-01']).progress;
+    saveProgress(st, kid, p);
+    const value = st.getItem(`kl_spelling_${kid}`);
+    expect(value).not.toContain(kid);
+    expect(value).not.toMatch(/\bpin\b|family|fake-family-code|2468/i);
+    const o = JSON.parse(value);
+    expect(Object.keys(o).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'stars', 'story']);
+    expect(Object.keys(o.hero).sort()).toEqual(['name', 'scarf']);
+  });
+
   it('QVT-14: diffParts tô phần khác nhau', () => {
     expect(diffParts('cũng', 'củng')).toEqual([
       { text: 'c', diff: false },

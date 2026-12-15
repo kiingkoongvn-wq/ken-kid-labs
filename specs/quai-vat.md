@@ -45,6 +45,7 @@ một trái tim, Sẻ Dấu giải thích một câu ngắn và từ sai đượ
 | QVT-11 | Số sao: không mất tim được 3 sao, mất 1–2 tim được 2 sao, mất từ 3 tim được 1 sao. | unit |
 | QVT-12 | `recordWin` giữ số sao cao nhất của mỗi quái, cộng xu bằng số sao × 10, thêm Thẻ Quái Vật lần thắng đầu, thêm 1 Bình Tim khi thắng 3 sao; quái thắng rồi thì mở chương sau. Chữ vừa trượt được nhớ (không trùng, tối đa 30, mới nhất trước). | unit |
 | QVT-13 | Tiến độ lưu trong `localStorage` khóa `kl_spelling_<profileId>`, riêng từng bé; dữ liệu hỏng thì dùng mặc định (chưa có dũng sĩ, chỉ mở chương 1). Tên dũng sĩ được cắt khoảng trắng, tối đa 12 ký tự; màu khăn chỉ là một trong 4 màu của mockup, khác thì dùng màu đỏ. | unit |
+| QVT-22 | Giá trị lưu ở `kl_spelling_<profileId>` chỉ có các khóa `hero` (`name` ≤ 12 ký tự, `scarf` trong 4 màu), `story`, `stars`, `coins`, `cards`, `potions`, `missed` (mã câu); không chứa mã hồ sơ, mã gia đình hay PIN. Tên dũng sĩ bỏ ký tự điều khiển và ký tự định dạng ẩn (ví dụ U+202E, U+200B) trước khi cắt; ô nhập tên nhắc "Đặt biệt danh, không cần tên thật". | unit |
 | QVT-14 | `diffParts(đúng, sai)` tách chữ đúng thành phần giống và phần khác để tô màu, ví dụ `cũng`/`củng` → `c`, `ũ` (khác), `ng`. | unit |
 
 ### Giao diện (`/quai-vat`)
@@ -57,7 +58,7 @@ một trái tim, Sẻ Dấu giải thích một câu ngắn và từ sai đượ
 | QVT-18 | Hạ quái thì hiện "Chiến thắng!", số sao, câu của quái khi thua, Thẻ Quái Vật kèm mẹo nhớ, xu nhận được, nút "Đi tiếp" và "Chơi lại". "Đi tiếp" về bản đồ, vùng vừa thắng có sao và vùng sau được mở. | e2e |
 | QVT-19 | Hết tim thì hiện "Dũng sĩ mệt rồi, nghỉ chút nhé!", liệt kê các chữ vừa trượt (chữ đúng và chữ đã chọn) kèm câu giải thích, nút "Chiến tiếp"; bấm thì quay lại trận với 5 tim và máu quái giữ nguyên. | e2e |
 | QVT-20 | Sảnh có thẻ "Quái Vật Tiếng Việt" là liên kết `<a href="/quai-vat">`. Trong cả ván, trang không gọi request nào ngoài `/api/*` của Kids Lab và không gửi `POST /api/attempts`; không có liên kết ra trang ngoài; axe không báo lỗi serious/critical ở màn bắt đầu, bản đồ, chiến đấu; trên điện thoại không cuộn ngang. | e2e |
-| QVT-21 | Trang `/parents` nói rõ Quái Vật Tiếng Việt chỉ lưu trên máy của bé (tên dũng sĩ, màu khăn, sao, xu, thẻ, chữ vừa trượt), không gửi lên máy chủ, xóa dữ liệu trình duyệt thì mất. | e2e |
+| QVT-21 | Trang `/parents` nói rõ Quái Vật Tiếng Việt chỉ lưu trên máy của bé (tên dũng sĩ, màu khăn, sao, xu, thẻ, chữ vừa trượt), không gửi lên máy chủ, xóa dữ liệu trình duyệt thì mất; mục "Giữ bao lâu và cách xóa" nói dữ liệu chỉ ở máy không bị xóa theo hồ sơ. | e2e |
 
 ## Quy ước cho test
 

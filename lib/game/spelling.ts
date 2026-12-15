@@ -263,7 +263,8 @@ export const progressKey = (profileId: string) => `kl_spelling_${profileId}`;
 export const emptyProgress = (): Progress => ({ hero: null, story: false, stars: {}, coins: 0, cards: [], potions: 0, missed: [] });
 
 const cleanName = (name: unknown) => {
-  const n = typeof name === 'string' ? [...name.trim()].slice(0, MAX_NAME).join('') : '';
+  // Bỏ ký tự điều khiển và ký tự định dạng ẩn (đảo chiều chữ, khoảng trắng rỗng) trước khi cắt (QVT-22).
+  const n = typeof name === 'string' ? [...name.replace(/[\p{Cc}\p{Cf}]/gu, '').trim()].slice(0, MAX_NAME).join('') : '';
   return n.length > 0 ? n : DEFAULT_NAME;
 };
 const cleanScarf = (scarf: unknown) => ((SCARVES as readonly string[]).includes(scarf as string) ? (scarf as string) : SCARVES[0]);

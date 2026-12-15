@@ -87,6 +87,10 @@ export default function Parents() {
           trị, bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng đổi PIN và mở
           khóa khi bé nhập sai PIN 5 lần.
         </p>
+        <p className="mt-2">
+          Dữ liệu chỉ lưu trên máy (ví dụ tên dũng sĩ và sao của Quái Vật Tiếng Việt) không bị xóa theo hồ sơ: muốn xóa thì xóa dữ liệu trình
+          duyệt của trang này trên máy đó.
+        </p>
       </section>
 
       <section>
