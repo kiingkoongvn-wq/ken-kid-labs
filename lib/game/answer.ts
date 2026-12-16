@@ -4,7 +4,7 @@ import type { Problem } from './templates.ts';
 export type Rational = { n: number; d: number };
 export type Check = { correct: boolean; error: ErrorCode | null };
 
-export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'sqrt_mixup', 'other'] as const;
+export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'sqrt_mixup', 'rate_mixup', 'other'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
@@ -20,6 +20,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
   subst_sign: { en: 'When you put a negative number in for x, use brackets: 3 × (−4).', ja: '負の数を代入するときはかっこをつける' },
   prop_mixup: { en: 'Direct proportion: y = ax (a = y ÷ x). Inverse proportion: y = a ÷ x (a = x × y).', ja: '比例と反比例を区別する' },
   sqrt_mixup: { en: 'The square root of a is the number that makes a when multiplied by itself: √49 = 7 because 7 × 7 = 49.', ja: '平方根の意味：2乗してaになる数' },
+  rate_mixup: { en: 'Rate of change = (increase in y) ÷ (increase in x). Subtract in the same order for y and for x.', ja: '変化の割合 = yの増加量 ÷ xの増加量' },
   other: { en: 'Not quite. Look at the worked example and try again.', ja: '例題を見なおそう' },
 };
 
@@ -93,9 +94,32 @@ function valueMistakes(p: Problem, answer: number): [number, ErrorCode][] {
       if (p.params.form === 3) return [];
       return [[p.params.form === 2 ? u * u - v * v : u * u + v * v, 'sqrt_mixup']];
     }
+    case 'expr.xy': {
+      // Quên ngoặc khi thay số âm: tính như thể x, y đều dương (CHU-06).
+      const { x = 0, y = 0 } = p.params;
+      const X = Math.abs(x);
+      const Y = Math.abs(y);
+      if (p.params.form === 3) return [[a * X * X * Y, 'subst_sign'], ...(x < 0 ? ([[-a * x * x * y, 'pow_sign']] as [number, ErrorCode][]) : [])];
+      return [[p.params.form === 2 ? a * X * Y : a * X + b * Y, 'subst_sign']];
+    }
+    case 'func.linear': {
+      const { n = 0, p: P = 0 } = p.params;
+      if (p.params.form === 2) return [[-a, 'rate_mixup']];
+      if (p.params.form === 3) return [[a * P + b + a * P, 'transpose_sign']]; // y₁ + a·p: quên đổi dấu khi chuyển vế
+      return n < 0 ? [[a * -n + b, 'subst_sign']] : [];
+    }
     default:
       return [];
   }
+}
+
+// 一次関数 dạng 2: lấy (tăng của x) ÷ (tăng của y), nhập số nguyên hay phân số (CHU-06).
+function rateFlipped(p: Problem, r: Rational): boolean {
+  if (p.template !== 'func.linear' || p.params.form !== 2) return false;
+  const { a = 0, p: P = 0, q = 0 } = p.params;
+  const dx = q - P;
+  const dy = a * dx;
+  return dy !== 0 && r.n * dy === dx * r.d;
 }
 
 export function checkValue(p: Problem, input: string): Check {
@@ -104,6 +128,7 @@ export function checkValue(p: Problem, input: string): Check {
   if (!r) return wrong('other');
   if (eq(r, p.answer)) return ok;
   const hit = valueMistakes(p, p.answer).find(([v]) => eq(r, v));
+  if (!hit && rateFlipped(p, r)) return wrong('rate_mixup');
   return wrong(hit ? hit[1] : 'other');
 }
 

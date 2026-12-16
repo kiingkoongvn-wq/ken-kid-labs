@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { planSession, insertRetry, LESSON_ORDER, PRIORITY_TEMPLATES, warmupNeeded, countsForTier, NEW_PROBLEMS, REVIEW_PROBLEMS } from '../../lib/game/plan.ts';
 
-const PRI = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
+// Sửa 12/2026 (CHU-05): thêm hai dạng 中2 sau ba dạng 平方根.
+const PRI = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear'];
 const OLD = LESSON_ORDER.filter((t) => !PRI.includes(t));
 
 describe('MDO-01: khởi động một lần mỗi ngày', () => {
@@ -15,7 +16,7 @@ describe('MDO-01: khởi động một lần mỗi ngày', () => {
 });
 
 describe('MDO-03: bài mới ưu tiên lên trước', () => {
-  it('MDO-03: danh sách ưu tiên là ba dạng 平方根 theo thứ tự', () => {
+  it('MDO-03: danh sách ưu tiên là ba dạng 平方根 rồi hai dạng 中2, theo thứ tự', () => {
     expect([...PRIORITY_TEMPLATES]).toEqual(PRI);
     expect(LESSON_ORDER).toEqual(expect.arrayContaining(PRI));
   });

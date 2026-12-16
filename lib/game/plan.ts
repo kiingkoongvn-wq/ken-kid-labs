@@ -23,13 +23,16 @@ export const LESSON_ORDER: Template[] = [
   'sqrt.basic',
   'sqrt.calc',
   'sqrt.mix',
+  // 中2 (CHU-05): 式の値 (2つの文字), 一次関数.
+  'expr.xy',
+  'func.linear',
 ];
 export const REVIEW_PROBLEMS = 3;
 export const NEW_PROBLEMS = 5;
 export const MAX_DUE = 3;
 
 // Phần toán mới thêm vào: lên chơi trước các dạng cũ cho thú vị (MDO-03). Thêm dạng mới sau này vào đây.
-export const PRIORITY_TEMPLATES: Template[] = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
+export const PRIORITY_TEMPLATES: Template[] = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear'];
 const LESSON_QUEUE: Template[] = [...PRIORITY_TEMPLATES, ...LESSON_ORDER.filter((t) => !PRIORITY_TEMPLATES.includes(t))];
 
 export type PlanItem = { type: 'example' | 'problem'; template: Template; tier: Tier; seed: number; retry?: boolean };
