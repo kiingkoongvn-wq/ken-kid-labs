@@ -27,6 +27,14 @@ export function isChestHard(game: unknown, level: unknown): boolean {
   return false;
 }
 
+// Sửa 12/2026 (STK-12): chuỗi đúng liên tiếp đạt 5, 10, 15 … cũng được mở rương, ở mọi tầng.
+export const STREAK_CHEST_GAMES = ['science', 'reading', 'code', 'math', 'daily', 'spelling'] as const;
+export const isStreakChest = (streak: unknown): boolean => typeof streak === 'number' && Number.isInteger(streak) && streak >= 5 && streak % 5 === 0;
+export function earnsChest(game: unknown, level: unknown, streak: unknown): boolean {
+  if (isChestHard(game, level)) return true;
+  return (STREAK_CHEST_GAMES as readonly unknown[]).includes(game) && isStreakChest(streak);
+}
+
 const unit = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1 ? v : 0);
 
 // rand() lần đầu quyết định hiếm hay thường, lần hai chọn đều trong nhóm (STK-03).
@@ -62,6 +70,23 @@ export function saveStickers(storage: Store, profileId: string, collection: Coll
   } catch {
     // localStorage đầy hoặc bị chặn: bỏ qua, game vẫn chơi bình thường.
   }
+}
+
+// STK-17: gộp hai bộ sưu tập (máy chủ và máy bé), mỗi mã lấy số lớn hơn; mã lạ hay số hỏng bị bỏ.
+export function mergeCollections(a: unknown, b: unknown): Collection {
+  const out: Collection = {};
+  for (const src of [a, b]) {
+    if (!src || typeof src !== 'object' || Array.isArray(src)) continue;
+    for (const [id, n] of Object.entries(src as Record<string, unknown>)) {
+      if (isSticker(id) && typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_COUNT) out[id] = Math.max(out[id] ?? 0, n);
+    }
+  }
+  return out;
+}
+
+// Phần máy bé có nhiều hơn máy chủ: cần gửi lên (POST /api/stickers { merge }).
+export function aheadOf(local: Collection, server: Collection): Collection {
+  return Object.fromEntries(Object.entries(local).filter(([id, n]) => n > (server[id] ?? 0)));
 }
 
 export function addSticker(collection: Collection, id: string): { collection: Collection; isNew: boolean; count: number } {

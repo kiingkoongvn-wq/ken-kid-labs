@@ -23,6 +23,12 @@ const options = (page) => page.getByTestId('qvt-options').getByRole('button');
 async function play(page, good) {
   const q = Q.get(await qid(page));
   let target;
+  // Sửa 12/2026 (QVT-30): câu Ghép chữ / Ghép câu thì chạm lần lượt từng mảnh.
+  if (q.type === 'build' || q.type === 'order') {
+    const seq = q.type === 'build' ? (good ? q.parts : [q.extra[0], ...q.parts.slice(1)]) : good ? q.words : [...q.words.slice(0, -1), q.extra[0]];
+    for (const p of seq) await page.getByTestId('qvt-options').getByRole('button', { name: p, exact: true }).click();
+    return q;
+  }
   if (q.type === 'find') {
     const words = q.text.split(' ').map(strip);
     target = good ? q.wrong : words.find((w) => w !== q.wrong);
@@ -172,7 +178,8 @@ test('QVT-19: hết tim thì nghỉ, ôn chữ vừa trượt, "Chiến tiếp" 
   await expect(page.getByText('Máu Sâu Xù: 4/5')).toBeVisible();
 });
 
-test('QVT-20: thẻ trên sảnh dẫn tới /quai-vat; không request ra ngoài, không gửi kết quả; điện thoại không cuộn ngang', async ({ page, external }) => {
+// Sửa 12/2026 (QVT-20 mới): kết quả giờ được gửi lên /api/attempts của Kids Lab (QVT-27); vẫn không request ra ngoài.
+test('QVT-20: thẻ trên sảnh dẫn tới /quai-vat; không request ra ngoài; điện thoại không cuộn ngang', async ({ page, external }) => {
   const state = await mockApi(page, { loggedIn: true });
   await page.goto('/');
   const card = page.locator('a[href="/quai-vat"]');
@@ -190,16 +197,17 @@ test('QVT-20: thẻ trên sảnh dẫn tới /quai-vat; không request ra ngoài
   expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
   const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(scroll).toBeLessThanOrEqual(0);
-  expect(state.attempts).toEqual([]);
   expect(external).toEqual([]);
 });
 
-test('QVT-21: trang bố mẹ nói Quái Vật Tiếng Việt chỉ lưu trên máy, không gửi lên máy chủ', async ({ page }) => {
+// Sửa 12/2026 (QVT-21 mới): dữ liệu Quái Vật và sticker được lưu cả trên máy chủ, xóa theo hồ sơ.
+test('QVT-21: trang bố mẹ nói Quái Vật Tiếng Việt lưu trên máy và trên máy chủ, xóa hồ sơ thì xóa theo', async ({ page }) => {
   await page.goto('/parents');
   const t = (await page.locator('main li').filter({ hasText: 'Quái Vật Tiếng Việt' }).allInnerTexts()).join('\n').toLowerCase();
-  expect(t).toMatch(/chỉ lưu trên máy/);
-  for (const s of ['tên dũng sĩ', 'màu khăn', 'số sao', 'xu', 'thẻ quái vật', 'không gửi lên máy chủ']) expect(t, s).toContain(s);
-  expect(t).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/);
+  for (const s of ['tên dũng sĩ', 'màu khăn', 'số sao', 'xu', 'thẻ quái vật', 'máy chủ', 'từng câu trả lời', 'sticker']) expect(t, s).toContain(s);
+  expect(t).not.toContain('không gửi lên máy chủ');
   const del = (await page.locator('main section').filter({ hasText: 'Giữ bao lâu và cách xóa' }).innerText()).toLowerCase();
-  expect(del).toMatch(/chỉ lưu trên máy[^.]*không bị xóa theo hồ sơ/);
+  expect(del).toMatch(/quái vật tiếng việt/);
+  expect(del).toMatch(/sticker/);
+  expect(del).not.toMatch(/quái vật tiếng việt\)? không bị xóa theo hồ sơ/);
 });

@@ -30,7 +30,7 @@ describe('migration 0007', () => {
     expect(existsSync(new URL('0007_expert_tier.sql', MIG))).toBe(true);
     const list = files();
     expect(list.indexOf('0007_expert_tier.sql')).toBe(list.indexOf('0006_reading.sql') + 1);
-    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql']); // ICO-01 thêm 0008
+    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql']); // ICO-01 thêm 0008; Sửa 12/2026: STK-15/QVT-24 thêm 0009
     expect(statements(read('supabase/migrations/0007_expert_tier.sql'))).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',
       'alter table public.kid_attempts add constraint kid_attempts_tier_check check (tier between 1 and 4)',
@@ -84,7 +84,8 @@ describe('migration 0007', () => {
       expect(sql).not.toMatch(new RegExp(`grant[^;]*public\\.${t}[^;]*to[^;]*\\b(anon|authenticated|public)\\b`));
     }
     expect(sql).not.toContain('create policy');
-    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(2);
+    // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4.
+    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(4);
     for (const c of ['check (char_length(answer) <= 40)', 'check (time_ms between 0 and 3600000)', "check (skill ~ '^[a-z0-9_.]{1,40}$')"]) expect(sql).toContain(c);
   });
 });

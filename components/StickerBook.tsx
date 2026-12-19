@@ -1,10 +1,11 @@
 'use client';
 // Sổ sticker (STK-08): 12 ô theo danh mục; ô đã có hiện hình, tên, loại và số đếm; ô chưa có là "?" xám.
-// Chỉ đọc localStorage của hồ sơ đang đăng nhập (khóa kl_stickers_<mã hồ sơ>), không gọi API nào ngoài /api/me.
+// Sửa 12/2026 (STK-17): gộp localStorage của hồ sơ đang đăng nhập với /api/stickers (mỗi mã lấy số lớn hơn),
+// lưu lại vào máy và gửi phần máy bé có thêm lên máy chủ. Mạng lỗi thì vẫn hiện bản trên máy.
 import { useEffect, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { CompanionArt } from './Companion.tsx';
-import { CATALOG, loadStickers, type Collection } from '@/lib/game/stickers.ts';
+import { CATALOG, aheadOf, loadStickers, mergeCollections, saveStickers, type Collection } from '@/lib/game/stickers.ts';
 
 type View = 'loading' | 'signin' | 'ready';
 
@@ -18,8 +19,18 @@ export default function StickerBook() {
       const r = await api.me().catch(() => null);
       if (!live) return;
       if (!r?.ok || !r.data) return setView('signin');
-      setHave(loadStickers(window.localStorage, (r.data as unknown as Profile).id));
+      const id = (r.data as unknown as Profile).id;
+      const local = loadStickers(window.localStorage, id);
+      setHave(local);
       setView('ready');
+      const s = await api.stickers().catch(() => null);
+      if (!live || !s?.ok || !s.data) return;
+      const server = mergeCollections(s.data.stickers, {});
+      const merged = mergeCollections(local, server);
+      saveStickers(window.localStorage, id, merged);
+      setHave(merged);
+      const ahead = aheadOf(local, server);
+      if (Object.keys(ahead).length > 0) void api.stickerMerge(ahead).catch(() => null);
     })();
     return () => {
       live = false;

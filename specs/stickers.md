@@ -13,8 +13,8 @@ Bé trả lời đúng một câu khó thì được mở một rương bí mậ
 
 ## Ngoài phạm vi
 
-- Lưu sticker trên máy chủ hay đồng bộ giữa các thiết bị: sticker lưu theo hồ sơ của bé **trên trình duyệt đang dùng** (như tiến độ tầng, `localStorage`).
-- Đổi sticker, mua bán, bảng xếp hạng, điểm thưởng, thời gian chờ; rương cho Math Dojo, Memory Match, Daily Challenge.
+- ~~Lưu sticker trên máy chủ~~ (Sửa 12/2026: sticker được lưu cả trên Supabase, xem STK-15..17).
+- Đổi sticker, mua bán, bảng xếp hạng, điểm thưởng, thời gian chờ; rương cho Memory Match và Logic Lab theo chuỗi đúng.
 - Tệp âm thanh hay hình tải thêm: tiếng mở rương tạo bằng Web Audio, hình sticker là SVG nhân vật sẵn có.
 - Thưởng giờ chơi Nintendo Switch và thẻ trợ giúp (làm ở PR khác).
 
@@ -51,3 +51,33 @@ Bé trả lời đúng một câu khó thì được mở một rương bí mậ
 | STK-09 | Trang chủ có thẻ "Sticker book" liên kết tới `/stickers`. | e2e |
 | STK-10 | Trên điện thoại rộng 360 px, màn rương và Sổ sticker không cuộn ngang; ô và nút chạm được cao rộng ít nhất 44 px; axe không có lỗi serious/critical ở màn rương (trước và sau khi mở) và ở Sổ sticker. | e2e |
 | STK-11 | Quyền riêng tư: chỉ thêm khóa `kl_stickers_<mã hồ sơ>` trong `localStorage` (không tên bé, không PIN); không API, cookie, biến môi trường hay thư viện mới; không request ra ngoài. (Sửa CMP-30: danh sách khóa `kl_*` hợp lệ có thêm `stickers`.) | unit, e2e |
+
+## Sửa 12/2026: rương theo chuỗi đúng và sticker lưu trên Supabase
+
+### Lỗi và nguyên nhân gốc
+
+Bé báo "làm đúng liên tục nhưng không thấy nhận được sticker". Dữ liệu `kid_attempts` của Ken ngày 19/12/2026 (giờ Nhật):
+Science Easy 10/10 đúng liền (09:40), Science Medium 9/10 rồi 10/10 đúng liền (09:45, 09:50), Daily 5/5, Math Dojo `sqrt.calc`
+3/3, rồi mới sang Science Expert. Suốt hơn 20 câu đúng liền ở Easy/Medium, game bật "3 in a row!", "5 in a row!",
+"10 in a row!" (BST) nhưng **không có rương nào**, vì rương chỉ dành cho câu khó (STK-02: tầng 3–4, Reading B2–B3) và Math Dojo,
+Daily, Quái Vật Tiếng Việt không bao giờ có rương. Chuỗi đúng không được thưởng sticker. Ngoài ra sticker chỉ nằm trong
+`localStorage` của một trình duyệt: chơi trên máy khác hay xóa dữ liệu trình duyệt thì Sổ sticker trống.
+
+### Tiêu chí
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| STK-12 | `isStreakChest(streak)` đúng khi `streak` là số nguyên ≥ 5 và chia hết cho 5 (5, 10, 15 …); sai với 0–4, 6–9, số âm, số lẻ thập phân, chữ, NaN. `earnsChest(game, level, streak)` đúng khi `isChestHard(game, level)` hoặc (`game` thuộc `STREAK_CHEST_GAMES` = `science`, `reading`, `code`, `math`, `daily`, `spelling` và `isStreakChest(streak)`). | unit |
+| STK-13 | Science, STEM Reading, Code Quest, Math Dojo, Daily Challenge: sau câu trả lời **đúng** làm chuỗi đúng liên tiếp đạt 5, 10, 15 … thì hiện khối rương (STK-05) ở **mọi tầng**, kể cả Easy. Câu thứ 4 đúng liền thì chưa có (trừ khi câu khó). Ví dụ e2e: Science Easy đúng 5 câu liền thì câu thứ 5 có rương, câu 1–4 không. Mỗi game truyền chuỗi đúng của `useBoost` vào `earnsChest` (kiểm nguồn). | e2e, unit (nguồn) |
+| STK-14 | Khối rương nằm ngay trên nút "Next"/"Câu tiếp" (sau phần phản hồi), để bé thấy rương ngay khi trả lời. Trên điện thoại 390 × 844, sau câu đúng có rương ở Science thì khối rương nằm trọn trong màn hình. | e2e |
+| STK-15 | Migration `0009_stickers_spelling.sql` tạo bảng `kid_stickers (profile_id uuid → kid_profiles on delete cascade, sticker text check 12 mã, count smallint 1–999, updated_at)`, khóa chính `(profile_id, sticker)`; bật RLS, không policy, thu hồi quyền của `anon`, `authenticated`, chỉ `service_role` đọc ghi. Xóa hồ sơ thì sticker của bé bị xóa theo. | unit |
+| STK-16 | `GET /api/stickers` trả `{ stickers: { "<mã>": số } }` của bé trong cookie đã ký. `POST /api/stickers` nhận đúng một trong hai: `{ "add": "<mã>" }` (cộng 1, tối đa 999) hoặc `{ "merge": { "<mã>": số 1–999 } }` (tối đa 12 mục; mỗi mã lấy số lớn hơn giữa máy chủ và máy bé), trả bộ sưu tập sau khi ghi. Không cookie → 401; khác nguồn (`Sec-Fetch-Site: cross-site` hoặc `Origin` lạ) → 403; body sai, mã lạ, số sai, khóa thừa → 400 và không gọi Supabase; Supabase lỗi → 502 thông báo chung. Mã hồ sơ chỉ lấy từ cookie, không bao giờ từ body. | unit |
+| STK-17 | Mở rương: sticker vẫn ghi vào `localStorage` ngay (STK-04) rồi gửi `POST /api/stickers { add }`; mạng lỗi thì vẫn giữ ở máy. Sổ sticker gọi `GET /api/stickers`, gộp với `localStorage` (mỗi mã lấy số lớn hơn), lưu lại vào `localStorage` và hiện bản gộp; nếu máy bé có mã/số lớn hơn máy chủ thì gửi `POST /api/stickers { merge }`. Máy mới chưa có gì thì Sổ sticker vẫn hiện sticker đã lưu trên máy chủ. | e2e |
+
+Sửa STK-11: có thêm `/api/stickers` (chỉ sticker, không tên bé, không PIN). Sửa STK-08: Sổ sticker gọi thêm `/api/stickers`.
+
+### Bảo mật
+
+- Route mới `app/api/stickers` gọi `lib/server/stickers.ts` (`import 'server-only'`); đọc cookie bằng `readKid`, chặn khác nguồn bằng
+  `isCrossSite`, kiểm body bằng zod `.strict()`, chỉ ghi `profile_id` lấy từ cookie. Không biến môi trường mới.
+- Bảng mới bật RLS, không policy, `anon`/`authenticated` không có quyền (kiểm trong `data-protection.test.js`).

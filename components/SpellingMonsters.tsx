@@ -1,8 +1,13 @@
 'use client';
 // Quái Vật Tiếng Việt (specs/quai-vat.md, QVT-15..20): màn bắt đầu → truyện 3 khung → bản đồ → chiến đấu → thắng / nghỉ ôn tập.
-// Dựng theo mockup (máy tính bảng ngang và điện thoại dọc 390 x 844). Mọi tiến độ chỉ ở localStorage, không gửi lên máy chủ.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+// Dựng theo mockup (máy tính bảng ngang và điện thoại dọc 390 x 844).
+// Sửa 12/2026: tiến độ lưu ở localStorage và trên máy chủ (/api/spelling, QVT-27); từng câu trả lời gửi /api/attempts qua hàng đợi;
+// dạng Ghép chữ / Ghép câu (QVT-30); rương sticker khi chuỗi đúng đạt 5, 10, … (QVT-23).
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
+import Chest from './Chest.tsx';
+import { earnsChest } from '@/lib/game/stickers.ts';
+import { createQueue } from '@/lib/game/queue.ts';
 import { Hero, Sparrow, MONSTER_ART, MaLang, RongHaiDau, PhuThuy } from './spelling/art.tsx';
 import {
   MONSTERS,
@@ -32,6 +37,14 @@ import {
   pagesWon,
   stripWord,
   wordsOf,
+  isTiles,
+  tilesOf,
+  joinTiles,
+  cleanProgress,
+  mergeProgress,
+  toAttempt,
+  type BuildQ,
+  type OrderQ,
   type Battle,
   type Monster,
   type Outcome,
@@ -40,7 +53,7 @@ import {
 } from '@/lib/game/spelling.ts';
 
 type View = 'loading' | 'signin' | 'start' | 'story' | 'map' | 'book' | 'battle' | 'win' | 'rest';
-type Feedback = { qid: string; options: string[]; chosen: string; outcome: Outcome; line: string };
+type Feedback = { qid: string; options: string[]; chosen: string; outcome: Outcome; line: string; chest: boolean };
 type WinInfo = { stars: 1 | 2 | 3; coins: number; newCard: boolean; potion: boolean; correct: number; answered: number; best: number };
 
 const INK = '#141A33';
@@ -48,6 +61,7 @@ const NEXT_MS = 1000; // QVT-17: chọn đúng thì câu tiếp tự hiện sau 
 const PRAISE = ['Giỏi quá!', 'Mắt tinh ghê!', 'Chuẩn luôn!', 'Bút Thần sáng rực!'];
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
 const storage = () => window.localStorage;
+const FLUSH_EVERY = 10; // QVT-27: gửi kết quả khi thắng, khi nghỉ, hoặc đủ 10 câu
 
 // ---------- Mảnh giao diện dùng chung ----------
 
@@ -130,7 +144,7 @@ function StartScreen({ onPlay, initial }: { onPlay: (name: string, scarf: string
             className="mt-2 h-14 w-full rounded-2xl border-[3px] border-[#4027B8] px-4 text-2xl font-extrabold text-[#1B2340] placeholder:text-[#5A6380]"
           />
           <p id="qvt-name-hint" className="mt-1 text-sm font-bold text-[#3A4258]">
-            Đặt biệt danh, không cần tên thật. Tên chỉ lưu trên máy này.
+            Đặt biệt danh, không cần tên thật.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <span className="text-lg font-extrabold" id="qvt-scarf">
@@ -375,6 +389,7 @@ function QuestionView({
   feedback: Feedback | null;
   onPick: (o: string) => void;
 }) {
+  if (isTiles(q)) return <TilesView key={q.id} q={q} options={options} disabled={disabled} removed={removed} feedback={feedback} onPick={onPick} />;
   const right = correctFor(q);
   const optClass = (o: string) => {
     const base = 'min-h-[68px] rounded-2xl border-[3px] border-[#141A33] px-3 text-[28px] font-extrabold leading-tight shadow-[0_5px_0_#4027B8] active:translate-y-1';
@@ -434,11 +449,64 @@ function QuestionView({
   );
 }
 
+// QVT-30: Ghép chữ / Ghép câu. Bé chạm mảnh theo thứ tự, mảnh đã chạm bị khóa; đủ số mảnh thì tự chấm.
+function TilesView({ q, options, disabled, removed, feedback, onPick }: { q: BuildQ | OrderQ; options: string[]; disabled: boolean; removed: string | null; feedback: Feedback | null; onPick: (o: string) => void }) {
+  const [picked, setPicked] = useState<number[]>([]);
+  const need = tilesOf(q).length;
+  const tap = (i: number) => {
+    if (disabled || picked.includes(i)) return;
+    const next = [...picked, i];
+    setPicked(next);
+    if (next.length === need) onPick(joinTiles(q, next.map((k) => options[k])));
+  };
+  const shown = feedback ? (feedback.outcome.correct ? q.answer : feedback.chosen) : joinTiles(q, picked.map((k) => options[k]));
+  const tile = 'min-h-[60px] min-w-[60px] rounded-2xl border-[3px] border-[#141A33] px-3 text-[28px] font-extrabold leading-tight shadow-[0_5px_0_#4027B8] active:translate-y-1 disabled:shadow-none';
+  const parts = q.type === 'build' ? q.text.split('___') : null;
+  return (
+    <>
+      <p className="text-center text-lg font-extrabold text-[#4027B8]">{q.type === 'build' ? 'Ghép các mảnh thành chữ đúng' : 'Ghép các từ thành câu đúng chính tả'}</p>
+      {parts && (
+        <p className="mt-2 text-center text-2xl font-bold leading-snug">
+          {parts[0]}
+          <span className="mx-1 inline-block min-w-16 border-b-4 border-[#4027B8] text-center font-extrabold text-[#4027B8]">{feedback ? q.answer : '?'}</span>
+          {parts[1]}
+        </p>
+      )}
+      <p
+        data-testid="qvt-build"
+        aria-label={q.type === 'build' ? 'Chữ đang ghép' : 'Câu đang ghép'}
+        className={`mx-auto mt-3 flex min-h-[64px] w-full max-w-lg items-center justify-center rounded-2xl border-[3px] border-dashed px-3 text-center text-[28px] font-extrabold ${feedback ? (feedback.outcome.correct ? 'border-[#1F7A47] bg-[#D5F5E3]' : 'border-[#C2252B] bg-[#FFE1E1]') : 'border-[#4027B8] bg-[#F3F0FF]'}`}
+      >
+        {shown || <span className="text-lg font-bold text-[#5A6380]">Chạm mảnh bên dưới</span>}
+      </p>
+      <div data-testid="qvt-options" className="mt-3 flex flex-wrap justify-center gap-2">
+        {options.map((o, i) => {
+          const used = picked.includes(i);
+          const off = removed === o;
+          return (
+            <button key={`${o}-${i}`} type="button" disabled={disabled || used || off} onClick={() => tap(i)} className={`${tile} ${off ? 'bg-[#E2E6EE] text-[#5A6380] line-through' : used ? 'bg-[#E2E6EE] text-[#5A6380]' : 'bg-white'}`}>
+              {o}
+            </button>
+          );
+        })}
+      </div>
+      {!feedback && (
+        <div className="mt-2 flex justify-center">
+          <button type="button" disabled={picked.length === 0} onClick={() => setPicked(picked.slice(0, -1))} className="min-h-12 rounded-2xl border-2 border-[#141A33] bg-white px-4 font-extrabold text-[#4027B8] disabled:text-[#5A6380]">
+            Xóa mảnh cuối
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 // Lựa chọn đúng để tô màu: câu "tìm từ sai" là chữ sai cần bấm.
 const correctFor = (q: Question) => (q.type === 'find' ? q.wrong : q.answer);
 
 function BattleScreen({
   battle,
+  profileId,
   progress,
   feedback,
   fx,
@@ -449,6 +517,7 @@ function BattleScreen({
   onMap,
 }: {
   battle: Battle;
+  profileId: string;
   progress: Progress;
   feedback: Feedback | null;
   fx: number;
@@ -522,7 +591,7 @@ function BattleScreen({
         </p>
 
         <section data-testid="qvt-question" data-qid={qid} className="rounded-3xl border-[3px] border-[#141A33] bg-white p-4 shadow-[0_6px_0_#141A33]">
-          <QuestionView q={q} options={options} disabled={!!feedback} removed={feedback ? null : battle.removed} feedback={feedback} onPick={onPick} />
+          <QuestionView key={`${qid}:${battle.turn}`} q={q} options={options} disabled={!!feedback} removed={feedback ? null : battle.removed} feedback={feedback} onPick={onPick} />
           <div aria-live="polite" className="mt-3 text-center">
             {feedback &&
               (ok ? (
@@ -531,13 +600,21 @@ function BattleScreen({
                 <div>
                   <p className="text-2xl font-extrabold text-[#C2252B]">{feedback.outcome.shieldUsed ? 'Khiên Chữ đỡ giúp rồi!' : 'Suýt nữa thôi!'}</p>
                   <p className="mt-1 text-xl font-bold">
-                    Viết đúng là: <span className="text-3xl font-extrabold text-[#1F7A47]">{q.type === 'find' ? <Word right={q.answer} wrong={q.wrong} /> : q.type === 'pick' ? <Word right={q.answer} wrong={feedback.chosen} /> : q.answer}</span>
+                    Viết đúng là:{' '}
+                    <span className={`${q.type === 'sentence' || q.type === 'order' ? 'text-2xl' : 'text-3xl'} font-extrabold text-[#1F7A47]`}>
+                      {q.type === 'find' ? <Word right={q.answer} wrong={q.wrong} /> : q.type === 'pick' || q.type === 'build' ? <Word right={q.answer} wrong={feedback.chosen} /> : q.answer}
+                    </span>
                   </p>
                   <p className="mt-1">{q.why}</p>
                 </div>
               ))}
           </div>
-          {feedback && !ok && (
+          {feedback?.chest && (
+            <div className="mt-3">
+              <Chest show keyId={`${battle.seed}:${fx}`} profileId={profileId} lang="vi" />
+            </div>
+          )}
+          {feedback && (!ok || feedback.chest) && (
             <Btn onClick={onNext} className="mt-3 w-full">
               Câu tiếp
             </Btn>
@@ -656,8 +733,8 @@ function RestScreen({ battle, hero, onGo }: { battle: Battle; hero: { name: stri
             return (
               <li key={id} className="flex gap-3 rounded-2xl border-[3px] border-[#141A33] bg-white p-3">
                 <div className="min-w-24">
-                  <p className="text-3xl font-extrabold text-[#1F7A47]">{q.type === 'sentence' ? 'Câu đúng' : right}</p>
-                  {q.type !== 'sentence' && (
+                  <p className="text-3xl font-extrabold text-[#1F7A47]">{q.type === 'sentence' || q.type === 'order' ? 'Câu đúng' : right}</p>
+                  {q.type !== 'sentence' && q.type !== 'order' && (
                     <p className="font-bold text-[#C2252B] line-through">
                       <span className="sr-only">bé đã chọn </span>
                       {shown}
@@ -665,7 +742,7 @@ function RestScreen({ battle, hero, onGo }: { battle: Battle; hero: { name: stri
                   )}
                 </div>
                 <p>
-                  {q.type === 'sentence' && <b className="block">{right}</b>}
+                  {(q.type === 'sentence' || q.type === 'order') && <b className="block">{right}</b>}
                   {q.why}
                 </p>
               </li>
@@ -698,15 +775,37 @@ export default function SpellingMonsters() {
   const meRef = useRef<Profile | null>(null);
   meRef.current = me;
 
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Record<string, unknown>>(storage(), `kl_queue_${me.id}`) : null), [me]);
+  const flush = useCallback(() => {
+    void queue?.flush(async (batch) => {
+      const r = await api.attempts(batch);
+      // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
+      return r.ok || r.status === 400;
+    });
+  }, [queue]);
+  useEffect(() => {
+    if (!queue) return;
+    flush();
+    const online = () => flush();
+    window.addEventListener('online', online);
+    return () => window.removeEventListener('online', online);
+  }, [queue, flush]);
+  const shownAt = useRef(Date.now());
+
+  // QVT-27: lưu ở máy rồi gửi lên máy chủ; máy chủ gộp và trả bản cuối (mạng lỗi thì giữ bản trên máy).
   const save = useCallback((p: Progress) => {
     setProgress(p);
-    if (meRef.current) saveProgress(storage(), meRef.current.id, p);
+    const who = meRef.current;
+    if (!who) return;
+    saveProgress(storage(), who.id, p);
+    void api.spellingPut(p).catch(() => null);
   }, []);
 
   const fight = useCallback((monster: string, seed = randomSeed()) => {
     setFeedback(null);
     setWin(null);
     setBattle(newBattle(monster, seed, monster === BOSS ? progressRef.current.missed : []));
+    shownAt.current = Date.now();
     setView('battle');
   }, []);
 
@@ -721,17 +820,23 @@ export default function SpellingMonsters() {
       const profile = r.data as unknown as Profile;
       meRef.current = profile;
       setMe(profile);
-      const p = loadProgress(storage(), profile.id);
+      const local = loadProgress(storage(), profile.id);
+      // QVT-27: gộp bản trên máy chủ với bản trên máy; máy chủ lỗi thì dùng bản trên máy.
+      const r2 = await api.spellingGet().catch(() => null);
+      const server = r2?.ok && r2.data?.progress ? cleanProgress(r2.data.progress) : null;
+      const p = server ? mergeProgress(server, local) : local;
       progressRef.current = p;
       setProgress(p);
+      saveProgress(storage(), profile.id, p);
+      if (r2?.ok && JSON.stringify(p) !== JSON.stringify(server)) void api.spellingPut(p).catch(() => null);
       if (isMonster(monster)) return fight(monster, seed);
       setView(p.hero ? 'map' : 'start');
     })();
   }, [fight]);
 
-  // Chọn đúng: câu tiếp tự hiện sau ~1 giây.
+  // Chọn đúng: câu tiếp tự hiện sau ~1 giây (trừ khi có rương: bé mở rương rồi bấm "Câu tiếp", QVT-23).
   useEffect(() => {
-    if (!feedback?.outcome.correct) return;
+    if (!feedback?.outcome.correct || feedback.chest) return;
     const id = window.setTimeout(() => next(), NEXT_MS);
     return () => window.clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -739,6 +844,7 @@ export default function SpellingMonsters() {
 
   function next() {
     setFeedback(null);
+    shownAt.current = Date.now();
     if (!battle) return;
     if (battle.status === 'won') {
       const stars = starsFor(battle.heartsLost);
@@ -757,6 +863,12 @@ export default function SpellingMonsters() {
     const options = battle.options;
     const r = answer(battle, choice);
     const q = questionById(qid);
+    // QVT-27: ghi kết quả câu này vào hàng đợi; gửi khi thắng, khi nghỉ, hoặc đủ 10 câu.
+    if (queue) {
+      queue.add([toAttempt(battle, choice, r.outcome.correct, Date.now() - shownAt.current)]);
+      if (r.battle.status !== 'play' || queue.size() >= FLUSH_EVERY) flush();
+    }
+    const chest = r.outcome.correct && earnsChest('spelling', 1, r.battle.streak);
     const line = r.outcome.correct
       ? r.outcome.combo
         ? 'Ngầu! Combo x3, Đòn Bút Thần!'
@@ -766,7 +878,7 @@ export default function SpellingMonsters() {
       : q.why;
     setBattle(r.battle);
     setFx((n) => n + 1);
-    setFeedback({ qid, options, chosen: choice, outcome: r.outcome, line });
+    setFeedback({ qid, options, chosen: choice, outcome: r.outcome, line, chest });
   }
 
   if (view === 'loading') return <main className="qvt min-h-dvh bg-[#DCEBFF]" aria-busy="true" />;
@@ -811,6 +923,7 @@ export default function SpellingMonsters() {
     screen = (
       <BattleScreen
         battle={battle}
+        profileId={me?.id ?? ''}
         progress={progress}
         feedback={feedback}
         fx={fx}
