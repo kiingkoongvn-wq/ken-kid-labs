@@ -65,6 +65,9 @@ describe('agent đúng với Kids Lab', () => {
       const t = agent(name);
       for (const k of ['PIN', 'FAMILY_CODE', 'SESSION_SECRET', 'biệt danh', 'kết quả']) expect(t, `${name} thiếu ${k}`).toContain(k);
     }
+    const sr = agent('security-reviewer');
+    expect(sr.split('\n').find((l) => l.includes('**A09**'))).toMatch(/\bIP\b/);
+    expect(sr.slice(sr.indexOf('## Không được'))).toMatch(/\bIP\b/);
   });
 
   it('AGT-04: content-checker chỉ đọc, soát nội dung bài', () => {
@@ -81,6 +84,8 @@ describe('agent đúng với Kids Lab', () => {
     const text = agent('ui-reviewer');
     for (const k of ['390', 'axe', '/mnt/project-files/', 'ĐẠT', 'CHƯA ĐẠT']) expect(text).toContain(k);
     for (const re of [/máy tính/i, /điện thoại/i, /cuộn ngang/i, /nút/i]) expect(text).toMatch(re);
+    expect(text).toContain('FAKE_ENV');
+    expect(text).toMatch(/không chụp trang admin/i);
   });
 
   it('AGT-06: CLAUDE.md nêu khi nào chạy content-checker và ui-reviewer', () => {
@@ -100,6 +105,9 @@ describe('codegraph', () => {
     expect(read('.gitignore').split('\n').map((l) => l.trim())).toContain('.codegraph/');
     const tracked = execFileSync('git', ['ls-files', '.codegraph'], { cwd: ROOT, encoding: 'utf8' });
     expect(tracked).toBe('');
+    const c = read('CLAUDE.md');
+    expect(c).toContain('@colbymchenry/codegraph@1.6.7');
+    expect(c).toMatch(/không chạy `codegraph upgrade`/i);
   });
 
   it.each(['spec-writer', 'test-writer', 'implementer', 'reviewer', 'security-reviewer', 'rut-kinh-nghiem', 'content-checker', 'ui-reviewer'])(
