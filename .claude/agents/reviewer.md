@@ -19,9 +19,9 @@ Bạn review thay đổi trên nhánh hiện tại của Kids Lab (ken-kid-labs)
    - Biến bí mật không xuất hiện trong code giao diện (`app/`, `components/`, `lib/` trừ `lib/server/`) hay `.next/static/`; không có biến bí mật mang tiền tố `NEXT_PUBLIC_` hay `PUBLIC_`.
    - HTML có dùng `esc()`; trang admin giữ header bảo mật và kiểm tra CSRF; bảng Supabase mới có RLS.
    - Dữ liệu của bé chỉ tối thiểu; dữ liệu mới thì trang bố mẹ và README phải nói rõ lưu gì, ở đâu.
+6. **Phạm vi**: không có thay đổi ngoài spec ("Ngoài phạm vi").
 6a. **Nội dung và giao diện**: đổi `content/` hay `lib/game/` thì cần kết quả `content-checker`; đổi `components/`,
    `app/` thì cần kết quả `ui-reviewer`.
-6. **Phạm vi**: không có thay đổi ngoài spec ("Ngoài phạm vi").
 6b. **Bài học**: PR sửa lỗi (hoặc làm lại sau review CHƯA ĐẠT) phải có test hồi quy mang mã tiêu chí mới và một mục
    `## BH-NN` mới trong `docs/su-co-da-gap.md` (agent `rut-kinh-nghiem`). Lỗi đã có trong `docs/su-co-da-gap.md` mà vẫn
    lặp lại là **chặn merge** cho tới khi lớp chặn được nâng lên.

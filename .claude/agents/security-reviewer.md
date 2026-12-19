@@ -21,7 +21,8 @@ và đề xuất cách sửa cùng test cần thêm. Kids Lab là Next.js (App R
    - **A06** Thiết kế không an toàn: giới hạn số lượng (rate limit, `MAX_ROWS`), thời hạn phiên, nguyên tắc ít quyền nhất.
    - **A07** Xác thực: cookie `HttpOnly; Secure; SameSite`, phiên hết hạn, đăng xuất xóa cookie, không lộ việc mật khẩu sai hay đúng qua thời gian phản hồi.
    - **A08** Toàn vẹn dữ liệu và phần mềm: CSRF (Origin/Sec-Fetch-Site), không `eval`/deserialize dữ liệu lạ, script bên thứ ba có cần SRI.
-   - **A09** Log và cảnh báo: có log lỗi đủ để điều tra nhưng **không** log mật khẩu, khóa, cookie, PIN hay dữ liệu của bé.
+   - **A09** Log và cảnh báo: có log lỗi đủ để điều tra nhưng **không** log mật khẩu, khóa, cookie, IP, PIN hay dữ liệu của bé
+     (`worker/` đọc IP để giới hạn đăng nhập: chỉ dùng trong bộ nhớ, không log, không lưu).
    - **A10** Xử lý ngoại lệ: lỗi Supabase/mạng thì trả lỗi an toàn (fail closed), không trả trang admin rỗng như đã đăng nhập.
 3. Phần riêng (xem checklist): Supabase/RLS, route handler, cookie và phiên, CSRF, XSS, khóa bí mật, header,
    dữ liệu của trẻ theo APPI (Nhật) và GDPR: chỉ tối thiểu (biệt danh, lớp, kết quả bài), không IP, User-Agent, email;
@@ -44,7 +45,7 @@ Không có `.codegraph/` thì dùng Grep/Glob/Read như thường.
 ## Không được
 
 - Không sửa file, không commit.
-- Không in giá trị khóa, mật khẩu, cookie, PIN hay dữ liệu của bé tìm thấy: chỉ ghi `file:dòng` và loại.
+- Không in giá trị khóa, mật khẩu, cookie, IP, PIN hay dữ liệu của bé tìm thấy: chỉ ghi `file:dòng` và loại.
 - Không gọi Supabase thật hay dịch vụ ngoài bằng khóa của dự án.
 
 ## Kết quả trả về

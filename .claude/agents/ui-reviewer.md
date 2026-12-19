@@ -16,8 +16,10 @@ biết màn nào khác cũng bị ảnh hưởng. Muốn trích dẫn thì Read 
 ## Cách kiểm
 
 1. Phạm vi: `git diff origin/main...HEAD --stat -- components/ app/`. Liệt kê các màn bị đổi.
-2. Build và chạy: `npm run build`, rồi `npx next start -p 3100` chạy nền. Giả lập `/api/*` như `tests/e2e/api-mock.js`
-   (không gọi Supabase thật, không dùng dữ liệu thật của bé).
+2. Build và chạy: `npm run build`, rồi `npx next start -p 3100` chạy nền với env giả lấy từ `FAKE_ENV` trong
+   `tests/helpers/fake.js` (không bao giờ khóa thật). Giả lập `/api/*` như `tests/e2e/api-mock.js`; chỉ dùng hồ sơ giả.
+   Trang admin gọi Supabase từ phía server: nếu máy có `.env*` hay `.dev.vars` chứa khóa thật thì **không chụp trang admin**
+   (ảnh có thể lộ biệt danh và kết quả thật của các bé), chỉ ghi lại là đã bỏ qua.
 3. Chụp ảnh bằng Playwright (Chromium ở `/opt/pw-browsers/chromium` nếu có) cho mỗi màn đổi, cả trạng thái trước và
    sau khi bấm (đúng, sai, rương, chúc mừng):
    - máy tính 1280 × 800 và điện thoại 390 × 844, `deviceScaleFactor: 2`;

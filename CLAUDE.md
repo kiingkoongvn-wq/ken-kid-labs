@@ -65,7 +65,8 @@ trước khi sửa một hàm dùng chung: `codegraph impact <tên hàm>`; tìm 
 Graph chỉ để tìm chỗ, sửa thì vẫn đọc file thật. Không có `.codegraph/` hay lệnh `codegraph` thì dùng Grep/Read như cũ.
 Cài trên máy (một lần, khoảng 300 MB, không đưa vào `package.json`):
 `npm i -g @colbymchenry/codegraph@1.6.7 && codegraph telemetry off`, rồi `codegraph init --local-only` trong repo.
-Môi trường cloud "Coding (blog + Kids Lab)" đã cài sẵn. Spec: `specs/agents.md`.
+Môi trường cloud "Coding (blog + Kids Lab)" đã cài sẵn. Phiên bản ghim là 1.6.7: không chạy `codegraph upgrade` khi chưa
+qua `dependency-auditor` (lên bản mới thì sửa số ở đây và trong script môi trường). Spec: `specs/agents.md`.
 
 ### Bước 7: rút kinh nghiệm sau mỗi lỗi
 
