@@ -47,6 +47,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [preflight.md](preflight.md) | Kiểm trước khi mở PR/merge: migration, cấu hình cố định, review bắt buộc, e2e tách phần, e2e cục bộ | `PFL-xx` |
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |
 | [agents.md](agents.md) | Agent đúng với Kids Lab, content-checker, ui-reviewer, codegraph | `AGT-xx` |
+| [skills-thiet-ke.md](skills-thiet-ke.md) | Skill thiết kế giao diện và làm video (ui-ux-pro-max, impeccable, emil-design-eng, Remotion) | `SKT-xx` |
 
 ## Quy ước
 
