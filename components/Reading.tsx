@@ -10,7 +10,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
-import { isChestHard } from '@/lib/game/stickers.ts';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -286,7 +286,6 @@ export default function Reading() {
       {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
       <HelpCompanion helps={helps} game={quiz ? 'reading' : null} character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
-      <Chest show={!!fb?.ok && isChestHard('reading', play.level)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
 
       <div className="flex flex-wrap items-center gap-2">
         {quiz && (
@@ -350,6 +349,8 @@ export default function Reading() {
               </div>
             )}
           </div>
+          {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
+          <Chest show={!!fb?.ok && earnsChest('reading', play.level, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
           {fb && (
             <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
               {isDone(play.state) ? 'See result' : 'Next'}

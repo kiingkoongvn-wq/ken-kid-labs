@@ -10,7 +10,7 @@ import { applyResult, tokyoToday, type Review } from '../game/schedule.ts';
 const SLUG = /^[a-z0-9_.]{1,40}$/;
 
 const Attempt = z.object({
-  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading']),
+  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling']), // Sửa 12/2026: spelling (QVT-27)
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
   tier: z.number().int().min(1).max(4),

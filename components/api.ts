@@ -25,6 +25,12 @@ export const api = {
   logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
   reviews: () => call('/api/reviews'),
   attempts: (attempts: unknown[]) => call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts }) }),
+  // Sửa 12/2026: sticker (STK-16) và tiến độ Quái Vật Tiếng Việt (QVT-26) lưu cả trên máy chủ.
+  stickers: () => call('/api/stickers'),
+  stickerAdd: (id: string) => call('/api/stickers', { method: 'POST', body: JSON.stringify({ add: id }) }),
+  stickerMerge: (merge: Record<string, number>) => call('/api/stickers', { method: 'POST', body: JSON.stringify({ merge }) }),
+  spellingGet: () => call('/api/spelling'),
+  spellingPut: (progress: unknown) => call('/api/spelling', { method: 'PUT', body: JSON.stringify({ progress }) }),
 };
 
 export const PROFILE_COLORS: Record<string, string> = {

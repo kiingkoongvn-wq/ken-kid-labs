@@ -55,7 +55,8 @@ describe('nội dung Science tầng 4', () => {
       energy: ['a28ca54af4f80d65', 'af8a6cc564969b34', 'cf182f0ea4e2e4f8'],
     };
     for (const t of TOPICS) {
-      const got = ['1', '2', '3'].map((r) => createHash('sha256').update(JSON.stringify(c[t][r])).digest('hex').slice(0, 16));
+      // Sửa 12/2026 (SET-05): chỉ khóa 12 câu gốc đầu mỗi tầng; thêm câu mới vào cuối danh sách thì được (xem specs/more-sets.md).
+      const got = ['1', '2', '3'].map((r) => createHash('sha256').update(JSON.stringify(c[t][r].slice(0, 12))).digest('hex').slice(0, 16));
       expect(got, t).toEqual(GOLD[t]);
     }
   });

@@ -15,6 +15,9 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    Logic Lab và Code Quest); chưa chạy thì API trả 502 khi lưu các kết quả đó.
    Giai đoạn 3c: chạy thêm `supabase/migrations/0006_reading.sql` trong SQL Editor (cho phép ghi kết quả
    STEM Reading); chưa chạy thì API trả 502 khi lưu các kết quả đó.
+   Tháng 12/2026: chạy thêm `supabase/migrations/0009_stickers_spelling.sql` (sticker và tiến độ Quái Vật Tiếng Việt lưu
+   trên máy chủ, cho phép ghi kết quả chính tả); chưa chạy thì `/api/stickers`, `/api/spelling` trả 502 và kết quả Quái Vật
+   không lưu được (game vẫn chơi bằng bản trên máy).
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -29,9 +32,10 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
 ## Dữ liệu của bé
 
 - Ghi: hồ sơ (biệt danh, lớp, màu, PIN đã băm), từng bài làm (dạng, tầng, câu trả lời, đúng/sai, mã lỗi, thời gian),
-  lịch ôn từng dạng.
+  lịch ôn từng dạng; sticker đã mở (mã sticker, số lần); tiến độ Quái Vật Tiếng Việt (biệt danh dũng sĩ bé tự đặt, màu khăn,
+  sao, xu, thẻ, mã các câu vừa trượt).
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
-- Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn mọi kết quả và lịch ôn (`on delete cascade`).
+- Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn mọi kết quả, lịch ôn, sticker và tiến độ Quái Vật (`on delete cascade`).
 - Trang `/parents` giải thích điều này bằng tiếng Việt.
 
 ## Lệnh

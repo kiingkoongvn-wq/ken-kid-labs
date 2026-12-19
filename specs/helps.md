@@ -14,7 +14,7 @@ cách nghĩ cho câu đang làm (tối đa 3 lần mỗi buổi chơi). Gợi ý
 ## Ngoài phạm vi
 
 - Thẻ 50:50: Science (SCI-08) và Reading đã có sẵn nút 50:50 mỗi trạm/bài một lần; không làm lại ở PR này.
-- Thẻ Skip (bỏ qua câu khó, một lần mỗi buổi): cần sửa bộ máy chấm điểm của từng game, làm ở PR riêng.
+- Thẻ Skip (bỏ qua câu khó, một lần mỗi buổi): cần sửa bộ máy chấm điểm của từng game, làm ở PR riêng (xem [skip.md](skip.md), SKP-01..08).
 - Logic Lab đã có nút "Hint" và "Show answer" riêng (LGL-xx), nên ở đó chỉ thêm chạm nhân vật.
 - Daily Challenge và Memory Match: không có gợi ý (DLY ngoài phạm vi); không thêm chạm nhân vật.
 - Gợi ý theo nội dung từng câu, lưu số lần dùng lên máy chủ hay trong `localStorage`, tính điểm hay sao: không làm.

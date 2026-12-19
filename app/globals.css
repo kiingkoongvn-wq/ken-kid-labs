@@ -165,3 +165,92 @@ body {
     animation: none;
   }
 }
+
+/* Quái Vật Tiếng Việt (specs/quai-vat.md): nền sáng riêng, viền tập trung tím, hiệu ứng ngắn ~1 giây kiểu manga. */
+.qvt {
+  color: #1b2340;
+  color-scheme: light;
+}
+.qvt :focus-visible {
+  outline: 3px solid #4027b8;
+  outline-offset: 2px;
+}
+.qvt-burst {
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.55) 0deg 4deg, rgba(255, 255, 255, 0) 4deg 12deg);
+  animation: qvt-rot 30s linear infinite;
+}
+.qvt-idle {
+  animation: qvt-float 2.4s ease-in-out infinite;
+}
+.qvt-hit {
+  animation: qvt-shake 0.6s;
+}
+.qvt-dance {
+  animation: qvt-bounce 0.7s;
+}
+.qvt-pop {
+  animation: qvt-pop 0.45s;
+}
+.qvt-sleep {
+  transform: rotate(-80deg);
+}
+@keyframes qvt-rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes qvt-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes qvt-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-12px) rotate(-7deg);
+  }
+  40% {
+    transform: translateX(10px) rotate(6deg);
+  }
+  60% {
+    transform: translateX(-6px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+@keyframes qvt-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(-26px) rotate(-8deg);
+  }
+  60% {
+    transform: translateY(0) rotate(8deg);
+  }
+  80% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes qvt-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}

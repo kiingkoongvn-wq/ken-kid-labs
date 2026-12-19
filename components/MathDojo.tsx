@@ -9,20 +9,24 @@ import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps, type Helps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
+import Chest from './Chest.tsx';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
 import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
-import { planSession, insertRetry, type PlanItem } from '@/lib/game/plan.ts';
+import { planSession, insertRetry, skipItem, warmupNeeded, countsForTier, type PlanItem } from '@/lib/game/plan.ts';
+import { tokyoToday } from '@/lib/game/schedule.ts';
 import { nextTier } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 
-type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]> };
+// warmup: ngày giờ Nhật bé đã xong hoặc bỏ qua khởi động (MDO-02); chung bản ghi tiến độ, không thêm khóa mới.
+type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]>; warmup?: string };
 const localKey = (id: string) => `kl_progress_${id}`;
 function loadLocal(id: string): Local {
   try {
     const v = JSON.parse(localStorage.getItem(localKey(id)) || '{}');
-    return { learned: Array.isArray(v.learned) ? v.learned : [], tiers: v.tiers && typeof v.tiers === 'object' ? v.tiers : {}, history: v.history && typeof v.history === 'object' ? v.history : {} };
+    return { learned: Array.isArray(v.learned) ? v.learned : [], tiers: v.tiers && typeof v.tiers === 'object' ? v.tiers : {}, history: v.history && typeof v.history === 'object' ? v.history : {}, warmup: typeof v.warmup === 'string' ? v.warmup : undefined };
   } catch {
     return { learned: [], tiers: {}, history: {} };
   }
@@ -74,7 +78,7 @@ export default function MathDojo() {
       const local = loadLocal(profile.id);
       setSeed(sd);
       setItems(planSession({ due, learned: local.learned, tiers: local.tiers, seed: sd, focus: isTemplate(skill) ? skill : undefined }));
-      setState('warmup');
+      setState(warmupNeeded(local.warmup, tokyoToday()) ? 'warmup' : 'lesson');
     })();
   }, []);
 
@@ -90,6 +94,7 @@ export default function MathDojo() {
   const [judged, setJudged] = useState<{ key: string; ok: boolean | null; hard: boolean }>({ key: '', ok: null, hard: false });
   const boost = useBoost(judged.key, judged.ok, judged.hard);
   const helps = useHelps();
+  const [skipUsed, setSkipUsed] = useState(false); // Skip: một lần mỗi lần mở Math Dojo (SKP-05)
 
   if (state === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (state === 'signin')
@@ -102,7 +107,13 @@ export default function MathDojo() {
         </a>
       </Shell>
     );
-  if (state === 'warmup') return <Shell><Warmup seed={seed} onDone={() => setState('lesson')} /></Shell>;
+  if (state === 'warmup') return <Shell><Warmup
+            seed={seed}
+            onDone={() => {
+              if (me) saveLocal(me.id, { ...loadLocal(me.id), warmup: tokyoToday() });
+              setState('lesson');
+            }}
+          /></Shell>;
   if (state === 'done' || index >= items.length)
     return (
       <Shell>
@@ -126,23 +137,29 @@ export default function MathDojo() {
         <Example key={index} item={item} onNext={() => setIndex(index + 1)} />
       ) : (
         <ProblemView
-          key={index}
+          key={`${index}:${item.seed}`}
           index={index}
           item={item}
           onJudged={(key, ok) => setJudged({ key, ok, hard: isHard('math', item.tier) })}
           boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} character="Aquo" />}
+          /* Sửa 12/2026 (STK-13): chuỗi đúng đạt 5, 10, … thì có rương ngay trên nút Next. */
+          chestSlot={<Chest show={judged.ok === true && earnsChest('math', item.tier, boost.streak)} keyId={`math:${judged.key}`} profileId={me?.id ?? ''} />}
           stage={boost.stage}
           helps={helps}
+          skip={{ used: skipUsed, onSkip: () => { setItems((xs) => skipItem(xs, index)); setSkipUsed(true); } }}
           onFinish={(attempts, allCorrect) => {
             if (me) {
               queue?.add(attempts);
               flush();
               const local = loadLocal(me.id);
               const t = item.template;
-              const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
-              const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
-              local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
-              local.tiers[t] = tier;
+              // Chỉ bài ở đúng tầng hiện tại mới tính cho đổi tầng; bài dễ (tầng thấp hơn) không làm lên hay xuống tầng (MDO-06).
+              if (countsForTier(item.tier, local.tiers[t] ?? 1)) {
+                const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
+                const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
+                local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
+                local.tiers[t] = tier;
+              }
               if (!local.learned.includes(t)) local.learned.push(t);
               saveLocal(me.id, local);
             }
@@ -220,8 +237,10 @@ function ProblemView({
   onNext,
   onJudged,
   boostSlot,
+  chestSlot,
   stage,
   helps,
+  skip,
 }: {
   item: PlanItem;
   index: number;
@@ -229,8 +248,10 @@ function ProblemView({
   onNext: () => void;
   onJudged: (key: string, ok: boolean | null) => void;
   boostSlot: React.ReactNode;
+  chestSlot?: React.ReactNode;
   stage: number;
   helps: Helps;
+  skip: { used: boolean; onSkip: () => void };
 }) {
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
@@ -325,7 +346,7 @@ function ProblemView({
   return (
     <section className="flex flex-col gap-3">
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
-      <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} />
+      <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} skip={{ used: skip.used, canSkip: step === 1, onSkip: skip.onSkip }} />
       {boostSlot}
       <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}
@@ -389,6 +410,7 @@ function ProblemView({
 
       <Keypad onKey={key} />
 
+      {feedback && chestSlot}
       {feedback ? (
         <button type="button" onClick={next} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next

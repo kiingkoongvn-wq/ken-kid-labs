@@ -8,6 +8,8 @@ import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
+import Chest from './Chest.tsx';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -230,6 +232,8 @@ export default function Daily() {
           </div>
         )}
       </div>
+      {/* Sửa 12/2026 (STK-13): đúng cả 5 câu liền thì có rương ngay trên nút Next. */}
+      <Chest show={!!fb?.ok && earnsChest('daily', 1, boost.streak)} keyId={`daily:${index}`} profileId={me?.id ?? ''} />
       {fb && (
         <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           {index >= 4 ? 'Finish' : 'Next'}

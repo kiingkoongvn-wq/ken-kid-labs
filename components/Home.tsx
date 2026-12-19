@@ -296,6 +296,13 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Read short science stories, then answer 4 questions</span>
       </a>
 
+      {/* QVT-20: game chính tả tiếng Việt, chữ trên thẻ bằng tiếng Việt. */}
+      <a href="/quai-vat" lang="vi" className="block rounded-3xl bg-[#FF8A3D] p-5 text-night shadow-[0_6px_0_#c2541a]">
+        <span className="block text-3xl font-extrabold">Quái Vật Tiếng Việt</span>
+        <span className="block text-lg font-bold">Game chính tả tiếng Việt</span>
+        <span className="mt-1 block font-bold">Dũng sĩ cầm Bút Thần, chọn chữ viết đúng để hạ quái vật</span>
+      </a>
+
       {/* Liên kết thường (không next/link) để không prefetch RSC (STA-29). */}
       <a href="/progress" className="block rounded-3xl bg-night-2 p-5 text-white shadow-[0_6px_0_rgba(0,0,0,.35)]">
         <span className="block text-3xl font-extrabold">My Progress</span>

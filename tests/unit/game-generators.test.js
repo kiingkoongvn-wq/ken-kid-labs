@@ -9,11 +9,11 @@ const nums = (p) => Object.entries(p.params).filter(([k]) => k !== 'paren').map(
 
 describe('mẫu đề', () => {
   it('MTH-01: vẫn đủ 9 mẫu giai đoạn 1, tổng cộng 14 mẫu (5 mẫu mới của MTH-12)', () => {
-    // Sửa 12/2026 (SQR-01): thêm 3 mẫu 平方根 ở cuối; 14 mẫu cũ giữ nguyên.
+    // Sửa 12/2026 (SQR-01): thêm 3 mẫu 平方根 ở cuối; 14 mẫu cũ giữ nguyên. Sửa tiếp (CHU-01): thêm 2 mẫu 中2 sau đó.
     expect([...TEMPLATES].slice(0, 14).sort()).toEqual(
       [...PHASE1, 'expr.simplify', 'expr.distribute', 'expr.subst', 'prop.direct', 'prop.inverse'].sort(),
     );
-    expect([...TEMPLATES].slice(14)).toEqual(['sqrt.basic', 'sqrt.calc', 'sqrt.mix']);
+    expect([...TEMPLATES].slice(14)).toEqual(['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear']);
   });
 
   it('MTH-01: cùng mẫu, tầng, seed thì cùng đề; seed khác thì thường khác', () => {

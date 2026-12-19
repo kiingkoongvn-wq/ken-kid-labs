@@ -10,7 +10,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
-import { isChestHard } from '@/lib/game/stickers.ts';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -26,6 +26,8 @@ import {
   next,
   isDone,
   help5050,
+  canSkip,
+  skip,
   eliminated,
   canHelp,
   finish,
@@ -268,9 +270,8 @@ export default function Science() {
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
       <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
-      <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
+      <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skip(play.state) }); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
-      <Chest show={!!fb?.ok && isChestHard('science', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
 
       <div className="flex flex-wrap items-center gap-2">
         {canSpeak && (
@@ -305,6 +306,8 @@ export default function Science() {
           </div>
         )}
       </div>
+      {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
+      <Chest show={!!fb?.ok && earnsChest('science', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {fb && (
         <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next

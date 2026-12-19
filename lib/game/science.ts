@@ -60,7 +60,7 @@ export function buildStation(topic: Topic, tier: SciTier, seed: number): Station
 // ---------- trạng thái một trạm ----------
 // asked: 10 ô lượt đầu, thêm các ô hỏi lại (câu sai, theo thứ tự đã sai) sau khi trả lời câu cuối của lượt đầu.
 type Slot = { qi: number; retry: boolean; pick: number | null; ms: number };
-export type State = { station: Station; asked: Slot[]; pos: number; help: { used: boolean; pos: number; gone: number[] } };
+export type State = { station: Station; asked: Slot[]; pos: number; help: { used: boolean; pos: number; gone: number[] }; skipped?: boolean };
 
 export const start = (station: Station): State => ({
   station,
@@ -111,6 +111,27 @@ export function answer(s: State, i: number, elapsedMs = 0): State {
 export function next(s: State): State {
   if (isDone(s) || slotOf(s).pick === null) return s;
   return { ...s, pos: s.pos + 1 };
+}
+
+// Skip (SKP-01, SKP-02): một lần mỗi trạm, câu chưa trả lời, không phải câu hỏi lại, còn câu chưa dùng trong ngân hàng.
+const spareIndexes = (s: State): number[] => {
+  const used = new Set(s.station.questions.map((q) => q.id));
+  return bankOf(s.station.topic, s.station.tier).map((_, i) => i).filter((i) => !used.has(bankOf(s.station.topic, s.station.tier)[i].id));
+};
+export const canSkip = (s: State) => !s.skipped && !isDone(s) && !slotOf(s).retry && slotOf(s).pick === null && spareIndexes(s).length > 0;
+
+// Thay câu hiện tại bằng một câu chưa có trong trạm, chọn theo seed của trạm và vị trí nên cùng đầu vào cho cùng câu thay.
+export function skip(s: State): State {
+  if (!canSkip(s)) return s;
+  const { topic, tier, seed } = s.station;
+  const r = rng(seed * 257 + s.pos * 31 + 9);
+  const spare = spareIndexes(s);
+  const q = spare[Math.floor(r.next() * spare.length)];
+  const questions = s.station.questions.slice();
+  questions[slotOf(s).qi] = makeQuestion(topic, tier, q, r);
+  // 50:50 đã dùng cho câu cũ thì không áp sang câu mới.
+  const help = s.help.pos === s.pos ? { used: s.help.used, pos: -1, gone: [] } : s.help;
+  return { ...s, station: { ...s.station, questions }, help, skipped: true };
 }
 
 // 50:50 (SCI-08): loại floor(n/2) lựa chọn sai, chọn theo seed của trạm và vị trí câu nên cùng seed thì cùng kết quả.

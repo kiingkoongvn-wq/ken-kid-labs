@@ -9,7 +9,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
-import { isChestHard } from '@/lib/game/stickers.ts';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -30,6 +30,8 @@ import {
   toAttempts,
   type Dir,
   type Progress,
+  canSkip,
+  skip as skipQuestion,
   type SessionResult,
   type State,
 } from '@/lib/game/codequest.ts';
@@ -229,9 +231,8 @@ export default function CodeQuest() {
       <p className="font-bold text-lilac">
         Question {q.number} of {q.of}
       </p>
-      <HelpCompanion helps={helps} game="code" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
+      <HelpCompanion helps={helps} game="code" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skipQuestion(play.state) }); setPicked(null); setStep(0); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
-      <Chest show={!!fb?.ok && isChestHard('code', play.tier)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {play.tier === 2 && (
         <p className="font-extrabold text-sky">
           Loop · <span className="ja">繰り返し</span>
@@ -287,6 +288,8 @@ export default function CodeQuest() {
         })}
       </div>
 
+      {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
+      <Chest show={!!fb?.ok && earnsChest('code', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {!fb ? (
         <button type="button" disabled={!picked} onClick={onCheck} className={`${btn} bg-mint text-night shadow-[0_4px_0_#1f9e7a] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none`}>
           Check

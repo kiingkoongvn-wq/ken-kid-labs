@@ -6,6 +6,7 @@ import { checkValue, ERROR_CODES, ERROR_MESSAGES } from '../../lib/game/answer.t
 
 const OLD = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'eq.basic', 'eq.both', 'eq.paren', 'expr.simplify', 'expr.distribute', 'expr.subst', 'prop.direct', 'prop.inverse'];
 const NEW = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
+const C2 = ['expr.xy', 'func.linear']; // CHU-01, CHU-05
 const SEEDS = Array.from({ length: 500 }, (_, i) => i * 7919 + 13);
 const LIMIT = { 1: 144, 2: 400, 3: 900 };
 const COEF = { 1: 5, 2: 9, 3: 12 };
@@ -14,7 +15,8 @@ const nums = (s) => (s.match(/\d+/g) ?? []).map(Number);
 
 describe('SQR-01: danh sách mẫu', () => {
   it('SQR-01: 3 mẫu mới nằm cuối, 14 mẫu cũ giữ nguyên vị trí', () => {
-    expect([...TEMPLATES]).toEqual([...OLD, ...NEW]);
+    // Sửa 12/2026 (CHU-01): sau ba mẫu 平方根 còn hai mẫu 中2.
+    expect([...TEMPLATES]).toEqual([...OLD, ...NEW, ...C2]);
   });
   it('SQR-01: TEMPLATE_INFO có tên tiếng Anh và thuật ngữ Nhật chứa 平方根', () => {
     for (const t of NEW) {
@@ -157,15 +159,19 @@ describe('SQR-04: 例題', () => {
 describe('SQR-05: thứ tự bài học', () => {
   it('SQR-05: LESSON_ORDER có 17 dạng: 14 dạng 中1 rồi 3 dạng căn bậc hai', () => {
     const mth17 = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'expr.simplify', 'expr.distribute', 'expr.subst', 'eq.basic', 'eq.both', 'eq.paren', 'prop.direct', 'prop.inverse'];
-    expect(LESSON_ORDER).toEqual([...mth17, ...NEW]);
+    // Sửa 12/2026 (CHU-05): 17 dạng đầu như cũ, rồi hai dạng 中2.
+    expect(LESSON_ORDER).toEqual([...mth17, ...NEW, ...C2]);
   });
-  it('SQR-05: học hết 14 dạng đầu thì sqrt.basic, rồi sqrt.calc, rồi sqrt.mix; chưa hết thì chưa gặp căn', () => {
+  it('SQR-05: sqrt.basic, rồi sqrt.calc, rồi sqrt.mix; học hết ba dạng thì tới các dạng 中1 theo thứ tự cũ', () => {
+    // Sửa 12/2026 (MDO-03): 平方根 nay ưu tiên lên trước cả khi bé chưa học hết 14 dạng 中1.
     const first = (learned) => planSession({ due: [], learned, tiers: {}, seed: 5 })[0].template;
     expect(first(OLD)).toBe('sqrt.basic');
     expect(first([...OLD, 'sqrt.basic'])).toBe('sqrt.calc');
     expect(first([...OLD, 'sqrt.basic', 'sqrt.calc'])).toBe('sqrt.mix');
-    expect(first(OLD.filter((t) => t !== 'prop.inverse'))).toBe('prop.inverse');
-    for (let i = 0; i < 14; i++) expect(NEW).not.toContain(first(OLD.slice(0, i)));
+    // Sửa 12/2026 (CHU-05): học hết 平方根 thì tới hai dạng 中2, rồi mới tới các dạng 中1.
+    expect(first([...OLD, ...NEW])).toBe('expr.xy');
+    expect(first([...NEW, ...C2, ...OLD.filter((t) => t !== 'prop.inverse')])).toBe('prop.inverse');
+    for (let i = 0; i < 14; i++) expect(first([...NEW, ...C2, ...LESSON_ORDER.slice(0, i)])).toBe(LESSON_ORDER[i]);
   });
 });
 

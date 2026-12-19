@@ -548,6 +548,26 @@ describe('admin: biểu đồ từng bé', () => {
 
   });
 
+  it('STA-40: ô tổng số câu và tỉ lệ đúng 14 ngày, chú thích cột hôm nay, nhãn tách số; không có khi chưa có kết quả', async () => {
+    db({
+      profiles: [PROFILE],
+      attempts: [
+        row({ game: 'math', correct: true }), row({ game: 'memory', correct: true }), row({ game: 'memory', correct: false }),
+        row({ game: 'math', correct: true, created_at: atDay(1) }),
+      ],
+    });
+    const html = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
+    expect(textOf(elementOf(html, 'stats-questions'))).toMatch(/\b4\b/);
+    expect(textOf(elementOf(html, 'stats-accuracy'))).toMatch(/\b75\s*%/);
+    expect(textOf(elementOf(html, 'stats-streak'))).toMatch(/[a-zà-ỹ]\s+2\s/i);
+    expect(html).toMatch(/hôm nay/i);
+    const f = db({ profiles: [PROFILE], attempts: [] });
+    const empty = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
+    expect(empty).not.toContain('data-testid="stats-questions"');
+    expect(empty).not.toContain('data-testid="stats-accuracy"');
+    expect(f.mock.calls.length).toBe(3);
+  });
+
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
     db({ profiles: [PROFILE], attempts: [] });
     const res = await adminGet(`/admin?kid=${KID_ID}`, await adminCookie());
@@ -684,7 +704,7 @@ describe('bảo mật và không lộ dữ liệu', () => {
     const pkg = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8'));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     expect(deps.filter((d) => /chart|d3|recharts|victory|plotly|echarts|nivo|visx|uplot|graph/i.test(d))).toEqual([]);
-    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql']);
+    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql']); // Sửa 12/2026: STK-15/QVT-24 thêm 0009
     const vars = [...readFileSync(ROOT + '.env.example', 'utf8').matchAll(/^([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]).sort();
     expect(vars).toEqual(['ADMIN_PASSWORD', 'FAMILY_CODE', 'SESSION_SECRET', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL']);
     expect(readFileSync(ROOT + 'wrangler.jsonc', 'utf8')).not.toMatch(/STATS|CHART/i);
