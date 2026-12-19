@@ -129,13 +129,16 @@ test('QVT-27: thắng thì gửi từng câu lên /api/attempts và lưu tiến 
   await seed(page, HERO);
   await page.goto('/quai-vat?monster=nong-noc&seed=3');
   let n = 0;
-  while (!(await page.getByRole('heading', { name: 'Chiến thắng!' }).isVisible()) && n++ < 8) {
+  // Sửa 12/2026 (QVT-33): quái 13 máu nên cần ≥ 10 câu; chuỗi 5 có rương thì bấm "Câu tiếp".
+  while (!(await page.getByRole('heading', { name: 'Chiến thắng!' }).isVisible()) && n++ < 16) {
     const id = await qid(page);
     await playRight(page);
-    await expect(page.getByRole('heading', { name: 'Chiến thắng!' }).or(page.getByTestId('qvt-question').and(page.locator(`:not([data-qid="${id}"])`)))).toBeVisible({ timeout: 4000 });
+    const next = page.getByRole('button', { name: 'Câu tiếp' });
+    await expect(page.getByRole('heading', { name: 'Chiến thắng!' }).or(next).or(page.getByTestId('qvt-question').and(page.locator(`:not([data-qid="${id}"])`)))).toBeVisible({ timeout: 4000 });
+    if (await next.isVisible()) await next.click();
   }
   await expect(page.getByRole('heading', { name: 'Chiến thắng!' })).toBeVisible();
-  await expect.poll(() => state.attempts.flatMap((b) => b.attempts).length).toBeGreaterThanOrEqual(4);
+  await expect.poll(() => state.attempts.flatMap((b) => b.attempts).length).toBeGreaterThanOrEqual(10);
   const rows = state.attempts.flatMap((b) => b.attempts);
   for (const r of rows) {
     expect(r).toMatchObject({ game: 'spelling', skill: 'spelling.nong_noc', tier: 1, correct: true, error_code: null });

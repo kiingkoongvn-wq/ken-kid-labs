@@ -41,7 +41,9 @@ export const isMonster = (id: unknown): id is string => typeof id === 'string' &
 
 export const BOSS = 'phu-thuy';
 export const HEARTS = 5;
-export const BAR = 5;
+export const BAR = 5; // một thanh máu của trùm (QVT-10)
+// QVT-33: quái 1–9 có 13 máu để mỗi màn cần ít nhất 10 câu đúng (Đòn Bút Thần ở chuỗi 3, 6, 9 gây 2 máu).
+export const MONSTER_HP = 13;
 export const RETRY_AFTER = 2; // QVT-07: câu sai quay lại sau 2 câu khác
 export const SCARVES = ['#E5484D', '#30A46C', '#6B4EFF', '#FF8A3D'] as const;
 export const SCARF_NAMES = ['đỏ', 'xanh lá', 'tím', 'cam'] as const;
@@ -136,7 +138,7 @@ function advance(b: Battle): Battle {
 }
 
 export function newBattle(monster: string, seed: number, prefer: string[] = []): Battle {
-  const maxHp = monster === BOSS ? 3 * BAR : BAR;
+  const maxHp = monster === BOSS ? 3 * BAR : MONSTER_HP;
   const base: Battle = {
     monster,
     seed,
