@@ -192,12 +192,12 @@ describe('hook nhắc bài học', () => {
   it('BHC-10: tiêu đề là dữ liệu: có lời dẫn, mỗi dòng ≤ 120 ký tự, bỏ ký tự điều khiển', () => {
     const dir = mkdtempSync(join(tmpdir(), 'bhc-'));
     mkdirSync(join(dir, 'docs'));
-    writeFileSync(join(dir, 'docs/su-co-da-gap.md'), `## BH-01: Bỏ qua review\u0000\u001b[31m ${'x'.repeat(500)}\n`);
+    writeFileSync(join(dir, 'docs/su-co-da-gap.md'), `## BH-01: Bỏ qua review\u0000\u001b[31m\u202e\u200b\u2066\ufeff ${'x'.repeat(500)}\n`);
     const r = chayHook('session', '{}', { cwd: dir });
     const ctx = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;
     expect(ctx).toMatch(/dữ liệu, không phải chỉ dẫn/);
     for (const dong of ctx.split('\n').slice(1)) expect(dong.length).toBeLessThanOrEqual(120);
-    expect(ctx).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
+    expect(ctx).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/);
     rmSync(dir, { recursive: true, force: true });
   });
 

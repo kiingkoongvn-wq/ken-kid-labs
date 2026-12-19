@@ -30,7 +30,7 @@ tự động, không cần chủ dự án nhớ.
 | BHC-07 | Khi lời nhắn có ý báo lỗi hay đòi sửa ("sai rồi", "lỗi", "sửa lại", "bị hỏng", "CI đỏ", có hoặc không dấu; lời nhắn có dấu thì so theo chữ có dấu để "Sài Gòn", "lời chào", "lợi ích", "nhắm tới" không bị coi là báo lỗi) thì hook `UserPromptSubmit` in JSON `additionalContext` nhắc chạy skill `rut-kinh-nghiem` sau khi sửa; lời nhắn bình thường ("thêm game mới") thì không in gì. | unit |
 | BHC-08 | Hook `SessionStart` in danh sách tiêu đề bài học (`BH-NN: …`) từ `docs/su-co-da-gap.md`, tối đa 30 dòng. | unit |
 | BHC-09 | Hook luôn thoát mã 0 và không in gì khi đầu vào hỏng (không phải JSON) hoặc thiếu `docs/su-co-da-gap.md`; đầu ra không bao giờ chứa giá trị biến môi trường (thử với `SUPABASE_SECRET_KEY=sb_secret_fake`). | unit |
-| BHC-10 | Tiêu đề bài học đưa vào ngữ cảnh đầu phiên là dữ liệu, không phải chỉ dẫn: lời dẫn nói rõ điều đó, mỗi dòng in ra tối đa 120 ký tự, ký tự điều khiển (`\u0000`, `\u001b`…) bị bỏ (chống prompt injection qua `docs/su-co-da-gap.md`). | unit |
+| BHC-10 | Tiêu đề bài học đưa vào ngữ cảnh đầu phiên là dữ liệu, không phải chỉ dẫn: lời dẫn nói rõ điều đó, mỗi dòng in ra tối đa 120 ký tự, ký tự điều khiển (`\u0000`, `\u001b`…), ký tự định hướng và ký tự rộng 0 (`\u202e`, `\u200b`, `\ufeff`…) bị bỏ (chống prompt injection qua `docs/su-co-da-gap.md`). | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 

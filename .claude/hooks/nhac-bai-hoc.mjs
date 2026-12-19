@@ -41,7 +41,7 @@ export function tieuDeBaiHoc(markdown) {
 
 // Tiêu đề đi vào ngữ cảnh Claude: bỏ ký tự điều khiển và cắt ngắn (chống prompt injection qua docs/su-co-da-gap.md).
 function sachTieuDe(t) {
-  const s = t.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim();
+  const s = t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
   return s.length > DAI_TOI_DA ? `${s.slice(0, DAI_TOI_DA - 1)}…` : s;
 }
 
