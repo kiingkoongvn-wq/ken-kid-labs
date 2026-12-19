@@ -261,7 +261,8 @@ export type Progress = {
   stars: Record<string, number>;
   coins: number;
   cards: string[];
-  potions: number;
+  potions: number; // tổng Bình Tim đã nhận (QVT-32)
+  potionsUsed: number; // tổng Bình Tim đã dùng; còn lại = potions − potionsUsed
   missed: string[];
 };
 
@@ -270,7 +271,7 @@ export const MAX_MISSED = 30;
 export const DEFAULT_NAME = 'Dũng sĩ';
 export const progressKey = (profileId: string) => `kl_spelling_${profileId}`;
 
-export const emptyProgress = (): Progress => ({ hero: null, story: false, stars: {}, coins: 0, cards: [], potions: 0, missed: [] });
+export const emptyProgress = (): Progress => ({ hero: null, story: false, stars: {}, coins: 0, cards: [], potions: 0, potionsUsed: 0, missed: [] });
 
 const cleanName = (name: unknown) => {
   // Bỏ ký tự điều khiển và ký tự định dạng ẩn (đảo chiều chữ, khoảng trắng rỗng) trước khi cắt (QVT-22).
@@ -310,7 +311,8 @@ export function cleanProgress(raw: unknown): Progress {
     }
   }
   p.coins = nat(o.coins, 1_000_000);
-  p.potions = nat(o.potions, 99);
+  p.potions = nat(o.potions, 9999);
+  p.potionsUsed = nat(o.potionsUsed, 9999);
   if (Array.isArray(o.cards)) p.cards = MONSTERS.map((m) => m.id).filter((id) => (o.cards as unknown[]).includes(id));
   if (Array.isArray(o.missed)) p.missed = [...new Set((o.missed as unknown[]).filter((id): id is string => typeof id === 'string' && BY_ID.has(id)))].slice(0, MAX_MISSED);
   return p;
@@ -328,6 +330,7 @@ export function mergeProgress(a: unknown, b: unknown): Progress {
     stars,
     coins: Math.max(x.coins, y.coins),
     potions: Math.max(x.potions, y.potions),
+    potionsUsed: Math.max(x.potionsUsed, y.potionsUsed),
     cards: [...x.cards, ...y.cards],
     missed: [...new Set([...x.missed, ...y.missed])],
   });
@@ -359,6 +362,10 @@ export function saveProgress(storage: Pick<Storage, 'setItem'>, profileId: strin
     // localStorage đầy hoặc bị chặn: bỏ qua, game vẫn chơi được.
   }
 }
+
+// QVT-32: Bình Tim còn lại và dùng một bình (hai số chỉ tăng nên gộp lấy số lớn hơn không làm bình quay lại).
+export const potionsLeft = (p: Pick<Progress, 'potions' | 'potionsUsed'>) => Math.max(0, p.potions - p.potionsUsed);
+export const usePotion = (p: Progress): Progress => (potionsLeft(p) > 0 ? { ...p, potionsUsed: p.potionsUsed + 1 } : p);
 
 export function recordWin(p: Progress, monster: string, stars: number, missedIds: string[]) {
   const coins = stars * 10;

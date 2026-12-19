@@ -11,7 +11,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
 import { signKid } from '../../lib/server/profiles.ts';
 import { handleAttempts } from '../../lib/server/progress.ts';
-import { cleanProgress, mergeProgress, emptyProgress, toAttempt, newBattle, correctChoice, questionById, SCARVES } from '../../lib/game/spelling.ts';
+import { cleanProgress, mergeProgress, emptyProgress, toAttempt, newBattle, correctChoice, questionById, SCARVES, recordWin, usePotion, potionsLeft } from '../../lib/game/spelling.ts';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
@@ -63,7 +63,7 @@ describe('QVT-25: cleanProgress và mergeProgress', () => {
     expect(p.cards).toEqual(['nong-noc', 'sau-xu']);
     expect(p.potions).toBe(0);
     expect(p.missed).toEqual(['c1-01', 'c2-02']);
-    expect(Object.keys(p).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'stars', 'story']);
+    expect(Object.keys(p).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'potionsUsed', 'stars', 'story']);
   });
 
   it('QVT-25: mergeProgress gộp hai bản: hero của a, sao/xu/bình lớn hơn, thẻ và chữ trượt hợp lại', () => {
@@ -82,6 +82,26 @@ describe('QVT-25: cleanProgress và mergeProgress', () => {
     // Chữ trượt tối đa 30.
     const many = (n, off) => Array.from({ length: n }, (_, i) => `c1-0${(i + off) % 6 + 1}`);
     expect(mergeProgress({ ...a, missed: many(6, 0) }, { ...b, missed: many(6, 3) }).missed.length).toBeLessThanOrEqual(30);
+  });
+});
+
+describe('QVT-32: Bình Tim không quay lại khi đồng bộ', () => {
+  it('QVT-32: dùng bình rồi gộp với bản máy chủ cũ thì vẫn còn n-1; dữ liệu cũ không có potionsUsed', () => {
+    let p = { ...emptyProgress(), hero: { name: 'Bin', scarf: SCARVES[0] } };
+    p = recordWin(p, 'nong-noc', 3, []).progress;
+    p = recordWin(p, 'sau-xu', 3, []).progress;
+    expect(potionsLeft(p)).toBe(2);
+    const server = cleanProgress(JSON.parse(JSON.stringify(p))); // bản máy chủ trước khi dùng bình
+    const used = usePotion(p);
+    expect(potionsLeft(used)).toBe(1);
+    expect(used.potionsUsed).toBe(1);
+    expect(potionsLeft(mergeProgress(used, server))).toBe(1); // máy chủ gộp (mới, cũ)
+    expect(potionsLeft(mergeProgress(server, used))).toBe(1); // máy bé gộp (máy chủ, máy)
+    const none = usePotion(usePotion(used));
+    expect(potionsLeft(none)).toBe(0);
+    expect(none.potionsUsed).toBe(2); // hết bình thì không trừ nữa
+    expect(potionsLeft(cleanProgress({ potions: 3 }))).toBe(3);
+    expect(potionsLeft(cleanProgress({ potions: 1, potionsUsed: 5 }))).toBe(0);
   });
 });
 

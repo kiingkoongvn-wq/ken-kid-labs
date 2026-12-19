@@ -43,6 +43,8 @@ import {
   cleanProgress,
   mergeProgress,
   toAttempt,
+  potionsLeft,
+  usePotion as spendPotion,
   type BuildQ,
   type OrderQ,
   type Battle,
@@ -286,7 +288,7 @@ function BookScreen({ progress, onBack }: { progress: Progress; onBack: () => vo
           </Btn>
         </div>
         <p className="mt-1 font-bold">
-          Đã có {progress.cards.length}/10 Thẻ Quái Vật · {progress.potions} Bình Tim
+          Đã có {progress.cards.length}/10 Thẻ Quái Vật · {potionsLeft(progress)} Bình Tim
         </p>
         <ul className="mt-4 grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
           {MONSTERS.map((m) => {
@@ -631,14 +633,14 @@ function BattleScreen({
             >
               Kính Lúp {battle.lensUsed ? '(đã dùng)' : '(1 lần)'}
             </button>
-            {progress.potions > 0 && (
+            {potionsLeft(progress) > 0 && (
               <button
                 type="button"
                 disabled={battle.hearts >= HEARTS}
                 onClick={onPotion}
                 className="min-h-12 flex-1 rounded-2xl border-2 border-[#141A33] bg-white px-3 font-extrabold text-[#C2252B] disabled:text-[#5A6380]"
               >
-                Bình Tim ({progress.potions})
+                Bình Tim ({potionsLeft(progress)})
               </button>
             )}
           </div>
@@ -931,9 +933,9 @@ export default function SpellingMonsters() {
         onNext={next}
         onLens={() => setBattle(lensOn(battle))}
         onPotion={() => {
-          if (progress.potions <= 0 || battle.hearts >= HEARTS) return;
+          if (potionsLeft(progress) <= 0 || battle.hearts >= HEARTS) return;
           setBattle(drinkPotion(battle));
-          save({ ...progress, potions: progress.potions - 1 });
+          save(spendPotion(progress));
         }}
         onMap={() => setView('map')}
       />

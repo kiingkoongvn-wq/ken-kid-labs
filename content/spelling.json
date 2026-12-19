@@ -1362,16 +1362,16 @@
       "monster": "sau-xu",
       "type": "order",
       "words": [
-        "Phòng",
-        "em",
+        "Em",
+        "quét",
+        "nhà",
         "sạch",
-        "sẽ",
-        "lắm."
+        "sẽ."
       ],
       "extra": [
         "xạch"
       ],
-      "answer": "Phòng em sạch sẽ lắm.",
+      "answer": "Em quét nhà sạch sẽ.",
       "why": "\"Sạch sẽ\": hai tiếng cùng viết S."
     },
     {
@@ -2208,18 +2208,17 @@
       "monster": "rua-ba-dau",
       "type": "order",
       "words": [
-        "Mẹ",
-        "để",
-        "dành",
-        "bánh",
-        "cho",
-        "em."
+        "Hai",
+        "đội",
+        "giành",
+        "chiến",
+        "thắng."
       ],
       "extra": [
-        "giành"
+        "dành"
       ],
-      "answer": "Mẹ để dành bánh cho em.",
-      "why": "\"Để dành\" viết D. \"Giành\" là tranh giành."
+      "answer": "Hai đội giành chiến thắng.",
+      "why": "\"Giành\" là tranh giành, viết GI. \"Dành\" là để dành."
     },
     {
       "id": "c7-21",
@@ -2393,15 +2392,15 @@
       "words": [
         "Con",
         "hươu",
-        "cao",
-        "cổ",
-        "ăn",
-        "lá."
+        "sao",
+        "chạy",
+        "rất",
+        "nhanh."
       ],
       "extra": [
         "hưu"
       ],
-      "answer": "Con hươu cao cổ ăn lá.",
+      "answer": "Con hươu sao chạy rất nhanh.",
       "why": "\"Hươu\" vần ƯƠU."
     },
     {

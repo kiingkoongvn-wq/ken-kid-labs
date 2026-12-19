@@ -74,6 +74,8 @@ Daily, Quái Vật Tiếng Việt không bao giờ có rương. Chuỗi đúng k
 | STK-16 | `GET /api/stickers` trả `{ stickers: { "<mã>": số } }` của bé trong cookie đã ký. `POST /api/stickers` nhận đúng một trong hai: `{ "add": "<mã>" }` (cộng 1, tối đa 999) hoặc `{ "merge": { "<mã>": số 1–999 } }` (tối đa 12 mục; mỗi mã lấy số lớn hơn giữa máy chủ và máy bé), trả bộ sưu tập sau khi ghi. Không cookie → 401; khác nguồn (`Sec-Fetch-Site: cross-site` hoặc `Origin` lạ) → 403; body sai, mã lạ, số sai, khóa thừa → 400 và không gọi Supabase; Supabase lỗi → 502 thông báo chung. Mã hồ sơ chỉ lấy từ cookie, không bao giờ từ body. | unit |
 | STK-17 | Mở rương: sticker vẫn ghi vào `localStorage` ngay (STK-04) rồi gửi `POST /api/stickers { add }`; mạng lỗi thì vẫn giữ ở máy. Sổ sticker gọi `GET /api/stickers`, gộp với `localStorage` (mỗi mã lấy số lớn hơn), lưu lại vào `localStorage` và hiện bản gộp; nếu máy bé có mã/số lớn hơn máy chủ thì gửi `POST /api/stickers { merge }`. Máy mới chưa có gì thì Sổ sticker vẫn hiện sticker đã lưu trên máy chủ. | e2e |
 
+Sửa STK-05/STK-07: "câu không khó thì không có khối này" và "không xuất hiện ở tầng thấp hơn" giờ chỉ đúng khi chuỗi đúng chưa đạt mốc 5, 10, … (STK-13).
+Ghi chú STK-16: `add` đọc rồi ghi (không nguyên tử); hai lần mở rương cùng lúc có thể mất một lượt cộng trên máy chủ, Sổ sticker tự bù bằng `merge` từ máy bé (STK-17).
 Sửa STK-11: có thêm `/api/stickers` (chỉ sticker, không tên bé, không PIN). Sửa STK-08: Sổ sticker gọi thêm `/api/stickers`.
 
 ### Bảo mật

@@ -116,14 +116,17 @@ máu ≤ 5 hỏi câu `sentence` **và `order`** của trùm. Quái 1–9 hỏi 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
 | QVT-24 | Migration `0009_stickers_spelling.sql`: thêm `spelling` vào `kid_attempts_game_check`; tạo bảng `kid_spelling (profile_id uuid khóa chính → kid_profiles on delete cascade, progress jsonb là object và dưới 8000 ký tự, updated_at)`; bật RLS, không policy, thu hồi quyền `anon`, `authenticated`, chỉ `service_role`. | unit |
-| QVT-25 | `cleanProgress(raw)` làm sạch tiến độ theo QVT-13/QVT-22 (dùng cho cả `localStorage` và máy chủ). `mergeProgress(a, b)`: `hero` lấy của `a` nếu có, không thì của `b`; `story` đúng nếu một trong hai đúng; `stars` mỗi quái lấy số lớn hơn; `coins`, `potions` lấy số lớn hơn; `cards` hợp hai bên theo thứ tự chương; `missed` hợp hai bên (của `a` trước), không trùng, tối đa 30. Kết quả luôn qua `cleanProgress`. | unit |
+| QVT-25 | `cleanProgress(raw)` làm sạch tiến độ theo QVT-13/QVT-22 (dùng cho cả `localStorage` và máy chủ). `mergeProgress(a, b)`: `hero` lấy của `a` nếu có, không thì của `b`; `story` đúng nếu một trong hai đúng; `stars` mỗi quái lấy số lớn hơn; `coins`, `potions` (tổng Bình Tim đã nhận), `potionsUsed` (tổng Bình Tim đã dùng) lấy số lớn hơn; `cards` hợp hai bên theo thứ tự chương; `missed` hợp hai bên (của `a` trước), không trùng, tối đa 30. Kết quả luôn qua `cleanProgress`. | unit |
+| QVT-32 | Bình Tim đếm bằng hai số chỉ tăng: `potions` (đã nhận, `recordWin` cộng 1 khi thắng 3 sao) và `potionsUsed` (đã dùng, `usePotion(p)` cộng 1 khi còn bình). Số còn lại `potionsLeft(p)` = `potions − potionsUsed` (không âm). Dùng bình trên máy này rồi gộp với bản máy chủ cũ (`mergeProgress`) thì số còn lại vẫn giảm 1, bình không quay lại. Dữ liệu cũ chỉ có `potions` thì coi `potionsUsed` = 0. | unit |
 | QVT-26 | `GET /api/spelling` trả `{ progress }` (đã làm sạch; chưa có thì `null`) của bé trong cookie. `PUT /api/spelling { progress }`: làm sạch, gộp với bản trên máy chủ (`mergeProgress(mới, cũ)`), upsert, trả `{ progress }` sau gộp. Không cookie → 401; khác nguồn → 403; body không phải `{ progress: object }` hoặc lớn hơn 8000 ký tự → 400 và không gọi Supabase; Supabase lỗi → 502. Mã hồ sơ chỉ lấy từ cookie. | unit |
 | QVT-27 | Màn chơi: mở game thì đọc `localStorage` rồi gọi `GET /api/spelling`, hiện bản gộp (`mergeProgress(máy chủ, máy)`) và lưu lại cả hai nơi; mỗi lần lưu tiến độ (đặt tên, xem truyện, thắng, dùng Bình Tim) ghi `localStorage` rồi `PUT /api/spelling`; mạng lỗi thì vẫn chơi bằng bản trên máy. Mỗi câu trả lời được đưa vào hàng đợi `kl_queue_<mã hồ sơ>` và gửi `POST /api/attempts` (khi thắng, khi nghỉ, hoặc đủ 10 câu) với `game: "spelling"`, `skill: "spelling.<mã quái, gạch ngang thành gạch dưới>"`, `template: "spelling.<dạng câu>"`, `tier: 1`, `params: {}`, `answer`: mã câu, `correct`, `error_code`: `null` hoặc `spelling_miss`, `time_ms`. Máy chủ (`/api/attempts`) chấp nhận `game: "spelling"`. | unit, e2e |
 
 Sửa QVT-20: trang chỉ gọi `/api/*` của Kids Lab (giờ có `POST /api/attempts`, `GET`/`PUT /api/spelling`, `/api/stickers`); vẫn không request ra ngoài.
 Sửa QVT-21: trang `/parents` nói Quái Vật Tiếng Việt lưu trên máy của bé **và trên máy chủ Kids Lab** (tên dũng sĩ, màu khăn, sao, xu, thẻ,
 chữ vừa trượt, từng câu trả lời), sticker cũng được lưu trên máy chủ; xóa hồ sơ ở `/admin` thì xóa cả các dữ liệu này.
-Sửa QVT-13/QVT-22: giá trị lưu vẫn chỉ có các khóa đã liệt kê, giờ được gửi cả lên máy chủ (bảng `kid_spelling`).
+Sửa QVT-13/QVT-22: giá trị lưu chỉ có các khóa đã liệt kê cộng `potionsUsed` (QVT-32), giờ được gửi cả lên máy chủ (bảng `kid_spelling`).
+Sửa QVT-09: Kính Lúp dùng được cho cả câu `build`/`order` (bỏ một mảnh nhiễu, QVT-29).
+QVT-24: giới hạn 8000 tính theo byte (`octet_length`) ở bảng và theo ký tự JSON ở máy chủ; tiến độ sau khi làm sạch dưới 1 KB.
 
 ### Bảo mật (bổ sung)
 

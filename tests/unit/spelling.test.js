@@ -252,6 +252,19 @@ describe('trận đấu', () => {
     expect(seen[1].has('pick')).toBe(true);
     expect([...seen[2]]).toEqual(['find']);
     for (const t of seen[3]) expect(['sentence', 'order']).toContain(t);
+    expect(seen[3].size).toBeGreaterThan(0);
+    // Qua nhiều trận: giai đoạn 1 có ra câu build, giai đoạn 3 có ra câu order của trùm.
+    const types = { 1: new Set(), 3: new Set() };
+    for (let s = 1; s <= 30; s++) {
+      let t = newBattle('phu-thuy', s);
+      while (t.status === 'play') {
+        const ph = t.hp > 10 ? 1 : t.hp > 5 ? 2 : 3;
+        if (ph !== 2) types[ph].add(questionById(t.current).type);
+        t = { ...right(t), streak: 0 };
+      }
+    }
+    expect(types[1].has('build')).toBe(true);
+    expect(types[3].has('order')).toBe(true);
   });
 
   it('QVT-11: số sao theo số tim đã mất', () => {
@@ -322,7 +335,8 @@ describe('tiến độ', () => {
     expect(value).not.toContain(kid);
     expect(value).not.toMatch(/\bpin\b|family|fake-family-code|2468/i);
     const o = JSON.parse(value);
-    expect(Object.keys(o).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'stars', 'story']);
+    // Sửa 12/2026 (QVT-32): thêm potionsUsed (số Bình Tim đã dùng).
+    expect(Object.keys(o).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'potionsUsed', 'stars', 'story']);
     expect(Object.keys(o.hero).sort()).toEqual(['name', 'scarf']);
   });
 
