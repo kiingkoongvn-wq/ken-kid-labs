@@ -106,11 +106,31 @@ describe('nội dung', () => {
 });
 
 describe('trận đấu', () => {
-  it('QVT-04: trận mới 5 tim, quái 5 máu, câu của đúng quái; cùng seed cùng trận; vị trí đáp án thay đổi', () => {
+  it('QVT-33: quái 1–9 có 13 máu, đúng liên tục phải đúng ít nhất 10 câu mới hạ được; trùm 15 máu, ít nhất 12 câu', () => {
+    for (const id of IDS) {
+      for (const s of [1, 2, 3, 7, 11]) {
+        let b = newBattle(id, s);
+        const want = id === 'phu-thuy' ? 15 : 13;
+        expect(b.maxHp, id).toBe(want);
+        expect(b.hp, id).toBe(want);
+        let n = 0;
+        while (b.status === 'play' && n < 40) {
+          b = right(b);
+          n++;
+        }
+        expect(b.status, `${id} seed ${s}`).toBe('won');
+        expect(n, `${id} seed ${s}`).toBeGreaterThanOrEqual(id === 'phu-thuy' ? 12 : 10);
+        expect(b.correct).toBe(n);
+      }
+    }
+  });
+
+  // Sửa 12/2026 (QVT-33): quái thường 13 máu thay cho 5.
+  it('QVT-04: trận mới 5 tim, quái 13 máu, câu của đúng quái; cùng seed cùng trận; vị trí đáp án thay đổi', () => {
     const b = newBattle('rong-hai-dau', 7);
     expect(b.hearts).toBe(5);
-    expect(b.hp).toBe(5);
-    expect(b.maxHp).toBe(5);
+    expect(b.hp).toBe(13);
+    expect(b.maxHp).toBe(13);
     expect(b.status).toBe('play');
     expect(questionById(b.current).monster).toBe('rong-hai-dau');
     expect(newBattle('rong-hai-dau', 7)).toEqual(b);
@@ -135,15 +155,15 @@ describe('trận đấu', () => {
     let r = answer(b, correctChoice(b));
     expect(r.outcome).toMatchObject({ correct: true, damage: 1, combo: false });
     b = r.battle;
-    expect(b.hp).toBe(4);
+    expect(b.hp).toBe(12); // Sửa 12/2026 (QVT-33): quái 13 máu
     expect(b.streak).toBe(1);
     b = right(b);
     r = answer(b, correctChoice(b));
     expect(r.outcome).toMatchObject({ correct: true, damage: 2, combo: true });
     b = r.battle;
-    expect(b.hp).toBe(1); // 5 - 1 - 1 - 2
+    expect(b.hp).toBe(9); // 13 - 1 - 1 - 2
     expect(b.status).toBe('play');
-    b = right(b);
+    b = right({ ...b, hp: 1 });
     expect(b.hp).toBe(0);
     expect(b.status).toBe('won');
     expect(b.bestStreak).toBe(4);
@@ -196,13 +216,13 @@ describe('trận đấu', () => {
   it('QVT-08: hết tim thì nghỉ; rest() hồi 5 tim, giữ máu quái', () => {
     let b = newBattle('huou-cuu', 5);
     b = right(b);
-    expect(b.hp).toBe(4);
+    expect(b.hp).toBe(12); // Sửa 12/2026 (QVT-33)
     for (let i = 0; i < 5; i++) b = wrong(b);
     expect(b.hearts).toBe(0);
     expect(b.status).toBe('rest');
     b = rest(b);
     expect(b.hearts).toBe(5);
-    expect(b.hp).toBe(4);
+    expect(b.hp).toBe(12);
     expect(b.status).toBe('play');
     expect(b.heartsLost).toBe(5);
   });

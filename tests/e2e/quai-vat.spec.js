@@ -36,6 +36,22 @@ async function play(page, good) {
   await options(page).filter({ hasText: new RegExp(`^\\s*${target.replace(/[.?]/g, '\\$&')}[.,!?]?\\s*$`) }).first().click();
   return q;
 }
+// Sửa 12/2026 (QVT-33): quái 13 máu nên cần ≥ 10 câu đúng; ở chuỗi 5 có rương (QVT-23) thì bấm "Câu tiếp".
+// Trả về số câu đã trả lời.
+async function winAll(page) {
+  const won = page.getByRole('heading', { name: 'Chiến thắng!' });
+  let n = 0;
+  while (!(await won.isVisible()) && n < 16) {
+    const id = await qid(page);
+    await play(page, true);
+    n++;
+    const next = page.getByRole('button', { name: 'Câu tiếp' });
+    await expect(won.or(next).or(page.getByTestId('qvt-question').and(page.locator(`:not([data-qid="${id}"])`)))).toBeVisible({ timeout: 4000 });
+    if (await next.isVisible()) await next.click();
+  }
+  return n;
+}
+
 async function nextQuestion(page, before) {
   await expect(page.getByTestId('qvt-question')).not.toHaveAttribute('data-qid', before, { timeout: 4000 });
 }
@@ -97,7 +113,7 @@ test('QVT-16: bản đồ có 10 vùng, vùng khóa có sương mù, sao của v
   await expect(page.getByText(/Chưa có thẻ/)).toHaveCount(9);
   await page.getByRole('button', { name: 'Về bản đồ' }).click();
   await page.getByRole('button', { name: /Vườn Rau Xanh/ }).click();
-  await expect(page.getByText(/Máu Sâu Xù: 5\/5/)).toBeVisible();
+  await expect(page.getByText(/Máu Sâu Xù: 13\/13/)).toBeVisible(); // Sửa 12/2026 (QVT-33)
 });
 
 test('QVT-17: chiến đấu: tim và máu bằng chữ, đúng thì "Chính xác!" và máu giảm, sai thì "Suýt nữa thôi!", chữ đúng và lời giải thích', async ({ page }) => {
@@ -106,7 +122,7 @@ test('QVT-17: chiến đấu: tim và máu bằng chữ, đúng thì "Chính xá
   await page.goto('/quai-vat?monster=rong-hai-dau&seed=7');
   await expect(page.getByRole('heading', { name: /Chương 9 · Núi Lửa Dấu Thanh/ })).toBeVisible();
   await expect(page.getByText('Tim: 5/5')).toBeVisible();
-  await expect(page.getByText('Máu Rồng Hai Đầu: 5/5')).toBeVisible();
+  await expect(page.getByText('Máu Rồng Hai Đầu: 13/13')).toBeVisible(); // Sửa 12/2026 (QVT-33): quái 13 máu
   await expect(page.getByRole('img', { name: /Dũng sĩ Bin/ })).toBeVisible();
   await expect(page.getByText(/Sẻ Dấu:/)).toBeVisible();
   // Câu pick đầu tiên: nút đủ to, chữ đủ lớn.
@@ -122,7 +138,7 @@ test('QVT-17: chiến đấu: tim và máu bằng chữ, đúng thì "Chính xá
   let id = await qid(page);
   await play(page, true);
   await expect(page.locator('[aria-live="polite"]').getByText('Chính xác!')).toBeVisible();
-  await expect(page.getByText('Máu Rồng Hai Đầu: 4/5')).toBeVisible();
+  await expect(page.getByText('Máu Rồng Hai Đầu: 12/13')).toBeVisible();
   await nextQuestion(page, id);
   id = await qid(page);
   const q = await play(page, false);
@@ -136,15 +152,21 @@ test('QVT-17: chiến đấu: tim và máu bằng chữ, đúng thì "Chính xá
   expect(all).not.toMatch(/Sai rồi|Thua/);
 });
 
+test('QVT-33: quái thường hiện 13 máu và phải đúng ít nhất 10 câu mới hạ được', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await seed(page, HERO);
+  await page.goto('/quai-vat?monster=nong-noc&seed=3');
+  await expect(page.getByText('Máu Nòng Nọc: 13/13')).toBeVisible();
+  const n = await winAll(page);
+  await expect(page.getByRole('heading', { name: 'Chiến thắng!' })).toBeVisible();
+  expect(n).toBeGreaterThanOrEqual(10);
+});
+
 test('QVT-18: hạ quái thì "Chiến thắng!", sao, thẻ, xu; "Đi tiếp" về bản đồ và mở vùng sau', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await seed(page, HERO);
   await page.goto('/quai-vat?monster=nong-noc&seed=3');
-  for (let i = 0; i < 6 && !(await page.getByRole('heading', { name: 'Chiến thắng!' }).isVisible()); i++) {
-    const id = await qid(page);
-    await play(page, true);
-    await expect(page.getByRole('heading', { name: 'Chiến thắng!' }).or(page.getByTestId('qvt-question').and(page.locator(`:not([data-qid="${id}"])`)))).toBeVisible({ timeout: 4000 });
-  }
+  await winAll(page);
   await expect(page.getByRole('heading', { name: 'Chiến thắng!' })).toBeVisible();
   await expect(page.getByText('3 sao').first()).toBeVisible();
   await expect(page.getByText(/Thẻ Quái Vật: Nòng Nọc Lém Lỉnh/)).toBeVisible();
@@ -175,7 +197,7 @@ test('QVT-19: hết tim thì nghỉ, ôn chữ vừa trượt, "Chiến tiếp" 
   for (const q of missed) await expect(page.locator('li').filter({ hasText: q.why }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Chiến tiếp' }).click();
   await expect(page.getByText('Tim: 5/5')).toBeVisible();
-  await expect(page.getByText('Máu Sâu Xù: 4/5')).toBeVisible();
+  await expect(page.getByText('Máu Sâu Xù: 12/13')).toBeVisible();
 });
 
 // Sửa 12/2026 (QVT-20 mới): kết quả giờ được gửi lên /api/attempts của Kids Lab (QVT-27); vẫn không request ra ngoài.

@@ -105,6 +105,14 @@ tiến độ quản lý trên Supabase.
 Sửa QVT-10: trùm khi máu > 10 hỏi câu `pick` **và `build`** của chương 1–9 (ưu tiên câu bé từng trượt); máu 6–10 hỏi câu `find` của chương 1–9;
 máu ≤ 5 hỏi câu `sentence` **và `order`** của trùm. Quái 1–9 hỏi mọi dạng trong ngân hàng của mình.
 
+### Mỗi màn ít nhất 10 câu (sửa 12/2026)
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| QVT-33 | Quái 1–9 có `MONSTER_HP` = 13 máu (`newBattle` cho `hp` = `maxHp` = 13). Đúng liên tục từ đầu, kể cả Đòn Bút Thần ở chuỗi 3, 6, 9, thì phải trả lời đúng **ít nhất 10 câu** mới hạ được quái (9 câu đúng liên tục mới gây 12 máu, câu thứ 10 hạ quái). Trùm `phu-thuy` giữ 15 máu (QVT-10), cần ít nhất 12 câu. Thanh máu hiện chữ "Máu <tên>: 13/13". | unit, e2e |
+
+Sửa QVT-04: quái thường có 13 máu (QVT-33), không còn 5 máu. Sửa QVT-17: ví dụ chữ máu là "Máu Rồng Hai Đầu: 13/13".
+
 ### Rương theo chuỗi đúng
 
 | Mã | Khi … thì … | Kiểm bằng |
