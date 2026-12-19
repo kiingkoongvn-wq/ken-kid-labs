@@ -19,6 +19,9 @@ Bạn review thay đổi trên nhánh hiện tại của Kids Lab (ken-kid-labs)
    - HTML có dùng `esc()`; trang admin giữ header bảo mật và kiểm tra CSRF; bảng Supabase mới có RLS.
    - Dữ liệu cá nhân mới thì đoạn "Quyền riêng tư" ở chân trang và README phải cập nhật.
 6. **Phạm vi**: không có thay đổi ngoài spec ("Ngoài phạm vi").
+6b. **Bài học**: PR sửa lỗi (hoặc làm lại sau review CHƯA ĐẠT) phải có test hồi quy mang mã tiêu chí mới và một mục
+   `## BH-NN` mới trong `docs/su-co-da-gap.md` (agent `rut-kinh-nghiem`). Lỗi đã có trong `docs/su-co-da-gap.md` mà vẫn
+   lặp lại là **chặn merge** cho tới khi lớp chặn được nâng lên.
 7. **Chuyển tiếp**: đây là soát nhanh. Review bảo mật sâu là bước 6 bắt buộc, do `security-reviewer`
    (và `secrets-and-config-auditor`, `dependency-auditor` tùy diff, xem `CLAUDE.md`) làm theo `docs/checklist-bao-mat.md`.
 

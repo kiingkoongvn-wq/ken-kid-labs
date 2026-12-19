@@ -47,6 +47,23 @@ test đỏ thì build hỏng và Cloudflare không deploy. Chi tiết: `docs/cha
 
 Sửa nhỏ không đổi hành vi (chính tả, CSS) có thể bỏ bước 1-2, nhưng vẫn phải `npm run test:all` xanh.
 
+### Bước 7: rút kinh nghiệm sau mỗi lỗi
+
+Mỗi khi chủ dự án báo sai hay bảo sửa lại, CI đỏ, review CHƯA ĐẠT hoặc có lỗi trên trang thật: sửa xong thì chạy skill
+`.claude/skills/rut-kinh-nghiem/SKILL.md` (agent `rut-kinh-nghiem`). Agent tìm nguyên nhân gốc, ghi `## BH-NN` vào
+`docs/su-co-da-gap.md` và thêm lớp chặn mạnh nhất làm được: test hồi quy có mã tiêu chí, rồi kiểm tự động (preflight,
+test tĩnh), rồi luật trong agent/`CLAUDE.md`. Hook trong `.claude/settings.json` tự nhắc việc này khi lời nhắn có chữ
+"sai", "lỗi", "sửa lại"…, và đầu mỗi phiên in danh sách bài học. Đọc `docs/su-co-da-gap.md` trước khi sửa một lỗi.
+Spec: `specs/bai-hoc.md`.
+
+### Phát hành PR: không lặp lại lỗi cũ
+
+Trước khi mở và trước khi merge PR, làm theo skill `.claude/skills/phat-hanh-pr/SKILL.md` (bài học và nguyên nhân gốc:
+`docs/su-co-da-gap.md`). Tóm tắt: chạy `npm run preflight` (migration, cấu hình bị khóa, agent review bắt buộc);
+migration chạy trên Supabase **trước** khi merge vì Cloudflare deploy ngay; không đổi `.env.example`, `wrangler.jsonc`
+(biến mới là Cloudflare Secret); CI tách e2e 4 phần, xem thời gian bằng `npm run ci:thoi-gian`. Check
+**Kiểm trước merge** (`pr-checklist.yml`) đỏ khi PR có migration mà mô tả chưa tick dòng đã chạy migration.
+
 ## Lệnh
 
 ```bash
@@ -57,6 +74,9 @@ npm run lint           # kiểm tra kiểu TypeScript
 npm run build          # unit test rồi next build ra .next/
 npm run test:e2e       # smoke test giao diện (Playwright) trên .next/ qua next start, desktop + điện thoại
 npm run test:all       # build (kèm unit test) + e2e, dùng trước khi mở PR
+npm run test:e2e:local # e2e trên máy: tự chọn Chromium có sẵn, build lại khi .next/ cũ, --trace off
+npm run preflight      # kiểm migration, cấu hình bị khóa, agent review bắt buộc (so với origin/main)
+npm run ci:thoi-gian   # thời gian các job CI gần đây so với timeout (cần gh)
 npm run cf:build       # unit test + build cho Cloudflare (.open-next/) + wrangler dry-run (Cloudflare chạy lệnh này)
 npm run test:cf        # sau cf:build: không có trang HTML tĩnh, worker < 3 MiB
 npm run preview        # chạy thử bản Cloudflare thật trên máy (cần .dev.vars)
@@ -67,7 +87,7 @@ npx vitest run -t "PRF-04"                          # chạy theo mã tiêu chí
 ```
 
 Lần đầu chạy Playwright trên máy mới: `npx playwright install chromium`
-(hoặc đặt `PW_CHROMIUM_PATH` trỏ tới Chromium có sẵn).
+(hoặc đặt `PW_CHROMIUM_PATH` trỏ tới Chromium có sẵn; `npm run test:e2e:local` tự dùng `/opt/pw-browsers/chromium` nếu có).
 
 ## Cấu trúc test
 
@@ -79,6 +99,7 @@ Lần đầu chạy Playwright trên máy mới: `npx playwright install chromiu
 - `tests/e2e/` – Playwright trên bản build; mọi request ra ngoài bị chặn (`fixtures.js`); `/api/*` được giả lập bằng
   `page.route`; axe kiểm trợ năng; chạy trên desktop và điện thoại.
 - `tests/cf/` – kiểm bản build Cloudflare sau `npm run cf:build`.
+- `tests/unit/bai-hoc.test.js` – bài học trong `docs/su-co-da-gap.md` trỏ tới mã tiêu chí có test; agent/skill/hook rút kinh nghiệm.
 
 ## Quy tắc không được phá
 
@@ -96,3 +117,6 @@ Lần đầu chạy Playwright trên máy mới: `npx playwright install chromiu
 - `npm run dev` chạy route handler nhưng không chạy `worker/` (không giới hạn số lần). Thử đầy đủ như trên Cloudflare:
   tạo `.dev.vars` rồi `npm run preview`.
 - Database: chạy các file trong `supabase/migrations/` theo thứ tự trên project Supabase của Kids Lab.
+- Nội dung và dạng bài mới luôn thêm vào **cuối** danh sách: dạng toán mới ở cuối `TEMPLATES` và `PRIORITY_TEMPLATES`,
+  câu Science/bài Reading mới ở cuối (EXP-05/EXP-20 khóa hash phần đầu). Test đếm cứng thì sửa spec trước
+  (ghi "Sửa 12/2026"), rồi mới sửa test.

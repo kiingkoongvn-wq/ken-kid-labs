@@ -1,0 +1,98 @@
+# Sự cố đã gặp và cách chặn lặp lại
+
+Tổng kết từ PR #10 đến #23 (tháng 12/2026), lịch sử CI và ghi chú làm việc. Mỗi mục: chuyện gì xảy ra, nguyên nhân gốc,
+và công cụ hay tiêu chí nào chặn nó bây giờ. Quy trình phát hành dùng skill `.claude/skills/phat-hanh-pr/SKILL.md`.
+
+File này cũng là sổ bài học: agent/skill `rut-kinh-nghiem` thêm mục mới mỗi khi có lỗi (chủ dự án báo sai, CI đỏ, review
+CHƯA ĐẠT, lỗi trên trang thật). Đầu mỗi phiên Claude Code, hook `.claude/hooks/nhac-bai-hoc.mjs` in danh sách tiêu đề.
+
+Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`):
+
+- Mỗi bài một mục `## BH-NN: <tiêu đề ngắn>`, số tăng dần, không đánh lại số cũ, thêm bài mới ở cuối.
+- Đủ 3 dòng **Chuyện gì**, **Nguyên nhân gốc**, **Chặn bằng**. Dòng **Chặn bằng** phải nêu mã tiêu chí có test thật
+  (ví dụ `PFL-08`) hoặc đường dẫn file có thật; mã bịa thì test đỏ.
+- Viết bằng lời của mình, không chép log; không ghi khóa, PIN, tên thật hay kết quả học thật của các bé.
+
+## BH-01: CI e2e chạm giới hạn thời gian, PR bị hủy
+
+- **Chuyện gì:** smoke test Playwright tăng từ khoảng 7 phút (PR #9–#11) lên gần 20 phút (PR #18–#23, khoảng 800 test
+  trên desktop và điện thoại). Job "Build và test" có `timeout-minutes: 20` nên CI của PR #16 và #18 bị hủy giữa chừng,
+  phải nâng lên 40 phút (commit 904e912).
+- **Nguyên nhân gốc:** mọi e2e chạy trong một job trên máy CI 2 nhân (Playwright mặc định 1 worker), và mỗi tính năng
+  thêm hàng chục test. Không có gì đo thời gian nên chỉ biết khi đã bị hủy.
+- **Chặn bằng:** e2e tách 4 phần chạy song song, mỗi job `timeout-minutes` ≤ 30 (PFL-08); `npm run ci:thoi-gian` cảnh
+  báo khi job dùng quá 70% giới hạn (PFL-09). Khi gần giới hạn: tăng số phần, không nâng timeout.
+- **Lưu ý chi phí:** repo riêng tư trên GitHub Free có 2.000 phút CI mỗi tháng. Tách phần làm tổng số phút tăng nhẹ
+  (mỗi phần tốn thêm khoảng 1,5 phút cài đặt), đổi lại chờ CI ngắn hơn nhiều.
+
+## BH-02: Migration phải chạy trước khi merge
+
+- **Chuyện gì:** migration 0007 (PR #14) và 0008 (PR #18) phải chạy tay trên Supabase. Cloudflare deploy ngay khi merge,
+  nên nếu merge trước thì trang thật chạy code mới trên database cũ.
+- **Nguyên nhân gốc:** deploy tự động theo `main`, còn migration là bước tay, không có gì nhắc hay chặn.
+- **Chặn bằng:** `npm run preflight` cảnh báo mọi migration mới, chặn sửa/xóa migration đã chạy, kiểm tên và số liên
+  tục (PFL-01..03). Check "Kiểm trước merge" (`pr-checklist.yml`) đỏ cho tới khi mô tả PR có dòng đã tick
+  `- [x] Đã chạy migration NNNN trên Supabase` (PFL-03, PFL-11).
+
+## BH-03: File cấu hình bị test khóa
+
+- **Chuyện gì:** EXP-42 khóa hash của `.env.example` và `wrangler.jsonc`, PLT-02 giữ `vars` rỗng, STA-37 giữ danh sách
+  biến và danh sách migration cố định. Khi thêm `SKIP_PIN` (PR #15) và migration 0008 (PR #18) phải sửa spec và test.
+- **Nguyên nhân gốc:** các test bảo vệ "không đổi bề mặt dữ liệu" được viết bằng cách đóng băng nội dung file, nên mọi
+  thay đổi hợp lệ cũng làm test đỏ, và dễ bị "sửa test cho xanh" thay vì sửa spec trước.
+- **Chặn bằng:** preflight báo lỗi khi đổi `.env.example`/`wrangler.jsonc` kèm cách đúng (biến mới là Cloudflare Secret,
+  ghi README) (PFL-04) và nhắc STA-37/EXP-42 khi thêm migration (PFL-05).
+
+## BH-04: Chạy e2e trên máy báo lỗi giả
+
+- **Chuyện gì:** Playwright đòi tải Chromium khác phiên bản; bản `.next/` cũ làm test đỏ dù code đúng.
+- **Nguyên nhân gốc:** `npm run test:e2e` chạy trên `.next/` có sẵn và tải trình duyệt theo phiên bản của gói.
+  Phải nhớ đặt `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, `--trace off` và build lại trước.
+- **Chặn bằng:** `npm run test:e2e:local` tự chọn Chromium, tự build lại khi bản build cũ hơn code, luôn `--trace off`
+  (PFL-10).
+
+## BH-05: Sticker lưu theo thiết bị
+
+- **Chuyện gì:** yêu cầu ban đầu muốn sticker gắn với tài khoản của bé; PR #20 lưu trong `localStorage` (STK-04), nên đổi
+  máy hay xóa dữ liệu trình duyệt là mất.
+- **Nguyên nhân gốc:** lưu lên máy chủ cần migration và API mới; để PR nhỏ nên chọn lưu trên máy, nhưng phần lệch với
+  yêu cầu chỉ ghi ở mục "Ngoài phạm vi" của spec, không nói rõ trong tóm tắt PR.
+- **Chặn bằng:** đã sửa ở PR #29: sticker lưu trên Supabase (STK-15, STK-16, STK-17). Skill yêu cầu nói rõ với chủ dự án khi phạm vi PR khác yêu
+  cầu ban đầu. Mẫu PR có mục "Thay đổi" để ghi điều này.
+
+## BH-06: Luồng làm việc im lặng hoặc bị chặn
+
+- **Chuyện gì:** một luồng cũ bị hệ thống an toàn từ chối mọi lượt nên phải mở luồng mới; luồng chạy lâu đôi khi im lặng
+  trong lúc chờ CI 20 phút.
+- **Nguyên nhân gốc:** CI chậm (mục 1) và không cập nhật tiến độ khi chờ.
+- **Chặn bằng:** CI nhanh hơn (PFL-08); skill yêu cầu theo dõi PR và cập nhật checklist khi chờ CI.
+
+## BH-07: Thẻ quyết định ghi nhận lệch ý chủ dự án
+
+- **Chuyện gì:** một thẻ quyết định ghi lựa chọn "rương + sticker" trong khi chủ dự án muốn làm cả hai.
+- **Nguyên nhân gốc:** lựa chọn trên thẻ và lời nhắn của chủ dự án khác nhau, và thẻ được coi là nguồn đúng.
+- **Chặn bằng:** skill `.claude/skills/phat-hanh-pr/SKILL.md`: khi thẻ và lời nhắn khác nhau, làm theo lời nhắn và hỏi lại một câu. Chỉ merge khi chủ dự án nói
+  rõ "merge".
+
+## BH-08: Quy trình mỗi PR nhiều bước, dễ sót
+
+- **Chuyện gì:** mỗi PR cần spec, test đỏ, review bảo mật, ảnh xem trước, ghi kết quả vào mô tả PR.
+- **Nguyên nhân gốc:** các bước chỉ nằm trong `CLAUDE.md` dạng chữ, không có danh sách tick hay lệnh nào kiểm.
+- **Chặn bằng:** mẫu PR `.github/pull_request_template.md` (PFL-12), preflight in agent review bắt buộc (PFL-06), skill
+  `phat-hanh-pr` (PFL-13).
+
+## BH-09: Làm đúng liên tục mà không nhận sticker
+
+- **Chuyện gì:** bé làm đúng 10 câu liền ở Science mức dễ và vừa nhưng không được rương nào (PR #29).
+- **Nguyên nhân gốc:** spec rương chỉ cho câu khó (tầng 3–4), nên ở tầng dễ không bao giờ có phần thưởng; spec không có
+  tiêu chí "bé chơi tầng dễ thì sao", và không ai thử từ góc nhìn của bé.
+- **Chặn bằng:** STK-12, STK-13 (rương theo chuỗi đúng 5, 10, 15 ở mọi game). Spec phần thưởng mới phải có tiêu chí cho
+  mọi tầng.
+
+## BH-10: Test đếm cứng danh sách bài toán phải sửa mỗi lần thêm dạng mới
+
+- **Chuyện gì:** thêm dạng toán 中2 (PR #26) làm đỏ các test đếm cứng số mẫu bài và thứ tự ưu tiên.
+- **Nguyên nhân gốc:** test cũ đóng băng số lượng thay vì kiểm tính chất; dạng mới chèn giữa danh sách làm đổi thứ tự cũ.
+- **Chặn bằng:** CHU-01 và luật trong `CLAUDE.md` (mục Ghi chú): dạng mới thêm vào CUỐI `TEMPLATES` và `PRIORITY_TEMPLATES`;
+  test đếm cứng thì sửa spec trước, ghi "Sửa 12/2026", rồi mới sửa test.
+
