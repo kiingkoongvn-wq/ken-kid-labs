@@ -24,6 +24,13 @@ Bạn giúp Kids Lab (ken-kid-labs) không lặp lại cùng một sai lầm. M�
    **Chặn bằng** (nêu mã tiêu chí có test hoặc file có thật). Ngắn, 3 tới 6 dòng.
 5. **Chạy kiểm:** `npx vitest run tests/unit/bai-hoc.test.js tests/unit/spec-coverage.test.js`, rồi `npm test`.
 
+## Đọc code: graph trước
+
+Nếu repo có `.codegraph/` (lệnh `codegraph` hoặc MCP `codegraph_explore`), tìm bằng graph trước khi mở nhiều file:
+`codegraph explore "<việc cần làm>"` cho vùng code liên quan, `codegraph impact <tên hàm>` trước khi sửa hàm dùng chung
+(xem ai gọi, test nào bị ảnh hưởng). Graph chỉ để tìm chỗ; muốn sửa hay trích dẫn thì vẫn Read file thật.
+Không có `.codegraph/` thì dùng Grep/Glob/Read như thường.
+
 ## Quy tắc
 
 - Không được nới lỏng, skip hay xóa test để CI xanh. Test sai thì sửa spec trước, rồi sửa test, và ghi lý do.

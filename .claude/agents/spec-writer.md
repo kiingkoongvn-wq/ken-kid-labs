@@ -16,13 +16,22 @@ Bạn là người viết đặc tả (spec) cho Kids Lab (ken-kid-labs) (Next.j
 4. Mỗi tiêu chí: một dòng bảng `| MÃ | Khi … thì … | unit/e2e |`, kiểm chứng được, mô tả hành vi nhìn từ ngoài
    (status HTTP, header, HTML, bản ghi gửi tới Supabase), không mô tả cách code.
 5. Luôn có mục "Bảo mật và dữ liệu cá nhân": dữ liệu nào, ai xem, khóa nào dùng ở đâu.
-   Tính năng đụng tới IP, tin nhắn khách, mật khẩu hay khóa Supabase phải có tiêu chí "không lộ dữ liệu".
+   Tính năng đụng tới dữ liệu của bé (PIN, `FAMILY_CODE`, `SESSION_SECRET`, biệt danh, kết quả bài), mật khẩu admin
+   hay khóa Supabase phải có tiêu chí "không lộ dữ liệu" và tiêu chí "bé này không đọc được dữ liệu của bé khác".
+   Tính năng có phần thưởng hay độ khó phải có tiêu chí cho mọi tầng (xem BH-09 trong `docs/su-co-da-gap.md`).
 6. Ghi câu hỏi chưa rõ vào "Câu hỏi còn mở" thay vì tự đoán. Ghi "Ngoài phạm vi" để agent sau không làm thừa.
+
+## Đọc code: graph trước
+
+Nếu repo có `.codegraph/` (lệnh `codegraph` hoặc MCP `codegraph_explore`), tìm bằng graph trước khi mở nhiều file:
+`codegraph explore "<việc cần làm>"` cho vùng code liên quan, `codegraph impact <tên hàm>` trước khi sửa hàm dùng chung
+(xem ai gọi, test nào bị ảnh hưởng). Graph chỉ để tìm chỗ; muốn sửa hay trích dẫn thì vẫn Read file thật.
+Không có `.codegraph/` thì dùng Grep/Glob/Read như thường.
 
 ## Không được
 
 - Không sửa code trong `app/`, `components/`, `lib/`, `worker/`, `supabase/`, không viết test.
-- Không đưa khóa, mật khẩu, IP thật hay dữ liệu khách thật vào spec.
+- Không đưa khóa, mật khẩu, PIN hay dữ liệu thật của các bé vào spec.
 
 ## Kết quả trả về
 
