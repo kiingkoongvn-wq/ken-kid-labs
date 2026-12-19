@@ -33,6 +33,15 @@ Không pull request nào được merge khi chưa qua bước review bảo mật
 | `package.json`, `package-lock.json`, PR của Dependabot | `dependency-auditor` |
 
 Chỉ đổi chữ/chính tả/CSS thì có thể bỏ `security-reviewer`, nhưng CI bảo mật vẫn phải xanh.
+
+### Soát nội dung và giao diện (bước 5, cùng `reviewer`)
+
+| Diff đụng tới | Agent bắt buộc |
+|---|---|
+| `content/`, `lib/game/` (câu hỏi, đáp án, dạng toán, chữ trên giao diện của bé) | `content-checker`: đáp án, thuật ngữ Nhật, chính tả tiếng Việt |
+| `components/`, `app/` (màn hình của bé hay trang admin) | `ui-reviewer`: ảnh máy tính + điện thoại, axe, cỡ nút, cuộn ngang |
+
+Kết quả ghi vào mô tả PR cùng review bảo mật; ảnh của `ui-reviewer` gửi chủ dự án.
 Kết quả review (ĐẠT/CHƯA ĐẠT, vấn đề còn lại) ghi vào mô tả PR. Có vấn đề "chặn merge" thì sửa theo quy trình
 (spec → test đỏ → code) rồi review lại. Checklist đầy đủ: `docs/checklist-bao-mat.md`.
 
@@ -46,6 +55,18 @@ Sau đó mở pull request vào `main`. GitHub Actions chạy build + toàn bộ
 test đỏ thì build hỏng và Cloudflare không deploy. Chi tiết: `docs/chan-deploy-khi-test-do.md`.
 
 Sửa nhỏ không đổi hành vi (chính tả, CSS) có thể bỏ bước 1-2, nhưng vẫn phải `npm run test:all` xanh.
+
+### Đọc code bằng codegraph trước (đỡ tốn token)
+
+Repo dùng [codegraph](https://www.npmjs.com/package/@colbymchenry/codegraph) chạy cục bộ: graph của code nằm trong
+`.codegraph/` (không commit), server MCP khai báo trong `.mcp.json` (tắt thống kê bằng `DO_NOT_TRACK=1`).
+Trước khi mở nhiều file để tìm chỗ sửa: `codegraph explore "<việc cần làm>"` (hoặc tool MCP `codegraph_explore`);
+trước khi sửa một hàm dùng chung: `codegraph impact <tên hàm>`; tìm test liên quan: `codegraph affected <file>`.
+Graph chỉ để tìm chỗ, sửa thì vẫn đọc file thật. Không có `.codegraph/` hay lệnh `codegraph` thì dùng Grep/Read như cũ.
+Cài trên máy (một lần, khoảng 300 MB, không đưa vào `package.json`):
+`npm i -g @colbymchenry/codegraph@1.6.7 && codegraph telemetry off`, rồi `codegraph init --local-only` trong repo.
+Môi trường cloud "Coding (blog + Kids Lab)" đã cài sẵn. Phiên bản ghim là 1.6.7: không chạy `codegraph upgrade` khi chưa
+qua `dependency-auditor` (lên bản mới thì sửa số ở đây và trong script môi trường). Spec: `specs/agents.md`.
 
 ### Bước 7: rút kinh nghiệm sau mỗi lỗi
 
@@ -100,6 +121,7 @@ Lần đầu chạy Playwright trên máy mới: `npx playwright install chromiu
   `page.route`; axe kiểm trợ năng; chạy trên desktop và điện thoại.
 - `tests/cf/` – kiểm bản build Cloudflare sau `npm run cf:build`.
 - `tests/unit/bai-hoc.test.js` – bài học trong `docs/su-co-da-gap.md` trỏ tới mã tiêu chí có test; agent/skill/hook rút kinh nghiệm.
+- `tests/unit/agents.test.js` – agent có frontmatter đúng, mọi đường dẫn agent nêu đều có thật, codegraph và agent soát nội dung/giao diện.
 
 ## Quy tắc không được phá
 

@@ -51,3 +51,6 @@ next-env.d.ts
 *.dump
 *.sql.gz
 *.backup
+
+# codegraph: graph cục bộ của code (dựng lại được bằng `codegraph init`), không commit
+.codegraph/

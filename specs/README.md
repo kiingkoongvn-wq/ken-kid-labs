@@ -46,6 +46,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [security-headers.md](security-headers.md) | Header bảo mật | `HDR-xx` |
 | [preflight.md](preflight.md) | Kiểm trước khi mở PR/merge: migration, cấu hình cố định, review bắt buộc, e2e tách phần, e2e cục bộ | `PFL-xx` |
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |
+| [agents.md](agents.md) | Agent đúng với Kids Lab, content-checker, ui-reviewer, codegraph | `AGT-xx` |
 
 ## Quy ước
 
