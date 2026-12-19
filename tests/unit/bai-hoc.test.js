@@ -82,7 +82,11 @@ describe('docs/su-co-da-gap.md', () => {
       .join('\n');
     const covered = idsInTests(testText);
     for (const b of baiHoc(read('docs/su-co-da-gap.md'))) {
-      const dong = b.than.split('\n').find((l) => l.includes('**Chặn bằng:**'));
+      // Dòng "Chặn bằng" có thể xuống dòng: lấy tới gạch đầu dòng hoặc dòng trống tiếp theo.
+      const dongs = b.than.split('\n');
+      const i = dongs.findIndex((l) => l.includes('**Chặn bằng:**'));
+      const j = dongs.findIndex((l, k) => k > i && (/^- /.test(l) || l.trim() === ''));
+      const dong = dongs.slice(i, j === -1 ? undefined : j).join(' ');
       const ma = [...idsInTests(dong)].filter((id) => !id.startsWith('BH-'));
       const file = [...dong.matchAll(/`([\w./-]+\.[a-z]+)`/g)].map((m) => m[1]).filter((p) => exists(p));
       const maTot = ma.filter((id) => specIds.has(id) && covered.has(id));

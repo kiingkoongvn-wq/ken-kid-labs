@@ -16,6 +16,9 @@ pnpm-debug.log*
 !.env.example
 .dev.vars
 
+# Claude Code: cấu hình riêng trên máy (quyền, đường dẫn), không commit
+.claude/settings.local.json
+
 # Supabase CLI
 supabase/.temp/
 supabase/.branches/
