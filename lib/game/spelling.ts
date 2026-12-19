@@ -1,5 +1,5 @@
-// Quái Vật Tiếng Việt (specs/quai-vat.md, QVT-04..14): logic thuần của trận đấu chính tả và tiến độ trên máy.
-// Không đụng DOM, không gọi mạng; tiến độ chỉ lưu trong localStorage (không gửi lên máy chủ).
+// Quái Vật Tiếng Việt (specs/quai-vat.md, QVT-04..14, QVT-25..29): logic thuần của trận đấu chính tả và tiến độ.
+// Không đụng DOM, không gọi mạng. Tiến độ lưu trong localStorage; component gửi bản đã làm sạch lên /api/spelling (QVT-27).
 import content from '../../content/spelling.json';
 import { rng } from './rng.ts';
 
@@ -19,7 +19,14 @@ export type Monster = {
 export type PickQ = { id: string; monster: string; type: 'pick'; text: string; options: string[]; answer: string; why: string };
 export type FindQ = { id: string; monster: string; type: 'find'; text: string; wrong: string; answer: string; why: string };
 export type SentenceQ = { id: string; monster: string; type: 'sentence'; options: string[]; answer: string; why: string };
-export type Question = PickQ | FindQ | SentenceQ;
+// Sửa 12/2026 (QVT-28): Ghép chữ (mảnh nối liền) và Ghép câu (từ nối bằng dấu cách); `extra` là mảnh nhiễu.
+export type BuildQ = { id: string; monster: string; type: 'build'; text: string; parts: string[]; extra: string[]; answer: string; why: string };
+export type OrderQ = { id: string; monster: string; type: 'order'; words: string[]; extra: string[]; answer: string; why: string };
+export type Question = PickQ | FindQ | SentenceQ | BuildQ | OrderQ;
+export const isTiles = (q: Question): q is BuildQ | OrderQ => q.type === 'build' || q.type === 'order';
+// Các mảnh cần chạm theo thứ tự để ghép ra đáp án.
+export const tilesOf = (q: BuildQ | OrderQ) => (q.type === 'build' ? q.parts : q.words);
+export const joinTiles = (q: BuildQ | OrderQ, pieces: string[]) => pieces.join(q.type === 'build' ? '' : ' ');
 
 export const MONSTERS: Monster[] = (content as { monsters: Monster[] }).monsters;
 export const QUESTIONS: Question[] = (content as { questions: Question[] }).questions;
@@ -83,10 +90,11 @@ function shuffle<T>(xs: readonly T[], seed: number): T[] {
 // QVT-10: giai đoạn của trùm theo máu còn lại; quái thường luôn giai đoạn 1.
 const phaseOf = (monster: string, hp: number) => (monster !== BOSS ? 1 : hp > 2 * BAR ? 1 : hp > BAR ? 2 : 3);
 
+// Sửa 12/2026 (QVT-10): trùm giai đoạn 1 hỏi pick và build, giai đoạn 2 find (của chương 1–9), giai đoạn 3 sentence và order của trùm.
 function bankFor(monster: string, phase: number): string[] {
   if (monster !== BOSS) return QUESTIONS.filter((q) => q.monster === monster).map((q) => q.id);
-  const type = phase === 1 ? 'pick' : phase === 2 ? 'find' : 'sentence';
-  return QUESTIONS.filter((q) => q.type === type && (type === 'sentence' ? q.monster === BOSS : q.monster !== BOSS)).map((q) => q.id);
+  const types: string[] = phase === 1 ? ['pick', 'build'] : phase === 2 ? ['find'] : ['sentence', 'order'];
+  return QUESTIONS.filter((q) => types.includes(q.type) && (phase === 3 ? q.monster === BOSS : q.monster !== BOSS)).map((q) => q.id);
 }
 
 function makeDeck(b: Pick<Battle, 'monster' | 'seed' | 'turn' | 'prefer'>, phase: number, avoid?: string): string[] {
@@ -102,6 +110,7 @@ function makeDeck(b: Pick<Battle, 'monster' | 'seed' | 'turn' | 'prefer'>, phase
 function optionsFor(id: string, seed: number): string[] {
   const q = questionById(id);
   if (q.type === 'find') return wordsOf(q).map(stripWord);
+  if (isTiles(q)) return shuffle([...tilesOf(q), ...q.extra], seed);
   return shuffle(q.options, seed);
 }
 
@@ -211,7 +220,8 @@ export function useLens(b: Battle): Battle {
   if (b.lensUsed || b.status !== 'play') return b;
   const q = questionById(b.current);
   if (q.type === 'find') return b;
-  const wrongs = b.options.filter((o) => o !== q.answer);
+  // Câu ghép: chỉ bỏ mảnh nhiễu (QVT-29).
+  const wrongs = isTiles(q) ? b.options.filter((o) => q.extra.includes(o)) : b.options.filter((o) => o !== q.answer);
   if (wrongs.length === 0) return b;
   const removed = wrongs[rng(b.seed * 17 + b.turn).int(0, wrongs.length - 1)];
   return { ...b, lensUsed: true, removed };
@@ -251,7 +261,8 @@ export type Progress = {
   stars: Record<string, number>;
   coins: number;
   cards: string[];
-  potions: number;
+  potions: number; // tổng Bình Tim đã nhận (QVT-32)
+  potionsUsed: number; // tổng Bình Tim đã dùng; còn lại = potions − potionsUsed
   missed: string[];
 };
 
@@ -260,7 +271,7 @@ export const MAX_MISSED = 30;
 export const DEFAULT_NAME = 'Dũng sĩ';
 export const progressKey = (profileId: string) => `kl_spelling_${profileId}`;
 
-export const emptyProgress = (): Progress => ({ hero: null, story: false, stars: {}, coins: 0, cards: [], potions: 0, missed: [] });
+export const emptyProgress = (): Progress => ({ hero: null, story: false, stars: {}, coins: 0, cards: [], potions: 0, potionsUsed: 0, missed: [] });
 
 const cleanName = (name: unknown) => {
   // Bỏ ký tự điều khiển và ký tự định dạng ẩn (đảo chiều chữ, khoảng trắng rỗng) trước khi cắt (QVT-22).
@@ -282,6 +293,11 @@ export function loadProgress(storage: Pick<Storage, 'getItem'>, profileId: strin
   } catch {
     return emptyProgress();
   }
+  return cleanProgress(raw);
+}
+
+// QVT-25: làm sạch tiến độ chưa tin cậy (localStorage hoặc máy chủ) theo QVT-13/QVT-22; chỉ giữ các khóa cho phép.
+export function cleanProgress(raw: unknown): Progress {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return emptyProgress();
   const o = raw as Record<string, unknown>;
   const p = emptyProgress();
@@ -295,10 +311,48 @@ export function loadProgress(storage: Pick<Storage, 'getItem'>, profileId: strin
     }
   }
   p.coins = nat(o.coins, 1_000_000);
-  p.potions = nat(o.potions, 99);
+  p.potions = nat(o.potions, 9999);
+  p.potionsUsed = nat(o.potionsUsed, 9999);
   if (Array.isArray(o.cards)) p.cards = MONSTERS.map((m) => m.id).filter((id) => (o.cards as unknown[]).includes(id));
-  if (Array.isArray(o.missed)) p.missed = (o.missed as unknown[]).filter((id): id is string => typeof id === 'string' && BY_ID.has(id)).slice(0, MAX_MISSED);
+  if (Array.isArray(o.missed)) p.missed = [...new Set((o.missed as unknown[]).filter((id): id is string => typeof id === 'string' && BY_ID.has(id)))].slice(0, MAX_MISSED);
   return p;
+}
+
+// QVT-25: gộp hai bản tiến độ (ví dụ máy chủ và máy bé) mà không mất gì bé đã đạt.
+export function mergeProgress(a: unknown, b: unknown): Progress {
+  const x = cleanProgress(a);
+  const y = cleanProgress(b);
+  const stars: Record<string, number> = { ...y.stars };
+  for (const [id, n] of Object.entries(x.stars)) stars[id] = Math.max(n, stars[id] ?? 0);
+  return cleanProgress({
+    hero: x.hero ?? y.hero,
+    story: x.story || y.story,
+    stars,
+    coins: Math.max(x.coins, y.coins),
+    potions: Math.max(x.potions, y.potions),
+    potionsUsed: Math.max(x.potionsUsed, y.potionsUsed),
+    cards: [...x.cards, ...y.cards],
+    missed: [...new Set([...x.missed, ...y.missed])],
+  });
+}
+
+// QVT-27: một câu trả lời thành bản ghi gửi /api/attempts (khớp ràng buộc của bảng kết quả trên máy chủ). `b` là trận trước khi trả lời.
+export function toAttempt(b: Pick<Battle, 'monster' | 'current'>, _choice: string, correct: boolean, timeMs: number) {
+  const q = questionById(b.current);
+  const ms = Number.isFinite(timeMs) ? Math.min(3_600_000, Math.max(0, Math.round(timeMs))) : 0;
+  return {
+    game: 'spelling',
+    skill: `spelling.${b.monster.replace(/-/g, '_')}`,
+    template: `spelling.${q.type}`,
+    tier: 1,
+    params: {},
+    step: null,
+    answer: q.id,
+    correct,
+    error_code: correct ? null : 'spelling_miss',
+    time_ms: ms,
+    hint_used: false,
+  };
 }
 
 export function saveProgress(storage: Pick<Storage, 'setItem'>, profileId: string, p: Progress): void {
@@ -308,6 +362,10 @@ export function saveProgress(storage: Pick<Storage, 'setItem'>, profileId: strin
     // localStorage đầy hoặc bị chặn: bỏ qua, game vẫn chơi được.
   }
 }
+
+// QVT-32: Bình Tim còn lại và dùng một bình (hai số chỉ tăng nên gộp lấy số lớn hơn không làm bình quay lại).
+export const potionsLeft = (p: Pick<Progress, 'potions' | 'potionsUsed'>) => Math.max(0, p.potions - p.potionsUsed);
+export const usePotion = (p: Progress): Progress => (potionsLeft(p) > 0 ? { ...p, potionsUsed: p.potionsUsed + 1 } : p);
 
 export function recordWin(p: Progress, monster: string, stars: number, missedIds: string[]) {
   const coins = stars * 10;

@@ -15,11 +15,11 @@ một trái tim, Sẻ Dấu giải thích một câu ngắn và từ sai đượ
 
 ## Ngoài phạm vi (làm sau)
 
-- Ghi kết quả lên Supabase và báo cáo cho bố mẹ (từ bé hay sai): cần migration thêm `spelling` vào `kid_attempts_game_check`.
-  Bản này **không gửi gì lên máy chủ**.
+- ~~Ghi kết quả lên Supabase~~ (Sửa 12/2026: tiến độ và từng câu trả lời được lưu trên Supabase, xem QVT-24..27).
+  Báo cáo riêng cho bố mẹ ở `/admin` (từ bé hay sai, biểu đồ theo ngày có cột Quái Vật) vẫn làm sau.
 - Tự điều chỉnh cấp độ, đồng hồ, thưởng tốc độ, âm thanh, dạng Nghe và chọn, quái vật thưởng (mục 11 kịch bản),
   quái vật nói câu đùa khi bấm trên bản đồ, quái vật ngủ gật khi bé nghĩ lâu.
-- Thêm câu hỏi qua trang admin: câu hỏi chỉ viết trong repo (`content/spelling.json`).
+- Thêm câu hỏi qua trang admin hay lưu câu hỏi trên Supabase: câu hỏi chỉ viết trong repo (`content/spelling.json`), dựng sẵn lúc build.
 
 ## Tiêu chí chấp nhận
 
@@ -81,3 +81,55 @@ một trái tim, Sẻ Dấu giải thích một câu ngắn và từ sai đượ
 - Mục 13 kịch bản: khi hết tim là "đánh lại từ đầu?". Bản này làm theo mục 5: nghỉ, ôn chữ vừa trượt, rồi chiến tiếp với
   máu quái giữ nguyên. Đổi được nếu chị muốn.
 - Đồng hồ từ cấp 3 và quái vật thưởng: chưa làm.
+
+## Sửa 12/2026: bài mới, dạng Ghép chữ / Ghép câu, rương theo chuỗi đúng, lưu trên Supabase
+
+Chị yêu cầu (19/12/2026): thêm nhiều bài tiếng Việt, nhiều câu hơn, nội dung phong phú hơn, hình thức câu hỏi khác (ví dụ ghép chữ);
+sửa lỗi làm đúng liên tục mà không nhận sticker (nguyên nhân gốc ở [stickers.md](stickers.md), mục "Sửa 12/2026"); thông tin game và
+tiến độ quản lý trên Supabase.
+
+### Dạng câu mới
+
+- **Ghép chữ** (`build`): câu có một `___`, bé chạm các mảnh (âm đầu, vần, dấu…) theo thứ tự để ghép thành chữ đúng.
+  JSON: `{ id, monster, type: "build", text, parts: [mảnh đúng theo thứ tự], extra: [mảnh nhiễu], answer, why }`, `answer` = `parts` nối liền.
+- **Ghép câu** (`order`): bé chạm các từ theo thứ tự để ghép thành câu đúng chính tả; trong các từ có từ viết sai để bẫy.
+  JSON: `{ id, monster, type: "order", words: [từ đúng theo thứ tự], extra: [từ viết sai], answer, why }`, `answer` = `words` nối bằng dấu cách.
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| QVT-28 | Câu `build`: `text` có đúng một `___`; `parts` 2–4 mảnh, `extra` 1–3 mảnh, mọi mảnh khác rỗng và không trùng nhau; `answer` = `parts.join('')`; không có cách chọn `parts.length` mảnh khác (theo bất kỳ thứ tự nào) mà nối lại ra `answer`; mỗi mảnh `extra` thay vào đúng vị trí một mảnh của `parts` ra chữ khác `answer`. Câu `order`: `words` 3–7 từ, `extra` 1–2 từ, mọi từ không trùng, `answer` = `words.join(' ')`, bắt đầu bằng chữ hoa và kết thúc bằng `.`, `!` hoặc `?`; không cách chọn `words.length` từ nào khác `words` (đúng thứ tự) ra `answer`. Cả hai dạng theo QVT-02 (NFC, không `http`, `://`, `<`, `>`, `why` 1–120 ký tự). | unit |
+| QVT-29 | Trận: câu `build`/`order` có lựa chọn là toàn bộ mảnh (`parts`+`extra` hoặc `words`+`extra`) đã xáo theo seed; `answer(b, chuỗi)` đúng khi chuỗi bằng `answer` (bé ghép xong mới chấm). Kính Lúp với câu `build`/`order` bỏ một mảnh nhiễu (`extra`). | unit |
+| QVT-30 | Giao diện câu `build`/`order`: lời dặn "Ghép các mảnh thành chữ đúng" / "Ghép các từ thành câu đúng chính tả"; ô ghép `data-testid="qvt-build"` hiện các mảnh đã chọn; mỗi mảnh là nút trong `qvt-options` (cao ≥ 48 px, chữ ≥ 28 px), chạm rồi thì mảnh đó bị khóa; nút "Xóa mảnh cuối" bỏ mảnh vừa chạm. Chọn đủ số mảnh thì tự chấm như câu khác (QVT-17); sai thì hiện câu/chữ đúng và giải thích. | e2e |
+| QVT-31 | Ngân hàng câu: quái 1–9 mỗi con ít nhất 12 câu `pick`, 3 câu `find`, 3 câu `build`, 2 câu `order`; `phu-thuy` ít nhất 10 câu `sentence` và 4 câu `order`. Tổng ít nhất 200 câu. Câu mới thêm vào cuối danh sách, mã không đổi với câu cũ. (Sửa QVT-01: số câu tối thiểu theo QVT-31.) | unit |
+
+Sửa QVT-10: trùm khi máu > 10 hỏi câu `pick` **và `build`** của chương 1–9 (ưu tiên câu bé từng trượt); máu 6–10 hỏi câu `find` của chương 1–9;
+máu ≤ 5 hỏi câu `sentence` **và `order`** của trùm. Quái 1–9 hỏi mọi dạng trong ngân hàng của mình.
+
+### Rương theo chuỗi đúng
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| QVT-23 | Trong trận, câu đúng làm chuỗi đúng đạt 5, 10, 15 … (`isStreakChest`, STK-12) thì dưới phần phản hồi hiện khối rương (`data-testid="chest"`) bằng tiếng Việt: "Chọn một rương!", ba nút "Rương 1", "Rương 2", "Rương 3"; mở ra hiện "Bé nhận được <tên>!", loại "Thường"/"Hiếm ✨", "Sticker mới!" hoặc "×N". Câu đó **không tự sang câu tiếp**: có nút "Câu tiếp" (nếu quái vừa bị hạ thì nút đưa tới màn chiến thắng). Sticker ghi vào cùng Sổ sticker (STK-04, STK-17). Câu đúng thứ 1–4 vẫn tự sang câu sau ~1 giây, không có rương. | e2e |
+
+### Lưu trên Supabase
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| QVT-24 | Migration `0009_stickers_spelling.sql`: thêm `spelling` vào `kid_attempts_game_check`; tạo bảng `kid_spelling (profile_id uuid khóa chính → kid_profiles on delete cascade, progress jsonb là object và dưới 8000 ký tự, updated_at)`; bật RLS, không policy, thu hồi quyền `anon`, `authenticated`, chỉ `service_role`. | unit |
+| QVT-25 | `cleanProgress(raw)` làm sạch tiến độ theo QVT-13/QVT-22 (dùng cho cả `localStorage` và máy chủ). `mergeProgress(a, b)`: `hero` lấy của `a` nếu có, không thì của `b`; `story` đúng nếu một trong hai đúng; `stars` mỗi quái lấy số lớn hơn; `coins`, `potions` (tổng Bình Tim đã nhận), `potionsUsed` (tổng Bình Tim đã dùng) lấy số lớn hơn; `cards` hợp hai bên theo thứ tự chương; `missed` hợp hai bên (của `a` trước), không trùng, tối đa 30. Kết quả luôn qua `cleanProgress`. | unit |
+| QVT-32 | Bình Tim đếm bằng hai số chỉ tăng: `potions` (đã nhận, `recordWin` cộng 1 khi thắng 3 sao) và `potionsUsed` (đã dùng, `usePotion(p)` cộng 1 khi còn bình). Số còn lại `potionsLeft(p)` = `potions − potionsUsed` (không âm). Dùng bình trên máy này rồi gộp với bản máy chủ cũ (`mergeProgress`) thì số còn lại vẫn giảm 1, bình không quay lại. Dữ liệu cũ chỉ có `potions` thì coi `potionsUsed` = 0. | unit |
+| QVT-26 | `GET /api/spelling` trả `{ progress }` (đã làm sạch; chưa có thì `null`) của bé trong cookie. `PUT /api/spelling { progress }`: làm sạch, gộp với bản trên máy chủ (`mergeProgress(mới, cũ)`), upsert, trả `{ progress }` sau gộp. Không cookie → 401; khác nguồn → 403; body không phải `{ progress: object }` hoặc lớn hơn 8000 ký tự → 400 và không gọi Supabase; Supabase lỗi → 502. Mã hồ sơ chỉ lấy từ cookie. | unit |
+| QVT-27 | Màn chơi: mở game thì đọc `localStorage` rồi gọi `GET /api/spelling`, hiện bản gộp (`mergeProgress(máy chủ, máy)`) và lưu lại cả hai nơi; mỗi lần lưu tiến độ (đặt tên, xem truyện, thắng, dùng Bình Tim) ghi `localStorage` rồi `PUT /api/spelling`; mạng lỗi thì vẫn chơi bằng bản trên máy. Mỗi câu trả lời được đưa vào hàng đợi `kl_queue_<mã hồ sơ>` và gửi `POST /api/attempts` (khi thắng, khi nghỉ, hoặc đủ 10 câu) với `game: "spelling"`, `skill: "spelling.<mã quái, gạch ngang thành gạch dưới>"`, `template: "spelling.<dạng câu>"`, `tier: 1`, `params: {}`, `answer`: mã câu, `correct`, `error_code`: `null` hoặc `spelling_miss`, `time_ms`. Máy chủ (`/api/attempts`) chấp nhận `game: "spelling"`. | unit, e2e |
+
+Sửa QVT-20: trang chỉ gọi `/api/*` của Kids Lab (giờ có `POST /api/attempts`, `GET`/`PUT /api/spelling`, `/api/stickers`); vẫn không request ra ngoài.
+Sửa QVT-21: trang `/parents` nói Quái Vật Tiếng Việt lưu trên máy của bé **và trên máy chủ Kids Lab** (tên dũng sĩ, màu khăn, sao, xu, thẻ,
+chữ vừa trượt, từng câu trả lời), sticker cũng được lưu trên máy chủ; xóa hồ sơ ở `/admin` thì xóa cả các dữ liệu này.
+Sửa QVT-13/QVT-22: giá trị lưu chỉ có các khóa đã liệt kê cộng `potionsUsed` (QVT-32), giờ được gửi cả lên máy chủ (bảng `kid_spelling`).
+Sửa QVT-09: Kính Lúp dùng được cho cả câu `build`/`order` (bỏ một mảnh nhiễu, QVT-29).
+QVT-24: giới hạn 8000 tính theo byte (`octet_length`) ở bảng và theo ký tự JSON ở máy chủ; tiến độ sau khi làm sạch dưới 1 KB.
+
+### Bảo mật (bổ sung)
+
+- Route mới `app/api/spelling` gọi `lib/server/spelling.ts` (`import 'server-only'`): `readKid`, `isCrossSite`, giới hạn kích thước,
+  làm sạch bằng `cleanProgress` trước khi ghi (tên dũng sĩ bỏ ký tự ẩn, cắt 12 ký tự). Không biến môi trường mới.
+- Tên dũng sĩ là biệt danh bé tự đặt (ô nhập nhắc "không cần tên thật"); vẫn chỉ hiện bằng React, không `dangerouslySetInnerHTML`.

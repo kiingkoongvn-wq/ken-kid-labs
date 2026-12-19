@@ -7,8 +7,9 @@ export const AYA = { id: '99999999-8888-4777-8666-555555555555', name: 'Aya', gr
 export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 // icons: dữ liệu GET /api/companion-icons (mặc định chưa có icon); iconsStatus: mã trả về của danh sách.
-export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200 } = {}) {
-  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [], iconLists: 0, iconImages: [] };
+export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200, spelling = null, stickers = {} } = {}) {
+  // Sửa 12/2026 (STK-16, QVT-26): sticker và tiến độ Quái Vật trên máy chủ giả; spelling: bản GET ban đầu, stickers: bộ sưu tập ban đầu.
+  const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [], iconLists: 0, iconImages: [], spelling, spellingPuts: [], stickers: { ...stickers }, stickerPosts: [] };
   const list = () => (skipPin ? { profiles: [KEN, AYA], pinRequired: false } : { profiles: [KEN, AYA] });
   await page.route('**/api/**', async (route) => {
     const r = route.request();
@@ -44,6 +45,23 @@ export async function mockApi(page, { loggedIn = false, skipPin = false, icons =
       case 'POST /api/attempts':
         state.attempts.push(r.postDataJSON());
         return json(200, { ok: true });
+      case 'GET /api/spelling':
+        return state.loggedIn ? json(200, { progress: state.spelling }) : json(401, { error: 'unauthorized' });
+      case 'PUT /api/spelling': {
+        const p = r.postDataJSON().progress;
+        state.spellingPuts.push(p);
+        state.spelling = p;
+        return json(200, { progress: p });
+      }
+      case 'GET /api/stickers':
+        return state.loggedIn ? json(200, { stickers: state.stickers }) : json(401, { error: 'unauthorized' });
+      case 'POST /api/stickers': {
+        const b = r.postDataJSON();
+        state.stickerPosts.push(b);
+        if (b.add) state.stickers[b.add] = Math.min(999, (state.stickers[b.add] ?? 0) + 1);
+        if (b.merge) for (const [k, v] of Object.entries(b.merge)) state.stickers[k] = Math.max(state.stickers[k] ?? 0, v);
+        return json(200, { stickers: state.stickers });
+      }
     }
     if (r.method() === 'GET' && /^\/api\/companion-icons\/(Aquo|Fuwa|Mebu|Pip)\/[123]$/.test(url.pathname)) {
       state.iconImages.push(url.pathname + url.search);

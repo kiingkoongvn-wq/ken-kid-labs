@@ -9,6 +9,8 @@ import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps, type Helps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
+import Chest from './Chest.tsx';
+import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
@@ -140,6 +142,8 @@ export default function MathDojo() {
           item={item}
           onJudged={(key, ok) => setJudged({ key, ok, hard: isHard('math', item.tier) })}
           boostSlot={<BoostBurst boost={boost.boost} streak={boost.streak} character="Aquo" />}
+          /* Sửa 12/2026 (STK-13): chuỗi đúng đạt 5, 10, … thì có rương ngay trên nút Next. */
+          chestSlot={<Chest show={judged.ok === true && earnsChest('math', item.tier, boost.streak)} keyId={`math:${judged.key}`} profileId={me?.id ?? ''} />}
           stage={boost.stage}
           helps={helps}
           skip={{ used: skipUsed, onSkip: () => { setItems((xs) => skipItem(xs, index)); setSkipUsed(true); } }}
@@ -233,6 +237,7 @@ function ProblemView({
   onNext,
   onJudged,
   boostSlot,
+  chestSlot,
   stage,
   helps,
   skip,
@@ -243,6 +248,7 @@ function ProblemView({
   onNext: () => void;
   onJudged: (key: string, ok: boolean | null) => void;
   boostSlot: React.ReactNode;
+  chestSlot?: React.ReactNode;
   stage: number;
   helps: Helps;
   skip: { used: boolean; onSkip: () => void };
@@ -404,6 +410,7 @@ function ProblemView({
 
       <Keypad onKey={key} />
 
+      {feedback && chestSlot}
       {feedback ? (
         <button type="button" onClick={next} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next

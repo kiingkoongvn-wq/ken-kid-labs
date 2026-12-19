@@ -241,6 +241,7 @@ test('STK-11: chỉ khóa kl_stickers_<mã hồ sơ> mới, không request lạ,
   expect(seen.filter((r) => r.url.hostname !== '127.0.0.1')).toEqual([]);
   expect(seen.filter((r) => r.type === 'media')).toEqual([]);
   const api = seen.filter((r) => r.type === 'fetch' || r.type === 'xhr').map((r) => r.url.pathname);
-  for (const p of api) expect(p, p).toMatch(/^\/api\/(me|attempts|reviews|companion-icons)\b/);
-  expect(seen.filter((r) => r.method !== 'GET' && r.url.pathname !== '/api/attempts')).toEqual([]);
+  // Sửa 12/2026 (STK-16, STK-17): mở rương thì gửi POST /api/stickers { add } để lưu cả trên máy chủ.
+  for (const p of api) expect(p, p).toMatch(/^\/api\/(me|attempts|reviews|companion-icons|stickers)\b/);
+  expect(seen.filter((r) => r.method !== 'GET' && !['/api/attempts', '/api/stickers'].includes(r.url.pathname))).toEqual([]);
 });

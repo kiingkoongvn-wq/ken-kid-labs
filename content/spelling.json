@@ -1015,6 +1015,1730 @@
       ],
       "answer": "Em lắng nghe cô giảng bài.",
       "why": "Lắng viết L, giảng vần ANG."
+    },
+    {
+      "id": "c1-08",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Mẹ ___ cơm cho cả nhà.",
+      "options": [
+        "nấu",
+        "lấu"
+      ],
+      "answer": "nấu",
+      "why": "\"Nấu\" viết N: nấu cơm, nấu canh."
+    },
+    {
+      "id": "c1-09",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Em ___ bài tập về nhà.",
+      "options": [
+        "làm",
+        "nàm"
+      ],
+      "answer": "làm",
+      "why": "\"Làm\" viết L: làm bài, làm việc."
+    },
+    {
+      "id": "c1-10",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Bông hoa ___ nở thơm ngát.",
+      "options": [
+        "lan",
+        "nan"
+      ],
+      "answer": "lan",
+      "why": "\"Hoa lan\" viết L. \"Nan\" là thanh tre mỏng, như nan quạt."
+    },
+    {
+      "id": "c1-11",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Ông mặt trời ___ cao trên đỉnh núi.",
+      "options": [
+        "lên",
+        "nên"
+      ],
+      "answer": "lên",
+      "why": "\"Lên\" là đi lên cao. \"Nên\" là điều nên làm."
+    },
+    {
+      "id": "c1-12",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Em ___ chăm học thì mới giỏi.",
+      "options": [
+        "nên",
+        "lên"
+      ],
+      "answer": "nên",
+      "why": "\"Nên\" là điều đáng làm, viết N."
+    },
+    {
+      "id": "c1-13",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Em uống một cốc ___ mát.",
+      "options": [
+        "nước",
+        "lước"
+      ],
+      "answer": "nước",
+      "why": "\"Nước\" viết N."
+    },
+    {
+      "id": "c1-14",
+      "monster": "nong-noc",
+      "type": "pick",
+      "text": "Mùa đông trời rất ___.",
+      "options": [
+        "lạnh",
+        "nạnh"
+      ],
+      "answer": "lạnh",
+      "why": "\"Lạnh\" viết L."
+    },
+    {
+      "id": "c1-15",
+      "monster": "nong-noc",
+      "type": "find",
+      "text": "Mùa hè trời lóng nực.",
+      "wrong": "lóng",
+      "answer": "nóng",
+      "why": "\"Nóng nực\" viết N."
+    },
+    {
+      "id": "c1-16",
+      "monster": "nong-noc",
+      "type": "find",
+      "text": "Em nàm bài tập rất cẩn thận.",
+      "wrong": "nàm",
+      "answer": "làm",
+      "why": "\"Làm\" viết L."
+    },
+    {
+      "id": "c1-17",
+      "monster": "nong-noc",
+      "type": "find",
+      "text": "Con nợn ủn ỉn trong chuồng.",
+      "wrong": "nợn",
+      "answer": "lợn",
+      "why": "\"Con lợn\" viết L."
+    },
+    {
+      "id": "c1-18",
+      "monster": "nong-noc",
+      "type": "build",
+      "text": "Trời mùa hè rất ___.",
+      "parts": [
+        "n",
+        "óng"
+      ],
+      "extra": [
+        "l"
+      ],
+      "answer": "nóng",
+      "why": "\"Nóng\" viết N."
+    },
+    {
+      "id": "c1-19",
+      "monster": "nong-noc",
+      "type": "build",
+      "text": "Cô giáo dạy em ___ phép.",
+      "parts": [
+        "l",
+        "ễ"
+      ],
+      "extra": [
+        "n"
+      ],
+      "answer": "lễ",
+      "why": "\"Lễ phép\" viết L."
+    },
+    {
+      "id": "c1-20",
+      "monster": "nong-noc",
+      "type": "build",
+      "text": "Mùa đông, gió thổi ___ buốt.",
+      "parts": [
+        "l",
+        "ạnh"
+      ],
+      "extra": [
+        "n"
+      ],
+      "answer": "lạnh",
+      "why": "\"Lạnh buốt\" viết L."
+    },
+    {
+      "id": "c1-21",
+      "monster": "nong-noc",
+      "type": "order",
+      "words": [
+        "Em",
+        "lắng",
+        "nghe",
+        "mẹ",
+        "kể."
+      ],
+      "extra": [
+        "nắng"
+      ],
+      "answer": "Em lắng nghe mẹ kể.",
+      "why": "\"Lắng nghe\" viết L. \"Nắng\" là ánh mặt trời."
+    },
+    {
+      "id": "c1-22",
+      "monster": "nong-noc",
+      "type": "order",
+      "words": [
+        "Nước",
+        "suối",
+        "trong",
+        "lành."
+      ],
+      "extra": [
+        "Lước"
+      ],
+      "answer": "Nước suối trong lành.",
+      "why": "\"Nước\" viết N, \"lành\" viết L."
+    },
+    {
+      "id": "c2-08",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Bé ___ xếp đồ chơi gọn gàng.",
+      "options": [
+        "sắp",
+        "xắp"
+      ],
+      "answer": "sắp",
+      "why": "\"Sắp xếp\": \"sắp\" viết S, \"xếp\" viết X."
+    },
+    {
+      "id": "c2-09",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Mẹ ___ rau thật ngon.",
+      "options": [
+        "xào",
+        "sào"
+      ],
+      "answer": "xào",
+      "why": "\"Xào\" là nấu với chút dầu. \"Sào\" là cây sào dài."
+    },
+    {
+      "id": "c2-10",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Lá cây ___ mướt sau cơn mưa.",
+      "options": [
+        "xanh",
+        "sanh"
+      ],
+      "answer": "xanh",
+      "why": "\"Xanh\" viết X: màu xanh."
+    },
+    {
+      "id": "c2-11",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Bầu trời đêm đầy ___ lấp lánh.",
+      "options": [
+        "sao",
+        "xao"
+      ],
+      "answer": "sao",
+      "why": "\"Ngôi sao\" viết S."
+    },
+    {
+      "id": "c2-12",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Em ăn một quả ___ chín.",
+      "options": [
+        "xoài",
+        "soài"
+      ],
+      "answer": "xoài",
+      "why": "\"Quả xoài\" viết X."
+    },
+    {
+      "id": "c2-13",
+      "monster": "sau-xu",
+      "type": "pick",
+      "text": "Chiếc ___ chạy rất nhanh.",
+      "options": [
+        "xe",
+        "se"
+      ],
+      "answer": "xe",
+      "why": "\"Xe\" viết X."
+    },
+    {
+      "id": "c2-14",
+      "monster": "sau-xu",
+      "type": "find",
+      "text": "Ông em đọc báo xau bữa cơm.",
+      "wrong": "xau",
+      "answer": "sau",
+      "why": "\"Sau\" viết S: trước sau."
+    },
+    {
+      "id": "c2-15",
+      "monster": "sau-xu",
+      "type": "find",
+      "text": "Bé ăn sôi gấc rất ngon.",
+      "wrong": "sôi",
+      "answer": "xôi",
+      "why": "\"Xôi\" là món ăn, viết X. \"Sôi\" là nước sôi."
+    },
+    {
+      "id": "c2-16",
+      "monster": "sau-xu",
+      "type": "build",
+      "text": "Em bé ngủ ___ giấc.",
+      "parts": [
+        "s",
+        "ay"
+      ],
+      "extra": [
+        "x"
+      ],
+      "answer": "say",
+      "why": "\"Ngủ say\" viết S."
+    },
+    {
+      "id": "c2-17",
+      "monster": "sau-xu",
+      "type": "build",
+      "text": "Em cùng bạn chơi ___ đu.",
+      "parts": [
+        "x",
+        "ích"
+      ],
+      "extra": [
+        "s"
+      ],
+      "answer": "xích",
+      "why": "\"Xích đu\" viết X."
+    },
+    {
+      "id": "c2-18",
+      "monster": "sau-xu",
+      "type": "build",
+      "text": "Nước ___ chảy róc rách.",
+      "parts": [
+        "s",
+        "uối"
+      ],
+      "extra": [
+        "x"
+      ],
+      "answer": "suối",
+      "why": "\"Suối\" viết S."
+    },
+    {
+      "id": "c2-19",
+      "monster": "sau-xu",
+      "type": "order",
+      "words": [
+        "Bà",
+        "xâu",
+        "kim",
+        "giúp",
+        "mẹ."
+      ],
+      "extra": [
+        "sâu"
+      ],
+      "answer": "Bà xâu kim giúp mẹ.",
+      "why": "\"Xâu kim\" viết X. \"Sâu\" là sâu bọ hoặc giếng sâu."
+    },
+    {
+      "id": "c2-20",
+      "monster": "sau-xu",
+      "type": "order",
+      "words": [
+        "Em",
+        "quét",
+        "nhà",
+        "sạch",
+        "sẽ."
+      ],
+      "extra": [
+        "xạch"
+      ],
+      "answer": "Em quét nhà sạch sẽ.",
+      "why": "\"Sạch sẽ\": hai tiếng cùng viết S."
+    },
+    {
+      "id": "c3-08",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Bé chơi ___ trốn tìm.",
+      "options": [
+        "trò",
+        "chò"
+      ],
+      "answer": "trò",
+      "why": "\"Trò chơi\" viết TR."
+    },
+    {
+      "id": "c3-09",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Mẹ ___ em đi chơi công viên.",
+      "options": [
+        "cho",
+        "tro"
+      ],
+      "answer": "cho",
+      "why": "\"Cho\" viết CH."
+    },
+    {
+      "id": "c3-10",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Em uống nước ___ mát lạnh.",
+      "options": [
+        "chanh",
+        "tranh"
+      ],
+      "answer": "chanh",
+      "why": "\"Quả chanh\" viết CH. \"Tranh\" là bức tranh."
+    },
+    {
+      "id": "c3-11",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Em treo bức ___ lên tường.",
+      "options": [
+        "tranh",
+        "chanh"
+      ],
+      "answer": "tranh",
+      "why": "\"Bức tranh\" viết TR."
+    },
+    {
+      "id": "c3-12",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Ông ___ cây trong vườn.",
+      "options": [
+        "trồng",
+        "chồng"
+      ],
+      "answer": "trồng",
+      "why": "\"Trồng cây\" viết TR."
+    },
+    {
+      "id": "c3-13",
+      "monster": "tre-chanh",
+      "type": "pick",
+      "text": "Bé ngủ trong ___ ấm.",
+      "options": [
+        "chăn",
+        "trăn"
+      ],
+      "answer": "chăn",
+      "why": "\"Chăn\" là đồ đắp trong nhà, viết CH. \"Trăn\" là con trăn."
+    },
+    {
+      "id": "c3-14",
+      "monster": "tre-chanh",
+      "type": "find",
+      "text": "Ông mặt chời chiếu sáng.",
+      "wrong": "chời",
+      "answer": "trời",
+      "why": "\"Trời\" viết TR."
+    },
+    {
+      "id": "c3-15",
+      "monster": "tre-chanh",
+      "type": "find",
+      "text": "Bé cầm chiếc trén ăn cơm.",
+      "wrong": "trén",
+      "answer": "chén",
+      "why": "\"Chén\" là đồ dùng trong nhà, viết CH."
+    },
+    {
+      "id": "c3-16",
+      "monster": "tre-chanh",
+      "type": "build",
+      "text": "Bé ngồi trên ___ ăn cơm.",
+      "parts": [
+        "ch",
+        "iếu"
+      ],
+      "extra": [
+        "tr"
+      ],
+      "answer": "chiếu",
+      "why": "\"Chiếu\" là đồ dùng trong nhà, viết CH."
+    },
+    {
+      "id": "c3-17",
+      "monster": "tre-chanh",
+      "type": "build",
+      "text": "Mẹ mua một chục ___ gà.",
+      "parts": [
+        "tr",
+        "ứng"
+      ],
+      "extra": [
+        "ch"
+      ],
+      "answer": "trứng",
+      "why": "\"Trứng\" viết TR."
+    },
+    {
+      "id": "c3-18",
+      "monster": "tre-chanh",
+      "type": "build",
+      "text": "Chúng em vui ___ trong sân.",
+      "parts": [
+        "ch",
+        "ơi"
+      ],
+      "extra": [
+        "tr"
+      ],
+      "answer": "chơi",
+      "why": "\"Chơi\" viết CH."
+    },
+    {
+      "id": "c3-19",
+      "monster": "tre-chanh",
+      "type": "order",
+      "words": [
+        "Chị",
+        "em",
+        "trồng",
+        "cây",
+        "chanh."
+      ],
+      "extra": [
+        "chồng",
+        "tranh."
+      ],
+      "answer": "Chị em trồng cây chanh.",
+      "why": "\"Trồng\" viết TR, \"chanh\" viết CH."
+    },
+    {
+      "id": "c3-20",
+      "monster": "tre-chanh",
+      "type": "order",
+      "words": [
+        "Trăng",
+        "rằm",
+        "treo",
+        "trên",
+        "cao."
+      ],
+      "extra": [
+        "Chăng"
+      ],
+      "answer": "Trăng rằm treo trên cao.",
+      "why": "\"Trăng\", \"treo\", \"trên\" đều viết TR."
+    },
+    {
+      "id": "c4-09",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Hôm ___ là ngày chủ nhật.",
+      "options": [
+        "nay",
+        "nai"
+      ],
+      "answer": "nay",
+      "why": "\"Hôm nay\" vần AY. \"Nai\" là con nai."
+    },
+    {
+      "id": "c4-10",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Con ___ có đôi sừng đẹp.",
+      "options": [
+        "nai",
+        "nay"
+      ],
+      "answer": "nai",
+      "why": "\"Con nai\" vần AI."
+    },
+    {
+      "id": "c4-11",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Mẹ ___ cho em chiếc váy mới.",
+      "options": [
+        "may",
+        "mai"
+      ],
+      "answer": "may",
+      "why": "\"May\" áo vần AY. \"Mai\" là ngày mai, hoa mai."
+    },
+    {
+      "id": "c4-12",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Ngày ___ em được đi chơi.",
+      "options": [
+        "mai",
+        "may"
+      ],
+      "answer": "mai",
+      "why": "\"Ngày mai\" vần AI."
+    },
+    {
+      "id": "c4-13",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Bãi ___ đầy cát trắng.",
+      "options": [
+        "biển",
+        "byển"
+      ],
+      "answer": "biển",
+      "why": "Có chữ B đứng trước nên viết \"iê\": biển."
+    },
+    {
+      "id": "c4-14",
+      "monster": "tai-tay",
+      "type": "pick",
+      "text": "Em ăn một ___ bánh.",
+      "options": [
+        "miếng",
+        "myếng"
+      ],
+      "answer": "miếng",
+      "why": "Có chữ M đứng trước nên viết \"iê\": miếng."
+    },
+    {
+      "id": "c4-15",
+      "monster": "tai-tay",
+      "type": "find",
+      "text": "Em iêu ông bà lắm.",
+      "wrong": "iêu",
+      "answer": "yêu",
+      "why": "Vần \"iê\" đứng đầu tiếng thì viết \"yê\": yêu."
+    },
+    {
+      "id": "c4-16",
+      "monster": "tai-tay",
+      "type": "find",
+      "text": "Mẹ mai cho em chiếc áo mới.",
+      "wrong": "mai",
+      "answer": "may",
+      "why": "\"May áo\" vần AY."
+    },
+    {
+      "id": "c4-17",
+      "monster": "tai-tay",
+      "type": "build",
+      "text": "Em vẫy ___ chào bạn.",
+      "parts": [
+        "t",
+        "ay"
+      ],
+      "extra": [
+        "ai"
+      ],
+      "answer": "tay",
+      "why": "\"Tay\" để cầm, để vẫy, vần AY."
+    },
+    {
+      "id": "c4-18",
+      "monster": "tai-tay",
+      "type": "build",
+      "text": "Cô giáo ___ thương học sinh.",
+      "parts": [
+        "y",
+        "êu"
+      ],
+      "extra": [
+        "i"
+      ],
+      "answer": "yêu",
+      "why": "Đứng đầu tiếng nên viết \"yê\": yêu."
+    },
+    {
+      "id": "c4-19",
+      "monster": "tai-tay",
+      "type": "build",
+      "text": "Sóng ___ vỗ rì rào.",
+      "parts": [
+        "b",
+        "iển"
+      ],
+      "extra": [
+        "yển"
+      ],
+      "answer": "biển",
+      "why": "Có chữ B đứng trước nên viết \"iê\": biển."
+    },
+    {
+      "id": "c4-20",
+      "monster": "tai-tay",
+      "type": "order",
+      "words": [
+        "Em",
+        "yêu",
+        "biển",
+        "xanh."
+      ],
+      "extra": [
+        "iêu"
+      ],
+      "answer": "Em yêu biển xanh.",
+      "why": "\"Yêu\" viết YÊ, \"biển\" viết IÊ."
+    },
+    {
+      "id": "c4-21",
+      "monster": "tai-tay",
+      "type": "order",
+      "words": [
+        "Thỏ",
+        "có",
+        "đôi",
+        "tai",
+        "dài."
+      ],
+      "extra": [
+        "tay"
+      ],
+      "answer": "Thỏ có đôi tai dài.",
+      "why": "\"Tai\" để nghe, vần AI."
+    },
+    {
+      "id": "c5-08",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Em leo ___ lên gác.",
+      "options": [
+        "thang",
+        "than"
+      ],
+      "answer": "thang",
+      "why": "\"Cái thang\" vần ANG. \"Than\" là than củi."
+    },
+    {
+      "id": "c5-09",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Bố đốt ___ để nướng ngô.",
+      "options": [
+        "than",
+        "thang"
+      ],
+      "answer": "than",
+      "why": "\"Than\" vần AN."
+    },
+    {
+      "id": "c5-10",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Mẹ ra cửa ___ mua bánh.",
+      "options": [
+        "hàng",
+        "hàn"
+      ],
+      "answer": "hàng",
+      "why": "\"Cửa hàng\" vần ANG."
+    },
+    {
+      "id": "c5-11",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Em chơi với ___ thân.",
+      "options": [
+        "bạn",
+        "bạng"
+      ],
+      "answer": "bạn",
+      "why": "\"Bạn\" vần AN."
+    },
+    {
+      "id": "c5-12",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Bé ___ cặp sách đi học.",
+      "options": [
+        "mang",
+        "man"
+      ],
+      "answer": "mang",
+      "why": "\"Mang\" vần ANG."
+    },
+    {
+      "id": "c5-13",
+      "monster": "ma-lang",
+      "type": "pick",
+      "text": "Bé ngồi chơi trên ___ nhà.",
+      "options": [
+        "sàn",
+        "sàng"
+      ],
+      "answer": "sàn",
+      "why": "\"Sàn nhà\" vần AN."
+    },
+    {
+      "id": "c5-14",
+      "monster": "ma-lang",
+      "type": "find",
+      "text": "Cái bàng học của em mới tinh.",
+      "wrong": "bàng",
+      "answer": "bàn",
+      "why": "\"Cái bàn\" vần AN, \"cây bàng\" vần ANG."
+    },
+    {
+      "id": "c5-15",
+      "monster": "ma-lang",
+      "type": "find",
+      "text": "Bà ngồi đang khăn cho cháu.",
+      "wrong": "đang",
+      "answer": "đan",
+      "why": "\"Đan khăn\" vần AN."
+    },
+    {
+      "id": "c5-16",
+      "monster": "ma-lang",
+      "type": "build",
+      "text": "Mùa thu, lá cây ngả màu ___.",
+      "parts": [
+        "v",
+        "àng"
+      ],
+      "extra": [
+        "àn"
+      ],
+      "answer": "vàng",
+      "why": "\"Vàng\" vần ANG."
+    },
+    {
+      "id": "c5-17",
+      "monster": "ma-lang",
+      "type": "build",
+      "text": "Cô giáo viết lên ___ đen.",
+      "parts": [
+        "b",
+        "ảng"
+      ],
+      "extra": [
+        "ản"
+      ],
+      "answer": "bảng",
+      "why": "\"Cái bảng\" vần ANG."
+    },
+    {
+      "id": "c5-18",
+      "monster": "ma-lang",
+      "type": "build",
+      "text": "Đèn bật lên, căn phòng ___ trưng.",
+      "parts": [
+        "s",
+        "áng"
+      ],
+      "extra": [
+        "án"
+      ],
+      "answer": "sáng",
+      "why": "\"Sáng\" vần ANG."
+    },
+    {
+      "id": "c5-19",
+      "monster": "ma-lang",
+      "type": "order",
+      "words": [
+        "Lá",
+        "bàng",
+        "đỏ",
+        "rực."
+      ],
+      "extra": [
+        "bàn"
+      ],
+      "answer": "Lá bàng đỏ rực.",
+      "why": "\"Cây bàng\" vần ANG."
+    },
+    {
+      "id": "c5-20",
+      "monster": "ma-lang",
+      "type": "order",
+      "words": [
+        "Em",
+        "đang",
+        "đọc",
+        "sách."
+      ],
+      "extra": [
+        "đan"
+      ],
+      "answer": "Em đang đọc sách.",
+      "why": "\"Đang\" vần ANG. \"Đan\" là đan len."
+    },
+    {
+      "id": "c6-08",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Trời nóng, em ___ nước quá.",
+      "options": [
+        "khát",
+        "khác"
+      ],
+      "answer": "khát",
+      "why": "\"Khát nước\" vần AT. \"Khác\" là không giống."
+    },
+    {
+      "id": "c6-09",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Hai chiếc lá này ___ nhau.",
+      "options": [
+        "khác",
+        "khát"
+      ],
+      "answer": "khác",
+      "why": "\"Khác nhau\" vần AC."
+    },
+    {
+      "id": "c6-10",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Bé nhặt ___ bỏ vào thùng.",
+      "options": [
+        "rác",
+        "rát"
+      ],
+      "answer": "rác",
+      "why": "\"Rác\" vần AC. \"Rát\" là đau rát."
+    },
+    {
+      "id": "c6-11",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Chú ___ cổ dài đứng bên hồ.",
+      "options": [
+        "hạc",
+        "hạt"
+      ],
+      "answer": "hạc",
+      "why": "\"Con hạc\" vần AC. \"Hạt\" là hạt gạo."
+    },
+    {
+      "id": "c6-12",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Mẹ gieo ___ giống trên ruộng.",
+      "options": [
+        "hạt",
+        "hạc"
+      ],
+      "answer": "hạt",
+      "why": "\"Hạt giống\" vần AT."
+    },
+    {
+      "id": "c6-13",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Bố bật ___ cho mát.",
+      "options": [
+        "quạt",
+        "quạc"
+      ],
+      "answer": "quạt",
+      "why": "\"Cái quạt\" vần AT."
+    },
+    {
+      "id": "c6-14",
+      "monster": "hac-hat",
+      "type": "pick",
+      "text": "Em thích nghe ___ thiếu nhi.",
+      "options": [
+        "nhạc",
+        "nhạt"
+      ],
+      "answer": "nhạc",
+      "why": "\"Âm nhạc\" vần AC. \"Nhạt\" là ít muối."
+    },
+    {
+      "id": "c6-15",
+      "monster": "hac-hat",
+      "type": "find",
+      "text": "Bé uống nước vì khác quá.",
+      "wrong": "khác",
+      "answer": "khát",
+      "why": "\"Khát nước\" vần AT."
+    },
+    {
+      "id": "c6-16",
+      "monster": "hac-hat",
+      "type": "find",
+      "text": "Em quét rát trong sân.",
+      "wrong": "rát",
+      "answer": "rác",
+      "why": "\"Rác\" vần AC."
+    },
+    {
+      "id": "c6-17",
+      "monster": "hac-hat",
+      "type": "build",
+      "text": "Biển xanh, ___ trắng.",
+      "parts": [
+        "c",
+        "át"
+      ],
+      "extra": [
+        "ác"
+      ],
+      "answer": "cát",
+      "why": "\"Bãi cát\" vần AT."
+    },
+    {
+      "id": "c6-18",
+      "monster": "hac-hat",
+      "type": "build",
+      "text": "Mẹ mua cái ___ mới để ăn cơm.",
+      "parts": [
+        "b",
+        "át"
+      ],
+      "extra": [
+        "ác"
+      ],
+      "answer": "bát",
+      "why": "\"Cái bát\" vần AT. \"Bác\" là người."
+    },
+    {
+      "id": "c6-19",
+      "monster": "hac-hat",
+      "type": "build",
+      "text": "Ngọn ___ đổ nước ào ào.",
+      "parts": [
+        "th",
+        "ác"
+      ],
+      "extra": [
+        "át"
+      ],
+      "answer": "thác",
+      "why": "\"Thác nước\" vần AC."
+    },
+    {
+      "id": "c6-20",
+      "monster": "hac-hat",
+      "type": "order",
+      "words": [
+        "Bác",
+        "nông",
+        "dân",
+        "gặt",
+        "lúa."
+      ],
+      "extra": [
+        "Bát"
+      ],
+      "answer": "Bác nông dân gặt lúa.",
+      "why": "\"Bác\" chỉ người, vần AC."
+    },
+    {
+      "id": "c6-21",
+      "monster": "hac-hat",
+      "type": "order",
+      "words": [
+        "Em",
+        "hát",
+        "rất",
+        "hay."
+      ],
+      "extra": [
+        "hác"
+      ],
+      "answer": "Em hát rất hay.",
+      "why": "\"Hát\" vần AT."
+    },
+    {
+      "id": "c7-09",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Em ___ tay trước khi ăn.",
+      "options": [
+        "rửa",
+        "dửa",
+        "giửa"
+      ],
+      "answer": "rửa",
+      "why": "\"Rửa tay\" viết R."
+    },
+    {
+      "id": "c7-10",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Cây ___ mọc bên bờ biển.",
+      "options": [
+        "dừa",
+        "rừa",
+        "giừa"
+      ],
+      "answer": "dừa",
+      "why": "\"Cây dừa\" viết D."
+    },
+    {
+      "id": "c7-11",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Bé ngủ trên ___ êm.",
+      "options": [
+        "giường",
+        "dường",
+        "rường"
+      ],
+      "answer": "giường",
+      "why": "\"Cái giường\" viết GI."
+    },
+    {
+      "id": "c7-12",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Con ___ bò chậm chạp.",
+      "options": [
+        "rùa",
+        "dùa",
+        "giùa"
+      ],
+      "answer": "rùa",
+      "why": "\"Con rùa\" viết R."
+    },
+    {
+      "id": "c7-13",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Cô ___ bài rất dễ hiểu.",
+      "options": [
+        "giảng",
+        "dảng",
+        "rảng"
+      ],
+      "answer": "giảng",
+      "why": "\"Giảng bài\" viết GI."
+    },
+    {
+      "id": "c7-14",
+      "monster": "rua-ba-dau",
+      "type": "pick",
+      "text": "Cầu vồng ___ rỡ sau mưa.",
+      "options": [
+        "rực",
+        "dực",
+        "giực"
+      ],
+      "answer": "rực",
+      "why": "\"Rực rỡ\": hai tiếng cùng viết R."
+    },
+    {
+      "id": "c7-15",
+      "monster": "rua-ba-dau",
+      "type": "find",
+      "text": "Em dửa tay bằng xà phòng.",
+      "wrong": "dửa",
+      "answer": "rửa",
+      "why": "\"Rửa tay\" viết R."
+    },
+    {
+      "id": "c7-16",
+      "monster": "rua-ba-dau",
+      "type": "find",
+      "text": "Bé ngủ say trên chiếc dường nhỏ.",
+      "wrong": "dường",
+      "answer": "giường",
+      "why": "\"Cái giường\" viết GI."
+    },
+    {
+      "id": "c7-17",
+      "monster": "rua-ba-dau",
+      "type": "build",
+      "text": "Mùa thu, ___ heo may thổi nhẹ.",
+      "parts": [
+        "gi",
+        "ó"
+      ],
+      "extra": [
+        "d",
+        "r"
+      ],
+      "answer": "gió",
+      "why": "\"Gió\" viết GI."
+    },
+    {
+      "id": "c7-18",
+      "monster": "rua-ba-dau",
+      "type": "build",
+      "text": "Bé uống nước ___ mát lạnh.",
+      "parts": [
+        "d",
+        "ừa"
+      ],
+      "extra": [
+        "r",
+        "gi"
+      ],
+      "answer": "dừa",
+      "why": "\"Nước dừa\" viết D."
+    },
+    {
+      "id": "c7-19",
+      "monster": "rua-ba-dau",
+      "type": "build",
+      "text": "Bà ___ em đi dạo.",
+      "parts": [
+        "d",
+        "ẫn"
+      ],
+      "extra": [
+        "r",
+        "gi"
+      ],
+      "answer": "dẫn",
+      "why": "\"Dẫn\" là đưa đi cùng, viết D."
+    },
+    {
+      "id": "c7-20",
+      "monster": "rua-ba-dau",
+      "type": "order",
+      "words": [
+        "Hai",
+        "đội",
+        "giành",
+        "chiến",
+        "thắng."
+      ],
+      "extra": [
+        "dành"
+      ],
+      "answer": "Hai đội giành chiến thắng.",
+      "why": "\"Giành\" là tranh giành, viết GI. \"Dành\" là để dành."
+    },
+    {
+      "id": "c7-21",
+      "monster": "rua-ba-dau",
+      "type": "order",
+      "words": [
+        "Chú",
+        "chó",
+        "giữ",
+        "nhà",
+        "rất",
+        "giỏi."
+      ],
+      "extra": [
+        "dữ"
+      ],
+      "answer": "Chú chó giữ nhà rất giỏi.",
+      "why": "\"Giữ\" là giữ gìn, viết GI."
+    },
+    {
+      "id": "c8-08",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Em ___ tầm tem thư.",
+      "options": [
+        "sưu",
+        "sươu"
+      ],
+      "answer": "sưu",
+      "why": "\"Sưu tầm\" vần ƯU."
+    },
+    {
+      "id": "c8-09",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Chú lính ___ hỏa dập tắt đám cháy.",
+      "options": [
+        "cứu",
+        "cướu"
+      ],
+      "answer": "cứu",
+      "why": "\"Cứu hỏa\" vần ƯU."
+    },
+    {
+      "id": "c8-10",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Con chim ___ hót rất hay.",
+      "options": [
+        "khướu",
+        "khứu"
+      ],
+      "answer": "khướu",
+      "why": "\"Chim khướu\" vần ƯƠU."
+    },
+    {
+      "id": "c8-11",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Mẹ luộc ốc ___ cho cả nhà.",
+      "options": [
+        "bươu",
+        "bưu"
+      ],
+      "answer": "bươu",
+      "why": "\"Ốc bươu\" vần ƯƠU."
+    },
+    {
+      "id": "c8-12",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Em gửi tấm ___ thiếp chúc Tết bà.",
+      "options": [
+        "bưu",
+        "bươu"
+      ],
+      "answer": "bưu",
+      "why": "\"Bưu thiếp\" vần ƯU."
+    },
+    {
+      "id": "c8-13",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Ngày ___ trường, em gặp lại các bạn.",
+      "options": [
+        "tựu",
+        "tượu"
+      ],
+      "answer": "tựu",
+      "why": "\"Tựu trường\" vần ƯU."
+    },
+    {
+      "id": "c8-14",
+      "monster": "huou-cuu",
+      "type": "pick",
+      "text": "Cậu bé thông minh, nhiều ___ trí.",
+      "options": [
+        "mưu",
+        "mươu"
+      ],
+      "answer": "mưu",
+      "why": "\"Mưu trí\" vần ƯU."
+    },
+    {
+      "id": "c8-15",
+      "monster": "huou-cuu",
+      "type": "find",
+      "text": "Con hưu sao chạy trong rừng.",
+      "wrong": "hưu",
+      "answer": "hươu",
+      "why": "\"Con hươu\" vần ƯƠU."
+    },
+    {
+      "id": "c8-16",
+      "monster": "huou-cuu",
+      "type": "find",
+      "text": "Ông nội em đã nghỉ hươu.",
+      "wrong": "hươu",
+      "answer": "hưu",
+      "why": "\"Nghỉ hưu\" vần ƯU."
+    },
+    {
+      "id": "c8-17",
+      "monster": "huou-cuu",
+      "type": "build",
+      "text": "Con ___ có bộ lông trắng như bông.",
+      "parts": [
+        "c",
+        "ừu"
+      ],
+      "extra": [
+        "ườu"
+      ],
+      "answer": "cừu",
+      "why": "\"Con cừu\" vần ƯU."
+    },
+    {
+      "id": "c8-18",
+      "monster": "huou-cuu",
+      "type": "build",
+      "text": "Lạc đà mang ___ trên lưng.",
+      "parts": [
+        "b",
+        "ướu"
+      ],
+      "extra": [
+        "ứu"
+      ],
+      "answer": "bướu",
+      "why": "\"Cái bướu\" vần ƯƠU."
+    },
+    {
+      "id": "c8-19",
+      "monster": "huou-cuu",
+      "type": "build",
+      "text": "Quả ___ có nhiều hạt đỏ.",
+      "parts": [
+        "l",
+        "ựu"
+      ],
+      "extra": [
+        "ượu"
+      ],
+      "answer": "lựu",
+      "why": "\"Quả lựu\" vần ƯU."
+    },
+    {
+      "id": "c8-20",
+      "monster": "huou-cuu",
+      "type": "order",
+      "words": [
+        "Con",
+        "hươu",
+        "sao",
+        "chạy",
+        "rất",
+        "nhanh."
+      ],
+      "extra": [
+        "hưu"
+      ],
+      "answer": "Con hươu sao chạy rất nhanh.",
+      "why": "\"Hươu\" vần ƯƠU."
+    },
+    {
+      "id": "c8-21",
+      "monster": "huou-cuu",
+      "type": "order",
+      "words": [
+        "Em",
+        "bế",
+        "chú",
+        "cừu",
+        "non."
+      ],
+      "extra": [
+        "cườu"
+      ],
+      "answer": "Em bế chú cừu non.",
+      "why": "\"Cừu\" vần ƯU."
+    },
+    {
+      "id": "c9-14",
+      "monster": "rong-hai-dau",
+      "type": "pick",
+      "text": "Bé cầm ___ ăn cơm.",
+      "options": [
+        "đũa",
+        "đủa"
+      ],
+      "answer": "đũa",
+      "why": "\"Đôi đũa\" dấu ngã."
+    },
+    {
+      "id": "c9-15",
+      "monster": "rong-hai-dau",
+      "type": "pick",
+      "text": "Mẹ đựng rau trong cái ___.",
+      "options": [
+        "rổ",
+        "rỗ"
+      ],
+      "answer": "rổ",
+      "why": "\"Cái rổ\" dấu hỏi."
+    },
+    {
+      "id": "c9-16",
+      "monster": "rong-hai-dau",
+      "type": "pick",
+      "text": "Cây ___ thụ đã trăm tuổi.",
+      "options": [
+        "cổ",
+        "cỗ"
+      ],
+      "answer": "cổ",
+      "why": "\"Cổ thụ\" là cây sống rất lâu, dấu hỏi. \"Cỗ\" là mâm cỗ."
+    },
+    {
+      "id": "c9-17",
+      "monster": "rong-hai-dau",
+      "type": "pick",
+      "text": "Tết đến, nhà em làm mâm ___.",
+      "options": [
+        "cỗ",
+        "cổ"
+      ],
+      "answer": "cỗ",
+      "why": "\"Mâm cỗ\" dấu ngã."
+    },
+    {
+      "id": "c9-18",
+      "monster": "rong-hai-dau",
+      "type": "find",
+      "text": "Bố về muộn, mẹ vẩn chờ cơm.",
+      "wrong": "vẩn",
+      "answer": "vẫn",
+      "why": "\"Vẫn\" dấu ngã."
+    },
+    {
+      "id": "c9-19",
+      "monster": "rong-hai-dau",
+      "type": "find",
+      "text": "Em củng thích đọc truyện.",
+      "wrong": "củng",
+      "answer": "cũng",
+      "why": "\"Cũng\" dấu ngã."
+    },
+    {
+      "id": "c9-20",
+      "monster": "rong-hai-dau",
+      "type": "build",
+      "text": "Bé uống một cốc ___ ấm.",
+      "parts": [
+        "s",
+        "ữa"
+      ],
+      "extra": [
+        "ửa"
+      ],
+      "answer": "sữa",
+      "why": "\"Sữa\" để uống, dấu ngã."
+    },
+    {
+      "id": "c9-21",
+      "monster": "rong-hai-dau",
+      "type": "build",
+      "text": "Bố ___ lại chiếc đồng hồ.",
+      "parts": [
+        "s",
+        "ửa"
+      ],
+      "extra": [
+        "ữa"
+      ],
+      "answer": "sửa",
+      "why": "\"Sửa\" là làm cho tốt lại, dấu hỏi."
+    },
+    {
+      "id": "c9-22",
+      "monster": "rong-hai-dau",
+      "type": "build",
+      "text": "Em ___ tranh con mèo.",
+      "parts": [
+        "v",
+        "ẽ"
+      ],
+      "extra": [
+        "ẻ"
+      ],
+      "answer": "vẽ",
+      "why": "\"Vẽ tranh\" dấu ngã."
+    },
+    {
+      "id": "c9-23",
+      "monster": "rong-hai-dau",
+      "type": "order",
+      "words": [
+        "Em",
+        "nghỉ",
+        "ngơi",
+        "sau",
+        "giờ",
+        "học."
+      ],
+      "extra": [
+        "nghĩ"
+      ],
+      "answer": "Em nghỉ ngơi sau giờ học.",
+      "why": "\"Nghỉ ngơi\" dấu hỏi. \"Nghĩ\" là suy nghĩ."
+    },
+    {
+      "id": "c9-24",
+      "monster": "rong-hai-dau",
+      "type": "order",
+      "words": [
+        "Bé",
+        "ngủ",
+        "ngon",
+        "lành."
+      ],
+      "extra": [
+        "ngũ"
+      ],
+      "answer": "Bé ngủ ngon lành.",
+      "why": "\"Ngủ\" dấu hỏi."
+    },
+    {
+      "id": "c10-06",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Bà kể chuyện cho em nghe.",
+        "Bà kễ chuyện cho em nghe.",
+        "Bà kể chuyện cho em nghé."
+      ],
+      "answer": "Bà kể chuyện cho em nghe.",
+      "why": "\"Kể\" dấu hỏi, \"nghe\" không dấu."
+    },
+    {
+      "id": "c10-07",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Con cừu ăn cỏ non.",
+        "Con cườu ăn cỏ non.",
+        "Con cừu ăn cõ non."
+      ],
+      "answer": "Con cừu ăn cỏ non.",
+      "why": "\"Cừu\" vần ƯU, \"cỏ\" dấu hỏi."
+    },
+    {
+      "id": "c10-08",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Em xách giỏ rau.",
+        "Em sách giỏ rau.",
+        "Em xách dỏ rau."
+      ],
+      "answer": "Em xách giỏ rau.",
+      "why": "\"Xách\" viết X, \"giỏ\" viết GI."
+    },
+    {
+      "id": "c10-09",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Cây tre xanh mát.",
+        "Cây che xanh mát.",
+        "Cây tre sanh mát."
+      ],
+      "answer": "Cây tre xanh mát.",
+      "why": "\"Tre\" viết TR, \"xanh\" viết X."
+    },
+    {
+      "id": "c10-10",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Chim sẻ hót líu lo.",
+        "Chim xẻ hót líu lo.",
+        "Chim sẻ hót níu lo."
+      ],
+      "answer": "Chim sẻ hót líu lo.",
+      "why": "\"Sẻ\" viết S, \"líu lo\" viết L."
+    },
+    {
+      "id": "c10-11",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Mẹ nấu canh cua.",
+        "Mẹ lấu canh cua.",
+        "Mẹ nấu cang cua."
+      ],
+      "answer": "Mẹ nấu canh cua.",
+      "why": "\"Nấu\" viết N, \"canh\" vần ANH."
+    },
+    {
+      "id": "c10-12",
+      "monster": "phu-thuy",
+      "type": "sentence",
+      "options": [
+        "Em rửa tay sạch sẽ.",
+        "Em dửa tay sạch sẽ.",
+        "Em rửa tay xạch sẽ."
+      ],
+      "answer": "Em rửa tay sạch sẽ.",
+      "why": "\"Rửa\" viết R, \"sạch sẽ\" viết S."
+    },
+    {
+      "id": "c10-13",
+      "monster": "phu-thuy",
+      "type": "order",
+      "words": [
+        "Ông",
+        "mặt",
+        "trời",
+        "chiếu",
+        "sáng."
+      ],
+      "extra": [
+        "chời",
+        "xáng."
+      ],
+      "answer": "Ông mặt trời chiếu sáng.",
+      "why": "\"Trời\" viết TR, \"sáng\" viết S."
+    },
+    {
+      "id": "c10-14",
+      "monster": "phu-thuy",
+      "type": "order",
+      "words": [
+        "Em",
+        "nghĩ",
+        "ra",
+        "trò",
+        "chơi",
+        "mới."
+      ],
+      "extra": [
+        "nghỉ",
+        "chò"
+      ],
+      "answer": "Em nghĩ ra trò chơi mới.",
+      "why": "\"Nghĩ\" dấu ngã, \"trò\" viết TR."
+    },
+    {
+      "id": "c10-15",
+      "monster": "phu-thuy",
+      "type": "order",
+      "words": [
+        "Chú",
+        "hươu",
+        "uống",
+        "nước",
+        "suối."
+      ],
+      "extra": [
+        "hưu",
+        "lước"
+      ],
+      "answer": "Chú hươu uống nước suối.",
+      "why": "\"Hươu\" vần ƯƠU, \"nước\" viết N."
+    },
+    {
+      "id": "c10-16",
+      "monster": "phu-thuy",
+      "type": "order",
+      "words": [
+        "Bé",
+        "giữ",
+        "gìn",
+        "sách",
+        "vở."
+      ],
+      "extra": [
+        "dữ",
+        "xách"
+      ],
+      "answer": "Bé giữ gìn sách vở.",
+      "why": "\"Giữ gìn\" viết GI, \"sách\" viết S."
+    },
+    {
+      "id": "c10-17",
+      "monster": "phu-thuy",
+      "type": "order",
+      "words": [
+        "Lá",
+        "bàng",
+        "rơi",
+        "xào",
+        "xạc."
+      ],
+      "extra": [
+        "bàn",
+        "sào"
+      ],
+      "answer": "Lá bàng rơi xào xạc.",
+      "why": "\"Bàng\" vần ANG, \"xào xạc\" viết X."
     }
   ]
 }

@@ -61,6 +61,7 @@ describe('nội dung', () => {
       expect(m.chapter).toBe(i + 1);
       for (const k of ['land', 'name', 'short', 'error', 'taunt', 'lose', 'hit', 'miss', 'tip']) expect(m[k], `${m.id}.${k}`).toMatch(/\S/);
     });
+    // Sửa 12/2026 (QVT-31): số câu tối thiểu tăng, kiểm ở test QVT-31; ở đây giữ mức cũ.
     for (const id of IDS.slice(0, 9)) {
       const qs = raw.questions.filter((q) => q.monster === id);
       expect(qs.filter((q) => q.type === 'pick').length, id).toBeGreaterThanOrEqual(6);
@@ -84,6 +85,9 @@ describe('nội dung', () => {
       } else if (q.type === 'find') {
         expect(q.text.split(' ').map(strip).filter((w) => w === q.wrong).length, q.id).toBe(1);
         expect(q.answer).not.toBe(q.wrong);
+      } else if (q.type === 'build' || q.type === 'order') {
+        // Sửa 12/2026: hai dạng mới, kiểm chi tiết ở QVT-28.
+        expect(q.answer.length, q.id).toBeGreaterThan(0);
       } else {
         expect(q.type).toBe('sentence');
         expect(new Set(q.options).size).toBe(3);
@@ -243,9 +247,24 @@ describe('trận đấu', () => {
       if (phase < 3) expect(q.monster).not.toBe('phu-thuy');
       b = { ...right(b), streak: 0 };
     }
-    expect([...seen[1]]).toEqual(['pick']);
+    // Sửa 12/2026 (QVT-10 mới): giai đoạn 1 là pick và build, giai đoạn 3 là sentence và order của trùm.
+    for (const t of seen[1]) expect(['pick', 'build']).toContain(t);
+    expect(seen[1].has('pick')).toBe(true);
     expect([...seen[2]]).toEqual(['find']);
-    expect([...seen[3]]).toEqual(['sentence']);
+    for (const t of seen[3]) expect(['sentence', 'order']).toContain(t);
+    expect(seen[3].size).toBeGreaterThan(0);
+    // Qua nhiều trận: giai đoạn 1 có ra câu build, giai đoạn 3 có ra câu order của trùm.
+    const types = { 1: new Set(), 3: new Set() };
+    for (let s = 1; s <= 30; s++) {
+      let t = newBattle('phu-thuy', s);
+      while (t.status === 'play') {
+        const ph = t.hp > 10 ? 1 : t.hp > 5 ? 2 : 3;
+        if (ph !== 2) types[ph].add(questionById(t.current).type);
+        t = { ...right(t), streak: 0 };
+      }
+    }
+    expect(types[1].has('build')).toBe(true);
+    expect(types[3].has('order')).toBe(true);
   });
 
   it('QVT-11: số sao theo số tim đã mất', () => {
@@ -316,7 +335,8 @@ describe('tiến độ', () => {
     expect(value).not.toContain(kid);
     expect(value).not.toMatch(/\bpin\b|family|fake-family-code|2468/i);
     const o = JSON.parse(value);
-    expect(Object.keys(o).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'stars', 'story']);
+    // Sửa 12/2026 (QVT-32): thêm potionsUsed (số Bình Tim đã dùng).
+    expect(Object.keys(o).sort()).toEqual(['cards', 'coins', 'hero', 'missed', 'potions', 'potionsUsed', 'stars', 'story']);
     expect(Object.keys(o.hero).sort()).toEqual(['name', 'scarf']);
   });
 
@@ -331,5 +351,113 @@ describe('tiến độ', () => {
       { text: 'ường', diff: false },
     ]);
     expect(diffParts('hươu', 'hưu').map((p) => p.text).join('')).toBe('hươu');
+  });
+});
+
+// ---------- Sửa 12/2026: dạng Ghép chữ / Ghép câu và ngân hàng câu lớn hơn (QVT-28..31, QVT-10) ----------
+
+// Mọi cách chọn k mảnh khác nhau (theo thứ tự) từ danh sách mà nối lại bằng `target`.
+function ways(pieces, k, sep, target) {
+  const out = [];
+  const go = (used, acc) => {
+    if (acc.length === k) {
+      if (acc.join(sep) === target) out.push([...acc]);
+      return;
+    }
+    pieces.forEach((p, i) => {
+      if (used.has(i)) return;
+      used.add(i);
+      acc.push(p);
+      go(used, acc);
+      acc.pop();
+      used.delete(i);
+    });
+  };
+  go(new Set(), []);
+  return out;
+}
+
+describe('dạng câu mới', () => {
+  it('QVT-28: câu build và order hợp lệ, chỉ một cách ghép ra đáp án', () => {
+    const builds = raw.questions.filter((q) => q.type === 'build');
+    const orders = raw.questions.filter((q) => q.type === 'order');
+    expect(builds.length).toBeGreaterThan(0);
+    expect(orders.length).toBeGreaterThan(0);
+    for (const q of builds) {
+      expect(q.text.split('___').length - 1, q.id).toBe(1);
+      expect(q.parts.length, q.id).toBeGreaterThanOrEqual(2);
+      expect(q.parts.length, q.id).toBeLessThanOrEqual(4);
+      expect(q.extra.length, q.id).toBeGreaterThanOrEqual(1);
+      expect(q.extra.length, q.id).toBeLessThanOrEqual(3);
+      const all = [...q.parts, ...q.extra];
+      for (const p of all) expect(p.trim().length, q.id).toBeGreaterThan(0);
+      expect(new Set(all).size, q.id).toBe(all.length);
+      expect(q.answer, q.id).toBe(q.parts.join(''));
+      expect(ways(all, q.parts.length, '', q.answer), q.id).toEqual([q.parts]);
+      // Mỗi mảnh nhiễu thay đúng chỗ một mảnh thì ra chữ khác: mảnh nhiễu là bẫy thật.
+      for (const e of q.extra) {
+        const swaps = q.parts.map((_, i) => q.parts.map((p, j) => (j === i ? e : p)).join(''));
+        for (const w of swaps) expect(w, q.id).not.toBe(q.answer);
+      }
+      expect(q.why.length, q.id).toBeLessThanOrEqual(120);
+    }
+    for (const q of orders) {
+      expect(q.words.length, q.id).toBeGreaterThanOrEqual(3);
+      expect(q.words.length, q.id).toBeLessThanOrEqual(7);
+      expect(q.extra.length, q.id).toBeGreaterThanOrEqual(1);
+      expect(q.extra.length, q.id).toBeLessThanOrEqual(2);
+      const all = [...q.words, ...q.extra];
+      expect(new Set(all).size, q.id).toBe(all.length);
+      expect(q.answer, q.id).toBe(q.words.join(' '));
+      expect(q.answer, q.id).toMatch(/^\p{Lu}.*[.!?]$/u);
+      expect(ways(all, q.words.length, ' ', q.answer), q.id).toEqual([q.words]);
+      expect(q.why.length, q.id).toBeLessThanOrEqual(120);
+    }
+  });
+
+  it('QVT-29: lựa chọn của câu build/order là mọi mảnh đã xáo; chấm cả chuỗi ghép; Kính Lúp bỏ một mảnh nhiễu', () => {
+    let found = { build: null, order: null };
+    for (let s = 1; s <= 200 && !(found.build && found.order); s++) {
+      for (const id of IDS) {
+        let b = newBattle(id, s);
+        for (let k = 0; k < 4 && b.status === 'play'; k++) {
+          const t = questionById(b.current).type;
+          if ((t === 'build' || t === 'order') && !found[t]) found[t] = b;
+          b = { ...right(b), streak: 0, hp: b.maxHp };
+        }
+      }
+    }
+    for (const t of ['build', 'order']) {
+      const b = found[t];
+      expect(b, t).not.toBeNull();
+      const q = questionById(b.current);
+      const pieces = t === 'build' ? [...q.parts, ...q.extra] : [...q.words, ...q.extra];
+      expect([...b.options].sort()).toEqual([...pieces].sort());
+      expect(correctChoice(b)).toBe(q.answer);
+      expect(answer(b, q.answer).outcome.correct).toBe(true);
+      const wrongJoin = t === 'build' ? [q.extra[0], ...q.parts.slice(1)].join('') : [...q.words.slice(0, -1), q.extra[0]].join(' ');
+      expect(answer(b, wrongJoin).outcome.correct).toBe(false);
+      const l = useLens(b);
+      expect(l.lensUsed).toBe(true);
+      expect(q.extra).toContain(l.removed);
+    }
+  });
+
+  it('QVT-31: ngân hàng câu đủ lớn cho từng quái, tổng ít nhất 200 câu', () => {
+    for (const id of IDS.slice(0, 9)) {
+      const qs = raw.questions.filter((q) => q.monster === id);
+      const n = (t) => qs.filter((q) => q.type === t).length;
+      expect(n('pick'), `${id} pick`).toBeGreaterThanOrEqual(12);
+      expect(n('find'), `${id} find`).toBeGreaterThanOrEqual(3);
+      expect(n('build'), `${id} build`).toBeGreaterThanOrEqual(3);
+      expect(n('order'), `${id} order`).toBeGreaterThanOrEqual(2);
+    }
+    const boss = raw.questions.filter((q) => q.monster === 'phu-thuy');
+    expect(boss.filter((q) => q.type === 'sentence').length).toBeGreaterThanOrEqual(10);
+    expect(boss.filter((q) => q.type === 'order').length).toBeGreaterThanOrEqual(4);
+    expect(raw.questions.length).toBeGreaterThanOrEqual(200);
+    // Câu cũ giữ nguyên mã và vị trí đầu danh sách (câu mới thêm vào cuối).
+    expect(raw.questions.slice(0, 3).map((q) => q.id)).toEqual(['c1-01', 'c1-02', 'c1-03']);
+    expect(QUESTIONS.length).toBe(raw.questions.length);
   });
 });

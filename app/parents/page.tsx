@@ -62,8 +62,9 @@ export default function Parents() {
             trình duyệt thì các thông tin này mất.
           </li>
           <li>
-            Quái Vật Tiếng Việt (game chính tả tiếng Việt) chỉ lưu trên máy của bé: tên dũng sĩ bé tự đặt, màu khăn, số sao, xu, Thẻ Quái Vật
-            và các chữ bé vừa trượt để ôn lại; không gửi lên máy chủ. Xóa dữ liệu trình duyệt thì các thông tin này mất.
+            Quái Vật Tiếng Việt (game chính tả tiếng Việt) lưu trên máy của bé và trên máy chủ Kids Lab: tên dũng sĩ bé tự đặt (biệt danh),
+            màu khăn, số sao, xu, Thẻ Quái Vật, các chữ bé vừa trượt để ôn lại, và từng câu trả lời (mã câu, đúng hay sai, thời gian làm).
+            Sticker bé mở được trong rương cũng được lưu trên máy chủ, nên đổi máy vẫn còn.
           </li>
           <li>
             Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm
@@ -88,8 +89,8 @@ export default function Parents() {
           khóa khi bé nhập sai PIN 5 lần.
         </p>
         <p className="mt-2">
-          Dữ liệu chỉ lưu trên máy (ví dụ tên dũng sĩ và sao của Quái Vật Tiếng Việt) không bị xóa theo hồ sơ: muốn xóa thì xóa dữ liệu trình
-          duyệt của trang này trên máy đó.
+          Xóa hồ sơ cũng xóa tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé (và các dữ liệu chỉ lưu trên
+          máy như tầng đã mở) không bị xóa theo hồ sơ: muốn xóa thì xóa dữ liệu trình duyệt của trang này trên máy đó.
         </p>
       </section>
 
