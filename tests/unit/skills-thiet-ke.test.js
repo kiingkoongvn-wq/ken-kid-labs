@@ -62,6 +62,7 @@ describe('skill thiết kế và video', () => {
       for (const f of walk(dir)) {
         const st = lstatSync(f);
         expect(st.isSymbolicLink(), f).toBe(false);
+        expect(/__pycache__|\.pyc$/.test(f), `bytecode Python: ${f}`).toBe(false);
         expect(st.size, f).toBeLessThan(2 * 1024 * 1024);
         total += st.size;
         const h = head(f);
@@ -96,6 +97,9 @@ describe('skill thiết kế và video', () => {
     expect(s.env?.IMPECCABLE_NO_SIGN_IN_OFFER).toBe('1');
     expect(s.hooks?.SessionStart).toBeTruthy();
     expect(s.hooks?.UserPromptSubmit).toBeTruthy();
+    expect(JSON.stringify(s.hooks)).not.toMatch(/impeccable|taste-skill|hyperframes/i);
+    const gi = read('.gitignore').split('\n').map((l) => l.trim());
+    expect(gi).toEqual(expect.arrayContaining(['__pycache__/', '.impeccable/config.local.json']));
   });
 
   it('SKT-07: CLAUDE.md có mục skill thiết kế và video', () => {

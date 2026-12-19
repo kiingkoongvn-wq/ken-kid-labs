@@ -54,3 +54,7 @@ next-env.d.ts
 
 # codegraph: graph cục bộ của code (dựng lại được bằng `codegraph init`), không commit
 .codegraph/
+
+# Skill bên thứ ba (specs/skills-thiet-ke.md)
+__pycache__/
+.impeccable/config.local.json

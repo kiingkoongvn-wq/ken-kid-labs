@@ -32,10 +32,10 @@ Commit cụ thể ghi trong `.claude/skills/NGUON.md`.
 |---|---|---|
 | SKT-01 | `.claude/skills/NGUON.md` có một dòng cho mỗi skill ngoài (`ui-ux-pro-max`, `impeccable`, `emil-design-eng`, `remotion-best-practices`), mỗi dòng nêu repo GitHub nguồn, commit (7 đến 40 ký tự hex) và license; mỗi skill có `SKILL.md` với frontmatter `name` trùng tên thư mục và có file license (`LICENSE*` trong thư mục skill). | unit |
 | SKT-02 | Mọi thư mục trong `.claude/skills/` hoặc là skill của repo (có trong danh sách skill tự viết của test) hoặc có trong `NGUON.md`; không có skill lạ chưa ghi nguồn. | unit |
-| SKT-03 | Skill ngoài nhẹ: không file nào trên 2 MB, tổng mỗi skill dưới 6 MB, không có symlink, không có file thực thi nhị phân (ELF, Mach-O, PE). | unit |
+| SKT-03 | Skill ngoài nhẹ: không file nào trên 2 MB, tổng mỗi skill dưới 6 MB, không có symlink, không có file thực thi nhị phân (ELF, Mach-O, PE), không có bytecode Python (`__pycache__`, `.pyc`). | unit |
 | SKT-04 | `tsconfig.json` loại `.claude` khỏi kiểm kiểu (skill có file `.ts` mẫu import `remotion`, app không cài). | unit |
 | SKT-05 | `package.json` không có `remotion`, `@remotion/*`, `hyperframes`, `impeccable`, `uipro-cli` trong mọi nhóm thư viện. | unit |
-| SKT-06 | `.claude/settings.json` đặt `env.DO_NOT_TRACK`, `env.IMPECCABLE_NO_TELEMETRY`, `env.IMPECCABLE_NO_UPDATE_CHECK`, `env.IMPECCABLE_NO_SIGN_IN_OFFER` bằng `"1"` (tắt thống kê ẩn danh, kiểm bản mới gọi `impeccable.style` và lời mời đăng nhập; thử 19/12: chỉ khi đặt `IMPECCABLE_NO_UPDATE_CHECK` thì lệnh `context` mới không gọi ra ngoài), vẫn giữ hook cũ. | unit |
+| SKT-06 | `.claude/settings.json` đặt `env.DO_NOT_TRACK`, `env.IMPECCABLE_NO_TELEMETRY`, `env.IMPECCABLE_NO_UPDATE_CHECK`, `env.IMPECCABLE_NO_SIGN_IN_OFFER` bằng `"1"` (tắt thống kê ẩn danh, kiểm bản mới gọi `impeccable.style` và lời mời đăng nhập; thử 19/12: chỉ khi đặt `IMPECCABLE_NO_UPDATE_CHECK` thì lệnh `context` mới không gọi ra ngoài), vẫn giữ hook cũ và không có hook của skill ngoài (`impeccable hooks on` tự ghi hook vào đây); `.gitignore` có `__pycache__/` và `.impeccable/config.local.json`. | unit |
 | SKT-07 | `CLAUDE.md` có mục skill thiết kế và video: nêu bốn skill, `.claude/skills/NGUON.md`, cấm đăng nhập tài khoản impeccable hay gửi ảnh/dữ liệu thật lên dịch vụ ngoài, và cách cập nhật (chép lại theo commit mới, qua `dependency-auditor`). | unit |
 
 ## Bảo mật và dữ liệu cá nhân
