@@ -94,14 +94,26 @@ export function requiredReviews(changes) {
   const paths = changes.flatMap((c) => [c.path, c.oldPath].filter(Boolean));
   for (const p of paths) {
     if (CODE.test(p)) set.add('security-reviewer');
-    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|next\.config\.|scripts\/preflight\.mjs$)/.test(p)) set.add('secrets-and-config-auditor');
+    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|[\w.-]+\.config\.\w+$|tsconfig\.json$|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
-    if (/^(supabase\/|lib\/server\/)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
+    // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
+    if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
   }
   // File mới ở gốc repo (cấu hình mới)
   if (changes.some((c) => c.status === 'A' && !c.path.includes('/') && !/^package(-lock)?\.json$/.test(c.path) && !/\.md$/.test(c.path))) set.add('secrets-and-config-auditor');
   return ['security-reviewer', 'secrets-and-config-auditor', 'dependency-auditor'].filter((a) => set.has(a));
 }
+
+// PFL-15: agent soát nội dung và giao diện (không phải review bảo mật).
+export function contentReviews(changes) {
+  const out = [];
+  if (touches(changes, /^(content|lib\/game)\//)) out.push('content-checker');
+  if (touches(changes, /^(components|app\/(?!api\/))/)) out.push('ui-reviewer');
+  return out;
+}
+
+// PFL-15: đổi hành vi hay nội dung thì `reviewer` đối chiếu spec, test, code trước.
+const behaviourReview = (changes) => (touches(changes, /^(app|lib|components|worker|scripts|supabase|content)\//) ? ['reviewer'] : []);
 
 export function parseNameStatus(text) {
   return text
@@ -125,13 +137,14 @@ export function preflight({ migrationFiles, changes, prBody }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
-  return { errors, warnings, reviews: requiredReviews(changes), newMigrations: mig.newMigrations };
+  return { errors, warnings, reviews: [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
 }
 
 // ---------- dòng lệnh ----------
-const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+// quotePath=false: tên file có dấu không bị bọc ngoặc kép làm trượt các mẫu ở trên.
+const git = (args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-function changedFiles(baseRef) {
+export function changedFiles(baseRef) {
   // Chỉ dùng cho test: danh sách thay đổi giả, không gọi git.
   // Trên CI luôn đọc git thật, không nhận danh sách giả.
   if (process.env.PREFLIGHT_FAKE_CHANGES && process.env.CI !== 'true') return JSON.parse(process.env.PREFLIGHT_FAKE_CHANGES);

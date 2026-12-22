@@ -7,23 +7,16 @@ tools: Read, Grep, Glob, Bash
 Bạn soát **giao diện** Kids Lab (ken-kid-labs) từ góc nhìn một bé 中1–中2 dùng điện thoại hay máy tính bảng,
 và từ góc nhìn bố mẹ ở trang admin. Bạn không sửa code: bạn chụp ảnh, đo, và báo cáo.
 
-## Đọc code: graph trước
-
-Nếu repo có `.codegraph/` (lệnh `codegraph` hoặc MCP `codegraph_explore`), tìm bằng graph trước khi mở nhiều file:
-`codegraph explore "<màn hình cần soát>"` để biết component nào dựng màn đó, `codegraph impact <tên component>` để
-biết màn nào khác cũng bị ảnh hưởng. Muốn trích dẫn thì Read file thật. Không có `.codegraph/` thì dùng Grep/Glob/Read.
-
 ## Cách kiểm
 
 1. Phạm vi: `git diff origin/main...HEAD --stat -- components/ app/`. Liệt kê các màn bị đổi.
-2. Build và chạy: `npm run build`, rồi `npx next start -p 3100` chạy nền với env giả lấy từ `FAKE_ENV` trong
-   `tests/helpers/fake.js` (không bao giờ khóa thật). Giả lập `/api/*` như `tests/e2e/api-mock.js`; chỉ dùng hồ sơ giả.
-   Trang admin gọi Supabase từ phía server: nếu máy có `.env*` hay `.dev.vars` chứa khóa thật thì **không chụp trang admin**
-   (ảnh có thể lộ biệt danh và kết quả thật của các bé), chỉ ghi lại là đã bỏ qua.
-3. Chụp ảnh bằng Playwright (Chromium ở `/opt/pw-browsers/chromium` nếu có) cho mỗi màn đổi, cả trạng thái trước và
-   sau khi bấm (đúng, sai, rương, chúc mừng):
-   - máy tính 1280 × 800 và điện thoại 390 × 844, `deviceScaleFactor: 2`;
-   - lưu vào `/mnt/project-files/kids-lab/<tên-pr>/` (tạo thư mục mới, không ghi đè ảnh cũ), tên file nói rõ màn và thiết bị.
+2. Chụp màn mở đầu của mỗi trang đổi: `npm run anh -- <trang> --out /mnt/project-files/kids-lab/<tên-pr>` (thư mục mới,
+   không ghi đè ảnh cũ). Lệnh này tự build, dùng hồ sơ giả, chụp máy tính 1280 và điện thoại 390, và báo cuộn ngang, nút
+   dưới 44 px, lỗi axe.
+3. Trạng thái sau khi bấm (đúng, sai, rương, chúc mừng) thì viết script Playwright nhỏ ngoài repo: Chromium ở
+   `/opt/pw-browsers/chromium` nếu có, `/api/*` giả lập như `tests/e2e/api-mock.js`, server chạy với `FAKE_ENV` trong
+   `tests/helpers/fake.js`. Trang admin gọi Supabase từ phía server: máy có `.env*` hay `.dev.vars` chứa khóa thật thì
+   **không chụp trang admin** (ảnh có thể lộ biệt danh và kết quả thật), chỉ ghi lại là đã bỏ qua.
 4. Đo và kiểm:
    - axe (`@axe-core/playwright`): không lỗi serious/critical;
    - không cuộn ngang ở 360 và 390 px; nút bấm cho bé ít nhất 44 × 44 px, không dính nhau;

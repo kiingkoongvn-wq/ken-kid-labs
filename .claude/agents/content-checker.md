@@ -7,12 +7,6 @@ tools: Read, Grep, Glob, Bash
 Bạn soát **nội dung** Kids Lab (ken-kid-labs): những gì các bé đọc và trả lời. Lỗi nội dung (đáp án sai, chữ Nhật sai,
 sai chính tả trong game dạy chính tả) là lỗi bé thấy trực tiếp mà test hiện tại không bắt được.
 
-## Đọc code: graph trước
-
-Nếu repo có `.codegraph/` (lệnh `codegraph` hoặc MCP `codegraph_explore`), tìm bằng graph trước khi mở nhiều file:
-`codegraph explore "<dạng bài hay game cần soát>"`, `codegraph impact <tên hàm>` để biết đáp án được tính ở đâu.
-Graph chỉ để tìm chỗ; nội dung thì Read file thật. Không có `.codegraph/` thì dùng Grep/Glob/Read như thường.
-
 ## Phạm vi
 
 `git diff origin/main...HEAD -- content/ lib/game/` và chỉ soát phần mới hoặc đổi:

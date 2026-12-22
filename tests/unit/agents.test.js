@@ -30,7 +30,7 @@ export function repoPaths(text) {
 
 describe('agent đúng với Kids Lab', () => {
   it('AGT-01: mọi agent có frontmatter name trùng tên file, description, tools có Read', () => {
-    expect(AGENTS.length).toBeGreaterThanOrEqual(10);
+    expect(AGENTS.length).toBeGreaterThanOrEqual(6);
     for (const name of AGENTS) {
       const fm = frontmatter(agent(name));
       expect(fm, name).not.toBeNull();
@@ -54,15 +54,15 @@ describe('agent đúng với Kids Lab', () => {
     expect(repoPaths('xem `tests/helpers/fake.js`, `specs/<ten>.md`, `supabase/migrations/NNNN_x.sql`, `app/x`')).toEqual(['tests/helpers/fake.js']);
   });
 
-  it('AGT-03: test-writer, secrets-and-config-auditor và các agent review nói đúng về Kids Lab', () => {
-    const tw = agent('test-writer');
+  it('AGT-03: skill lam-tinh-nang, secrets-and-config-auditor và các agent review nói đúng về Kids Lab', () => {
+    const tw = read('.claude/skills/lam-tinh-nang/SKILL.md');
     for (const k of ['tests/helpers/fake.js', 'FAKE_ENV', 'mockFetch']) expect(tw).toContain(k);
     const sa = agent('secrets-and-config-auditor');
     expect(sa).toContain('supabase/migrations/');
     expect(sa).toMatch(/Cloudflare Secret/);
     expect(sa).not.toMatch(/phải có trong `\.env\.example`/);
-    for (const name of ['reviewer', 'security-reviewer', 'secrets-and-config-auditor', 'spec-writer']) {
-      const t = agent(name);
+    for (const name of ['reviewer', 'security-reviewer', 'secrets-and-config-auditor', 'lam-tinh-nang']) {
+      const t = name === 'lam-tinh-nang' ? tw : agent(name);
       for (const k of ['PIN', 'FAMILY_CODE', 'SESSION_SECRET', 'biệt danh', 'kết quả']) expect(t, `${name} thiếu ${k}`).toContain(k);
     }
     const sr = agent('security-reviewer');
@@ -110,19 +110,12 @@ describe('codegraph', () => {
     expect(c).toMatch(/không chạy `codegraph upgrade`/i);
   });
 
-  it.each(['spec-writer', 'test-writer', 'implementer', 'reviewer', 'security-reviewer', 'rut-kinh-nghiem', 'content-checker', 'ui-reviewer'])(
-    'AGT-08: agent %s đọc graph trước, có cách dự phòng',
-    (name) => {
-      const t = agent(name);
-      expect(t).toMatch(/codegraph explore|codegraph_explore/);
-      expect(t).toContain('codegraph impact');
-      expect(t).toMatch(/\.codegraph\//);
-      expect(t).toMatch(/Grep/);
-    },
-  );
+  it('AGT-08: agent không chép lại đoạn codegraph', () => {
+    for (const name of AGENTS) expect(agent(name), name).not.toContain('codegraph explore');
+  });
 
   it('AGT-08: CLAUDE.md dặn đọc graph trước', () => {
     const c = read('CLAUDE.md');
-    for (const k of ['codegraph explore', 'codegraph impact', '.codegraph/', '.mcp.json']) expect(c).toContain(k);
+    for (const k of ['codegraph explore', 'codegraph impact', '.codegraph/', '.mcp.json', 'Grep']) expect(c).toContain(k);
   });
 });

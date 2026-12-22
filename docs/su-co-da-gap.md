@@ -3,7 +3,7 @@
 Tổng kết từ PR #10 đến #23 (tháng 12/2026), lịch sử CI và ghi chú làm việc. Mỗi mục: chuyện gì xảy ra, nguyên nhân gốc,
 và công cụ hay tiêu chí nào chặn nó bây giờ. Quy trình phát hành dùng skill `.claude/skills/phat-hanh-pr/SKILL.md`.
 
-File này cũng là sổ bài học: agent/skill `rut-kinh-nghiem` thêm mục mới mỗi khi có lỗi (chủ dự án báo sai, CI đỏ, review
+File này cũng là sổ bài học: skill `rut-kinh-nghiem` thêm mục mới mỗi khi có lỗi (chủ dự án báo sai, CI đỏ, review
 CHƯA ĐẠT, lỗi trên trang thật). Đầu mỗi phiên Claude Code, hook `.claude/hooks/nhac-bai-hoc.mjs` in danh sách tiêu đề.
 
 Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`):
@@ -96,3 +96,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** CHU-01 và luật trong `CLAUDE.md` (mục Ghi chú): dạng mới thêm vào CUỐI `TEMPLATES` và `PRIORITY_TEMPLATES`;
   test đếm cứng thì sửa spec trước, ghi "Sửa 12/2026", rồi mới sửa test.
 
+## BH-11: Test giao diện lúc đỏ lúc xanh vì hoạt ảnh làm trang rung ngang
+
+- **Chuyện gì:** RDG-26 đỏ trên CI của PR #34 dù PR đó không đụng trang Reading; chạy lặp trên máy thì thỉnh thoảng cũng đỏ.
+- **Nguyên nhân gốc:** khung động viên phóng to 8% và đường cong còn lố thêm, nên có lúc rộng hơn màn hình điện thoại. Test chỉ đo ở một thời điểm
+  tình cờ, nên lỗi thật trông như lỗi ngẫu nhiên.
+- **Chặn bằng:** BST-14 tua từng 20 ms của hoạt ảnh và đo cuộn ngang ở nhiều bề rộng. Test lúc đỏ lúc xanh thì tìm nguyên nhân, không chỉ
+  chạy lại.

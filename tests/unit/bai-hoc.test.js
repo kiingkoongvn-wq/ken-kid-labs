@@ -103,17 +103,17 @@ describe('docs/su-co-da-gap.md', () => {
 });
 
 describe('agent và skill rút kinh nghiệm', () => {
-  it('BHC-03: agent rut-kinh-nghiem có frontmatter, nêu bài học, thứ tự lớp chặn, cấm nới lỏng test', () => {
-    expect(exists('.claude/agents/rut-kinh-nghiem.md')).toBe(true);
-    const text = read('.claude/agents/rut-kinh-nghiem.md');
+  it('BHC-03: skill rut-kinh-nghiem nêu bài học, thứ tự lớp chặn, cấm nới lỏng test', () => {
+    const text = read('.claude/skills/rut-kinh-nghiem/SKILL.md');
     const fm = frontmatter(text);
     expect(fm.name).toBe('rut-kinh-nghiem');
     expect(fm.description.length).toBeGreaterThan(40);
-    expect(fm.tools).toMatch(/\bRead\b/);
     expect(text).toContain('docs/su-co-da-gap.md');
-    const test = text.indexOf('test hồi quy');
-    const tuDong = text.indexOf('kiểm tự động');
-    const luat = text.indexOf('luật');
+    // Thứ tự trong phần thân (description cũng nhắc "test hồi quy hoặc luật").
+    const than = text.slice(text.indexOf('\n---\n'));
+    const test = than.indexOf('test hồi quy');
+    const tuDong = than.indexOf('kiểm tự động');
+    const luat = than.indexOf('luật');
     expect(test).toBeGreaterThan(-1);
     expect(tuDong).toBeGreaterThan(test);
     expect(luat).toBeGreaterThan(tuDong);

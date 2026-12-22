@@ -70,8 +70,8 @@ function chay(che) {
     inNguCanh(
       'UserPromptSubmit',
       'Lời nhắn này có vẻ báo lỗi hoặc đòi sửa. Sửa xong (theo quy trình spec → test đỏ → code), chạy skill ' +
-        '`rut-kinh-nghiem` (hoặc agent `rut-kinh-nghiem`): tìm nguyên nhân gốc, ghi bài học vào docs/su-co-da-gap.md, ' +
-        'thêm lớp chặn (test hồi quy có mã tiêu chí trước, rồi kiểm tự động, rồi luật trong agent/CLAUDE.md). ' +
+        '`rut-kinh-nghiem`: tìm nguyên nhân gốc, ghi bài học vào docs/su-co-da-gap.md, ' +
+        'thêm lớp chặn (test hồi quy có mã tiêu chí trước, rồi kiểm tự động, rồi luật trong skill/agent/CLAUDE.md). ' +
         'Đọc docs/su-co-da-gap.md trước để xem lỗi này đã từng gặp chưa.',
     );
     return;

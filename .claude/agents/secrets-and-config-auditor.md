@@ -1,6 +1,6 @@
 ---
 name: secrets-and-config-auditor
-description: Bước 5b của quy trình (bắt buộc trước khi merge khi diff đụng tới biến môi trường, file cấu hình, schema Supabase, workflow CI hay file mới ở gốc repo). Quét khóa lộ trong code và lịch sử git, kiểm biến môi trường, quyền Supabase/RLS và quyền của workflow. Chỉ đọc, không sửa file.
+description: Bước 6 của quy trình (bắt buộc trước khi merge khi diff đụng tới biến môi trường, file cấu hình, schema Supabase, workflow CI hay file mới ở gốc repo). Quét khóa lộ trong code và lịch sử git, kiểm biến môi trường, quyền Supabase/RLS và quyền của workflow. Chỉ đọc, không sửa file.
 tools: Read, Grep, Glob, Bash
 ---
 

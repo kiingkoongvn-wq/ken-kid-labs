@@ -46,6 +46,7 @@ không đổi cách chấm, không đổi dữ liệu gửi lên máy chủ.
 | BST-11 | Khi đúng liên tiếp từ 2 câu thì hiện chip `data-testid="streak"` ghi `"<n> streak"`; sai thì chip biến mất. | e2e |
 | BST-12 | Hiệu ứng có hoạt ảnh bật ra một lần (không lặp vô hạn), hình trang trí là `aria-hidden`; khi `prefers-reduced-motion: reduce` thì không có hoạt ảnh nhưng chữ vẫn hiện. Không có lỗi trợ năng nghiêm trọng (axe) trên màn có hiệu ứng. | e2e |
 | BST-13 | Science, Reading, Code Quest, Daily Challenge và Math Dojo đều có hiệu ứng; các `data-testid` và test e2e cũ của từng game vẫn qua mà không sửa. | e2e |
+| BST-14 | Trên màn hình rộng từ 360 tới 576 px, ở cả game có lề hẹp nhất (Code Quest), khung động viên không làm trang cuộn ngang ở bất kỳ thời điểm nào của hoạt ảnh, không chỉ khi đã dừng. Lỗi đã gặp: khung bật lố rộng hơn màn hình trong chốc lát nên trang rung ngang, RDG-26 lúc đỏ lúc xanh trên CI. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 

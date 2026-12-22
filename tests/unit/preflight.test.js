@@ -10,6 +10,7 @@ import {
   checkFrozenConfig,
   collectWarnings,
   requiredReviews,
+  contentReviews,
   parseNameStatus,
   preflight,
 } from '../../scripts/preflight.mjs';
@@ -116,6 +117,22 @@ describe('review bắt buộc', () => {
     // agent, skill và chính script preflight quyết định cách review: coi là cấu hình
     expect(requiredReviews([M('.claude/agents/security-reviewer.md')])).toEqual(['secrets-and-config-auditor']);
     expect(requiredReviews([M('scripts/preflight.mjs')])).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
+    for (const f of ['.gitleaks.toml', '.gitignore', '.npmrc', 'open-next.config.ts', 'vitest.config.js', 'tsconfig.json', 'CLAUDE.md', 'docs/checklist-bao-mat.md', '.mcp.json']) expect(requiredReviews([M(f)]), f).toEqual(['secrets-and-config-auditor']);
+    for (const f of ['worker/index.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'components/api.ts']) expect(requiredReviews([M(f)]), f).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
+    expect(read('scripts/preflight.mjs')).toContain('core.quotePath=false');
+  });
+});
+
+describe('review nội dung và giao diện', () => {
+  it('PFL-15: content-checker và ui-reviewer theo file đổi', () => {
+    expect(contentReviews([M('content/science.json')])).toEqual(['content-checker']);
+    expect(contentReviews([M('lib/game/sqrt.ts')])).toEqual(['content-checker']);
+    expect(contentReviews([M('components/X.tsx'), D('app/page.tsx')])).toEqual(['ui-reviewer']);
+    expect(contentReviews([R('content/a.json', 'docs/a.json')])).toEqual(['content-checker']);
+    const all = (f) => preflight({ migrationFiles: [], changes: [M(f)] }).reviews;
+    for (const f of ['lib/game/sqrt.ts', 'content/science.json', 'scripts/x.mjs', 'supabase/x.sql']) expect(all(f)[0], f).toBe('reviewer');
+    expect(all('README.md')).toEqual([]);
+    expect(contentReviews([M('app/api/me/route.ts'), M('lib/server/pin.ts')])).toEqual([]);
   });
 });
 
@@ -152,6 +169,7 @@ describe('dòng lệnh', () => {
     const ok = run(fake([M('app/page.tsx'), M('specs/hub.md'), M('tests/unit/x.test.js')]));
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/security-reviewer/);
+    expect(ok.out).toMatch(/ui-reviewer/);
     const warnOnly = run(fake([M('specs/hub.md')]));
     expect(warnOnly.code).toBe(0);
     expect(warnOnly.out).toMatch(/Cảnh báo/);
@@ -240,6 +258,7 @@ describe('e2e cục bộ', () => {
   });
 
   it('PFL-10: lệnh Playwright luôn có --trace off; npm run test:e2e:local gọi script', () => {
+    expect(JSON.parse(read('package.json')).scripts['test:all']).toBe('npm run build && npm run test:e2e:local');
     expect(playwrightArgs([])).toEqual(['playwright', 'test', '--trace', 'off']);
     expect(playwrightArgs(['tests/e2e/sqrt.spec.js'])).toEqual(['playwright', 'test', '--trace', 'off', 'tests/e2e/sqrt.spec.js']);
     expect(JSON.parse(read('package.json')).scripts['test:e2e:local']).toBe('node scripts/e2e-cuc-bo.mjs');
