@@ -15,7 +15,8 @@ Bạn review thay đổi trên nhánh hiện tại của Kids Lab (ken-kid-labs)
 4. **Chạy thật**: `npm test`, `npm run preflight` và `npm run test:e2e:local -- <file e2e liên quan>`. Toàn bộ e2e đã chạy ở
    bước 4 và CI chạy lại; chỉ chạy lại toàn bộ khi diff đổi phần dùng chung mà phiên chính chưa đưa output. Báo đúng số
    pass/fail, không đoán.
-5. **Dữ liệu của trẻ**: không có PIN, `FAMILY_CODE`, `SESSION_SECRET`, biệt danh hay kết quả bài thật trong diff; dữ liệu mới
+5. **Dữ liệu của trẻ**: không có PIN, `FAMILY_CODE`, `SESSION_SECRET`, biệt danh hay kết quả bài thật trong diff; không có khóa, mật khẩu, `.env`, `.dev.vars` (diff chỉ có docs, spec hay test
+   không qua `security-reviewer`); dữ liệu mới
    lưu thì trang bố mẹ và README nói rõ lưu gì, ở đâu. Lỗ hổng bảo mật để `security-reviewer` soát.
 6. **Phạm vi**: không có thay đổi ngoài spec ("Ngoài phạm vi").
 7. **Agent khác**: các agent mà preflight liệt kê có kết quả hoặc đang được chạy.

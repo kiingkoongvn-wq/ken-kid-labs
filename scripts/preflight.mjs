@@ -94,9 +94,10 @@ export function requiredReviews(changes) {
   const paths = changes.flatMap((c) => [c.path, c.oldPath].filter(Boolean));
   for (const p of paths) {
     if (CODE.test(p)) set.add('security-reviewer');
-    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|next\.config\.|scripts\/preflight\.mjs$)/.test(p)) set.add('secrets-and-config-auditor');
+    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|next\.config\.|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|open-next\.config\.ts$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
-    if (/^(supabase\/|lib\/server\/)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
+    // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
+    if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
   }
   // File mới ở gốc repo (cấu hình mới)
   if (changes.some((c) => c.status === 'A' && !c.path.includes('/') && !/^package(-lock)?\.json$/.test(c.path) && !/\.md$/.test(c.path))) set.add('secrets-and-config-auditor');
@@ -110,6 +111,9 @@ export function contentReviews(changes) {
   if (touches(changes, /^(components|app\/(?!api\/))/)) out.push('ui-reviewer');
   return out;
 }
+
+// PFL-15: đổi hành vi hay nội dung thì `reviewer` đối chiếu spec, test, code trước.
+const behaviourReview = (changes) => (touches(changes, /^(app|lib|components|worker|scripts|supabase|content)\//) ? ['reviewer'] : []);
 
 export function parseNameStatus(text) {
   return text
@@ -133,11 +137,12 @@ export function preflight({ migrationFiles, changes, prBody }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
-  return { errors, warnings, reviews: [...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
+  return { errors, warnings, reviews: [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
 }
 
 // ---------- dòng lệnh ----------
-const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+// quotePath=false: tên file có dấu không bị bọc ngoặc kép làm trượt các mẫu ở trên.
+const git = (args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 export function changedFiles(baseRef) {
   // Chỉ dùng cho test: danh sách thay đổi giả, không gọi git.

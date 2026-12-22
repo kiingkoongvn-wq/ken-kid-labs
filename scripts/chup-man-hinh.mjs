@@ -6,7 +6,7 @@
 //   npm run anh -- / --out /mnt/project-files/ten-pr   ảnh vào thư mục khác
 // Thoát mã 1 khi có trang cuộn ngang, nút dưới 44 px, lỗi axe nặng, lỗi JavaScript hoặc không mở được.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -18,16 +18,19 @@ const DEVICES = [
 ];
 const MIN_TAP = 44;
 
+// Khoảng trắng và ký tự điều khiển: URL tự bỏ tab, xuống dòng nên "/<tab>/admin" thành "//admin".
+const HIDDEN = /[\u0000-\u0020\u007f]/;
+
 function checkPath(p) {
-  if (!/^\/(?!\/)/.test(p) || /\\|\.\./.test(p)) throw new Error(`Đường dẫn "${p}" không hợp lệ: phải là trang của web này, ví dụ /math.`);
+  if (!/^\/(?!\/)/.test(p) || /\\|\.\./.test(p) || HIDDEN.test(p)) throw new Error(`Đường dẫn "${p}" không hợp lệ: phải là trang của web này, ví dụ /math.`);
   // Giải mã tới khi không đổi để /%61dmin không lọt qua.
   let plain = p;
   for (let prev = null; prev !== plain; ) {
     prev = plain;
     plain = decodeURIComponent(plain);
   }
+  if (/\\|\.\./.test(plain) || HIDDEN.test(plain) || plain.startsWith('//')) throw new Error(`Đường dẫn "${p}" không hợp lệ.`);
   const { pathname } = new URL(plain, 'http://x');
-  if (/\\|\.\./.test(plain) || plain.startsWith('//')) throw new Error(`Đường dẫn "${p}" không hợp lệ.`);
   if (/^\/+(admin|api)(\/|$)/i.test(pathname)) throw new Error(`Không chụp "${p}": trang admin và API có thể đọc dữ liệu thật.`);
 }
 
@@ -52,10 +55,13 @@ export function shotName(path, device) {
   return `${slug || 'trang-chu'}-${device}.png`;
 }
 
-// Chỉ giữ biến hệ thống: khóa trong shell không tới được server chụp ảnh.
-export function safeEnv(env) {
+export const dotenvKeys = (text) => [...text.matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=/gm)].map((m) => m[1]);
+
+// Chỉ giữ biến hệ thống: khóa trong shell không tới được server chụp ảnh. Next.js tự nạp file .env* nhưng không đè
+// biến đã có, nên các tên trong đó (blank) được đặt rỗng sẵn.
+export function safeEnv(env, blank = []) {
   const keep = ['PATH', 'HOME', 'TMPDIR', 'TEMP', 'TMP', 'SystemRoot', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA'];
-  return { ...Object.fromEntries(keep.filter((k) => env[k]).map((k) => [k, env[k]])), NODE_ENV: 'production' };
+  return { ...Object.fromEntries(blank.map((k) => [k, ''])), ...Object.fromEntries(keep.filter((k) => env[k]).map((k) => [k, env[k]])), NODE_ENV: 'production' };
 }
 
 export const serverArgs = (port) => ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)];
@@ -137,15 +143,17 @@ async function main(argv) {
   mkdirSync(out, { recursive: true });
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
-  const server = spawn(process.execPath, serverArgs(port), { env: safeEnv(process.env), stdio: ['ignore', 'ignore', 'inherit'] });
+  const blank = readdirSync('.').filter((f) => /^\.env/.test(f)).flatMap((f) => dotenvKeys(readFileSync(f, 'utf8')));
+  const server = spawn(process.execPath, serverArgs(port), { env: safeEnv(process.env, blank), stdio: ['ignore', 'ignore', 'inherit'] });
   let browser;
   let bad = 0;
   try {
     await waitReady(base, server);
-    browser = await chromium.launch({ executablePath: pickChromium(process.env, existsSync) ?? undefined });
+    browser = await chromium.launch({ env: safeEnv(process.env), executablePath: pickChromium(process.env, existsSync) ?? undefined });
     for (const path of paths)
       for (const device of DEVICES) {
-        const { file, problems } = await shoot({ browser, base, path, device, out, mockApi, AxeBuilder });
+        // Một trang lỗi không làm mất ảnh của các trang sau.
+        const { file, problems } = await shoot({ browser, base, path, device, out, mockApi, AxeBuilder }).catch((e) => ({ file: `${path} (${device.name})`, problems: [`không chụp được: ${e.message}`] }));
         console.log(`${problems.length ? 'CẦN XEM' : 'ổn'}  ${file}`);
         for (const p of problems) console.log(`    - ${p}`);
         bad += problems.length;

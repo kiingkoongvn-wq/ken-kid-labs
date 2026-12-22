@@ -32,16 +32,17 @@ export function ciState(allChecks) {
   return checks.some((c) => c.status !== 'completed') ? 'đang chạy' : 'xanh';
 }
 
-export function advice({ level, ci }) {
+export function advice({ level, ci, draft }) {
   if (ci === 'đỏ') return 'CI đỏ: xem job đỏ trước';
   if (ci !== 'xanh') return 'chờ CI';
+  if (draft) return 'PR nháp: làm tiếp hoặc chuyển sang sẵn sàng review';
   if (level === 'major') return 'bản major: đọc changelog, chạy `dependency-auditor`, test đầy đủ';
   if (level) return 'chạy `dependency-auditor` rồi hỏi chủ dự án merge';
   return 'CI xanh: đủ review thì hỏi chủ dự án merge';
 }
 
-// Tiêu đề PR do người ngoài viết được: bỏ ký tự điều khiển và ký tự định hướng trước khi in ra terminal.
-export const cleanTitle = (t) => t.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '').slice(0, 100);
+// Tiêu đề PR do người ngoài viết được: bỏ ký tự điều khiển và ký tự ẩn trước khi in ra terminal.
+export const cleanTitle = (t) => t.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, '').slice(0, 100);
 
 const gh = (path) => JSON.parse(execFileSync('gh', ['api', '-X', 'GET', path], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }));
 
@@ -55,7 +56,7 @@ function main() {
     const { check_runs: checks } = gh(`repos/${repo}/commits/${p.head.sha}/check-runs?per_page=100`);
     const ci = ciState(checks);
     const days = Math.floor((Date.now() - Date.parse(p.created_at)) / 86400000);
-    console.log(`#${p.number} ${cleanTitle(p.title)}\n    CI ${ci}, mở ${days} ngày${level ? `, ${level}` : ''}${p.draft ? ', nháp' : ''}. Tiếp theo: ${advice({ level, ci })}`);
+    console.log(`#${p.number} "${cleanTitle(p.title)}"\n    CI ${ci}, mở ${days} ngày${level ? `, ${level}` : ''}${p.draft ? ', nháp' : ''}. Tiếp theo: ${advice({ level, ci, draft: p.draft })}`);
     const red = latestRuns(checks).filter((c) => ciState([c]) === 'đỏ').map((c) => cleanTitle(c.name));
     if (red.length) console.log(`    Job đỏ: ${red.join(', ')}`);
   }

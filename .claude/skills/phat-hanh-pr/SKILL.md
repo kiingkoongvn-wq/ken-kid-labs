@@ -20,7 +20,7 @@ Nguyên nhân của từng bước: `docs/su-co-da-gap.md`.
 1. `npm run test:all`, `npm run lint`, `npm run preflight` đều xanh. Lỗi e2e thì chạy lại riêng file đỏ:
    `npm run test:e2e:local -- tests/e2e/sqrt.spec.js`.
 2. Đổi giao diện: `npm run anh -- <trang> --out /mnt/project-files/kids-lab/<tên-pr>` rồi gửi ảnh cho chị.
-3. Chạy các agent mà preflight liệt kê (`security-reviewer` khi đổi code…).
+3. Chạy các agent mà preflight liệt kê (`reviewer`, `security-reviewer` khi đổi code…).
 4. `npm run --silent pr:mo-ta > /tmp/pr.md`, điền số test thật và kết quả review. Dòng migration để chưa tick: check
    "Kiểm trước merge" đỏ cho tới khi migration đã chạy và dòng đó được tick.
 

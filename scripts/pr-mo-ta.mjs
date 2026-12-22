@@ -4,6 +4,7 @@
 //
 //   npm run --silent pr:mo-ta > /tmp/pr.md
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { changedFiles, preflight } from './preflight.mjs';
 
@@ -16,6 +17,9 @@ export function newCriteria(diff) {
   const all = [...ids('+')];
   return { added: all.filter((i) => !removed.has(i)), changed: all.filter((i) => removed.has(i)) };
 }
+
+// `git diff` bỏ qua file chưa `git add`: coi mọi dòng của file đó là dòng mới.
+export const asAdded = (text) => text.split('\n').map((l) => `+${l}`).join('\n');
 
 export function buildBody({ specs, criteria, reviews, migrations, groups }) {
   const list = (a) => (a.length ? a.join(', ') : 'không');
@@ -39,7 +43,7 @@ ${reviews.length ? reviews.map((r) => `- \`${r}\`: CHƯA CHẠY`).join('\n') : '
 ## Trước khi merge
 
 ${migrations.length ? migrations.map((m) => `- [ ] Đã chạy migration ${m} trên Supabase`).join('\n') : '- Không có migration'}
-- [ ] Biến môi trường mới (nếu có) đã đặt làm Cloudflare Secret
+- [ ] Biến môi trường mới (nếu có) đã đặt làm Cloudflare Secret, không đổi \`.env.example\`/\`wrangler.jsonc\`
 - [ ] Ảnh xem trước đã gửi (nếu đổi giao diện)
 - [ ] Chủ dự án đã nói "merge"
 `;
@@ -55,11 +59,12 @@ function groupFiles(changes) {
 }
 
 function main() {
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+  const git = (...args) => execFileSync('git', ['-c', 'core.quotePath=false', ...args], { encoding: 'utf8' });
   const baseRef = 'origin/main';
   const changes = changedFiles(baseRef);
   const r = preflight({ migrationFiles: [], changes });
-  const diff = git('diff', git('merge-base', baseRef, 'HEAD').trim(), '--', 'specs/');
+  const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'specs/').split('\n').filter(Boolean);
+  const diff = [git('diff', git('merge-base', baseRef, 'HEAD').trim(), '--', 'specs/'), ...untracked.map((f) => asAdded(readFileSync(f, 'utf8')))].join('\n');
   const specs = changes.filter((c) => c.status !== 'D' && /^specs\/(?!README|_)/.test(c.path)).map((c) => `\`${c.path}\``);
   process.stdout.write(buildBody({ specs, criteria: newCriteria(diff), reviews: r.reviews, migrations: r.newMigrations, groups: groupFiles(changes) }));
 }

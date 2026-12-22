@@ -21,13 +21,13 @@ Sửa nhỏ không đổi hành vi (chính tả, CSS) bỏ được hai bước 
 |---|---|
 | Mọi thay đổi hành vi | `reviewer` |
 | Code: `app/`, `lib/`, `components/`, `worker/`, `scripts/` | `security-reviewer` (bỏ được khi chỉ đổi chữ/CSS) |
-| Dữ liệu của trẻ: `supabase/`, `lib/server/` | `security-reviewer` và `secrets-and-config-auditor` |
-| `.github/`, `.claude/`, `wrangler.jsonc`, `next.config.*`, biến môi trường, file cấu hình mới | `secrets-and-config-auditor` |
+| Mọi thay đổi đụng dữ liệu của trẻ, ở bất kỳ thư mục nào (luôn gồm `supabase/`, `lib/server/`, `worker/`, `app/api/`, `app/admin`) | `security-reviewer` và `secrets-and-config-auditor` |
+| `.github/`, `.claude/`, `wrangler.jsonc`, `next.config.*`, biến môi trường, file cấu hình ở gốc repo, `CLAUDE.md` | `secrets-and-config-auditor` |
 | `package.json`, `package-lock.json`, PR của Dependabot | `dependency-auditor` |
 | Câu hỏi, đáp án, dạng toán: `content/`, `lib/game/` | `content-checker` |
 | Màn hình của bé, trang admin: `components/`, `app/` | `ui-reviewer` |
 
-Ghi kết quả ĐẠT/CHƯA ĐẠT vào mô tả PR. Vấn đề "chặn merge" thì sửa rồi cho agent đó soát lại phần đã sửa.
+Ghi kết quả ĐẠT/CHƯA ĐẠT vào mô tả PR. Vấn đề "chặn merge" thì sửa theo đúng quy trình rồi cho agent đó soát lại phần đã sửa.
 Tiêu chí bảo mật: `docs/checklist-bao-mat.md`.
 
 - **Mở, theo dõi, merge PR:** skill `.claude/skills/phat-hanh-pr/SKILL.md`. Migration chạy trên Supabase **trước** khi
