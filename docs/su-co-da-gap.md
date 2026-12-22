@@ -3,7 +3,7 @@
 Tổng kết từ PR #10 đến #23 (tháng 12/2026), lịch sử CI và ghi chú làm việc. Mỗi mục: chuyện gì xảy ra, nguyên nhân gốc,
 và công cụ hay tiêu chí nào chặn nó bây giờ. Quy trình phát hành dùng skill `.claude/skills/phat-hanh-pr/SKILL.md`.
 
-File này cũng là sổ bài học: agent/skill `rut-kinh-nghiem` thêm mục mới mỗi khi có lỗi (chủ dự án báo sai, CI đỏ, review
+File này cũng là sổ bài học: skill `rut-kinh-nghiem` thêm mục mới mỗi khi có lỗi (chủ dự án báo sai, CI đỏ, review
 CHƯA ĐẠT, lỗi trên trang thật). Đầu mỗi phiên Claude Code, hook `.claude/hooks/nhac-bai-hoc.mjs` in danh sách tiêu đề.
 
 Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`):

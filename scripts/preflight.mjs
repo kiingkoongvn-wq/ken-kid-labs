@@ -103,6 +103,14 @@ export function requiredReviews(changes) {
   return ['security-reviewer', 'secrets-and-config-auditor', 'dependency-auditor'].filter((a) => set.has(a));
 }
 
+// PFL-15: agent soát nội dung và giao diện (không phải review bảo mật).
+export function contentReviews(changes) {
+  const out = [];
+  if (touches(changes, /^(content|lib\/game)\//)) out.push('content-checker');
+  if (touches(changes, /^(components|app\/(?!api\/))/)) out.push('ui-reviewer');
+  return out;
+}
+
 export function parseNameStatus(text) {
   return text
     .split('\n')
@@ -125,13 +133,13 @@ export function preflight({ migrationFiles, changes, prBody }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
-  return { errors, warnings, reviews: requiredReviews(changes), newMigrations: mig.newMigrations };
+  return { errors, warnings, reviews: [...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
 }
 
 // ---------- dòng lệnh ----------
 const git = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
-function changedFiles(baseRef) {
+export function changedFiles(baseRef) {
   // Chỉ dùng cho test: danh sách thay đổi giả, không gọi git.
   // Trên CI luôn đọc git thật, không nhận danh sách giả.
   if (process.env.PREFLIGHT_FAKE_CHANGES && process.env.CI !== 'true') return JSON.parse(process.env.PREFLIGHT_FAKE_CHANGES);

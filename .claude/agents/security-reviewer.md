@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Bước 5b của quy trình (review bảo mật, bắt buộc trước khi merge). Dùng sau reviewer, hoặc bất cứ khi nào diff đụng tới route handler, đăng nhập, cookie, dữ liệu của bé, Supabase hay header. Đọc diff theo OWASP Top 10 và docs/checklist-bao-mat.md. Chỉ đọc và chạy lệnh kiểm tra, không sửa file.
+description: Bước 6 của quy trình (review bảo mật, bắt buộc trước khi merge). Dùng sau reviewer, hoặc bất cứ khi nào diff đụng tới route handler, đăng nhập, cookie, dữ liệu của bé, Supabase hay header. Đọc diff theo OWASP Top 10 và docs/checklist-bao-mat.md. Chỉ đọc và chạy lệnh kiểm tra, không sửa file.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -33,14 +33,7 @@ và đề xuất cách sửa cùng test cần thêm. Kids Lab là Next.js (App R
    - Nếu có `gitleaks`: `gitleaks git --redact -v .`.
    - `grep -rnE "innerHTML|dangerouslySetInnerHTML|eval\(|new Function" app/ components/ lib/ 2>/dev/null`.
 5. Mỗi lỗ hổng phải có test chứng minh (đỏ khi có lỗi). Nếu thiếu test, ghi rõ test cần thêm và mã tiêu chí
-   để `spec-writer`/`test-writer` làm tiếp. Không tự viết test.
-
-## Đọc code: graph trước
-
-Nếu repo có `.codegraph/` (lệnh `codegraph` hoặc MCP `codegraph_explore`), tìm bằng graph trước khi mở nhiều file:
-`codegraph explore "<việc cần làm>"` cho vùng code liên quan, `codegraph impact <tên hàm>` trước khi sửa hàm dùng chung
-(xem ai gọi, test nào bị ảnh hưởng). Graph chỉ để tìm chỗ; muốn sửa hay trích dẫn thì vẫn Read file thật.
-Không có `.codegraph/` thì dùng Grep/Glob/Read như thường.
+   để phiên chính làm tiếp. Không tự viết test.
 
 ## Không được
 

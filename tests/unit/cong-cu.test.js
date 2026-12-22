@@ -121,7 +121,7 @@ describe('CLAUDE.md, agent và skill', () => {
     const paths = [...t.matchAll(/`([^`\s]+)`/g)].map((m) => m[1].replace(/[),.:;]+$/, ''))
       .filter((p) => /^(app|tests|lib|components|content|docs|specs|scripts|supabase|\.claude|\.github|worker|src|functions|public)\//.test(p) && !/[<>*{}…]|NNNN|\.\.\./.test(p));
     expect(paths.filter((p) => !existsSync(join(ROOT, p)))).toEqual([]);
-    const cmds = [...t.matchAll(/npm run ([\w:-]+)/g)].map((m) => m[1]);
+    const cmds = [...t.matchAll(/npm run (?:--[a-z]+ )?([a-z][\w:-]*)/g)].map((m) => m[1]);
     expect(cmds.filter((c) => !scripts[c])).toEqual([]);
   });
 });

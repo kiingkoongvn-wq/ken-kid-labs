@@ -38,6 +38,15 @@ function run(cmd, args, env) {
   return spawnSync(cmd, args, { stdio: 'inherit', env }).status ?? 1;
 }
 
+// Build lại Next.js khi bản build chưa có hoặc cũ hơn code. Trả mã thoát của lệnh build (0 nếu không cần build).
+export function buildIfStale(env) {
+  const buildId = '.next/BUILD_ID';
+  const buildMtime = existsSync(buildId) ? statSync(buildId).mtimeMs : null;
+  if (!isStale(buildMtime, SOURCES.flatMap(mtimes))) return 0;
+  console.log(buildMtime == null ? 'Chưa có bản build: build Next.js.' : 'Bản build .next/ cũ hơn code: build lại để không kiểm nhầm bản cũ.');
+  return run('npx', ['next', 'build'], env);
+}
+
 function main(argv) {
   const env = { ...process.env };
   const chromium = pickChromium(env, existsSync);
@@ -47,13 +56,8 @@ function main(argv) {
   } else {
     console.log('Không thấy Chromium có sẵn: lần đầu chạy `npx playwright install chromium` hoặc đặt PW_CHROMIUM_PATH.');
   }
-  const buildId = '.next/BUILD_ID';
-  const buildMtime = existsSync(buildId) ? statSync(buildId).mtimeMs : null;
-  if (isStale(buildMtime, SOURCES.flatMap(mtimes))) {
-    console.log(buildMtime == null ? 'Chưa có bản build: build Next.js.' : 'Bản build .next/ cũ hơn code: build lại để e2e không báo lỗi giả.');
-    const code = run('npx', ['next', 'build'], env);
-    if (code) return code;
-  }
+  const code = buildIfStale(env);
+  if (code) return code;
   return run('npx', playwrightArgs(argv), env);
 }
 
