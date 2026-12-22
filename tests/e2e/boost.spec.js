@@ -92,6 +92,29 @@ test('BST-12: khi giảm chuyển động thì không có hoạt ảnh nhưng ch
   expect(await boostOf(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
 
+test('BST-14: điện thoại 360 px, trang không cuộn ngang ở mọi thời điểm của hoạt ảnh', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await mockApi(page, { loggedIn: true });
+  await sci.seedProgress(page, KEN.id, { matter: { unlocked: 3, stars: [3, 3, 0, 0] } });
+  await page.goto(sci.stationUrl('matter', 3, 6));
+  await answerScience(page, 'matter', 3, true);
+  await expect(boostOf(page)).toBeVisible();
+  // Dừng hoạt ảnh rồi tua từng 20 ms, để kết quả không phụ thuộc máy nhanh hay chậm.
+  const { count, wide } = await boostOf(page).evaluate((el) => {
+    const all = el.getAnimations({ subtree: true });
+    const root = document.documentElement;
+    const wide = [];
+    for (const a of all) a.pause();
+    for (let t = 0; t <= 1000; t += 20) {
+      for (const a of all) a.currentTime = t;
+      if (root.scrollWidth > root.clientWidth) wide.push(`${t} ms: ${root.scrollWidth} px`);
+    }
+    return { count: all.length, wide };
+  });
+  expect(count).toBeGreaterThan(0);
+  expect(wide).toEqual([]);
+});
+
 test('BST-13: Reading B2 đúng thì "Power up!"', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await rdg.seedProgress(page, KEN.id, { topics: { space: { unlocked: 2, stars: [3, 0] } }, read: [] });
