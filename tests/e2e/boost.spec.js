@@ -92,27 +92,49 @@ test('BST-12: khi giảm chuyển động thì không có hoạt ảnh nhưng ch
   expect(await boostOf(page).evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
 
-test('BST-14: điện thoại 360 px, trang không cuộn ngang ở mọi thời điểm của hoạt ảnh', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 740 });
+// Dừng hoạt ảnh rồi tua từng 20 ms, để kết quả không phụ thuộc máy nhanh hay chậm.
+async function expectNoScrollInAnimation(page, widths) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 740 });
+    const { count, wide } = await boostOf(page).evaluate((el) => {
+      const all = el.getAnimations({ subtree: true });
+      const root = document.documentElement;
+      const wide = [];
+      for (const a of all) a.pause();
+      for (let t = 0; t <= 1000; t += 20) {
+        for (const a of all) a.currentTime = t;
+        if (root.scrollWidth > root.clientWidth) wide.push(`${t} ms: ${root.scrollWidth} px`);
+      }
+      return { count: all.length, wide };
+    });
+    expect(count, `số hoạt ảnh ở ${width} px`).toBeGreaterThan(0);
+    expect(wide, `cuộn ngang ở ${width} px`).toEqual([]);
+  }
+}
+const PHONES = [360, 412, 430, 576];
+
+test('BST-14: Science không cuộn ngang ở mọi thời điểm của hoạt ảnh, rộng 360 tới 576 px', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   await sci.seedProgress(page, KEN.id, { matter: { unlocked: 3, stars: [3, 3, 0, 0] } });
   await page.goto(sci.stationUrl('matter', 3, 6));
   await answerScience(page, 'matter', 3, true);
   await expect(boostOf(page)).toBeVisible();
-  // Dừng hoạt ảnh rồi tua từng 20 ms, để kết quả không phụ thuộc máy nhanh hay chậm.
-  const { count, wide } = await boostOf(page).evaluate((el) => {
-    const all = el.getAnimations({ subtree: true });
-    const root = document.documentElement;
-    const wide = [];
-    for (const a of all) a.pause();
-    for (let t = 0; t <= 1000; t += 20) {
-      for (const a of all) a.currentTime = t;
-      if (root.scrollWidth > root.clientWidth) wide.push(`${t} ms: ${root.scrollWidth} px`);
-    }
-    return { count: all.length, wide };
+  await expectNoScrollInAnimation(page, PHONES);
+});
+
+test('BST-14: Code Quest (lề hẹp nhất) không cuộn ngang ở mọi thời điểm của hoạt ảnh, rộng 360 tới 576 px', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  const session = await code.openSession(page, 1, 11);
+  let measured = false;
+  await code.playSession(page, session, {
+    afterCheck: async ({ n }) => {
+      if (n !== 3) return;
+      await expect(boostOf(page)).toBeVisible();
+      await expectNoScrollInAnimation(page, PHONES);
+      measured = true;
+    },
   });
-  expect(count).toBeGreaterThan(0);
-  expect(wide).toEqual([]);
+  expect(measured).toBe(true);
 });
 
 test('BST-13: Reading B2 đúng thì "Power up!"', async ({ page }) => {
