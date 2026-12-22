@@ -40,7 +40,8 @@ describe('giới hạn số lần', () => {
   });
 
   it('PRF-21: đường dẫn mã hóa hay thừa dấu / vẫn bị đếm', async () => {
-    for (const path of ['/%61dmin', '/%2561dmin', '/%252561dmin', '/admin/', '//admin', '/%2Fadmin', '/x%2f..%2fadmin', '/admin%2F', '/api/%73ession/family', '/api/session/%6Cogin', '/api%2Fsession/login']) {
+    for (const path of ['/%61dmin', '/%2561dmin', '/%252561dmin', '/admin/', '//admin', '/%2Fadmin', '/x%2f..%2fadmin', '/admin%2F', '/api/%73ession/family', '/api/session/%6Cogin', '/api%2Fsession/login',
+      '/_next/data/abc/admin.json', '/_next/d%61ta/abc/%61dmin.json', '/_next/data/abc/api/session/login.json', '//_next/data/abc/api/session/family.json']) {
       expect((await rateLimit(post(path), { LOGIN_LIMITER: limiter(false) }))?.status, path).toBe(429);
     }
   });
