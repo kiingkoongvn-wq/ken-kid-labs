@@ -75,6 +75,11 @@ describe('PR đang mở', () => {
     expect(ciState([c('success'), c(null, 'in_progress')])).toBe('đang chạy');
     for (const x of ['failure', 'timed_out', 'cancelled', 'action_required']) expect(ciState([c('success'), c(x), c(null, 'queued')])).toBe('đỏ');
   });
+  it('TOL-06: mỗi job chỉ tính lần chạy mới nhất', () => {
+    const run = (name, conclusion, started_at) => ({ name, conclusion, status: 'completed', started_at });
+    expect(ciState([run('A', 'success', '2026-12-02T00:00:00Z'), run('A', 'cancelled', '2026-12-01T00:00:00Z'), run('B', 'success', '2026-12-01T00:00:00Z')])).toBe('xanh');
+    expect(ciState([run('A', 'success', '2026-12-01T00:00:00Z'), run('A', 'failure', '2026-12-02T00:00:00Z')])).toBe('đỏ');
+  });
   it('TOL-06: gợi ý việc tiếp theo; tiêu đề bỏ ký tự điều khiển', () => {
     expect(advice({ level: 'major', ci: 'xanh' })).toMatch(/changelog/);
     expect(advice({ level: 'patch', ci: 'xanh' })).toMatch(/dependency-auditor/);

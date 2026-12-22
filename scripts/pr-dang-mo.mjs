@@ -14,7 +14,19 @@ export function bumpLevel(title) {
   return b !== d ? 'minor' : 'patch';
 }
 
-export function ciState(checks) {
+// Push mới hủy lần chạy cũ (concurrency), nên mỗi tên job chỉ giữ lần chạy mới nhất.
+export function latestRuns(checks) {
+  const byName = new Map();
+  for (const c of checks) {
+    const key = c.name ?? c;
+    const old = byName.get(key);
+    if (!old || (c.started_at ?? '') >= (old.started_at ?? '')) byName.set(key, c);
+  }
+  return [...byName.values()];
+}
+
+export function ciState(allChecks) {
+  const checks = latestRuns(allChecks);
   if (!checks.length) return 'chưa chạy';
   if (checks.some((c) => c.status === 'completed' && !['success', 'skipped', 'neutral'].includes(c.conclusion))) return 'đỏ';
   return checks.some((c) => c.status !== 'completed') ? 'đang chạy' : 'xanh';
@@ -44,7 +56,7 @@ function main() {
     const ci = ciState(checks);
     const days = Math.floor((Date.now() - Date.parse(p.created_at)) / 86400000);
     console.log(`#${p.number} ${cleanTitle(p.title)}\n    CI ${ci}, mở ${days} ngày${level ? `, ${level}` : ''}${p.draft ? ', nháp' : ''}. Tiếp theo: ${advice({ level, ci })}`);
-    const red = checks.filter((c) => ciState([c]) === 'đỏ').map((c) => cleanTitle(c.name));
+    const red = latestRuns(checks).filter((c) => ciState([c]) === 'đỏ').map((c) => cleanTitle(c.name));
     if (red.length) console.log(`    Job đỏ: ${red.join(', ')}`);
   }
 }
