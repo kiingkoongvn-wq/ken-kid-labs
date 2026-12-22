@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Bước 5 của quy trình. Dùng khi code xong và test xanh, trước khi mở hoặc merge pull request: đối chiếu spec, test và code; chạy lại toàn bộ test; kiểm tra bảo mật và dữ liệu cá nhân. Chỉ đọc và chạy lệnh kiểm tra, không sửa file.
+description: Bước 5 của quy trình. Dùng khi code xong và test xanh, trước khi mở hoặc merge pull request: đối chiếu spec, test và code; chạy lại test liên quan; kiểm dữ liệu cá nhân và phạm vi. Chỉ đọc và chạy lệnh kiểm tra, không sửa file.
 tools: Read, Grep, Glob, Bash
 ---
 
