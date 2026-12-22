@@ -117,6 +117,9 @@ describe('review bắt buộc', () => {
     // agent, skill và chính script preflight quyết định cách review: coi là cấu hình
     expect(requiredReviews([M('.claude/agents/security-reviewer.md')])).toEqual(['secrets-and-config-auditor']);
     expect(requiredReviews([M('scripts/preflight.mjs')])).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
+    for (const f of ['.gitleaks.toml', '.gitignore', '.npmrc', 'open-next.config.ts', 'CLAUDE.md', 'docs/checklist-bao-mat.md', '.mcp.json']) expect(requiredReviews([M(f)]), f).toEqual(['secrets-and-config-auditor']);
+    for (const f of ['worker/index.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'components/api.ts']) expect(requiredReviews([M(f)]), f).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
+    expect(read('scripts/preflight.mjs')).toContain('core.quotePath=false');
   });
 });
 
@@ -126,6 +129,9 @@ describe('review nội dung và giao diện', () => {
     expect(contentReviews([M('lib/game/sqrt.ts')])).toEqual(['content-checker']);
     expect(contentReviews([M('components/X.tsx'), D('app/page.tsx')])).toEqual(['ui-reviewer']);
     expect(contentReviews([R('content/a.json', 'docs/a.json')])).toEqual(['content-checker']);
+    const all = (f) => preflight({ migrationFiles: [], changes: [M(f)] }).reviews;
+    for (const f of ['lib/game/sqrt.ts', 'content/science.json', 'scripts/x.mjs', 'supabase/x.sql']) expect(all(f)[0], f).toBe('reviewer');
+    expect(all('README.md')).toEqual([]);
     expect(contentReviews([M('app/api/me/route.ts'), M('lib/server/pin.ts')])).toEqual([]);
   });
 });

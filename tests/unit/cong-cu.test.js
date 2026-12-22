@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseArgs, shotName, safeEnv, serverArgs, findProblems } from '../../scripts/chup-man-hinh.mjs';
-import { buildBody, newCriteria } from '../../scripts/pr-mo-ta.mjs';
+import { parseArgs, shotName, safeEnv, dotenvKeys, serverArgs, findProblems } from '../../scripts/chup-man-hinh.mjs';
+import { buildBody, newCriteria, asAdded } from '../../scripts/pr-mo-ta.mjs';
 import { bumpLevel, ciState, advice, cleanTitle } from '../../scripts/pr-dang-mo.mjs';
 import { FAKE_ENV } from '../helpers/fake.js';
 
@@ -20,7 +20,8 @@ describe('chụp ảnh màn hình', () => {
     expect(parseArgs(['/abc']).out).toBeTruthy();
   });
   it.each([[[]], [['--out', '/tmp/x']], [['/a', '--out']], [['/a', '--la']], [['abc']], [['//evil.test/']], [['https://evil.test']], [['/a/../admin']], [['/\\evil.test']],
-    [['/admin']], [['/admin/visitors']], [['/Admin']], [['/%61dmin']], [['/%2561dmin']], [['/%']], [['/api/me']], [['/./admin']], [['/a', '/admin?x=1']]])('TOL-01: từ chối %j', (argv) => {
+    [['/admin']], [['/admin/visitors']], [['/Admin']], [['/%61dmin']], [['/%2561dmin']], [['/%']], [['/api/me']], [['/./admin']], [['/a', '/admin?x=1']],
+    [['/\t/admin']], [['/\n/admin']], [['/%09/admin']], [['/\t/evil.test']], [['/a b']]])('TOL-01: từ chối %j', (argv) => {
     expect(() => parseArgs(argv)).toThrow();
   });
   it('TOL-02: tên file gọn, có thiết bị', () => {
@@ -32,6 +33,11 @@ describe('chụp ảnh màn hình', () => {
     expect(env).toEqual({ PATH: '/bin', HOME: '/h', NODE_ENV: 'production' });
     const a = serverArgs(3100);
     expect(a[a.indexOf('-H') + 1]).toBe('127.0.0.1');
+  });
+  it('TOL-03: biến trong .env* của repo bị đặt rỗng, không đè biến hệ thống', () => {
+    expect(dotenvKeys('# chú thích\nABC=1\nexport DEF_2 = "x"\n\nsai dòng\n')).toEqual(['ABC', 'DEF_2']);
+    expect(safeEnv({ PATH: '/bin', ABC: 'thật' }, ['ABC', 'PATH'])).toEqual({ ABC: '', PATH: '/bin', NODE_ENV: 'production' });
+    expect(read('scripts/chup-man-hinh.mjs')).toMatch(/chromium\.launch\(\{ env: safeEnv\(/);
   });
   it('TOL-04: báo cuộn ngang, nút nhỏ, lỗi axe nặng', () => {
     const tot = { scrollWidth: 390, clientWidth: 390, buttons: [{ name: 'Next', width: 44, height: 44 }], violations: [{ id: 'x', impact: 'minor' }] };
@@ -46,6 +52,9 @@ describe('mô tả PR', () => {
   it('TOL-05: chỉ lấy mã tiêu chí ở dòng mới thêm', () => {
     const diff = '+++ b/specs/x.md\n+| ABC-02 | Khi x | unit |\n-| ABC-03 | cũ | unit |\n-| ABC-04 | cũ | unit |\n+| ABC-04 | sửa | unit |\n | ABC-01 | giữ | unit |\n+chữ ABC-09\n';
     expect(newCriteria(diff)).toEqual({ added: ['ABC-02'], changed: ['ABC-04'] });
+  });
+  it('TOL-05: spec chưa git add được tính như dòng mới thêm', () => {
+    expect(newCriteria(asAdded('# Spec\n| ABC-05 | Khi x | unit |\n'))).toEqual({ added: ['ABC-05'], changed: [] });
   });
   it('TOL-05: bản nháp không tự ghi ĐẠT, migration chưa tick', () => {
     const b = buildBody({ specs: ['specs/x.md'], criteria: { added: ['ABC-02'], changed: [] }, reviews: ['security-reviewer'], migrations: ['0010'], groups: ['scripts/: 2 file'] });
@@ -87,6 +96,9 @@ describe('PR đang mở', () => {
     expect(advice({ level: 'patch', ci: 'đỏ' })).toMatch(/đỏ/);
     expect(advice({ level: null, ci: 'xanh' })).toMatch(/merge/);
     expect(cleanTitle('a\u001b[31m\u202eb')).toBe('a[31mb');
+    expect(cleanTitle('a\u2028\u2029\u2060\u{e0041}\u{e007f}b ế')).toBe('ab ế');
+    expect(advice({ level: null, ci: 'xanh', draft: true })).toMatch(/nháp/);
+    expect(advice({ level: null, ci: 'xanh', draft: true })).not.toMatch(/merge/);
   });
   it('TOL-07: script an toàn, có lệnh npm', () => {
     for (const f of SCRIPTS) {
@@ -111,7 +123,7 @@ describe('CLAUDE.md, agent và skill', () => {
     expect(Buffer.byteLength(c)).toBeLessThanOrEqual(9000);
     for (const f of AGENTS) {
       expect(f).toMatch(/(reviewer|auditor|checker)\.md$/);
-      expect(read(`.claude/agents/${f}`).match(/^tools: (.+)$/m)[1], f).not.toMatch(/Write/);
+      expect(read(`.claude/agents/${f}`).match(/^tools: (.+)$/m)[1], f).not.toMatch(f === 'dependency-auditor.md' ? /Write|NotebookEdit/ : /Write|Edit/);
     }
   });
   it('TOL-09: skill lam-tinh-nang giữ đủ luật của bước 1 tới 4', () => {
