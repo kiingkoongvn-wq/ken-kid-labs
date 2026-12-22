@@ -55,7 +55,7 @@ export function shotName(path, device) {
   return `${slug || 'trang-chu'}-${device}.png`;
 }
 
-export const dotenvKeys = (text) => [...text.matchAll(/^\s*(?:export\s+)?([A-Za-z_]\w*)\s*=/gm)].map((m) => m[1]);
+export const dotenvKeys = (text) => [...text.matchAll(/^\s*(?:export\s+)?([\w.-]+)\s*[=:]/gm)].map((m) => m[1]);
 
 // Chỉ giữ biến hệ thống: khóa trong shell không tới được server chụp ảnh. Next.js tự nạp file .env* nhưng không đè
 // biến đã có, nên các tên trong đó (blank) được đặt rỗng sẵn.

@@ -94,7 +94,7 @@ export function requiredReviews(changes) {
   const paths = changes.flatMap((c) => [c.path, c.oldPath].filter(Boolean));
   for (const p of paths) {
     if (CODE.test(p)) set.add('security-reviewer');
-    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|next\.config\.|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|open-next\.config\.ts$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
+    if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|[\w.-]+\.config\.\w+$|tsconfig\.json$|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
     // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
     if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');

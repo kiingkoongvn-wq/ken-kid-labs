@@ -35,7 +35,7 @@ describe('chụp ảnh màn hình', () => {
     expect(a[a.indexOf('-H') + 1]).toBe('127.0.0.1');
   });
   it('TOL-03: biến trong .env* của repo bị đặt rỗng, không đè biến hệ thống', () => {
-    expect(dotenvKeys('# chú thích\nABC=1\nexport DEF_2 = "x"\n\nsai dòng\n')).toEqual(['ABC', 'DEF_2']);
+    expect(dotenvKeys('# chú thích\nABC=1\nexport DEF_2 = "x"\n\nsai dòng\nG_H: x\nexport I: x\nD.K=x\nE-K=x\n')).toEqual(['ABC', 'DEF_2', 'G_H', 'I', 'D.K', 'E-K']);
     expect(safeEnv({ PATH: '/bin', ABC: 'thật' }, ['ABC', 'PATH'])).toEqual({ ABC: '', PATH: '/bin', NODE_ENV: 'production' });
     expect(read('scripts/chup-man-hinh.mjs')).toMatch(/chromium\.launch\(\{ env: safeEnv\(/);
   });
