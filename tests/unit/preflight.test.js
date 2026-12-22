@@ -10,6 +10,7 @@ import {
   checkFrozenConfig,
   collectWarnings,
   requiredReviews,
+  contentReviews,
   parseNameStatus,
   preflight,
 } from '../../scripts/preflight.mjs';
@@ -119,6 +120,16 @@ describe('review bắt buộc', () => {
   });
 });
 
+describe('review nội dung và giao diện', () => {
+  it('PFL-15: content-checker và ui-reviewer theo file đổi', () => {
+    expect(contentReviews([M('content/science.json')])).toEqual(['content-checker']);
+    expect(contentReviews([M('lib/game/sqrt.ts')])).toEqual(['content-checker']);
+    expect(contentReviews([M('components/X.tsx'), D('app/page.tsx')])).toEqual(['ui-reviewer']);
+    expect(contentReviews([R('content/a.json', 'docs/a.json')])).toEqual(['content-checker']);
+    expect(contentReviews([M('app/api/me/route.ts'), M('lib/server/pin.ts')])).toEqual([]);
+  });
+});
+
 describe('dòng lệnh', () => {
   it('PFL-07: parseNameStatus đọc kết quả git diff --name-status', () => {
     expect(parseNameStatus('A\tsupabase/migrations/0009_x.sql\nM\tlib/a.ts\nR100\told.md\tnew.md\nD\tb.js\n')).toEqual([
@@ -152,6 +163,7 @@ describe('dòng lệnh', () => {
     const ok = run(fake([M('app/page.tsx'), M('specs/hub.md'), M('tests/unit/x.test.js')]));
     expect(ok.code).toBe(0);
     expect(ok.out).toMatch(/security-reviewer/);
+    expect(ok.out).toMatch(/ui-reviewer/);
     const warnOnly = run(fake([M('specs/hub.md')]));
     expect(warnOnly.code).toBe(0);
     expect(warnOnly.out).toMatch(/Cảnh báo/);
