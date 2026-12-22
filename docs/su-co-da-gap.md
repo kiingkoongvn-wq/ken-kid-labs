@@ -103,3 +103,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   tình cờ, nên lỗi thật trông như lỗi ngẫu nhiên.
 - **Chặn bằng:** BST-14 tua từng 20 ms của hoạt ảnh và đo cuộn ngang ở nhiều bề rộng. Test lúc đỏ lúc xanh thì tìm nguyên nhân, không chỉ
   chạy lại.
+
+## BH-12: Nâng thư viện mở đường vượt giới hạn đăng nhập
+
+- **Chuyện gì:** bản OpenNext mới giải mã đường dẫn trước khi định tuyến, nên `/%61dmin` tới trang đăng nhập mà worker không
+  đếm. `dependency-auditor` phát hiện trước khi merge; CI của PR nâng bản vẫn xanh.
+- **Nguyên nhân gốc:** worker và Next.js hiểu đường dẫn khác nhau, và test chỉ thử đường dẫn viết đúng.
+- **Chặn bằng:** PRF-21: worker giải mã trước khi so. Luật mới dựa vào đường dẫn phải có test với bản mã hóa `%`.
