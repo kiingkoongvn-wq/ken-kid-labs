@@ -8,10 +8,25 @@ const HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Cont
 
 const reply = (status: number, error: string) => new Response(JSON.stringify({ ok: false, error }), { status, headers: HEADERS });
 
+// Đường dẫn của route thật, giống cách OpenNext và Next.js định tuyến: /%61dmin cũng là /admin (PRF-21).
+// Giải mã nhiều lớp hơn mức cần: đếm thừa thì vô hại, đếm sót thì dò được mật khẩu.
+export function routePath(url: string): string {
+  let path = new URL(url).pathname;
+  try {
+    for (let i = 0; i < 5; i++) path = decodeURIComponent(path);
+  } catch {
+    // Mã hóa sai: giữ phần đã giải mã được.
+  }
+  // new URL gộp "..", replace gộp dấu / thừa.
+  const { pathname } = new URL(`http://x/${path.replace(/^[\\/]+/, '')}`);
+  // OpenNext đổi /_next/data/<BUILD_ID>/admin.json thành /admin. BUILD_ID nào cũng đếm.
+  return pathname.replace(/\/{2,}/g, '/').replace(/^\/_next\/data\/[^/]+(\/.*)\.json\/?$/, '$1').replace(/\/$/, '') || '/';
+}
+
 // Trả Response 429/503 khi phải chặn, null khi được đi tiếp.
 export async function rateLimit(request: Request, env: LimiterEnv): Promise<Response | null> {
   if (request.method !== 'POST') return null;
-  const path = new URL(request.url).pathname.replace(/\/+$/, '') || '/';
+  const path = routePath(request.url);
   if (!LOGIN_PATHS.has(path)) return null;
   const limiter = env.LOGIN_LIMITER;
   if (!limiter) {

@@ -34,6 +34,8 @@ Bé nhập mã gia đình một lần trên mỗi máy, chọn hồ sơ của m�
 | PRF-12 | Khi admin tạo hồ sơ với tên 1–20 ký tự (bỏ khoảng trắng hai đầu, không ký tự điều khiển), lớp 7–9, màu trong danh sách cho sẵn, PIN 4–6 chữ số thì Supabase nhận một dòng có PIN đã băm; dữ liệu sai thì trả 400 và không ghi gì. Tên được escape khi hiện trong trang admin. | unit |
 | PRF-13 | Admin đổi PIN (đồng thời mở khóa) và xóa hồ sơ được; xóa hồ sơ xóa luôn kết quả học (khóa ngoại `on delete cascade`). Mọi form admin kiểm CSRF như PRF-08. | unit |
 | PRF-14 | `POST /api/session/family`, `POST /api/session/login` và `POST /admin` bị giới hạn số lần theo IP bằng binding `LOGIN_LIMITER`; vượt giới hạn thì 429. IP chỉ dùng làm khóa đếm, không lưu. | unit |
+| PRF-21 | Giới hạn của PRF-14 vẫn áp dụng khi đường dẫn viết kiểu khác mà vẫn tới cùng route: mã hóa `%` một hay nhiều lớp, thừa dấu `/`, hoặc qua đường dữ liệu `/_next/data/<BUILD_ID>/….json` mà OpenNext tự viết lại (BUILD_ID là công khai). Đường dẫn mã hóa sai không làm worker lỗi. Lỗi đã gặp: worker so đường dẫn thô, còn OpenNext từ bản aws 4.3.1 giải mã trước khi định tuyến, nên `/%61dmin` tới được trang đăng nhập mà không bị đếm. | unit |
+| PRF-22 | Trên bản build Cloudflare thật (chạy trong workerd), gửi POST sai liên tiếp tới mỗi cách viết đường dẫn ở PRF-21 thì không tới handler (404, 308) hoặc gặp 429; không cách nào thử mãi được. Test này bắt lỗi khi một bản OpenNext mới định tuyến khác đi. | sau cf:build |
 | PRF-15 | Khi mở `/` chưa đăng nhập thì thấy ô nhập mã gia đình; nhập đúng thì thấy các hồ sơ; chọn hồ sơ, nhập PIN thì vào sảnh có tên bé. | e2e |
 
 ### Chế độ thử nhanh không cần PIN (tạm thời)

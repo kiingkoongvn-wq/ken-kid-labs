@@ -38,4 +38,15 @@ describe('giới hạn số lần', () => {
     const ok = await worker.fetch(new Request('https://kids.example.test/'), { LOGIN_LIMITER: limiter(false) }, { waitUntil() {} });
     expect(await ok.text()).toBe('ok');
   });
+
+  it('PRF-21: đường dẫn mã hóa hay thừa dấu / vẫn bị đếm', async () => {
+    for (const path of ['/%61dmin', '/%2561dmin', '/%252561dmin', '/admin/', '//admin', '/%2Fadmin', '/x%2f..%2fadmin', '/admin%2F', '/api/%73ession/family', '/api/session/%6Cogin', '/api%2Fsession/login',
+      '/_next/data/abc/admin.json', '/_next/d%61ta/abc/%61dmin.json', '/_next/data/abc/api/session/login.json', '//_next/data/abc/api/session/family.json']) {
+      expect((await rateLimit(post(path), { LOGIN_LIMITER: limiter(false) }))?.status, path).toBe(429);
+    }
+  });
+
+  it('PRF-21: đường dẫn mã hóa sai không làm worker lỗi; đường khác vẫn đi tiếp', async () => {
+    for (const path of ['/%', '/%E0%A4%A', '/%61dminx', '/b%C3%A9']) expect(await rateLimit(post(path), { LOGIN_LIMITER: limiter(false) }), path).toBeNull();
+  });
 });
