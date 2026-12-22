@@ -14,13 +14,13 @@ export function bumpLevel(title) {
   return b !== d ? 'minor' : 'patch';
 }
 
-// Push mới hủy lần chạy cũ (concurrency), nên mỗi tên job chỉ giữ lần chạy mới nhất.
+// Push mới hủy lần chạy cũ (concurrency), nên mỗi tên job chỉ giữ lần chạy mới nhất (chưa có giờ bắt đầu = đang xếp hàng, mới nhất).
 export function latestRuns(checks) {
   const byName = new Map();
   for (const c of checks) {
     const key = c.name ?? c;
     const old = byName.get(key);
-    if (!old || (c.started_at ?? '') >= (old.started_at ?? '')) byName.set(key, c);
+    if (!old || (c.started_at ?? '9') >= (old.started_at ?? '9')) byName.set(key, c);
   }
   return [...byName.values()];
 }

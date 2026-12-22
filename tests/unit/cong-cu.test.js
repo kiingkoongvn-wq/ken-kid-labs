@@ -79,6 +79,7 @@ describe('PR đang mở', () => {
     const run = (name, conclusion, started_at) => ({ name, conclusion, status: 'completed', started_at });
     expect(ciState([run('A', 'success', '2026-12-02T00:00:00Z'), run('A', 'cancelled', '2026-12-01T00:00:00Z'), run('B', 'success', '2026-12-01T00:00:00Z')])).toBe('xanh');
     expect(ciState([run('A', 'success', '2026-12-01T00:00:00Z'), run('A', 'failure', '2026-12-02T00:00:00Z')])).toBe('đỏ');
+    expect(ciState([{ name: 'A', status: 'queued', conclusion: null, started_at: null }, run('A', 'success', '2026-12-01T00:00:00Z')])).toBe('đang chạy');
   });
   it('TOL-06: gợi ý việc tiếp theo; tiêu đề bỏ ký tự điều khiển', () => {
     expect(advice({ level: 'major', ci: 'xanh' })).toMatch(/changelog/);
