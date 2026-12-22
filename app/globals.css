@@ -77,9 +77,10 @@ body {
   }
 }
 
-/* Hiệu ứng động viên (BST-12): bật ra một lần, tia sáng quay một vòng, tia lửa bắn ra; tắt khi giảm chuyển động. */
+/* Hiệu ứng động viên (BST-12): bật ra một lần, tia sáng quay một vòng, tia lửa bắn ra; tắt khi giảm chuyển động.
+   Đường cong không vượt 1: vượt thì khung phóng rộng hơn điện thoại 360 px và trang cuộn ngang (BST-14). */
 .boost-pop {
-  animation: boost-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1 both;
+  animation: boost-pop 0.6s cubic-bezier(0.2, 0.9, 0.4, 1) 1 both;
 }
 @keyframes boost-pop {
   0% {
@@ -144,7 +145,7 @@ body {
 }
 .chest-open,
 .chest-reveal {
-  animation: boost-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) 1 both;
+  animation: boost-pop 0.6s cubic-bezier(0.2, 0.9, 0.4, 1) 1 both;
 }
 @keyframes chest-wiggle {
   0%,

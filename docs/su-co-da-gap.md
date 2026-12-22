@@ -96,3 +96,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** CHU-01 và luật trong `CLAUDE.md` (mục Ghi chú): dạng mới thêm vào CUỐI `TEMPLATES` và `PRIORITY_TEMPLATES`;
   test đếm cứng thì sửa spec trước, ghi "Sửa 12/2026", rồi mới sửa test.
 
+
+## BH-11: Test giao diện lúc đỏ lúc xanh vì hoạt ảnh làm trang rung ngang
+
+- **Chuyện gì:** RDG-26 đỏ trên CI của PR #34 dù PR đó không đụng trang Reading; chạy lặp trên máy thì thỉnh thoảng cũng đỏ.
+- **Nguyên nhân gốc:** khung động viên bật lố rộng hơn điện thoại 360 px trong khoảng 0,2 giây. Test chỉ đo ở một thời điểm
+  tình cờ, nên lỗi thật trông như lỗi ngẫu nhiên.
+- **Chặn bằng:** BST-14 tua từng 20 ms của hoạt ảnh và đo cuộn ngang. Test lúc đỏ lúc xanh thì tìm nguyên nhân, không chỉ
+  chạy lại.
