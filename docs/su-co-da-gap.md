@@ -104,9 +104,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** BST-14 tua từng 20 ms của hoạt ảnh và đo cuộn ngang ở nhiều bề rộng. Test lúc đỏ lúc xanh thì tìm nguyên nhân, không chỉ
   chạy lại.
 
-## BH-12: Nâng thư viện mở đường vượt giới hạn đăng nhập
+## BH-12: Đường dẫn viết kiểu khác vượt được giới hạn đăng nhập
 
-- **Chuyện gì:** bản OpenNext mới giải mã đường dẫn trước khi định tuyến, nên `/%61dmin` tới trang đăng nhập mà worker không
-  đếm. `dependency-auditor` phát hiện trước khi merge; CI của PR nâng bản vẫn xanh.
-- **Nguyên nhân gốc:** worker và Next.js hiểu đường dẫn khác nhau, và test chỉ thử đường dẫn viết đúng.
-- **Chặn bằng:** PRF-21: worker giải mã trước khi so. Luật mới dựa vào đường dẫn phải có test với bản mã hóa `%`.
+- **Chuyện gì:** `/%61dmin` (từ bản OpenNext mới) và `/_next/data/<BUILD_ID>/….json` (có từ trước) tới trang đăng nhập mà
+  worker không đếm. Agent review phát hiện khi soát PR nâng thư viện; CI vẫn xanh.
+- **Nguyên nhân gốc:** worker và OpenNext hiểu đường dẫn khác nhau. Test chỉ thử đường dẫn viết đúng và dùng Next.js giả.
+- **Chặn bằng:** PRF-21 quy đường dẫn về route thật trước khi so; PRF-22 thử mọi cách viết trên bản build Cloudflare thật, nên lần
+  nâng thư viện sau CI sẽ bắt được.

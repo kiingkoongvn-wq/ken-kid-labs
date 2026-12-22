@@ -8,7 +8,7 @@ const HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Cont
 
 const reply = (status: number, error: string) => new Response(JSON.stringify({ ok: false, error }), { status, headers: HEADERS });
 
-// Đường dẫn sau khi giải mã, giống cách OpenNext và Next.js định tuyến: /%61dmin cũng là /admin (PRF-21).
+// Đường dẫn của route thật, giống cách OpenNext và Next.js định tuyến: /%61dmin cũng là /admin (PRF-21).
 // Giải mã nhiều lớp hơn mức cần: đếm thừa thì vô hại, đếm sót thì dò được mật khẩu.
 export function routePath(url: string): string {
   let path = new URL(url).pathname;
@@ -19,7 +19,8 @@ export function routePath(url: string): string {
   }
   // new URL gộp "..", replace gộp dấu / thừa.
   const { pathname } = new URL(`http://x/${path.replace(/^[\\/]+/, '')}`);
-  return pathname.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
+  // OpenNext đổi /_next/data/<BUILD_ID>/admin.json thành /admin. BUILD_ID nào cũng đếm.
+  return pathname.replace(/\/{2,}/g, '/').replace(/^\/_next\/data\/[^/]+(\/.*)\.json\/?$/, '$1').replace(/\/$/, '') || '/';
 }
 
 // Trả Response 429/503 khi phải chặn, null khi được đi tiếp.

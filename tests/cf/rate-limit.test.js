@@ -39,7 +39,7 @@ describe('giới hạn đăng nhập trên bản build thật', () => {
   const cases = PATHS.flatMap((p) => Object.keys(ALIASES).map((name) => [name, p]));
   it.each(cases)('PRF-22: %s của %s', async (name, p) => {
     ip += 1;
-    const url = new URL(ALIASES[name](p, buildId), 'http://localhost');
+    const url = new URL(`http://localhost${ALIASES[name](p, buildId)}`);
     const seen = [];
     // 25 lần: đủ vượt giới hạn 10 lần kể cả khi vắt qua hai cửa sổ 60 giây.
     for (let i = 0; i < 25 && !END.includes(seen.at(-1)); i++) {
