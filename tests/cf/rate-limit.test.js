@@ -22,12 +22,12 @@ describe('giới hạn đăng nhập trên bản build thật', () => {
   let worker;
   let buildId;
   beforeAll(async () => {
-    buildId = readFileSync(`${ROOT}.next/BUILD_ID`, 'utf8').trim();
+    buildId = readFileSync(`${ROOT}.open-next/assets/BUILD_ID`, 'utf8').trim();
     const text = (value) => ({ type: 'plain_text', value });
     worker = await unstable_startWorker({
       config: `${ROOT}wrangler.jsonc`,
       bindings: { ADMIN_PASSWORD: text('mat-khau-gia-de-test'), SESSION_SECRET: text('chuoi-gia-de-test-0123456789abcdef'), FAMILY_CODE: text('ma-gia') },
-      dev: { watch: false, inspector: false, logLevel: 'error', server: { hostname: '127.0.0.1', port: 0 } },
+      dev: { persist: false, watch: false, inspector: false, logLevel: 'error', server: { hostname: '127.0.0.1', port: 0 } },
     });
     await worker.ready;
   }, 60_000);
@@ -47,7 +47,8 @@ describe('giới hạn đăng nhập trên bản build thật', () => {
       await res.arrayBuffer();
       seen.push(res.status);
     }
-    if (name === 'viết đúng') expect(seen.at(-1), seen.join(' ')).toBe(429);
+    // Hai cách này chắc chắn tới handler: 404 nghĩa là test đang dùng nhầm bản build.
+    if (['viết đúng', 'đường dữ liệu'].includes(name)) expect(seen.at(-1), seen.join(' ')).toBe(429);
     else expect(END, seen.join(' ')).toContain(seen.at(-1));
   }, 30_000);
 });
