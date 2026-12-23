@@ -7,7 +7,7 @@ export const AYA = { id: '99999999-8888-4777-8666-555555555555', name: 'Aya', gr
 export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 // icons: dữ liệu GET /api/companion-icons (mặc định chưa có icon); iconsStatus: mã trả về của danh sách.
-export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200, spelling = null, stickers = {} } = {}) {
+export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200, spelling = null, stickers = {}, levels = null } = {}) {
   // Sửa 12/2026 (STK-16, QVT-26): sticker và tiến độ Quái Vật trên máy chủ giả; spelling: bản GET ban đầu, stickers: bộ sưu tập ban đầu.
   const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [], iconLists: 0, iconImages: [], spelling, spellingPuts: [], stickers: { ...stickers }, stickerPosts: [] };
   const list = () => (skipPin ? { profiles: [KEN, AYA], pinRequired: false } : { profiles: [KEN, AYA] });
@@ -45,6 +45,10 @@ export async function mockApi(page, { loggedIn = false, skipPin = false, icons =
       case 'POST /api/attempts':
         state.attempts.push(r.postDataJSON());
         return json(200, { ok: true });
+      // MHA-05: tầng khoa học theo chủ đề; mặc định mọi chủ đề ở tầng 1.
+      case 'GET /api/levels':
+        state.levelReads = (state.levelReads ?? 0) + 1;
+        return state.loggedIn ? json(200, { science: levels ?? {} }) : json(401, { error: 'unauthorized' });
       case 'GET /api/spelling':
         return state.loggedIn ? json(200, { progress: state.spelling }) : json(401, { error: 'unauthorized' });
       case 'PUT /api/spelling': {

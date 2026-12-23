@@ -13,7 +13,7 @@ describe('mẫu đề', () => {
     expect([...TEMPLATES].slice(0, 14).sort()).toEqual(
       [...PHASE1, 'expr.simplify', 'expr.distribute', 'expr.subst', 'prop.direct', 'prop.inverse'].sort(),
     );
-    expect([...TEMPLATES].slice(14)).toEqual(['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear']);
+    expect([...TEMPLATES].slice(14)).toEqual(['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify']); // Sửa 12/2026 (MHA-12): hai mẫu mùa 2 ở cuối
   });
 
   it('MTH-01: cùng mẫu, tầng, seed thì cùng đề; seed khác thì thường khác', () => {

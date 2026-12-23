@@ -24,6 +24,7 @@ export const api = {
     call('/api/session/login', { method: 'POST', body: JSON.stringify(pin === undefined ? { profileId } : { profileId, pin }) }),
   logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
   reviews: () => call('/api/reviews'),
+  levels: () => call('/api/levels'), // MHA-05
   attempts: (attempts: unknown[]) => call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts }) }),
   // Sửa 12/2026: sticker (STK-16) và tiến độ Quái Vật Tiếng Việt (QVT-26) lưu cả trên máy chủ.
   stickers: () => call('/api/stickers'),

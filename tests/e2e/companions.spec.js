@@ -587,7 +587,9 @@ for (const game of GAMES) {
     expect(requests.filter((r) => ['image', 'media'].includes(r.type)).map((r) => r.url), 'không ảnh hay media mới (font tự host cùng origin được phép)').toEqual([]);
     const posts = requests.filter((r) => r.method !== 'GET' && r.method !== 'HEAD');
     for (const r of posts) {
-      expect(new URL(r.url).pathname, 'chỉ POST /api/attempts').toBe('/api/attempts');
+      // Sửa 12/2026 (MHA-21): Daily cộng xu vào ví Quái Vật qua PUT /api/spelling.
+      const coins = game === 'daily' && r.method === 'PUT' && new URL(r.url).pathname === '/api/spelling';
+      if (!coins) expect(new URL(r.url).pathname, 'chỉ POST /api/attempts').toBe('/api/attempts');
       expect(r.body).not.toMatch(ATTEMPT_RE);
     }
     for (const r of requests) expect(decodeURIComponent(r.url), 'URL không mang điểm hay lời thoại').not.toMatch(/points|best|celebration|aquo|fuwa|mebu|pip/i);
@@ -603,7 +605,8 @@ for (const game of GAMES) {
     const dump = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
     const bestKeys = Object.keys(dump).filter((k) => k.startsWith('kl_best'));
     expect(bestKeys).toEqual([BEST_KEY]);
-    for (const k of Object.keys(dump)) expect(k, `khóa lạ: ${k}`).toMatch(/^kl_(best|progress|queue|memory|science|daily|logic|code|reading|hyakumasu_best|stickers)(_.+)?$/);
+    // Sửa 12/2026 (MHA-21): riêng Daily còn ghi xu vào kl_spelling.
+    for (const k of Object.keys(dump).filter((x) => !(game === 'daily' && x.startsWith('kl_spelling_')))) expect(k, `khóa lạ: ${k}`).toMatch(/^kl_(best|progress|queue|memory|science|daily|logic|code|reading|hyakumasu_best|stickers)(_.+)?$/);
     expect(dump[BEST_KEY]).not.toMatch(/Ken|Aya|2468|fake-family-code|PIN|family/i);
     const rec = JSON.parse(dump[BEST_KEY]);
     for (const [g, v] of Object.entries(rec)) {

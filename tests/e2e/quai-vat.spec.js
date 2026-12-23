@@ -95,7 +95,8 @@ test('QVT-16: bản đồ có 10 vùng, vùng khóa có sương mù, sao của v
   await mockApi(page, { loggedIn: true });
   await seed(page, { ...HERO, stars: { 'nong-noc': 3 }, coins: 30, cards: ['nong-noc'], potions: 1 });
   await page.goto('/quai-vat');
-  const lands = page.locator('ol > li');
+  // Sửa 12/2026 (MHA-24): bản đồ có thêm phần mùa 2; đây là phần mùa 1.
+  const lands = page.getByTestId('qvt-season-1').locator('ol > li');
   await expect(lands).toHaveCount(10);
   await expect(lands.nth(0)).toContainText('Đầm Lá Sen');
   await expect(lands.nth(9)).toContainText('Lâu Đài Xáo Trộn');
@@ -110,7 +111,7 @@ test('QVT-16: bản đồ có 10 vùng, vùng khóa có sương mù, sao của v
   await page.getByRole('button', { name: 'Sổ Bí Kíp' }).click();
   await expect(page.getByRole('heading', { name: 'Sổ Bí Kíp' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Nòng Nọc Lém Lỉnh' })).toBeVisible();
-  await expect(page.getByText(/Chưa có thẻ/)).toHaveCount(9);
+  await expect(page.getByTestId('qvt-book-1').getByText(/Chưa có thẻ/)).toHaveCount(9);
   await page.getByRole('button', { name: 'Về bản đồ' }).click();
   await page.getByRole('button', { name: /Vườn Rau Xanh/ }).click();
   await expect(page.getByText(/Máu Sâu Xù: 13\/13/)).toBeVisible(); // Sửa 12/2026 (QVT-33)

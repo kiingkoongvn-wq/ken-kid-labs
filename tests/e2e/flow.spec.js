@@ -189,7 +189,7 @@ test('HUB-08: huy hiệu không gọi request nào ngoài /api/*', async ({ page
   await page.waitForLoadState('networkidle');
   expect(external).toEqual([]);
   expect(requests.filter((p) => /daily/i.test(p) && !p.startsWith('/api/') && p !== '/daily')).toEqual([]);
-  expect(requests.filter((p) => p.startsWith('/api/') && !/^\/api\/(me|profiles|reviews)$/.test(p))).toEqual([]); // không gọi API mới cho huy hiệu
+  expect(requests.filter((p) => p.startsWith('/api/') && !/^\/api\/(me|profiles|reviews|levels)$/.test(p))).toEqual([]); // levels: thông báo mở khóa (MHA-07); không gọi API mới cho huy hiệu
 });
 
 test('HUB-13: thẻ STEM Reading là liên kết /reading bấm được bằng bàn phím, tên có chữ STEM Reading, và tới /reading', async ({ page }) => {

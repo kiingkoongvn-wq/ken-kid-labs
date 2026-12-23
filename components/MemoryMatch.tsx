@@ -240,7 +240,8 @@ export default function MemoryMatch() {
       <div data-testid="memory-grid" className={`grid gap-2 ${dealt.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
         {state.cards.map((c, i) => {
           const st = state.status[i];
-          const word = pairById(dealt.theme, c.pair)?.word ?? '';
+          const pair = pairById(dealt.theme, c.pair);
+          const word = pair?.name ?? pair?.word ?? '';
           const base = 'min-h-[72px] min-w-[44px] rounded-2xl p-1 font-extrabold select-none touch-manipulation [overflow-wrap:anywhere]';
           if (st === 'down')
             return (
@@ -257,7 +258,7 @@ export default function MemoryMatch() {
               </button>
             );
           return (
-            <button key={i} type="button" onClick={() => onCard(i)} className={`${base} ${look} ${dealt.tier === 3 ? 'text-xs leading-tight sm:text-sm' : 'text-sm sm:text-lg'}`} {...extra}>
+            <button key={i} type="button" onClick={() => onCard(i)} className={`${base} ${look} ${dealt.tier === 3 || dealt.theme === 'animals' ? 'text-xs leading-tight sm:text-sm' : 'text-sm sm:text-lg'}`} {...extra}>
               {c.label}
             </button>
           );

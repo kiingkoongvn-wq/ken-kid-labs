@@ -1,6 +1,7 @@
 // Hình nhân vật của Quái Vật Tiếng Việt (QVT-20), chuyển từ mockup kiểu manga sang JSX.
 // SVG tĩnh viết tay: không tải ảnh, không dùng dangerouslySetInnerHTML.
 import type { ReactElement } from 'react';
+import { SEASON2_ART } from './art2.tsx';
 
 type ArtProps = { size?: number; label?: string; className?: string };
 
@@ -112,4 +113,5 @@ export const MONSTER_ART: Record<string, (p: ArtProps) => ReactElement> = {
   'huou-cuu': HuouCuu,
   'rong-hai-dau': RongHaiDau,
   'phu-thuy': PhuThuy,
+  ...SEASON2_ART,
 };

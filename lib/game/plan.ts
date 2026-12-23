@@ -1,7 +1,7 @@
 // Kế hoạch một buổi học (MTH-08): ôn dạng đến hạn trước, rồi một dạng mới theo thứ tự bài học.
 // Mỗi dạng mở đầu bằng 例題 (bài mẫu có lời giải), sau đó là 類題 (bài cùng dạng).
 import { rng } from './rng.ts';
-import { isTemplate, type Template, type Tier } from './templates.ts';
+import { isTemplate, tierRange, type Template, type Tier } from './templates.ts';
 
 // Thứ tự sách giáo khoa 中1: 正負の数 → 文字の式 → 一次方程式 → 比例と反比例 (MTH-17).
 export const LESSON_ORDER: Template[] = [
@@ -26,13 +26,16 @@ export const LESSON_ORDER: Template[] = [
   // 中2 (CHU-05): 式の値 (2つの文字), 一次関数.
   'expr.xy',
   'func.linear',
+  // Mùa 2 (MHA-12): tổng hợp số âm, căn bậc hai, tầng 2–4.
+  'neg.mix',
+  'sqrt.simplify',
 ];
 export const REVIEW_PROBLEMS = 3;
 export const NEW_PROBLEMS = 5;
 export const MAX_DUE = 3;
 
 // Phần toán mới thêm vào: lên chơi trước các dạng cũ cho thú vị (MDO-03). Thêm dạng mới sau này vào đây.
-export const PRIORITY_TEMPLATES: Template[] = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear'];
+export const PRIORITY_TEMPLATES: Template[] = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify'];
 const LESSON_QUEUE: Template[] = [...PRIORITY_TEMPLATES, ...LESSON_ORDER.filter((t) => !PRIORITY_TEMPLATES.includes(t))];
 
 export type PlanItem = { type: 'example' | 'problem'; template: Template; tier: Tier; seed: number; retry?: boolean };
@@ -42,22 +45,20 @@ type PlanInput = { due: string[]; learned: string[]; tiers: Partial<Record<strin
 // Khởi động 百ます chỉ hiện lần đầu mỗi ngày (MDO-01): false chỉ khi lần cuối đúng bằng hôm nay.
 export const warmupNeeded = (lastDay: unknown, today: string): boolean => !(typeof lastDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(lastDay) && lastDay === today);
 
-// Chỉ bài ở đúng tầng hiện tại của dạng mới tính cho đổi tầng (MDO-06).
-export const countsForTier = (itemTier: unknown, currentTier: unknown): boolean => typeof itemTier === 'number' && Number.isInteger(itemTier) && itemTier === currentTier;
-
 export function planSession({ due, learned, tiers, seed, focus }: PlanInput): PlanItem[] {
   const r = rng(seed);
   const newSeed = () => r.int(1, 2 ** 31 - 1);
   const items: PlanItem[] = [];
   // Dạng ở tầng T ≥ 2: 例題 và hai bài đầu ở tầng T − 1 (dễ), rồi khó (tầng T) xen kẽ với dễ (MDO-05).
   const block = (template: Template, count: number) => {
-    // Tầng lạ (dữ liệu máy bị sửa) coi như tầng 1.
+    // Tầng lạ (dữ liệu máy bị sửa) hay ngoài khoảng của mẫu thì coi như tầng nhỏ nhất của mẫu.
+    const [min, max] = tierRange(template);
     const raw = tiers[template];
-    const t = (raw === 2 || raw === 3 ? raw : 1) as Tier;
-    const easy = (t > 1 ? t - 1 : 1) as Tier;
+    const t = (Number.isInteger(raw) && raw! >= min && raw! <= max ? raw : min) as Tier;
+    const easy = Math.max(min, t - 1) as Tier;
     items.push({ type: 'example', template, tier: easy, seed: newSeed() });
     for (let i = 0; i < count; i++) {
-      const hard = t > 1 && i >= 2 && i % 2 === 0;
+      const hard = t > min && i >= 2 && i % 2 === 0;
       items.push({ type: 'problem', template, tier: hard ? t : easy, seed: newSeed() });
     }
   };

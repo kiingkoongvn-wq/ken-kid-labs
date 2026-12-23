@@ -95,7 +95,7 @@ test('EXP-40: /progress trên điện thoại 360 px không cuộn ngang, liên 
 });
 
 // ---------- EXP-41: trang bố mẹ ----------
-test('EXP-41: /parents nói Science Quiz, Logic Lab, Code Quest có tầng Expert và STEM Reading có mức B3; mức ghi trong kết quả là 1–4; tầng/sao/đoạn đã đọc vẫn chỉ lưu trên máy; không ghi nội dung câu hỏi hay đoạn văn', async ({ page }) => {
+test('EXP-41: /parents nói Science Quiz, Logic Lab, Code Quest có tầng Expert và STEM Reading có mức B3; mức ghi trong kết quả là 1–5; tầng/sao/đoạn đã đọc vẫn chỉ lưu trên máy; không ghi nội dung câu hỏi hay đoạn văn', async ({ page }) => {
   await page.goto('/parents');
   const main = page.locator('main');
   const all = (await main.innerText()).toLowerCase();
@@ -108,7 +108,7 @@ test('EXP-41: /parents nói Science Quiz, Logic Lab, Code Quest có tầng Exper
   const rd = await blocksOf('STEM Reading');
   expect(rd, 'STEM Reading nhắc mức B3').toContain('b3');
   expect(rd).toMatch(/mức b1, b2 hoặc b3|b1, b2 hoặc b3/);
-  expect(all, 'mức ghi trong kết quả là 1–4').toMatch(/1\s*[–-]\s*4|từ 1 đến 4|1, 2, 3 hoặc 4/);
+  expect(all, 'mức ghi trong kết quả là 1–5 (sửa 12/2026, MHA-11)').toMatch(/1\s*[–-]\s*5|từ 1 đến 5/);
   // Các dòng cũ giữ nguyên (HUB-02, HUB-09, HUB-14).
   expect(all).toMatch(/tầng đã mở[^.]*chỉ lưu trên máy/);
   expect(all).toMatch(/mức đã mở[^.]*đoạn đã đọc[^.]*chỉ lưu trên máy/);

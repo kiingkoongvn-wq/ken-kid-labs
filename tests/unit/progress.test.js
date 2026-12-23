@@ -154,7 +154,7 @@ describe('ghi kết quả', () => {
       attempt({ game: 'chess' }),
       attempt({ skill: 'EQ BOTH' }),
       attempt({ template: 'x'.repeat(41) }),
-      attempt({ tier: 5 }), // sửa ở giai đoạn Expert (EXP-28): tier 1–4 hợp lệ, 5 trở lên bị từ chối
+      attempt({ tier: 6 }), // sửa ở giai đoạn Expert (EXP-28) và mùa 2 (MHA-11): tier 1–5 hợp lệ, 6 trở lên bị từ chối
       attempt({ answer: '1'.repeat(41) }),
       attempt({ correct: 'yes' }),
       attempt({ error_code: 'DROP TABLE' }),
@@ -400,7 +400,7 @@ describe('ghi kết quả', () => {
       { params: { p: 10001 } },
       { params: { p: -10001 } },
       { params: { p: '1' } },
-      { tier: 5 }, // sửa ở giai đoạn Expert (EXP-28): zod chung chấp nhận tier 1–4
+      { tier: 6 }, // sửa ở giai đoạn Expert (EXP-28) và mùa 2 (MHA-11): zod chung chấp nhận tier 1–5
       { tier: 0 },
       { skill: 'reading.Space' },
       { template: 'reading detail' },

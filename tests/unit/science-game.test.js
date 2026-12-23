@@ -381,7 +381,7 @@ describe('mở tầng và lưu trên máy', () => {
       { unlocked: 2, stars: [0, 4, 0, 0] },
       { unlocked: 2, stars: [0, -1, 0, 0] },
       { unlocked: 2, stars: [0, 0] },
-      { unlocked: 2, stars: [0, 0, 0, 0, 0] },
+      { unlocked: 2, stars: [0, 0, 0, 0, 0, 0] }, // Sửa 12/2026 (MHA-10): 5 sao là hợp lệ
       { unlocked: 2, stars: 'abc' },
       { stars: [1, 1, 1, 1] },
     ];

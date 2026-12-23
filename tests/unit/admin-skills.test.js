@@ -62,7 +62,7 @@ describe('SKL-01: computeSkills', () => {
       r('chess', true),
       r('math', 'yes'),
       r('math', true, { tier: 0 }),
-      r('math', true, { tier: 5 }),
+      r('math', true, { tier: 6 }), // Sửa 12/2026 (MHA-11): tầng 5 hợp lệ
       r('math', true, { tier: 1.5 }),
       r('math', true, { created_at: 'hôm qua' }),
       r('math', true, { created_at: 42 }),

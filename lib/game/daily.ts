@@ -61,6 +61,41 @@ export function buildDaily(date: string): DailyQuestion[] {
   return [m1, s1, m2, s2, { n: 5, type: 'logic', seed: lseed, ...generateLogic(lseed) }];
 }
 
+// ---------- Câu Trùm (MHA-20, MHA-21) ----------
+export type BossQuestion = Question & { topic: Topic };
+const BOSS_TIER = 3; // câu khoa học trong ngày ở tầng 2
+
+// Một câu theo ngày, seed riêng nên 5 câu trong ngày không đổi; khác chủ đề với hai câu khoa học trong ngày.
+export function buildBoss(date: string): BossQuestion {
+  const used = buildDaily(date).flatMap((q) => (q.type === 'science' ? [q.topic] : []));
+  const r = rng(hash(`${date}:boss`));
+  const topics = TOPICS.filter((t) => !used.includes(t));
+  const topic = topics[r.int(0, topics.length - 1)];
+  const q = r.int(0, bankOf(topic, BOSS_TIER).length - 1);
+  return { ...makeQuestion(topic, BOSS_TIER, q, r), topic };
+}
+
+export function bossAttempt(q: BossQuestion, picked: number, timeMs: number) {
+  const pick = q.order[picked];
+  return {
+    game: 'daily' as const,
+    skill: 'daily.science',
+    template: 'science.q',
+    tier: BOSS_TIER,
+    params: { n: 6, q: q.q, pick },
+    step: null,
+    answer: String(pick),
+    correct: picked === q.answer,
+    error_code: null,
+    time_ms: Math.max(0, Math.min(MAX_MS, Math.round(timeMs))),
+    hint_used: false,
+  };
+}
+
+// Xu của ngày, vào ví xu của Quái Vật Tiếng Việt; đúng Câu Trùm thì nhận thêm đúng số này.
+export const COINS_PER_CORRECT = 5;
+export const dailyCoins = (correct: number) => correct * COINS_PER_CORRECT;
+
 // ---------- chơi một lần mỗi ngày và chuỗi ngày ----------
 export const canPlay = (prev: { lastDate: string } | null, today: string) => !prev || prev.lastDate !== today;
 

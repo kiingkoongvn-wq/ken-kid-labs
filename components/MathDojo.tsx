@@ -13,15 +13,15 @@ import Chest from './Chest.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
-import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, fmt, linText, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
-import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
-import { planSession, insertRetry, skipItem, warmupNeeded, countsForTier, type PlanItem } from '@/lib/game/plan.ts';
+import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, answerText, fmt, linText, tierRange, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
+import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, checkRoot, rootAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
+import { planSession, insertRetry, skipItem, warmupNeeded, type PlanItem } from '@/lib/game/plan.ts';
 import { tokyoToday } from '@/lib/game/schedule.ts';
-import { nextTier } from '@/lib/game/tier.ts';
+import { recordMark, type Mark } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 
 // warmup: ngày giờ Nhật bé đã xong hoặc bỏ qua khởi động (MDO-02); chung bản ghi tiến độ, không thêm khóa mới.
-type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, boolean[]>; warmup?: string };
+type Local = { learned: string[]; tiers: Partial<Record<string, Tier>>; history: Record<string, Mark[]>; warmup?: string };
 const localKey = (id: string) => `kl_progress_${id}`;
 function loadLocal(id: string): Local {
   try {
@@ -42,7 +42,7 @@ function saveLocal(id: string, v: Local) {
 // Math Dojo chưa có sao riêng: quy theo tỉ lệ đúng ngay lần đầu (chỉ để chúc mừng, không ghi đi đâu).
 const mathStars = (right: number, total: number) => (total < 1 ? 0 : right === total ? 3 : right / total >= 0.8 ? 2 : right / total >= 0.6 ? 1 : 0);
 
-type Field = 'value' | 'coef' | 'rhs' | 'x' | 'lcoef' | 'lconst';
+type Field = 'value' | 'coef' | 'rhs' | 'x' | 'lcoef' | 'lconst' | 'rcoef' | 'rad' | 'rconst';
 type Attempt = Record<string, unknown>;
 type Feedback = Check & { reveal?: string };
 
@@ -153,15 +153,11 @@ export default function MathDojo() {
               flush();
               const local = loadLocal(me.id);
               const t = item.template;
-              // Chỉ bài ở đúng tầng hiện tại mới tính cho đổi tầng; bài dễ (tầng thấp hơn) không làm lên hay xuống tầng (MDO-06).
-              if (countsForTier(item.tier, local.tiers[t] ?? 1)) {
-                const hist = [...(local.history[t] ?? []), allCorrect].slice(-10);
-                const tier = nextTier((local.tiers[t] ?? 1) as Tier, hist);
-                local.history[t] = tier === (local.tiers[t] ?? 1) ? hist : [];
-                local.tiers[t] = tier;
-              }
-              if (!local.learned.includes(t)) local.learned.push(t);
-              saveLocal(me.id, local);
+              // 10 bài gần nhất của dạng quyết định đổi tầng; đúng nhờ thẻ Hint không tính để lên tầng (MHA-01, MHA-02).
+              const mark: Mark = !allCorrect ? false : attempts.some((a) => a.hint_used) ? 'hint' : true;
+              const moved = recordMark(local, t, mark, ...tierRange(t)) as Pick<Local, 'tiers' | 'history'>;
+              const learned = local.learned.includes(t) ? local.learned : [...local.learned, t];
+              saveLocal(me.id, { ...local, ...moved, learned });
             }
             setScore((s) => ({ right: s.right + (allCorrect ? 1 : 0), total: s.total + 1 }));
             if (!allCorrect && !item.retry) setItems((xs) => insertRetry(xs, index));
@@ -256,13 +252,17 @@ function ProblemView({
   const p: Problem = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   const isEq = p.kind === 'equation';
   const isLin = p.kind === 'linear';
+  const isRoot = p.kind === 'root';
+  const rootConst = p.kind === 'root' && p.solution.constant !== 0;
   const [step, setStep] = useState<1 | 2>(1);
-  const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '' });
-  const [active, setActive] = useState<Field>(isEq ? 'coef' : isLin ? 'lcoef' : 'value');
+  const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '', rcoef: '', rad: '', rconst: '' });
+  const [active, setActive] = useState<Field>(isEq ? 'coef' : isLin ? 'lcoef' : isRoot ? 'rcoef' : 'value');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [finished, setFinished] = useState(false);
   const attempts = useRef<Attempt[]>([]);
   const started = useRef(Date.now());
+  // Số thẻ Hint đã dùng khi bắt đầu bước này: tăng lên nghĩa là bước này có dùng gợi ý (MHA-03).
+  const hintsBefore = useRef(helps.used);
 
   const record = (stepNo: number | null, answer: string, res: Check) => {
     attempts.current.push({
@@ -276,8 +276,9 @@ function ProblemView({
       correct: res.correct,
       error_code: res.error,
       time_ms: Math.min(3600000, Date.now() - started.current),
-      hint_used: false,
+      hint_used: helps.used > hintsBefore.current,
     });
+    hintsBefore.current = helps.used;
     started.current = Date.now();
   };
 
@@ -291,12 +292,19 @@ function ProblemView({
       res = checkLinear(p, vals.lcoef, vals.lconst);
       record(null, linearAnswer(vals.lcoef, vals.lconst), res);
       reveal = p.kind === 'linear' ? linText(p.solution.coef, p.solution.constant) : undefined;
+    } else if (isRoot) {
+      // Khung □√□ (+ □): còn ô trống thì không gửi (MHA-17).
+      if (!vals.rcoef || !vals.rad || (rootConst && !vals.rconst)) return;
+      res = checkRoot(p, vals.rcoef, vals.rad, vals.rconst);
+      record(null, rootAnswer(vals.rcoef, vals.rad, vals.rconst), res);
+      reveal = answerText(p);
     } else if (!isEq) {
       if (!vals.value) return;
       res = checkValue(p, vals.value);
       record(null, vals.value, res);
       // Đề dạng câu (代入, 比例) thì chỉ hiện đáp số.
-      reveal = p.kind === 'value' ? ((p.template.startsWith('neg.') || p.template.startsWith('sqrt.')) ? `${p.prompt} = ${fmt(p.answer)}` : fmt(p.answer)) : undefined;
+      const sentence = /[a-z]{3}/i.test(p.prompt);
+      reveal = !sentence && (p.template.startsWith('neg.') || p.template.startsWith('sqrt.')) ? `${p.prompt} = ${answerText(p)}` : answerText(p);
     } else if (step === 1) {
       if (!vals.coef || !vals.rhs) return;
       res = checkStep1(p, vals.coef, vals.rhs);
@@ -335,7 +343,7 @@ function ProblemView({
     if (feedback) return;
     setVals((v) => ({ ...v, [active]: applyKey(v[active], k) }));
   };
-  useKeyboard(key);
+  useKeyboard(key, true, p.template === 'neg.mix');
 
   const msg = feedback && !feedback.correct ? ERROR_MESSAGES[feedback.error ?? 'other'] : null;
   const stepLine = p.kind === 'equation' ? `${p.solution.coef === 1 ? '' : p.solution.coef === -1 ? '−' : fmt(p.solution.coef)}x = ${fmt(p.solution.constant)}` : '';
@@ -364,7 +372,24 @@ function ProblemView({
             <AnswerInput label="Constant term" value={vals.lconst} active={active === 'lconst'} onSelect={() => setActive('lconst')} width="w-24" />
           </>
         )}
-        {!isEq && !isLin && (
+        {isRoot && (
+          <>
+            <span className="w-full text-base font-bold text-lilac">
+              Write the answer as {rootConst ? '□√□ + □' : '□√□'}, with the smallest number inside √
+            </span>
+            <span>=</span>
+            <AnswerInput label="Number in front of the root" value={vals.rcoef} active={active === 'rcoef'} onSelect={() => setActive('rcoef')} width="w-16" />
+            <span>√</span>
+            <AnswerInput label="Number inside the root" value={vals.rad} active={active === 'rad'} onSelect={() => setActive('rad')} width="w-16" />
+            {rootConst && (
+              <>
+                <span>+</span>
+                <AnswerInput label="Whole number" value={vals.rconst} active={active === 'rconst'} onSelect={() => setActive('rconst')} width="w-16" />
+              </>
+            )}
+          </>
+        )}
+        {!isEq && !isLin && !isRoot && (
           <>
             <span>{p.template.startsWith('prop.') ? 'y =' : '='}</span>
             <AnswerInput label="Answer" value={vals.value} active onSelect={() => setActive('value')} width="w-32" />
@@ -408,7 +433,7 @@ function ProblemView({
         </div>
       )}
 
-      <Keypad onKey={key} />
+      <Keypad onKey={key} fraction={!isRoot} decimal={p.template === 'neg.mix'} />
 
       {feedback && chestSlot}
       {feedback ? (

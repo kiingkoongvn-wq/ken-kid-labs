@@ -6,6 +6,7 @@ import { checkValue, ERROR_CODES, ERROR_MESSAGES } from '../../lib/game/answer.t
 
 const OLD17 = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'eq.basic', 'eq.both', 'eq.paren', 'expr.simplify', 'expr.distribute', 'expr.subst', 'prop.direct', 'prop.inverse', 'sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
 const NEW = ['expr.xy', 'func.linear'];
+const S2 = ['neg.mix', 'sqrt.simplify']; // Sửa 12/2026 (MHA-12): hai mẫu mùa 2 đứng sau
 const SQRT = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix'];
 const SEEDS = Array.from({ length: 500 }, (_, i) => i * 7919 + 13);
 const LIMIT = { 1: 9, 2: 20, 3: 50 };
@@ -18,7 +19,7 @@ const lastLine = (p) => p.steps[p.steps.length - 1];
 
 describe('CHU-01: danh sách mẫu', () => {
   it('CHU-01: expr.xy rồi func.linear nằm cuối, 17 mẫu cũ giữ nguyên vị trí', () => {
-    expect([...TEMPLATES]).toEqual([...OLD17, ...NEW]);
+    expect([...TEMPLATES]).toEqual([...OLD17, ...NEW, ...S2]);
   });
   it('CHU-01: TEMPLATE_INFO có tên tiếng Anh và thuật ngữ Nhật', () => {
     expect(TEMPLATE_INFO['expr.xy'].en.length).toBeGreaterThan(5);
@@ -151,16 +152,17 @@ describe('CHU-04: 例題', () => {
 });
 
 describe('CHU-05: thứ tự học', () => {
-  it('CHU-05: LESSON_ORDER có 19 dạng, PRIORITY_TEMPLATES thêm hai dạng 中2 sau 平方根', () => {
-    expect(LESSON_ORDER).toHaveLength(19);
-    expect(LESSON_ORDER.slice(17)).toEqual(NEW);
-    expect([...PRIORITY_TEMPLATES]).toEqual([...SQRT, ...NEW]);
+  it('CHU-05: LESSON_ORDER có 21 dạng, PRIORITY_TEMPLATES thêm hai dạng 中2 sau 平方根', () => {
+    expect(LESSON_ORDER).toHaveLength(21);
+    expect(LESSON_ORDER.slice(17)).toEqual([...NEW, ...S2]);
+    expect([...PRIORITY_TEMPLATES]).toEqual([...SQRT, ...NEW, ...S2]);
   });
   it('CHU-05: học xong 平方根 thì tới expr.xy, rồi func.linear, rồi dạng 中1 đầu tiên', () => {
     const first = (learned) => planSession({ due: [], learned, tiers: {}, seed: 4 })[0].template;
     expect(first(SQRT)).toBe('expr.xy');
     expect(first([...SQRT, 'expr.xy'])).toBe('func.linear');
-    expect(first([...SQRT, ...NEW])).toBe('neg.add');
+    expect(first([...SQRT, ...NEW])).toBe('neg.mix');
+    expect(first([...SQRT, ...NEW, ...S2])).toBe('neg.add');
     expect(first([])).toBe('sqrt.basic');
   });
   it('CHU-05: focus mở thẳng từng dạng', () => {

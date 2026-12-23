@@ -13,7 +13,8 @@ import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
+import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, buildBoss, bossAttempt, dailyCoins, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
+import { giveCoins } from './dailyCoins.ts';
 import { fmt } from '@/lib/game/templates.ts';
 
 type Attempt = Record<string, unknown>;
@@ -46,6 +47,7 @@ export default function Daily() {
   const [typed, setTyped] = useState('');
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const coins = useRef<Promise<void>>(Promise.resolve());
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
   const flush = useCallback(() => {
@@ -100,7 +102,17 @@ export default function Daily() {
       const rec: DailyRecord = { ...s, correct: res.correct, stars: res.stars };
       saveDaily(window.localStorage, me.id, rec);
       setRecord(rec);
+      // Xu của ngày (MHA-21): chỉ cộng ở đây, ngay khi xong câu 5, nên mở lại trang không cộng lần nữa.
+      if (res.correct > 0) coins.current = giveCoins(me.id, dailyCoins(res.correct));
     }
+  };
+
+  const onBoss = (correct: boolean, attempt: Attempt) => {
+    if (!me || !record) return;
+    queue?.add([attempt]);
+    flush();
+    // Chờ lần cộng trước xong rồi mới cộng tiếp, để không mất xu.
+    if (correct && record.correct > 0) coins.current = coins.current.then(() => giveCoins(me.id, dailyCoins(record.correct)));
   };
 
   const submit = () => {
@@ -167,6 +179,7 @@ export default function Daily() {
         {/* Chỉ chúc mừng khi vừa chơi xong trong lượt này, không phải khi mở lại kết quả đã lưu. */}
         {answers.length === 5 && <Celebration game="daily" profileId={me?.id ?? ''} result={{ correct: record.correct, total: 5, stars: record.stars }} />}
         <ResultCard record={record} />
+        {answers.length === 5 && <Boss date={today} coins={dailyCoins(record.correct)} onAnswer={onBoss} />}
         <a href="/" className="inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Back to lobby
         </a>
@@ -240,6 +253,66 @@ export default function Daily() {
         </button>
       )}
     </Shell>
+  );
+}
+
+// Câu Trùm (MHA-21): mời một lần sau 5 câu; đúng thì số xu của ngày nhân đôi, sai không mất gì.
+function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer: (correct: boolean, attempt: Attempt) => void }) {
+  const q = useMemo(() => buildBoss(date), [date]);
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState<number | null>(null);
+  const shownAt = useRef(Date.now());
+  const ok = picked === q.answer;
+  return (
+    <section data-testid="daily-boss" className="flex flex-col gap-3 rounded-3xl border-4 border-sun bg-night-2 p-4">
+      <h2 className="text-2xl font-extrabold">
+        <span aria-hidden="true">👑 </span>
+        <span lang="vi">Câu Trùm</span> <span className="text-base font-bold text-lilac">Boss question</span>
+      </h2>
+      <p lang="vi" className="text-lg font-bold text-sun">
+        {picked === null ? `Hôm nay bé được ${coins} xu.` : ok ? `Bé được ${coins * 2} xu!` : `Bé vẫn giữ ${coins} xu.`}
+      </p>
+      {!open ? (
+        <>
+          <p lang="vi">{coins > 0 ? 'Khó hơn một bậc. Trả lời đúng thì xu nhân đôi, sai không mất gì.' : 'Khó hơn một bậc. Thử sức nhé, sai không mất gì.'}</p>
+          <button
+            type="button"
+            lang="vi"
+            onClick={() => {
+              shownAt.current = Date.now();
+              setOpen(true);
+            }}
+            className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]"
+          >
+            Đấu Trùm
+          </button>
+        </>
+      ) : (
+        <>
+          <p data-testid="boss-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
+            {q.question}
+          </p>
+          <ScienceChoices
+            choices={q.choices}
+            answer={q.answer}
+            picked={picked}
+            onPick={(i) => {
+              if (picked !== null) return;
+              setPicked(i);
+              onAnswer(i === q.answer, bossAttempt(q, i, Date.now() - shownAt.current));
+            }}
+          />
+        </>
+      )}
+      <div aria-live="polite">
+        {picked !== null && (
+          <div className={`rounded-2xl p-3 text-lg font-bold ${ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+            <p>{ok ? 'Correct ✓' : 'Not quite ✗'}</p>
+            <p className="mt-1 text-white">{q.explanation}</p>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

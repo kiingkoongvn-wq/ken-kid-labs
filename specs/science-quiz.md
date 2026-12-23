@@ -49,7 +49,7 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
 | SCI-10 | (Sửa ở giai đoạn Expert, xem EXP-09: tối đa 4.) Trạm có `correct` ≥ 6 thì tầng cao nhất đã mở của chủ đề đó tăng lên tầng kế tiếp nếu đang chơi đúng tầng cao nhất đã mở (tối đa 3); chơi tầng thấp hơn tầng đã mở thì không đổi; `correct` ≤ 5 thì không đổi; tầng đã mở không bao giờ giảm. Số sao tốt nhất của từng tầng chỉ tăng, không giảm. | unit |
-| SCI-11 | (Sửa ở giai đoạn Expert, xem EXP-09: `stars` bốn số, tầng 1–4, bản ghi cũ ba sao vẫn đọc được.) Tầng đã mở và sao tốt nhất lưu trong `localStorage` khóa `kl_science_<profileId>`, JSON `{ <topic>: { unlocked, stars: [s1, s2, s3] } }`; theo hồ sơ bé và theo chủ đề (chủ đề này không đổi chủ đề khác, bé khác trên cùng máy có tiến độ riêng); giá trị lưu hỏng, không phải JSON, hay ngoài khoảng (tầng ngoài 1–3, sao ngoài 0–3) thì dùng tầng 1 và 0 sao. Không gửi tầng đã mở lên máy chủ ngoài trường `tier` của kết quả (SCI-12). | unit |
+| SCI-11 | (Sửa 12/2026, MHA-10: `stars` có thể 5 số khi đã chơi tầng 5.) (Sửa ở giai đoạn Expert, xem EXP-09: `stars` bốn số, tầng 1–4, bản ghi cũ ba sao vẫn đọc được.) Tầng đã mở và sao tốt nhất lưu trong `localStorage` khóa `kl_science_<profileId>`, JSON `{ <topic>: { unlocked, stars: [s1, s2, s3] } }`; theo hồ sơ bé và theo chủ đề (chủ đề này không đổi chủ đề khác, bé khác trên cùng máy có tiến độ riêng); giá trị lưu hỏng, không phải JSON, hay ngoài khoảng (tầng ngoài 1–3, sao ngoài 0–3) thì dùng tầng 1 và 0 sao. Không gửi tầng đã mở lên máy chủ ngoài trường `tier` của kết quả (SCI-12). | unit |
 
 ### Ghi kết quả
 

@@ -56,6 +56,8 @@ test('STK-05: Code Quest tầng 3 đúng thì có rương ba nút; chưa trả l
   await expect(chest(page).locator('[role="status"]')).toContainText('Mebu');
   for (let i = 0; i < 3; i++) await expect(boxes.nth(i)).toBeDisabled();
   await expect.poll(() => stored(page)).toEqual({ 'Mebu-1': 1 });
+  // Sửa 12/2026: đợi hiệu ứng mở rương (0,6 giây) chạy xong rồi mới đo tương phản, trước đây đo giữa chừng nên lúc đỏ lúc xanh.
+  await chest(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
   await a11y(page, 'rương đã mở');
   // Mở xong không mở lần hai, bộ sưu tập không đổi.
   await boxes.nth(0).click({ force: true }).catch(() => {});

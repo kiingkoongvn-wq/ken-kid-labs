@@ -21,7 +21,7 @@ export default function Parents() {
         <ul className="list-disc pl-6">
           <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, PIN (PIN chỉ lưu dạng đã băm, không ai đọc lại được).</li>
           <li>
-            Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 4: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
+            Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
           </li>
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
@@ -31,10 +31,10 @@ export default function Parents() {
           </li>
           <li>
             Mỗi câu Science Quiz (câu hỏi khoa học bằng tiếng Anh): chủ đề, tầng, vị trí câu trong danh sách, lựa chọn bé đã chọn, đúng hay sai,
-            thời gian trả lời và có dùng 50:50 hay không (có cả tầng Expert); không ghi chữ nào của câu hỏi hay chữ do bé nhập.
+            thời gian trả lời và có dùng 50:50 hay thẻ gợi ý không (có cả tầng Expert); không ghi chữ nào của câu hỏi hay chữ do bé nhập.
           </li>
           <li>
-            Daily Challenge (5 câu mỗi ngày): bé chơi một lần mỗi ngày và hệ thống ghi 5 kết quả, mỗi kết quả gồm loại câu, đáp án dạng số, đúng
+            Daily Challenge (5 câu mỗi ngày, thêm một Câu Trùm nếu bé muốn): bé chơi một lần mỗi ngày và hệ thống ghi 5 kết quả mỗi ngày (6 nếu có Câu Trùm), mỗi kết quả gồm loại câu, đáp án dạng số, đúng
             hay sai và thời gian; không ghi chữ nào do bé nhập tự do.
           </li>
           <li>
@@ -58,12 +58,13 @@ export default function Parents() {
             duyệt thì các thông tin này mất và bé có thể gặp lại đoạn đã đọc.
           </li>
           <li>
-            Còn tầng đã mở của Science Quiz, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
+            Kids Lab tự gợi ý tầng Science Quiz hợp sức bé: tính từ 10 câu gần nhất của các kết quả đã ghi ở trên, không ghi thêm dữ liệu nào.
+            Còn tầng đã mở và sao của Science Quiz, thông báo mở khóa đã xem ở sảnh, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
             trình duyệt thì các thông tin này mất.
           </li>
           <li>
             Quái Vật Tiếng Việt (game chính tả tiếng Việt) lưu trên máy của bé và trên máy chủ Kids Lab: tên dũng sĩ bé tự đặt (biệt danh),
-            màu khăn, số sao, xu, Thẻ Quái Vật, các chữ bé vừa trượt để ôn lại, và từng câu trả lời (mã câu, đúng hay sai, thời gian làm).
+            màu khăn, số sao, xu (có cả xu thưởng từ Daily Challenge), Thẻ Quái Vật, các chữ bé vừa trượt để ôn lại, và từng câu trả lời (mã câu, đúng hay sai, thời gian làm).
             Sticker bé mở được trong rương cũng được lưu trên máy chủ, nên đổi máy vẫn còn.
           </li>
           <li>
