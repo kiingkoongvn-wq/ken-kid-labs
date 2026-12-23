@@ -32,9 +32,9 @@ Rèn trí nhớ làm việc và sự tập trung bằng trò lật thẻ tìm c�
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| MEM-03 | `deal(theme, tier, seed)` trả lưới 3×4 (6 cặp) ở tầng 1, 4×4 (8 cặp) ở tầng 2, 4×5 (10 cặp) ở tầng 3; các cặp khác nhau, lấy từ đúng chủ đề; mỗi cặp có đúng một thẻ hình và một thẻ chữ mang cùng mã cặp. | unit |
+| MEM-03 | (Sửa 12/2026, MHA-19: `animals` luôn là lưới 4×4 với bộ khái niệm.) `deal(theme, tier, seed)` trả lưới 3×4 (6 cặp) ở tầng 1, 4×4 (8 cặp) ở tầng 2, 4×5 (10 cặp) ở tầng 3; các cặp khác nhau, lấy từ đúng chủ đề; mỗi cặp có đúng một thẻ hình và một thẻ chữ mang cùng mã cặp. | unit |
 | MEM-04 | Cùng `theme`, `tier`, `seed` thì `deal` trả cùng bố cục (so sánh sâu bằng nhau); với seed 1–50 ở tầng 2 có ít nhất 40 thứ tự thẻ khác nhau. | unit |
-| MEM-05 | Ở tầng 1 và 2, thẻ chữ hiện `word`; ở tầng 3, thẻ chữ hiện `clue` thay cho `word`. Thẻ hình luôn hiện `emoji`. | unit |
+| MEM-05 | (Sửa 12/2026, MHA-19: `animals` dùng bộ khái niệm.) Ở tầng 1 và 2, thẻ chữ hiện `word`; ở tầng 3, thẻ chữ hiện `clue` thay cho `word`. Thẻ hình luôn hiện `emoji`. | unit |
 
 ### Luật lật thẻ và tính sao
 
