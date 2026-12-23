@@ -56,7 +56,7 @@ function memStorage() {
 describe('nội dung', () => {
   it('QVT-01: 10 quái vật đúng thứ tự, đủ trường, đủ câu hỏi', () => {
     expect(raw.monsters.map((m) => m.id)).toEqual(IDS);
-    expect(MONSTERS.map((m) => m.id)).toEqual(IDS);
+    expect(MONSTERS.slice(0, 10).map((m) => m.id)).toEqual(IDS); // Sửa 12/2026 (MHA-22): mùa 2 nối sau
     raw.monsters.forEach((m, i) => {
       expect(m.chapter).toBe(i + 1);
       for (const k of ['land', 'name', 'short', 'error', 'taunt', 'lose', 'hit', 'miss', 'tip']) expect(m[k], `${m.id}.${k}`).toMatch(/\S/);
@@ -478,6 +478,6 @@ describe('dạng câu mới', () => {
     expect(raw.questions.length).toBeGreaterThanOrEqual(200);
     // Câu cũ giữ nguyên mã và vị trí đầu danh sách (câu mới thêm vào cuối).
     expect(raw.questions.slice(0, 3).map((q) => q.id)).toEqual(['c1-01', 'c1-02', 'c1-03']);
-    expect(QUESTIONS.length).toBe(raw.questions.length);
+    expect(QUESTIONS.slice(0, raw.questions.length)).toEqual(raw.questions); // Sửa 12/2026 (MHA-22): câu mùa 2 nối sau
   });
 });

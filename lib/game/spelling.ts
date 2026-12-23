@@ -1,6 +1,7 @@
 // Quái Vật Tiếng Việt (specs/quai-vat.md, QVT-04..14, QVT-25..29): logic thuần của trận đấu chính tả và tiến độ.
 // Không đụng DOM, không gọi mạng. Tiến độ lưu trong localStorage; component gửi bản đã làm sạch lên /api/spelling (QVT-27).
 import content from '../../content/spelling.json';
+import content2 from '../../content/spelling-2.json';
 import { rng } from './rng.ts';
 
 export type Monster = {
@@ -22,14 +23,19 @@ export type SentenceQ = { id: string; monster: string; type: 'sentence'; options
 // Sửa 12/2026 (QVT-28): Ghép chữ (mảnh nối liền) và Ghép câu (từ nối bằng dấu cách); `extra` là mảnh nhiễu.
 export type BuildQ = { id: string; monster: string; type: 'build'; text: string; parts: string[]; extra: string[]; answer: string; why: string };
 export type OrderQ = { id: string; monster: string; type: 'order'; words: string[]; extra: string[]; answer: string; why: string };
-export type Question = PickQ | FindQ | SentenceQ | BuildQ | OrderQ;
+// MHA-23: điền âm, vần vào chỗ "_"; `full` là cả chữ sau khi điền.
+export type FillQ = { id: string; monster: string; type: 'fill'; text: string; options: string[]; answer: string; full: string; why: string };
+export type Question = FillQ | PickQ | FindQ | SentenceQ | BuildQ | OrderQ;
 export const isTiles = (q: Question): q is BuildQ | OrderQ => q.type === 'build' || q.type === 'order';
 // Các mảnh cần chạm theo thứ tự để ghép ra đáp án.
 export const tilesOf = (q: BuildQ | OrderQ) => (q.type === 'build' ? q.parts : q.words);
 export const joinTiles = (q: BuildQ | OrderQ, pieces: string[]) => pieces.join(q.type === 'build' ? '' : ' ');
 
-export const MONSTERS: Monster[] = (content as { monsters: Monster[] }).monsters;
-export const QUESTIONS: Question[] = (content as { questions: Question[] }).questions;
+// Mùa 1 (Vương quốc Chữ Việt) và mùa 2 (Lâu Đài Hỏi Ngã, MHA-22), mỗi mùa 10 quái.
+export const SEASONS: Monster[][] = [(content as { monsters: Monster[] }).monsters, (content2 as { monsters: Monster[] }).monsters];
+export const MONSTERS: Monster[] = SEASONS.flat();
+const SEASON1 = (content as { questions: Question[] }).questions;
+export const QUESTIONS: Question[] = [...SEASON1, ...(content2 as { questions: Question[] }).questions];
 const BY_ID = new Map(QUESTIONS.map((q) => [q.id, q]));
 export const questionById = (id: string): Question => {
   const q = BY_ID.get(id);
@@ -96,7 +102,7 @@ const phaseOf = (monster: string, hp: number) => (monster !== BOSS ? 1 : hp > 2 
 function bankFor(monster: string, phase: number): string[] {
   if (monster !== BOSS) return QUESTIONS.filter((q) => q.monster === monster).map((q) => q.id);
   const types: string[] = phase === 1 ? ['pick', 'build'] : phase === 2 ? ['find'] : ['sentence', 'order'];
-  return QUESTIONS.filter((q) => types.includes(q.type) && (phase === 3 ? q.monster === BOSS : q.monster !== BOSS)).map((q) => q.id);
+  return SEASON1.filter((q) => types.includes(q.type) && (phase === 3 ? q.monster === BOSS : q.monster !== BOSS)).map((q) => q.id);
 }
 
 function makeDeck(b: Pick<Battle, 'monster' | 'seed' | 'turn' | 'prefer'>, phase: number, avoid?: string): string[] {
@@ -174,7 +180,7 @@ export function correctChoice(b: Battle): string {
 
 // Chữ viết đúng để hiện cho bé sau khi trả lời.
 export function rightSpelling(q: Question): string {
-  return q.answer;
+  return q.type === 'fill' ? q.full : q.answer;
 }
 
 export function answer(b: Battle, choice: string): { battle: Battle; outcome: Outcome } {
@@ -312,7 +318,7 @@ export function cleanProgress(raw: unknown): Progress {
       if (v > 0) p.stars[m.id] = v;
     }
   }
-  p.coins = nat(o.coins, 1_000_000);
+  p.coins = nat(o.coins, MAX_COINS);
   p.potions = nat(o.potions, 9999);
   p.potionsUsed = nat(o.potionsUsed, 9999);
   if (Array.isArray(o.cards)) p.cards = MONSTERS.map((m) => m.id).filter((id) => (o.cards as unknown[]).includes(id));
@@ -385,11 +391,45 @@ export function recordWin(p: Progress, monster: string, stars: number, missedIds
   return { progress, reward: { coins, newCard, potion } };
 }
 
-// Chương 1 luôn mở; chương sau mở khi đã thắng chương trước.
+// Chương đầu mỗi mùa luôn mở; chương sau mở khi đã thắng chương trước (MHA-24).
 export function isUnlocked(p: Progress, monster: string): boolean {
-  const i = MONSTERS.findIndex((m) => m.id === monster);
-  if (i <= 0) return i === 0;
-  return (p.stars[MONSTERS[i - 1].id] ?? 0) > 0;
+  const season = SEASONS.find((s) => s.some((m) => m.id === monster));
+  if (!season) return false;
+  const i = season.findIndex((m) => m.id === monster);
+  return i === 0 || (p.stars[season[i - 1].id] ?? 0) > 0;
 }
 
-export const pagesWon = (p: Progress) => MONSTERS.filter((m) => (p.stars[m.id] ?? 0) > 0).length;
+export const pagesWon = (p: Progress, season = 0) => SEASONS[season].filter((m) => (p.stars[m.id] ?? 0) > 0).length;
+
+// MHA-21: xu thưởng từ Daily Challenge vào cùng ví.
+export const MAX_COINS = 1_000_000;
+// Ví chờ (MHA-21): xu của Daily Challenge ghi ngay ở đây, chuyển vào ví khi đã gộp được với máy chủ.
+type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
+const pendingKey = (profileId: string) => `kl_coins_${profileId}`;
+export function pendingCoins(storage: Store, profileId: string): number {
+  try {
+    const n = Number(storage.getItem(pendingKey(profileId)));
+    return Number.isInteger(n) && n > 0 ? Math.min(MAX_COINS, n) : 0;
+  } catch {
+    return 0;
+  }
+}
+export function holdCoins(storage: Store, profileId: string, n: number): void {
+  try {
+    storage.setItem(pendingKey(profileId), String(pendingCoins(storage, profileId) + n));
+  } catch {
+    // Bộ nhớ bị chặn: chơi bình thường, chỉ không giữ được xu.
+  }
+}
+// Chuyển xu chờ vào tiến độ rồi lưu; lấy ra khỏi ví chờ cùng lúc nên không cộng hai lần.
+export function collectCoins(storage: Store, profileId: string, p: Progress): Progress {
+  const next = addCoins(p, pendingCoins(storage, profileId));
+  saveProgress(storage, profileId, next);
+  try {
+    storage.removeItem(pendingKey(profileId));
+  } catch {
+    // như trên
+  }
+  return next;
+}
+export const addCoins = (p: Progress, n: number): Progress => (Number.isInteger(n) && n > 0 ? { ...p, coins: Math.min(MAX_COINS, p.coins + n) } : p);

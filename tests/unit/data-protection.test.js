@@ -165,7 +165,7 @@ describe('dữ liệu trên máy của Logic Lab, Code Quest', () => {
 
   it('SEC-11: hai game không thêm file *.json vào content/ (ngoài memory, science và reading của game khác), code không nhắc tên bé, PIN, hay import lib/server/', () => {
     const files = readdirSync(new URL('content/', ROOT)).filter((f) => f.endsWith('.json')).sort();
-    expect(files.filter((f) => !['memory.json', 'science.json', 'reading.json', 'spelling.json'].includes(f))).toEqual([]); // giai đoạn 3c thêm reading.json (STEM Reading); Sửa 12/2026: spelling.json của Quái Vật Tiếng Việt (QVT-01)
+    expect(files.filter((f) => !['memory.json', 'science.json', 'reading.json', 'spelling.json', 'science-5.json', 'spelling-2.json', 'memory-concepts.json'].includes(f))).toEqual([]); // giai đoạn 3c thêm reading.json (STEM Reading); Sửa 12/2026: spelling.json của Quái Vật Tiếng Việt (QVT-01); ba file của mùa 2 (MHA)
     expect(files).toEqual(expect.arrayContaining(['memory.json', 'science.json']));
     for (const f of ['lib/game/logiclab.ts', 'lib/game/codequest.ts', 'components/LogicLab.tsx', 'components/CodeQuest.tsx', 'app/logic/page.tsx', 'app/code/page.tsx']) {
       const text = read(f);
@@ -271,7 +271,9 @@ describe('quyền trong database (supabase/migrations)', () => {
     // Sửa ở giai đoạn Expert (EXP-27): ràng buộc `tier` bản cuối là 0007 (between 1 and 4); 0001 vẫn là bản đầu (between 1 and 3).
     const withTier = files.filter((f) => /check\s*\(\s*tier\s+between/i.test(readFileSync(new URL(f, dir), 'utf8')));
     expect(withTier[0]).toBe('0001_init.sql');
-    expect(withTier.at(-1)).toBe('0007_expert_tier.sql');
+    // Sửa 12/2026 (MHA-11): bản cuối nay là 0010 (between 1 and 5).
+    expect(withTier.slice(1)).toEqual(['0007_expert_tier.sql', '0010_tier_five.sql']);
+    expect(readFileSync(new URL('0010_tier_five.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 5)');
     expect(readFileSync(new URL('0001_init.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 3)');
     expect(readFileSync(new URL('0007_expert_tier.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 4)');
     expect(sql).toContain('primary key (profile_id, skill)');

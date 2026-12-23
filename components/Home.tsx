@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
 import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
+import LevelToast from './LevelToast.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
 
@@ -240,6 +241,8 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
           <p className="text-lilac">{due === null ? 'Checking your reviews…' : due > 0 ? `${due} to review today` : 'Nothing to review today'}</p>
         </div>
       </div>
+
+      <LevelToast profileId={me.id} />
 
       <a href="/math" className="block rounded-3xl bg-sun p-5 text-night shadow-[0_6px_0_#c99a00]">
         <span className="block text-3xl font-extrabold">Math Dojo</span>

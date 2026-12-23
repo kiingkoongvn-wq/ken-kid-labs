@@ -48,7 +48,7 @@ function expected(t, p) {
 describe('mẫu đề giai đoạn 2', () => {
   it('MTH-12: có thêm 5 mẫu đề 文字の式 và 比例と反比例', () => {
     requireNew();
-    expect(TEMPLATES).toHaveLength(19); // Sửa 12/2026 (SQR-01, CHU-01): 14 mẫu 中1 + 3 mẫu 平方根 + 2 mẫu 中2
+    expect(TEMPLATES).toHaveLength(21); // Sửa 12/2026 (SQR-01, CHU-01, MHA-12): 14 mẫu 中1 + 3 mẫu 平方根 + 2 mẫu 中2 + 2 mẫu mùa 2
   });
 
   it('MTH-12: cùng mẫu, tầng, seed thì cùng đề; seed khác thì thường khác', () => {
@@ -255,13 +255,13 @@ describe('thứ tự bài học và 例題', () => {
   it('MTH-17: thứ tự bài học theo sách giáo khoa 中1', () => {
     // Sửa 12/2026 (SQR-05, CHU-05): 14 dạng 中1 giữ nguyên thứ tự, 3 dạng 平方根 và 2 dạng 中2 nối thêm ở cuối.
     expect(LESSON_ORDER.slice(0, 14)).toEqual(ORDER);
-    expect(LESSON_ORDER).toHaveLength(19);
+    expect(LESSON_ORDER).toHaveLength(21); // Sửa 12/2026 (MHA-12)
   });
 
   it('MTH-17: dạng mới chỉ đưa vào sau khi các dạng đứng trước đã học', () => {
     for (let k = 0; k < ORDER.length; k++) {
       // Sửa 12/2026 (MDO-03, CHU-05): các dạng ưu tiên (平方根, 中2) lên trước, nên coi như đã học để kiểm thứ tự 中1.
-      const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', ...ORDER.slice(0, k)], tiers: {}, seed: 3 });
+      const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify', ...ORDER.slice(0, k)], tiers: {}, seed: 3 });
       expect(items[0], `đã học ${k} dạng`).toMatchObject({ type: 'example', template: ORDER[k] });
     }
   });

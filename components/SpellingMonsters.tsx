@@ -10,7 +10,7 @@ import { earnsChest } from '@/lib/game/stickers.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import { Hero, Sparrow, MONSTER_ART, MaLang, RongHaiDau, PhuThuy } from './spelling/art.tsx';
 import {
-  MONSTERS,
+  SEASONS,
   BOSS,
   HEARTS,
   SCARVES,
@@ -37,11 +37,13 @@ import {
   pagesWon,
   stripWord,
   wordsOf,
+  rightSpelling,
   isTiles,
   tilesOf,
   joinTiles,
   cleanProgress,
   mergeProgress,
+  collectCoins,
   toAttempt,
   potionsLeft,
   usePotion as spendPotion,
@@ -211,7 +213,9 @@ function StoryScreen({ name, scarf, onDone }: { name: string; scarf: string; onD
 }
 
 function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight: (m: Monster) => void; onBook: () => void }) {
-  const next = MONSTERS.find((m) => isUnlocked(progress, m.id) && !(progress.stars[m.id] > 0));
+  // Chương nên đánh tiếp của từng mùa (MHA-24); dòng nhắc ở đầu trang theo mùa 1 trước.
+  const nexts = SEASONS.map((s) => s.find((m) => isUnlocked(progress, m.id) && !(progress.stars[m.id] > 0)));
+  const next = nexts[0] ?? nexts[1];
   return (
     <main className="qvt min-h-dvh bg-[#C2E5A8]">
       <header className="sticky top-0 z-10 border-b-[3px] border-[#141A33] bg-[#F4FBEF]/95 px-4 py-3">
@@ -224,6 +228,9 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border-2 border-[#141A33] bg-white px-3 py-1 font-extrabold">Trang sách {pagesWon(progress)}/10</span>
+            <a href="#mua-2" className="flex min-h-11 items-center rounded-full border-2 border-[#141A33] bg-[#CFC4F5] px-3 font-extrabold">
+              Lâu đài {pagesWon(progress, 1)}/10
+            </a>
             <span className="rounded-full border-2 border-[#141A33] bg-white px-3 py-1 font-extrabold text-[#7A4B00]">{progress.coins} xu</span>
             <Btn onClick={onBook} className="min-h-12 text-lg">
               Sổ Bí Kíp
@@ -232,15 +239,20 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
         </div>
         {next && (
           <p className="mx-auto mt-2 max-w-5xl rounded-2xl border-2 border-[#141A33] bg-white px-3 py-2 font-bold">
-            <b>{next.land}:</b> {next.short} đang giữ trang sách số {next.chapter}. Chạm ô cam để đánh!
+            <b>{next.land}:</b> {next.short} {next === nexts[0] ? `đang giữ trang sách số ${next.chapter}` : 'đang canh lâu đài'}. Chạm ô cam để đánh!
           </p>
         )}
       </header>
-      <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-3 px-4 py-6 min-[600px]:grid-cols-5">
-        {MONSTERS.map((m, i) => {
+      {SEASONS.map((monsters, season) => (
+      <section key={season} aria-labelledby={`qvt-season-${season}`} id={`mua-${season + 1}`} data-testid={`qvt-season-${season + 1}`} className={season === 1 ? 'scroll-mt-72 border-t-[3px] border-[#141A33] bg-[#CFC4F5]' : ''}>
+      <h2 id={`qvt-season-${season}`} className="mx-auto max-w-5xl px-4 pt-5 text-2xl font-extrabold text-[#1B2340]">
+        {season === 0 ? 'Mùa 1: Lấy lại Sách Thần' : 'Mùa 2: Lâu Đài Hỏi Ngã'}
+      </h2>
+      <ol className="mx-auto grid max-w-5xl grid-cols-1 gap-3 px-4 py-4 min-[600px]:grid-cols-5">
+        {monsters.map((m, i) => {
           const open = isUnlocked(progress, m.id);
           const stars = progress.stars[m.id] ?? 0;
-          const isNext = next?.id === m.id;
+          const isNext = nexts[season]?.id === m.id;
           // Điện thoại: đường zích zắc (lệch trái, phải); máy tính bảng: lưới 5 cột.
           const zig = i % 2 === 0 ? 'mr-auto' : 'ml-auto';
           return (
@@ -273,6 +285,8 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
           );
         })}
       </ol>
+      </section>
+      ))}
     </main>
   );
 }
@@ -288,10 +302,15 @@ function BookScreen({ progress, onBack }: { progress: Progress; onBack: () => vo
           </Btn>
         </div>
         <p className="mt-1 font-bold">
-          Đã có {progress.cards.length}/10 Thẻ Quái Vật · {potionsLeft(progress)} Bình Tim
+          {potionsLeft(progress)} Bình Tim
         </p>
+        {SEASONS.map((monsters, season) => (
+        <section key={season} aria-labelledby={`qvt-book-${season}`} data-testid={`qvt-book-${season + 1}`}>
+        <h2 id={`qvt-book-${season}`} className="mt-5 text-2xl font-extrabold">
+          Mùa {season + 1} · Đã có {monsters.filter((m) => progress.cards.includes(m.id)).length}/10 Thẻ Quái Vật
+        </h2>
         <ul className="mt-4 grid grid-cols-1 gap-3 min-[600px]:grid-cols-2">
-          {MONSTERS.map((m) => {
+          {monsters.map((m) => {
             const has = progress.cards.includes(m.id);
             return (
               <li key={m.id} className="flex gap-3 rounded-3xl border-[3px] border-[#141A33] bg-white p-4">
@@ -301,7 +320,7 @@ function BookScreen({ progress, onBack }: { progress: Progress; onBack: () => vo
                       <Art id={m.id} size={80} />
                     </span>
                     <div>
-                      <h2 className="text-xl font-extrabold">{m.name}</h2>
+                      <h3 className="text-xl font-extrabold">{m.name}</h3>
                       <p className="text-sm font-extrabold text-[#4027B8]">
                         Chương {m.chapter} · {m.error}
                       </p>
@@ -314,7 +333,7 @@ function BookScreen({ progress, onBack }: { progress: Progress; onBack: () => vo
                       ?
                     </span>
                     <div>
-                      <h2 className="text-xl font-extrabold">Chương {m.chapter}</h2>
+                      <h3 className="text-xl font-extrabold">Chương {m.chapter}</h3>
                       <p>Chưa có thẻ. Hạ quái vật ở {m.land} để nhận thẻ.</p>
                     </div>
                   </>
@@ -323,6 +342,8 @@ function BookScreen({ progress, onBack }: { progress: Progress; onBack: () => vo
             );
           })}
         </ul>
+        </section>
+        ))}
       </div>
     </main>
   );
@@ -431,13 +452,15 @@ function QuestionView({
       </>
     );
   }
-  const [s1, s2] = q.text.split('___');
+  // Câu fill (MHA-23): ô trống nằm trong chữ, trả lời xong thì thấy cả chữ.
+  const fill = q.type === 'fill';
+  const [s1, s2] = q.text.split(fill ? '_' : '___');
   return (
     <>
-      <p className="text-center text-lg font-extrabold text-[#4027B8]">Chọn chữ viết đúng để tấn công</p>
-      <p className="mt-2 text-center text-2xl font-bold leading-snug">
+      <p className="text-center text-lg font-extrabold text-[#4027B8]">{fill ? 'Điền phần còn thiếu của chữ để tấn công' : 'Chọn chữ viết đúng để tấn công'}</p>
+      <p data-testid="qvt-text" className="mt-2 text-center text-2xl font-bold leading-snug">
         {s1}
-        <span className="mx-1 inline-block min-w-16 border-b-4 border-[#4027B8] text-center font-extrabold text-[#4027B8]">{feedback ? right : '?'}</span>
+        <span className={`inline-block border-b-4 ${fill ? 'min-w-6' : 'mx-1 min-w-16'} border-[#4027B8] text-center font-extrabold text-[#4027B8]`}>{feedback ? right : '?'}</span>
         {s2}
       </p>
       <div data-testid="qvt-options" className={`mt-4 grid gap-3 ${options.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} min-[600px]:mx-auto min-[600px]:max-w-lg`}>
@@ -604,7 +627,7 @@ function BattleScreen({
                   <p className="mt-1 text-xl font-bold">
                     Viết đúng là:{' '}
                     <span className={`${q.type === 'sentence' || q.type === 'order' ? 'text-2xl' : 'text-3xl'} font-extrabold text-[#1F7A47]`}>
-                      {q.type === 'find' ? <Word right={q.answer} wrong={q.wrong} /> : q.type === 'pick' || q.type === 'build' ? <Word right={q.answer} wrong={feedback.chosen} /> : q.answer}
+                      {q.type === 'find' ? <Word right={q.answer} wrong={q.wrong} /> : q.type === 'pick' || q.type === 'build' ? <Word right={q.answer} wrong={feedback.chosen} /> : rightSpelling(q)}
                     </span>
                   </p>
                   <p className="mt-1">{q.why}</p>
@@ -730,8 +753,8 @@ function RestScreen({ battle, hero, onGo }: { battle: Battle; hero: { name: stri
         <ul className="flex flex-col gap-2">
           {list.map(([id, chosen]) => {
             const q = questionById(id);
-            const right = q.answer;
-            const shown = q.type === 'find' ? q.wrong : chosen;
+            const right = rightSpelling(q);
+            const shown = q.type === 'find' ? q.wrong : q.type === 'fill' ? q.full.replace(q.answer, chosen) : chosen;
             return (
               <li key={id} className="flex gap-3 rounded-2xl border-[3px] border-[#141A33] bg-white p-3">
                 <div className="min-w-24">
@@ -826,7 +849,9 @@ export default function SpellingMonsters() {
       // QVT-27: gộp bản trên máy chủ với bản trên máy; máy chủ lỗi thì dùng bản trên máy.
       const r2 = await api.spellingGet().catch(() => null);
       const server = r2?.ok && r2.data?.progress ? cleanProgress(r2.data.progress) : null;
-      const p = server ? mergeProgress(server, local) : local;
+      const merged = server ? mergeProgress(server, local) : local;
+      // MHA-21: xu Daily Challenge còn chờ, chỉ cộng khi đã đọc được bản trên máy chủ.
+      const p = r2?.ok ? collectCoins(storage(), profile.id, merged) : merged;
       progressRef.current = p;
       setProgress(p);
       saveProgress(storage(), profile.id, p);

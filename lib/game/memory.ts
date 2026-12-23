@@ -1,11 +1,13 @@
 // Memory Match (MEM-03..10, MEM-15): chia thẻ, luật lật, tính sao, đổi tầng, lưu tầng trên máy. Logic thuần, không đụng DOM.
 import content from '../../content/memory.json';
+import concepts from '../../content/memory-concepts.json';
 import { rng, type Rng } from './rng.ts';
 
 export const THEMES = ['planets', 'animals', 'body', 'weather', 'plants'] as const;
 export type Theme = (typeof THEMES)[number];
 export type MemTier = 1 | 2 | 3;
-export type Pair = { id: string; word: string; emoji: string; fact: string; clue: string };
+// name: tên con vật cho trình đọc màn hình khi `word` là khái niệm (MHA-19).
+export type Pair = { id: string; word: string; emoji: string; fact: string; clue: string; name?: string };
 export type Card = { pair: string; kind: 'picture' | 'text'; label: string };
 export type Dealt = { theme: Theme; tier: MemTier; seed: number; cols: number; rows: number; cards: Card[] };
 export type CardStatus = 'down' | 'up' | 'matched';
@@ -15,7 +17,10 @@ export type TierState = { tier: MemTier; ones: number };
 
 export const PAIRS: Record<Theme, Pair[]> = content as Record<Theme, Pair[]>;
 export const isTheme = (t: unknown): t is Theme => typeof t === 'string' && (THEMES as readonly string[]).includes(t);
-export const pairById = (theme: Theme, id: string) => PAIRS[theme].find((p) => p.id === id);
+// Động vật (MHA-19): mỗi tầng một bộ 8 cặp khái niệm, thay cho cặp hình và từ.
+const CONCEPTS = concepts as Record<string, Pair[]>;
+const setOf = (theme: Theme, tier: MemTier) => (theme === 'animals' ? CONCEPTS[tier] : PAIRS[theme]);
+export const pairById = (theme: Theme, id: string) => (theme === 'animals' ? Object.values(CONCEPTS).flat() : PAIRS[theme]).find((p) => p.id === id);
 
 // Kích thước lưới theo tầng: 3×4 (6 cặp), 4×4 (8 cặp), 4×5 (10 cặp).
 export const GRID: Record<MemTier, { cols: number; rows: number }> = { 1: { cols: 3, rows: 4 }, 2: { cols: 4, rows: 4 }, 3: { cols: 4, rows: 5 } };
@@ -31,9 +36,9 @@ function shuffle<T>(r: Rng, xs: readonly T[]): T[] {
 }
 
 export function deal(theme: Theme, tier: MemTier, seed: number): Dealt {
-  const { cols, rows } = GRID[tier];
+  const { cols, rows } = theme === 'animals' ? GRID[2] : GRID[tier];
   const r = rng(seed * 31 + THEMES.indexOf(theme) * 7919 + tier);
-  const chosen = shuffle(r, PAIRS[theme]).slice(0, (cols * rows) / 2);
+  const chosen = shuffle(r, setOf(theme, tier)).slice(0, (cols * rows) / 2);
   // Tầng 3: thẻ chữ hiện câu đố thay cho từ (MEM-05).
   const cards = shuffle(
     r,

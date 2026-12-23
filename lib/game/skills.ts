@@ -29,13 +29,13 @@ const isSkill = (g: unknown): g is SkillGame => typeof g === 'string' && (SKILL_
 export function computeSkills(rows: unknown[], now: Date): Skills {
   const today = tokyoToday(now);
   const first = addDays(today, 1 - SKILL_WINDOW_DAYS);
-  const acc = Object.fromEntries(SKILL_GAMES.map((g) => [g, { questions: 0, correct: 0, tiers: [0, 0, 0, 0, 0] }])) as Record<SkillGame, { questions: number; correct: number; tiers: number[] }>;
+  const acc = Object.fromEntries(SKILL_GAMES.map((g) => [g, { questions: 0, correct: 0, tiers: [0, 0, 0, 0, 0, 0] }])) as Record<SkillGame, { questions: number; correct: number; tiers: number[] }>;
 
   for (const r of Array.isArray(rows) ? rows : []) {
     if (!r || typeof r !== 'object') continue;
     const { game, tier, correct, created_at: at } = r as Record<string, unknown>;
     if (!isSkill(game) || typeof correct !== 'boolean' || typeof at !== 'string') continue;
-    if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 4) continue;
+    if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 5) continue;
     const t = Date.parse(at);
     if (!Number.isFinite(t)) continue;
     const day = tokyoToday(new Date(t));
@@ -52,7 +52,7 @@ export function computeSkills(rows: unknown[], now: Date): Skills {
     const { questions, correct, tiers } = acc[game];
     const enough = questions >= MIN_SKILL_QUESTIONS;
     let topTier = 0;
-    for (let t = 4; t >= 1; t--) {
+    for (let t = 5; t >= 1; t--) {
       if (tiers[t] >= TOP_TIER_CORRECT) {
         topTier = t;
         break;

@@ -1,11 +1,12 @@
 // Science Quiz (SCI-04..12): chia trạm 10 câu, trả lời, hỏi lại câu sai, 50:50, sao, mở tầng, lưu tầng trên máy.
 // Logic thuần, không đụng DOM: mọi hàm trả state mới, thao tác bị bỏ qua thì trả đúng state cũ.
 import content from '../../content/science.json';
+import content5 from '../../content/science-5.json';
 import { rng, type Rng } from './rng.ts';
 
 export const TOPICS = ['life', 'matter', 'earth_space', 'body', 'energy'] as const;
 export type Topic = (typeof TOPICS)[number];
-export type SciTier = 1 | 2 | 3 | 4;
+export type SciTier = 1 | 2 | 3 | 4 | 5;
 export type RawQuestion = { id: string; question: string; choices: string[]; answer: number; explanation: string };
 export type Question = {
   id: string;
@@ -20,7 +21,10 @@ export type Station = { topic: Topic; tier: SciTier; seed: number; questions: Qu
 
 const BANK = content as unknown as Record<Topic, Record<string, RawQuestion[]>>;
 export const isTopic = (t: unknown): t is Topic => typeof t === 'string' && (TOPICS as readonly string[]).includes(t);
-export const bankOf = (topic: Topic, tier: SciTier): RawQuestion[] => BANK[topic][String(tier)];
+// Tầng 5 "Chuyên gia" nằm ở file riêng, chỉ vài chủ đề có (MHA-08).
+const BANK5 = content5 as Partial<Record<Topic, RawQuestion[]>>;
+export const hasMaster = (topic: Topic) => !!BANK5[topic];
+export const bankOf = (topic: Topic, tier: SciTier): RawQuestion[] => (tier === 5 ? (BANK5[topic] ?? []) : BANK[topic][String(tier)]);
 
 const STATION_SIZE = 10;
 const MAX_MS = 3600000;
@@ -50,8 +54,8 @@ export function makeQuestion(topic: Topic, tier: SciTier, q: number, r: Rng): Qu
 }
 
 export function buildStation(topic: Topic, tier: SciTier, seed: number): Station {
-  // Tầng ngoài 1–4 (kể cả chuỗi '4') là lỗi, không trả trạm rỗng (EXP-08).
-  if (![1, 2, 3, 4].includes(tier as number)) throw new Error('tier không hợp lệ');
+  // Tầng lạ (kể cả chuỗi '4', hay tầng 5 của chủ đề không có) là lỗi, không trả trạm rỗng (EXP-08, MHA-08).
+  if (![1, 2, 3, 4].includes(tier as number) && !(tier === 5 && hasMaster(topic))) throw new Error('tier không hợp lệ');
   const r = rng(seed * 31 + TOPICS.indexOf(topic) * 7919 + tier);
   const picked = shuffle(r, bankOf(topic, tier).map((_, i) => i)).slice(0, STATION_SIZE);
   return { topic, tier, seed, questions: picked.map((q) => makeQuestion(topic, tier, q, r)) };
@@ -59,7 +63,7 @@ export function buildStation(topic: Topic, tier: SciTier, seed: number): Station
 
 // ---------- trạng thái một trạm ----------
 // asked: 10 ô lượt đầu, thêm các ô hỏi lại (câu sai, theo thứ tự đã sai) sau khi trả lời câu cuối của lượt đầu.
-type Slot = { qi: number; retry: boolean; pick: number | null; ms: number };
+type Slot = { qi: number; retry: boolean; pick: number | null; ms: number; hint?: boolean };
 export type State = { station: Station; asked: Slot[]; pos: number; help: { used: boolean; pos: number; gone: number[] }; skipped?: boolean };
 
 export const start = (station: Station): State => ({
@@ -108,6 +112,15 @@ export function answer(s: State, i: number, elapsedMs = 0): State {
   return { ...s, asked };
 }
 
+// Đã xem thẻ Hint ở câu này (MHA-03): câu đúng không tính là đúng sạch.
+export function markHint(s: State): State {
+  const slot = slotOf(s);
+  if (slot.pick !== null || slot.hint) return s;
+  const asked = s.asked.slice();
+  asked[s.pos] = { ...slot, hint: true };
+  return { ...s, asked };
+}
+
 export function next(s: State): State {
   if (isDone(s) || slotOf(s).pick === null) return s;
   return { ...s, pos: s.pos + 1 };
@@ -131,7 +144,9 @@ export function skip(s: State): State {
   questions[slotOf(s).qi] = makeQuestion(topic, tier, q, r);
   // 50:50 đã dùng cho câu cũ thì không áp sang câu mới.
   const help = s.help.pos === s.pos ? { used: s.help.used, pos: -1, gone: [] } : s.help;
-  return { ...s, station: { ...s.station, questions }, help, skipped: true };
+  // Câu mới chưa dùng thẻ Hint (MHA-03).
+  const asked = s.asked.map((x, i) => (i === s.pos ? { ...x, hint: false } : x));
+  return { ...s, station: { ...s.station, questions }, asked, help, skipped: true };
 }
 
 // 50:50 (SCI-08): loại floor(n/2) lựa chọn sai, chọn theo seed của trạm và vị trí câu nên cùng seed thì cùng kết quả.
@@ -156,7 +171,7 @@ export function finish(s: State) {
 export type StationResult = NonNullable<ReturnType<typeof finish>>;
 
 // ---------- tiến độ trên máy (SCI-10, SCI-11) ----------
-export type TopicProgress = { unlocked: SciTier; stars: [number, number, number, number] };
+export type TopicProgress = { unlocked: SciTier; stars: number[] };
 export type Progress = Record<Topic, TopicProgress>;
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
 const progressKey = (profileId: string) => `kl_science_${profileId}`;
@@ -166,10 +181,10 @@ function validTopic(v: unknown): TopicProgress | null {
   if (!v || typeof v !== 'object') return null;
   const { unlocked, stars } = v as { unlocked?: unknown; stars?: unknown };
   if (![1, 2, 3, 4].includes(unlocked as number)) return null;
-  // Bản ghi cũ có 3 sao: đệm sao tầng 4 là 0 (EXP-09).
-  if (!Array.isArray(stars) || (stars.length !== 3 && stars.length !== 4)) return null;
+  // Bản ghi cũ có 3 sao: đệm sao tầng 4 là 0 (EXP-09). Đã chơi tầng 5 thì có 5 sao (MHA-10).
+  if (!Array.isArray(stars) || stars.length < 3 || stars.length > 5) return null;
   if (!stars.every((x) => Number.isInteger(x) && x >= 0 && x <= 3)) return null;
-  return { unlocked: unlocked as SciTier, stars: [stars[0], stars[1], stars[2], stars[3] ?? 0] };
+  return { unlocked: unlocked as SciTier, stars: stars.length === 3 ? [...stars, 0] : stars.slice() };
 }
 
 export function loadProgress(storage: Storage, profileId: string): Progress {
@@ -194,8 +209,8 @@ export function saveProgress(storage: Storage, profileId: string, progress: Prog
 // Sao chỉ tăng; ≥ 6 đúng ở tầng cao nhất đã mở thì mở tầng kế (tối đa 4).
 export function afterStation(progress: Progress, topic: Topic, tier: SciTier, result: { correct: number; stars: number }): Progress {
   const cur = progress[topic];
-  const stars = cur.stars.slice() as [number, number, number, number];
-  stars[tier - 1] = Math.max(stars[tier - 1], result.stars);
+  const stars = cur.stars.slice();
+  stars[tier - 1] = Math.max(stars[tier - 1] ?? 0, result.stars);
   const unlocked = result.correct >= 6 && tier === cur.unlocked ? (Math.min(4, cur.unlocked + 1) as SciTier) : cur.unlocked;
   return { ...progress, [topic]: { unlocked, stars } };
 }
@@ -221,7 +236,7 @@ export function toAttempts(s: State) {
         error_code: null,
         step: null,
         time_ms: x.ms,
-        hint_used: s.help.used && s.help.pos === idx,
+        hint_used: x.hint === true || (s.help.used && s.help.pos === idx),
       };
     });
 }

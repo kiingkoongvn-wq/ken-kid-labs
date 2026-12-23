@@ -269,7 +269,7 @@ function skillsBlock(k: Skills) {
     .join('');
   const aria = `Biểu đồ kỹ năng 30 ngày gần nhất: ${k.axes.map((a) => `${a.label} ${a.accuracy === null ? 'chưa đủ dữ liệu' : `${a.accuracy}%`}`).join(', ')}`;
   const rows = k.axes
-    .map((a) => `<tr><th scope="row">${esc(a.label)}</th><td>${a.questions}</td><td>${a.correct}</td><td>${a.accuracy === null ? 'Chưa đủ dữ liệu' : `${a.accuracy}%`}</td><td>${a.topTier ? `Tầng ${a.topTier}` : '–'}</td></tr>`)
+    .map((a) => `<tr><th scope="row">${esc(a.label)}</th><td>${a.questions}</td><td>${a.correct}</td><td>${a.accuracy === null ? 'Chưa đủ dữ liệu' : `${a.accuracy}%`}</td><td>${a.topTier ? (a.topTier === 5 ? 'Tầng 5 (Chuyên gia)' : `Tầng ${a.topTier}`) : '–'}</td></tr>`)
     .join('');
   const byGame = Object.fromEntries(k.axes.map((a) => [a.game, a]));
   const strong = k.strongest ? `<p class="insight good" data-testid="skills-strongest"><strong>Mạnh nhất: ${esc(byGame[k.strongest].label)} (${byGame[k.strongest].accuracy}%)</strong></p>` : '';

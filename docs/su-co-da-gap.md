@@ -111,3 +111,22 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** worker và OpenNext hiểu đường dẫn khác nhau. Test chỉ thử đường dẫn viết đúng và dùng Next.js giả.
 - **Chặn bằng:** PRF-21 quy đường dẫn về route thật trước khi so; PRF-22 thử mọi cách viết trên bản build Cloudflare thật, nên lần
   nâng thư viện sau CI sẽ bắt được.
+
+## BH-13: Phần thưởng chỉ được ghi sau khi máy chủ trả lời nên có thể mất
+
+- **Chuyện gì:** review mùa 2 thấy bé làm xong Daily rồi đóng trang ngay thì mất xu, vì xu chờ máy chủ còn lượt chơi đã ghi xong.
+  Đổi người chơi giữa chừng còn có thể gộp tiến độ của hai bé.
+- **Nguyên nhân gốc:** test chỉ thử mạng nhanh và một bé; tiêu chí không nói gì về đóng trang sớm, mạng chậm, đổi người chơi.
+- **Chặn bằng:** MHA-21 với ba test: máy chủ không trả lời, cộng nốt ở lần mở sau đúng một lần, và đổi sang bé khác.
+
+## BH-14: Thẻ ghép cặp có câu đố đúng với hai con vật
+
+- **Chuyện gì:** "Eats only meat" đúng với cả sư tử và đại bàng trên cùng bàn, bé ghép đúng kiến thức vẫn bị báo sai.
+- **Nguyên nhân gốc:** tiêu chí chỉ đòi chữ trên thẻ không trùng nhau, không đòi mỗi thẻ chỉ hợp một con.
+- **Chặn bằng:** MHA-19 thêm yêu cầu đó và cấm các đặc điểm chung đứng một mình; `content-checker` soát phần còn lại.
+
+## BH-15: Chữ phản hồi đủ tương phản ở trang này nhưng mờ trong khung khác
+
+- **Chuyện gì:** dòng "Not quite" của Câu Trùm dùng lại màu của game khác nhưng nằm trong khung sáng hơn nên khó đọc.
+- **Nguyên nhân gốc:** nền trong suốt đổi màu theo khung chứa; test đo axe trước khi trả lời, không đo sau khi trả lời sai.
+- **Chặn bằng:** MHA-21 đo axe cả sau khi trả lời sai. Màn mới có phản hồi thì đo ở cả hai trạng thái đúng và sai.

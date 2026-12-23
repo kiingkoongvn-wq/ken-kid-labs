@@ -201,10 +201,11 @@ test('MEM-17: /memory chỉ gọi /api/* của Kids Lab, không liên kết ra n
   expect(requests.filter((u) => new URL(u).origin !== origin)).toEqual([]);
 });
 
+// Sửa 12/2026 (MHA-19): animals nay luôn là lưới 4×4 nên kiểm lưới 4×5 bằng planets.
 test('MEM-18: điện thoại, tầng 3 lưới 4×5 vừa chiều ngang, mỗi thẻ ít nhất 44 px', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile', 'chỉ kiểm trên khung nhìn điện thoại');
   await mockApi(page, { loggedIn: true });
-  await page.goto('/memory?theme=animals&tier=3&seed=7');
+  await page.goto('/memory?theme=planets&tier=3&seed=7');
   const cards = cardsOf(page);
   await expect(cards).toHaveCount(20);
   const vw = page.viewportSize().width;

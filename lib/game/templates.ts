@@ -25,12 +25,19 @@ export const TEMPLATES = [
   // 中2 (CHU-01): 式の値 với hai chữ và 一次関数.
   'expr.xy',
   'func.linear',
+  // Mùa 2 (MHA-12): chỉ có tầng 2–4.
+  'neg.mix',
+  'sqrt.simplify',
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
-export type Tier = 1 | 2 | 3;
+export type Tier = 1 | 2 | 3 | 4;
+// Mẫu của mùa 1 chỉ có ba tầng.
+type BaseTier = 1 | 2 | 3;
 export type Params = Record<string, number>;
 
-export type ValueProblem = { template: Template; kind: 'value'; prompt: string; steps: string[]; answer: number; params: Params };
+// Đáp số không nguyên (MHA-16): phân số tối giản để chấm chính xác; `text` là cách viết đáp số trong lời giải.
+export type Exact = { n: number; d: number };
+export type ValueProblem = { template: Template; kind: 'value'; prompt: string; steps: string[]; answer: number; params: Params; exact?: Exact; text?: string };
 export type EquationProblem = {
   template: Template;
   kind: 'equation';
@@ -42,7 +49,9 @@ export type EquationProblem = {
 };
 // 文字の式 rút gọn: đáp số là biểu thức coef·x + constant, nhập vào khung hai ô □x + □ (MTH-14).
 export type LinearProblem = { template: Template; kind: 'linear'; prompt: string; steps: string[]; solution: { coef: number; constant: number }; params: Params };
-export type Problem = (ValueProblem | EquationProblem | LinearProblem) & { tier?: Tier; seed?: number };
+// 平方根 dạng coef√rad + constant, nhập vào khung □√□ + □ (MHA-17).
+export type RootProblem = { template: Template; kind: 'root'; prompt: string; steps: string[]; solution: { coef: number; rad: number; constant: number }; params: Params };
+export type Problem = (ValueProblem | EquationProblem | LinearProblem | RootProblem) & { tier?: Tier; seed?: number };
 
 // Tên dạng hiển thị: tiếng Anh kèm thuật ngữ Nhật.
 export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
@@ -65,20 +74,26 @@ export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
   'sqrt.mix': { en: 'Adding and subtracting square roots', ja: '平方根の加法・減法' },
   'expr.xy': { en: 'Value of an expression with x and y', ja: '式の値（2つの文字）' },
   'func.linear': { en: 'Linear functions: y = ax + b', ja: '一次関数' },
+  'neg.mix': { en: 'Signed numbers challenge', ja: '正負の数の総合問題' },
+  'sqrt.simplify': { en: 'Square roots challenge', ja: '平方根の計算（√を簡単にする）' },
 };
 
+// Khoảng tầng của từng mẫu (MHA-12).
+const SEASON2: readonly Template[] = ['neg.mix', 'sqrt.simplify'];
+export const tierRange = (t: Template): [Tier, Tier] => (SEASON2.includes(t) ? [2, 4] : [1, 3]);
+
 // 平方根 (SQR-03): số lớn nhất dưới dấu căn theo tầng; căn nhỏ nhất của sqrt.mix và hệ số c, d tối đa theo tầng.
-export const RADICAND_LIMIT: Record<Tier, number> = { 1: 144, 2: 400, 3: 900 };
-const ROOT_MAX: Record<Tier, number> = { 1: 12, 2: 20, 3: 30 };
-const SQRT_COEF: Record<Tier, number> = { 1: 5, 2: 9, 3: 12 };
-const SQRT_FACTOR: Record<Tier, number> = { 1: 3, 2: 5, 3: 8 };
-const FREE_RADICAND: Record<Tier, number> = { 1: 30, 2: 100, 3: 500 };
+export const RADICAND_LIMIT: Record<BaseTier, number> = { 1: 144, 2: 400, 3: 900 };
+const ROOT_MAX: Record<BaseTier, number> = { 1: 12, 2: 20, 3: 30 };
+const SQRT_COEF: Record<BaseTier, number> = { 1: 5, 2: 9, 3: 12 };
+const SQRT_FACTOR: Record<BaseTier, number> = { 1: 3, 2: 5, 3: 8 };
+const FREE_RADICAND: Record<BaseTier, number> = { 1: 30, 2: 100, 3: 500 };
 // Số nhân chung m không phải số chính phương (không chứa bình phương): √(m·p²) không khai được.
 const SQRT_M = [2, 3, 5, 6, 7, 10, 11, 13];
 
-export const TIER_LIMIT: Record<Tier, number> = { 1: 9, 2: 20, 3: 50 };
-export const POW_LIMIT: Record<Tier, number> = { 1: 5, 2: 9, 3: 12 };
-export const TIER_NAME: Record<Tier, string> = { 1: '基本', 2: '標準', 3: '応用' };
+export const TIER_LIMIT: Record<BaseTier, number> = { 1: 9, 2: 20, 3: 50 };
+export const POW_LIMIT: Record<BaseTier, number> = { 1: 5, 2: 9, 3: 12 };
+export const TIER_NAME: Record<Tier, string> = { 1: '基本', 2: '標準', 3: '応用', 4: '発展' };
 
 // ---------- định dạng ----------
 const M = '−'; // dấu trừ in ấn
@@ -89,12 +104,34 @@ const lin = (a: number) => (a === 1 ? 'x' : a === -1 ? `${M}x` : `${fmt(a)}x`);
 const absLin = (a: number) => (Math.abs(a) === 1 ? 'x' : `${Math.abs(a)}x`);
 const plus = (n: number) => (n < 0 ? `${M} ${-n}` : `+ ${n}`);
 const sup2 = '²';
+const sup3 = '³';
 // Hạng tử chứa x đứng sau một hạng tử khác: "+ 3x", "− x".
 const xTerm = (k: number) => `${k < 0 ? M : '+'} ${absLin(k)}`;
 // Biểu thức kx + c viết gọn (c = 0 thì bỏ hằng số).
 export const linText = (k: number, c: number) => (c === 0 ? lin(k) : `${lin(k)} ${plus(c)}`);
 // Hệ số đứng trước ngoặc: 1 thì bỏ, −1 thì chỉ còn dấu.
 const lead = (a: number) => (a === 1 ? '' : a === -1 ? M : fmt(a));
+
+const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+const reduce = (n: number, d: number): Exact => {
+  const g = gcd(n, d) || 1;
+  return { n: n / g, d: d / g };
+};
+const fracText = ({ n, d }: Exact) => (d === 1 ? fmt(n) : `${n < 0 ? M : ''}${Math.abs(n)}/${d}`);
+// Số thập phân một chữ số, lưu bằng phần mười để params luôn nguyên.
+const tenths = (n: number) => `${n < 0 ? M : ''}${Math.floor(Math.abs(n) / 10)}${n % 10 === 0 ? '' : `.${Math.abs(n) % 10}`}`;
+const parText = (s: string) => (s.startsWith(M) ? `(${s})` : s);
+const rootTerm = (coef: number, rad: number) => `${coef === 1 ? '' : coef === -1 ? M : fmt(coef)}√${rad}`;
+// Số nguyên đứng trước khi có số hạng dương: 4 + 2√3; ngược lại căn đứng trước: 2√3 − 2.
+const rootText = ({ coef, rad, constant }: { coef: number; rad: number; constant: number }) =>
+  constant === 0 ? rootTerm(coef, rad) : constant > 0 ? `${constant} ${coef < 0 ? M : '+'} ${rootTerm(Math.abs(coef), rad)}` : `${rootTerm(coef, rad)} ${plus(constant)}`;
+
+// Đáp số viết như trong sách, dùng cho lời giải và khi bé trả lời sai.
+export function answerText(p: Problem): string {
+  if (p.kind === 'value') return p.text ?? fmt(p.answer);
+  if (p.kind === 'root') return rootText(p.solution);
+  return p.kind === 'linear' ? linText(p.solution.coef, p.solution.constant) : `x = ${fmt(p.solution.x)}`;
+}
 
 // Giải thích phép cộng hai số có dấu theo cách 同符号 / 異符号.
 function addSteps(a: number, b: number, lead: string): string[] {
@@ -308,12 +345,117 @@ export function makeProblem(template: Template, params: Params): Problem {
       const steps = [`a = ${rate} = ${fmt(a)}`, `${fmt(y1)} = ${fmt(a)} × ${par(p)} + b`, `b = ${fmt(y1)} ${plus(-a * p)}`, `b = ${fmt(b)}`];
       return { template, kind: 'value', prompt, answer: b, steps, params };
     }
+    case 'neg.mix':
+      return negMix(params);
+    case 'sqrt.simplify':
+      return sqrtSimplify(params);
     case 'prop.inverse': {
       const { p = 0, q = 1, r = 1 } = params;
       const k = p * q;
       const prompt = `y is inversely proportional to x. When x = ${fmt(q)}, y = ${fmt(p)}. Find y when x = ${fmt(r)}.`;
       const steps = [`y = a / x, so a = x × y`, `a = ${par(q)} × ${par(p)} = ${fmt(k)}`, `y = ${fmt(k)} ÷ ${par(r)} = ${fmt(k / r)}`];
       return { template, kind: 'value', prompt, answer: k / r, steps, params };
+    }
+  }
+}
+
+// ---------- mùa 2: 正負の数の総合問題 (MHA-13) ----------
+const CITIES = ['Sapporo', 'Asahikawa', 'Aomori', 'Nagano'];
+
+function negMix(params: Params): Problem {
+  const template = 'neg.mix' as const;
+  const { form = 1, a = 0, b = 0, c = 0, d = 0, e = 0, m = 0, k = 0 } = params;
+  const value = (prompt: string, answer: number, steps: string[]): Problem => ({ template, kind: 'value', prompt, answer, steps, params });
+  const exact = (prompt: string, x: Exact, text: string, steps: string[]): Problem => ({ template, kind: 'value', prompt, answer: x.n / x.d, exact: x, text, steps, params });
+  switch (form) {
+    case 2: {
+      const prompt = `${tenths(a)} + ${parText(tenths(b))} ${M} ${parText(tenths(c))}`;
+      const sum = a + b - c;
+      const t = tenths(sum);
+      const second = c < 0 ? `+ ${tenths(-c)}` : `${M} ${tenths(c)}`;
+      return exact(prompt, reduce(sum, 10), t, [`${prompt} = ${tenths(a)} ${b < 0 ? M : '+'} ${tenths(Math.abs(b))} ${second}`, `= ${tenths(a + b)} ${second}`, `= ${t}`]);
+    }
+    case 3: {
+      const frac = (n: number, q: number) => (n < 0 ? `(${M}${-n}/${q})` : `${n}/${q}`);
+      const prompt = `${frac(a, b)} + ${frac(c, d)}`;
+      const lcm = (b * d) / gcd(b, d);
+      const x = (a * lcm) / b;
+      const y = (c * lcm) / d;
+      const r = reduce(x + y, lcm);
+      const raw = `${x + y < 0 ? M : ''}${Math.abs(x + y)}/${lcm}`;
+      const steps = [`${prompt} = ${frac(x, lcm)} + ${frac(y, lcm)}`, `= ${raw}`];
+      if (raw !== fracText(r)) steps.push(`= ${fracText(r)}`);
+      return exact(prompt, r, fracText(r), steps);
+    }
+    case 4: {
+      const prompt = `${par(a)} ÷ ${par(b)} × ${par(c)}`;
+      return value(prompt, (a / b) * c, [`${prompt} = ${par(a / b)} × ${par(c)}`, `= ${fmt((a / b) * c)}`]);
+    }
+    case 5: {
+      const prompt = `${M}${a}${sup2} + (${M}${b})${sup2}`;
+      return value(prompt, b * b - a * a, [`${prompt} = ${M}${a * a} + ${b * b}`, `= ${fmt(b * b - a * a)}`]);
+    }
+    case 6: {
+      const prompt = `(${M}${a})${sup3} ${M} (${M}${b})${sup2}`;
+      const r = -(a ** 3) - b * b;
+      return value(prompt, r, [`${prompt} = ${M}${a ** 3} ${M} ${b * b}`, `= ${fmt(r)}`]);
+    }
+    case 7: {
+      const prompt = `In ${CITIES[k] ?? CITIES[0]} it is ${fmt(a)} °C at 6 a.m. By noon it goes up ${b} °C, then by 9 p.m. it goes down ${c} °C. What is the temperature (°C) at 9 p.m.?`;
+      return value(prompt, a + b - c, [`${par(a)} + ${b} ${M} ${c}`, `= ${fmt(a + b)} ${M} ${c}`, `= ${fmt(a + b - c)}`]);
+    }
+    case 8: {
+      const diffs = [a, b, c, d, e];
+      const sum = diffs.reduce((x, y) => x + y, 0);
+      const list = diffs.map((x) => (x > 0 ? `+${x}` : fmt(x))).join(', ');
+      const prompt = `Five test scores are written as the difference from ${m} points: ${list}. What is the average score?`;
+      return value(prompt, m + sum / 5, [`Average difference: (${list}) → total ${fmt(sum)}, and ${par(sum)} ÷ 5 = ${fmt(sum / 5)}`, `Average score: ${m} ${plus(sum / 5)}`, `= ${m + sum / 5}`]);
+    }
+    default: {
+      const prompt = `${par(a)} + ${par(b)} ${M} ${par(c)} ${M} ${par(d)}`;
+      const r = a + b - c - d;
+      return value(prompt, r, [`${prompt} = ${fmt(a)} ${plus(b)} ${plus(-c)} ${plus(-d)}`, `= ${fmt(a + b)} ${plus(-c - d)}`, `= ${fmt(r)}`]);
+    }
+  }
+}
+
+// ---------- mùa 2: 平方根の計算 (MHA-14) ----------
+function sqrtSimplify(params: Params): Problem {
+  const template = 'sqrt.simplify' as const;
+  const { form = 1, m = 2, p = 1, q = 1, k = 3, s = 1, a = 2, b = 1, c = 1 } = params;
+  const root = (prompt: string, coef: number, rad: number, constant: number, steps: string[]): Problem => ({ template, kind: 'root', prompt, solution: { coef, rad, constant }, steps, params });
+  const value = (prompt: string, answer: number, steps: string[]): Problem => ({ template, kind: 'value', prompt, answer, steps, params });
+  const op = s < 0 ? M : '+';
+  switch (form) {
+    case 3: {
+      const prompt = `√${m} × (√${m * k} ${op} √${m})`;
+      const end = { coef: m, rad: k, constant: s * m };
+      return root(prompt, m, k, s * m, [`${prompt} = √${m * m * k} ${op} √${m * m}`, `√${m * m * k} = ${m}√${k} and √${m * m} = ${m}`, `= ${rootText(end)}`]);
+    }
+    case 4: {
+      const prompt = `${m * c} ÷ √${m}`;
+      return root(prompt, c, m, 0, [`${prompt} = (${m * c} × √${m}) ÷ (√${m} × √${m})`, `= ${m * c}√${m} ÷ ${m}`, `= ${rootTerm(c, m)}`]);
+    }
+    case 5: {
+      const prompt = `(√${a} + ${b})(√${a} ${M} ${b})`;
+      return value(prompt, a - b * b, [`(x + y)(x ${M} y) = x${sup2} ${M} y${sup2}`, `${prompt} = (√${a})${sup2} ${M} ${b}${sup2} = ${a} ${M} ${b * b}`, `= ${fmt(a - b * b)}`]);
+    }
+    case 6: {
+      const prompt = `(√${a} ${op} ${b})${sup2}`;
+      const end = { coef: s * 2 * b, rad: a, constant: a + b * b };
+      return root(prompt, end.coef, a, end.constant, [`(x ${op} y)${sup2} = x${sup2} ${op} 2xy + y${sup2}`, `${prompt} = ${a} ${op} 2 × ${b} × √${a} + ${b * b}`, `= ${rootText(end)}`]);
+    }
+    case 7: {
+      let n = Math.floor(Math.sqrt(a));
+      if (n * n === a) n -= 1;
+      const prompt = `What is the largest whole number n with n < √${a}?`;
+      return value(prompt, n, [`${n}${sup2} = ${n * n} and ${n + 1}${sup2} = ${(n + 1) * (n + 1)}`, (n + 1) ** 2 === a ? `${a} is not less than ${a}, so n = ${n}` : `${n * n} < ${a} < ${(n + 1) * (n + 1)}, so n = ${n}`]);
+    }
+    default: {
+      const minus = form === 2;
+      const prompt = `√${m * p * p} ${minus ? M : '+'} √${m * q * q}`;
+      const coef = minus ? p - q : p + q;
+      return root(prompt, coef, m, 0, [`√${m * p * p} = ${rootTerm(p, m)} and √${m * q * q} = ${rootTerm(q, m)}`, `= (${p} ${minus ? M : '+'} ${q})√${m}`, `= ${rootTerm(coef, m)}`]);
     }
   }
 }
@@ -330,7 +472,87 @@ function sample(r: Rng, make: () => Params | null, fallback: Params): Params {
 
 const within = (L: number, ...xs: number[]) => xs.every((v) => Math.abs(v) <= L);
 
-function paramsFor(template: Template, tier: Tier, r: Rng): Params {
+// Tham số của neg.mix và sqrt.simplify (MHA-13, MHA-14): tầng 2, 3, 4 có các dạng bài khác nhau.
+const pick = <T,>(r: Rng, xs: readonly T[]): T => xs[r.int(0, xs.length - 1)];
+
+function negMixParams(tier: Tier, r: Rng): Params {
+  if (tier <= 2) {
+    if (r.next() < 0.5) return { form: 1, a: -r.int(2, 15), b: nonZero(r, 15), c: -r.int(2, 12), d: r.int(2, 15) };
+    const dec = () => {
+      const v = nonZero(r, 69);
+      return v % 10 === 0 ? v + 3 : v;
+    };
+    return { form: 2, a: dec(), b: dec(), c: -Math.abs(dec()) };
+  }
+  if (tier === 3) {
+    const form = r.int(3, 6);
+    if (form === 3)
+      return sample(
+        r,
+        () => {
+          const [b, d] = [pick(r, [2, 3, 4, 5, 6, 8]), pick(r, [2, 3, 4, 5, 6, 8])];
+          const [a, c] = [nonZero(r, b - 1), nonZero(r, d - 1)];
+          if (b === d || (a > 0 && c > 0) || gcd(a, b) !== 1 || gcd(c, d) !== 1 || a * d + c * b === 0) return null;
+          return { form, a, b, c, d };
+        },
+        { form, a: -2, b: 3, c: 3, d: 4 },
+      );
+    if (form === 4) {
+      const b = nonZero(r, 9);
+      const div = Math.abs(b) < 2 ? 3 : b;
+      const c = nonZero(r, 9);
+      return { form, a: -Math.abs(div) * r.int(2, 9), b: div, c: Math.abs(c) < 2 ? -2 : c };
+    }
+    return form === 5 ? { form, a: r.int(2, 9), b: r.int(2, 9) } : { form, a: r.int(2, 5), b: r.int(2, 9) };
+  }
+  if (r.next() < 0.5) return { form: 7, a: -r.int(1, 12), b: r.int(3, 14), c: r.int(2, 15), k: r.int(0, CITIES.length - 1) };
+  return sample(
+    r,
+    () => {
+      const [a, b, c, d] = [nonZero(r, 12), nonZero(r, 12), nonZero(r, 12), nonZero(r, 12)];
+      const e = nonZero(r, 12);
+      const sum = a + b + c + d + e;
+      if (sum % 5 !== 0 || sum === 0) return null;
+      return { form: 8, m: pick(r, [60, 65, 70, 75, 80]), a, b, c, d, e };
+    },
+    { form: 8, m: 70, a: 6, b: -3, c: 9, d: -8, e: 1 },
+  );
+}
+
+const SQUARE_FREE = [2, 3, 5, 6, 7];
+
+function sqrtSimplifyParams(tier: Tier, r: Rng): Params {
+  if (tier <= 2) {
+    const form = r.int(1, 2);
+    const m = pick(r, SQUARE_FREE);
+    const p = r.int(2, 7);
+    const q = r.int(2, 7);
+    if (form === 1) return { form, m, p, q };
+    return p === q ? { form, m, p: p + 1, q } : { form, m, p: Math.max(p, q), q: Math.min(p, q) };
+  }
+  if (tier === 3) {
+    if (r.next() < 0.5) return { form: 4, m: pick(r, SQUARE_FREE), c: r.int(2, 9) };
+    // m và k nguyên tố cùng nhau để √(mk) không khai được trước khi nhân.
+    return sample(
+      r,
+      () => {
+        const [m, k] = [pick(r, SQUARE_FREE), pick(r, SQUARE_FREE)];
+        return gcd(m, k) === 1 ? { form: 3, m, k, s: r.next() < 0.5 ? 1 : -1 } : null;
+      },
+      { form: 3, m: 2, k: 3, s: -1 },
+    );
+  }
+  const form = r.int(5, 7);
+  if (form === 7) return { form, a: r.int(5, 399) };
+  const a = pick(r, [2, 3, 5, 6, 7, 10, 11, 13]);
+  const b = r.int(1, 6);
+  return form === 5 ? { form, a, b } : { form, a, b, s: r.next() < 0.5 ? 1 : -1 };
+}
+
+function paramsFor(template: Template, level: Tier, r: Rng): Params {
+  if (template === 'neg.mix') return negMixParams(level, r);
+  if (template === 'sqrt.simplify') return sqrtSimplifyParams(level, r);
+  const tier = Math.min(level, 3) as BaseTier;
   const L = TIER_LIMIT[tier];
   // Hệ số nhỏ hơn số hạng, giống sách giáo khoa: tầng 1 tối đa 5, tầng 2 tối đa 9, tầng 3 tối đa 12.
   const K = POW_LIMIT[tier];

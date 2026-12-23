@@ -13,10 +13,12 @@ const COEF = { 1: 5, 2: 9, 3: 12 };
 const isSquare = (n) => Number.isInteger(Math.sqrt(n));
 const nums = (s) => (s.match(/\d+/g) ?? []).map(Number);
 
+const S2 = ['neg.mix', 'sqrt.simplify']; // Sửa 12/2026 (MHA-12): hai mẫu mùa 2 ở cuối
+
 describe('SQR-01: danh sách mẫu', () => {
   it('SQR-01: 3 mẫu mới nằm cuối, 14 mẫu cũ giữ nguyên vị trí', () => {
     // Sửa 12/2026 (CHU-01): sau ba mẫu 平方根 còn hai mẫu 中2.
-    expect([...TEMPLATES]).toEqual([...OLD, ...NEW, ...C2]);
+    expect([...TEMPLATES]).toEqual([...OLD, ...NEW, ...C2, ...S2]);
   });
   it('SQR-01: TEMPLATE_INFO có tên tiếng Anh và thuật ngữ Nhật chứa 平方根', () => {
     for (const t of NEW) {
@@ -160,7 +162,7 @@ describe('SQR-05: thứ tự bài học', () => {
   it('SQR-05: LESSON_ORDER có 17 dạng: 14 dạng 中1 rồi 3 dạng căn bậc hai', () => {
     const mth17 = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow', 'expr.simplify', 'expr.distribute', 'expr.subst', 'eq.basic', 'eq.both', 'eq.paren', 'prop.direct', 'prop.inverse'];
     // Sửa 12/2026 (CHU-05): 17 dạng đầu như cũ, rồi hai dạng 中2.
-    expect(LESSON_ORDER).toEqual([...mth17, ...NEW, ...C2]);
+    expect(LESSON_ORDER).toEqual([...mth17, ...NEW, ...C2, ...S2]);
   });
   it('SQR-05: sqrt.basic, rồi sqrt.calc, rồi sqrt.mix; học hết ba dạng thì tới các dạng 中1 theo thứ tự cũ', () => {
     // Sửa 12/2026 (MDO-03): 平方根 nay ưu tiên lên trước cả khi bé chưa học hết 14 dạng 中1.
@@ -170,8 +172,8 @@ describe('SQR-05: thứ tự bài học', () => {
     expect(first([...OLD, 'sqrt.basic', 'sqrt.calc'])).toBe('sqrt.mix');
     // Sửa 12/2026 (CHU-05): học hết 平方根 thì tới hai dạng 中2, rồi mới tới các dạng 中1.
     expect(first([...OLD, ...NEW])).toBe('expr.xy');
-    expect(first([...NEW, ...C2, ...OLD.filter((t) => t !== 'prop.inverse')])).toBe('prop.inverse');
-    for (let i = 0; i < 14; i++) expect(first([...NEW, ...C2, ...LESSON_ORDER.slice(0, i)])).toBe(LESSON_ORDER[i]);
+    expect(first([...NEW, ...C2, ...S2, ...OLD.filter((t) => t !== 'prop.inverse')])).toBe('prop.inverse');
+    for (let i = 0; i < 14; i++) expect(first([...NEW, ...C2, ...S2, ...LESSON_ORDER.slice(0, i)])).toBe(LESSON_ORDER[i]);
   });
 });
 

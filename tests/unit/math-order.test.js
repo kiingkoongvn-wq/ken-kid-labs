@@ -1,9 +1,11 @@
 // MDO-01, MDO-03..06: khởi động một lần mỗi ngày, bài mới lên trước, dễ trước khó sau (specs/math-order.md).
 import { describe, it, expect } from 'vitest';
-import { planSession, insertRetry, LESSON_ORDER, PRIORITY_TEMPLATES, warmupNeeded, countsForTier, NEW_PROBLEMS, REVIEW_PROBLEMS } from '../../lib/game/plan.ts';
+import { planSession, insertRetry, LESSON_ORDER, PRIORITY_TEMPLATES, warmupNeeded, NEW_PROBLEMS, REVIEW_PROBLEMS } from '../../lib/game/plan.ts';
+import { recordMark } from '../../lib/game/tier.ts';
 
 // Sửa 12/2026 (CHU-05): thêm hai dạng 中2 sau ba dạng 平方根.
-const PRI = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear'];
+// Sửa tiếp (MHA-12): rồi hai dạng mùa 2.
+const PRI = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify'];
 const OLD = LESSON_ORDER.filter((t) => !PRI.includes(t));
 
 describe('MDO-01: khởi động một lần mỗi ngày', () => {
@@ -99,12 +101,13 @@ describe('MDO-05: dễ trước, khó xen kẽ', () => {
   });
 });
 
-describe('MDO-06: chỉ bài ở tầng hiện tại tính cho đổi tầng', () => {
-  it('MDO-06: countsForTier true chỉ khi hai tầng bằng nhau', () => {
-    expect(countsForTier(2, 2)).toBe(true);
-    expect(countsForTier(1, 2)).toBe(false);
-    expect(countsForTier(2, 1)).toBe(false);
-    expect(countsForTier(1, 1)).toBe(true);
-    for (const bad of [undefined, null, '2', NaN]) expect(countsForTier(bad, 2)).toBe(false);
+// Sửa 12/2026 (MHA-02): trước đây chỉ bài ở đúng tầng hiện tại được tính; nay mọi bài của dạng đều tính.
+describe('MDO-06: mọi bài của dạng tính cho đổi tầng', () => {
+  it('MDO-06: hai buổi 5 bài (có cả bài dễ) đúng 8/10 thì lên tầng', () => {
+    let s = { tiers: { 'sqrt.basic': 2 }, history: {} };
+    [true, true, true, false, true, true, true, false, true].forEach((ok) => { s = recordMark(s, 'sqrt.basic', ok, 1, 3); });
+    expect(s.tiers['sqrt.basic']).toBe(2);
+    s = recordMark(s, 'sqrt.basic', true, 1, 3);
+    expect(s).toEqual({ tiers: { 'sqrt.basic': 3 }, history: { 'sqrt.basic': [] } });
   });
 });

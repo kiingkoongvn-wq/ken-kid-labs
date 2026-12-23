@@ -4,7 +4,7 @@ import type { Problem } from './templates.ts';
 export type Rational = { n: number; d: number };
 export type Check = { correct: boolean; error: ErrorCode | null };
 
-export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'sqrt_mixup', 'rate_mixup', 'other'] as const;
+export const ERROR_CODES = ['sign', 'sign_rule', 'order_of_ops', 'pow_sign', 'transpose_sign', 'transpose_sign_x', 'distribute', 'divide_wrong', 'combine_like', 'subst_sign', 'prop_mixup', 'sqrt_mixup', 'rate_mixup', 'not_simplified', 'other'] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
 export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
@@ -21,6 +21,7 @@ export const ERROR_MESSAGES: Record<ErrorCode, { en: string; ja: string }> = {
   prop_mixup: { en: 'Direct proportion: y = ax (a = y ÷ x). Inverse proportion: y = a ÷ x (a = x × y).', ja: '比例と反比例を区別する' },
   sqrt_mixup: { en: 'The square root of a is the number that makes a when multiplied by itself: √49 = 7 because 7 × 7 = 49.', ja: '平方根の意味：2乗してaになる数' },
   rate_mixup: { en: 'Rate of change = (increase in y) ÷ (increase in x). Subtract in the same order for y and for x.', ja: '変化の割合 = yの増加量 ÷ xの増加量' },
+  not_simplified: { en: 'Same value, but not finished: take square numbers out of the root. √12 = √(4 × 3) = 2√3.', ja: '√の中をできるだけ小さい自然数にする' },
   other: { en: 'Not quite. Look at the worked example and try again.', ja: '例題を見なおそう' },
 };
 
@@ -44,6 +45,17 @@ export function parseAnswer(input: unknown): Rational | null {
   n /= g;
   d /= g;
   return { n: n === 0 ? 0 : n, d };
+}
+
+// Số thập phân (MHA-16): chỉ dùng cho bài có đáp số không nguyên; các bài khác vẫn không nhận dấu chấm (MTH-03).
+function parseDecimal(input: string): Rational | null {
+  const s = input.trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+  const m = /^(-?)(\d+)\.(\d+)$/.exec(s);
+  if (!m || s.length > 12) return null;
+  const d = 10 ** m[3].length;
+  const n = Number(m[2]) * d + Number(m[3]);
+  const g = gcd(n, d) || 1;
+  return { n: n === 0 ? 0 : (m[1] ? -n : n) / g, d: d / g };
 }
 
 const eq = (r: Rational, v: number) => r.n === v * r.d;
@@ -108,6 +120,18 @@ function valueMistakes(p: Problem, answer: number): [number, ErrorCode][] {
       if (p.params.form === 3) return [[a * P + b + a * P, 'transpose_sign']]; // y₁ + a·p: quên đổi dấu khi chuyển vế
       return n < 0 ? [[a * -n + b, 'subst_sign']] : [];
     }
+    case 'neg.mix': {
+      const { form = 1, d = 0, m = 0 } = p.params;
+      if (form === 1) return [[a + b + c - d, 'sign'], [-answer, 'sign']];
+      if (form === 2) return [[(a + b + c) / 10, 'sign'], [-answer, 'sign']];
+      if (form === 3) return [[-answer, 'sign']];
+      if (form === 4) return [[a / (b * c), 'order_of_ops'], [-answer, 'sign_rule']];
+      if (form === 5) return [[a * a + b * b, 'pow_sign'], [-(a * a) - b * b, 'pow_sign'], [-answer, 'pow_sign']];
+      if (form === 6) return [[a ** 3 - b * b, 'pow_sign'], [-(a ** 3) + b * b, 'pow_sign'], [a ** 3 + b * b, 'pow_sign']];
+      return form === 7 ? [[a + b + c, 'sign'], [-a + b - c, 'sign']] : [[m - (answer - m), 'sign']];
+    }
+    case 'sqrt.simplify':
+      return p.params.form === 5 ? [[a + b * b, 'sign'], [a * a - b * b, 'sqrt_mixup']] : [];
     default:
       return [];
   }
@@ -124,10 +148,11 @@ function rateFlipped(p: Problem, r: Rational): boolean {
 
 export function checkValue(p: Problem, input: string): Check {
   if (p.kind !== 'value') return wrong('other');
-  const r = parseAnswer(input);
+  const r = parseAnswer(input) ?? (p.exact ? parseDecimal(input) : null);
   if (!r) return wrong('other');
-  if (eq(r, p.answer)) return ok;
-  const hit = valueMistakes(p, p.answer).find(([v]) => eq(r, v));
+  if (p.exact ? r.n === p.exact.n && r.d === p.exact.d : eq(r, p.answer)) return ok;
+  // Lỗi thường gặp của bài thập phân, phân số là số thực nên so xấp xỉ.
+  const hit = valueMistakes(p, p.answer).find(([v]) => (p.exact ? Math.abs(r.n / r.d - v) < 1e-9 : eq(r, v)));
   if (!hit && rateFlipped(p, r)) return wrong('rate_mixup');
   return wrong(hit ? hit[1] : 'other');
 }
@@ -198,6 +223,29 @@ export function checkLinear(p: Problem, coefInput: string, constInput: string): 
   }
   const hit = candidates.find(([K2, C2]) => k === K2 && c === C2);
   return wrong(hit ? hit[2] : 'other');
+}
+
+// Khung □√□ + □ (MHA-17); constInput bỏ trống khi bài không có số hạng tự do.
+export function checkRoot(p: Problem, coefInput: string, radInput: string, constInput: string): Check {
+  if (p.kind !== 'root') return wrong('other');
+  const { coef: K, rad: R, constant: C } = p.solution;
+  const k = parseInteger(coefInput);
+  const r = parseInteger(radInput);
+  const c = C === 0 && constInput === '' ? 0 : parseInteger(constInput);
+  if (k === null || r === null || c === null || r < 0) return wrong('other');
+  if (k === K && r === R && c === C) return ok;
+  // Cùng giá trị nhưng trong căn còn thừa số chính phương: √12 thay vì 2√3.
+  if (c === C && Math.sign(k) === Math.sign(K) && k * k * r === K * K * R) return wrong('not_simplified');
+  const { m = 0, p: P = 0, q = 0, form = 1 } = p.params;
+  if (form <= 2 && k * k * r === m * (form === 1 ? P * P + q * q : P * P - q * q)) return wrong('sqrt_mixup'); // √a + √b = √(a + b)
+  if (k * k * r === K * K * R && Math.abs(c) === Math.abs(C)) return wrong('sign');
+  return wrong('other');
+}
+
+// Chuỗi ghi vào `answer` của kết quả dạng căn: "<ô 1>√<ô 2>+<ô 3>", tối đa 38 ký tự.
+export function rootAnswer(coefInput: string, radInput: string, constInput: string): string {
+  const clean = (v: string) => String(v).trim().replace(/[−–]/g, '-').replace(/\s+/g, '').slice(0, 12);
+  return `${clean(coefInput)}√${clean(radInput)}${constInput === '' ? '' : `+${clean(constInput)}`}`;
 }
 
 // Chuỗi ghi vào `answer` của kết quả linear: "<ô 1>x+<ô 2>" (tối đa 12 + 2 + 12 ký tự).

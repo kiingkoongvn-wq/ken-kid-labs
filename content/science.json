@@ -542,6 +542,126 @@
         ],
         "answer": 1,
         "explanation": "Webbed feet work like paddles and push the duck through the water."
+      },
+      {
+        "id": "life_3_16",
+        "question": "A microscope has a 10× eyepiece and a 40× objective lens. What is the total magnification?",
+        "choices": [
+          "50×",
+          "400×",
+          "4×",
+          "1040×"
+        ],
+        "answer": 1,
+        "explanation": "Multiply the two lenses: 10 × 40 = 400 times."
+      },
+      {
+        "id": "life_3_17",
+        "question": "You switch a microscope to a higher-power objective lens. What happens to the view?",
+        "choices": [
+          "It gets narrower and darker",
+          "It gets wider and brighter",
+          "It gets wider and darker",
+          "It does not change"
+        ],
+        "answer": 0,
+        "explanation": "Higher power shows a smaller area, and less light comes through."
+      },
+      {
+        "id": "life_3_18",
+        "question": "Moss and ferns do not make seeds. How do they reproduce?",
+        "choices": [
+          "With pollen",
+          "With bulbs",
+          "With spores",
+          "With fruit"
+        ],
+        "answer": 2,
+        "explanation": "Moss and ferns spread by tiny spores (胞子)."
+      },
+      {
+        "id": "life_3_19",
+        "question": "Which plant has seeds that are not wrapped in an ovary?",
+        "choices": [
+          "Cherry",
+          "Pine",
+          "Pea",
+          "Tulip"
+        ],
+        "answer": 1,
+        "explanation": "Pine is a gymnosperm (裸子植物): its ovules sit bare on the cone scales."
+      },
+      {
+        "id": "life_3_20",
+        "question": "Which flowering plants have parallel leaf veins and thin, bushy roots?",
+        "choices": [
+          "Monocots, such as corn",
+          "Dicots, such as sunflowers",
+          "Dicots, such as cherry trees",
+          "Dicots, such as peas"
+        ],
+        "answer": 0,
+        "explanation": "Monocots (単子葉類) have parallel veins and fibrous roots (ひげ根)."
+      },
+      {
+        "id": "life_3_21",
+        "question": "In which part of a plant cell does photosynthesis happen?",
+        "choices": [
+          "Nucleus",
+          "Cell wall",
+          "Vacuole",
+          "Chloroplast"
+        ],
+        "answer": 3,
+        "explanation": "Chloroplasts (葉緑体) hold green chlorophyll that catches light."
+      },
+      {
+        "id": "life_3_22",
+        "question": "A microscope flips the image. An object appears at the top left. Which way do you move the slide to center it?",
+        "choices": [
+          "To the top left",
+          "To the bottom right",
+          "To the top right",
+          "To the bottom left"
+        ],
+        "answer": 0,
+        "explanation": "The image is upside down and mirrored, so moving the slide to the top left moves the image to the bottom right."
+      },
+      {
+        "id": "life_3_23",
+        "question": "A clear bag tied over a leafy branch becomes wet inside. Why?",
+        "choices": [
+          "Rain passes through the bag",
+          "Leaves collect dew at night only",
+          "Water vapor leaves through the stomata",
+          "The bag melts in the sun"
+        ],
+        "answer": 2,
+        "explanation": "Leaves give off water vapor through stomata (気孔). This is transpiration (蒸散)."
+      },
+      {
+        "id": "life_3_24",
+        "question": "Which animal is an invertebrate?",
+        "choices": [
+          "Frog",
+          "Squid",
+          "Snake",
+          "Salmon"
+        ],
+        "answer": 1,
+        "explanation": "A squid has no backbone. The other three are vertebrates (セキツイ動物)."
+      },
+      {
+        "id": "life_3_25",
+        "question": "Which group breathes with gills when young, then with lungs and skin as adults?",
+        "choices": [
+          "Reptiles",
+          "Birds",
+          "Fish",
+          "Amphibians"
+        ],
+        "answer": 3,
+        "explanation": "Frogs and newts are amphibians (両生類): tadpoles have gills, adults use lungs and skin."
       }
     ],
     "4": [
@@ -760,6 +880,126 @@
         ],
         "answer": 2,
         "explanation": "A tick feeds on a dog and harms it. A parasite lives on a host and takes from it."
+      },
+      {
+        "id": "x_life_19",
+        "question": "A leaf half covered with foil sits in the sun, then is tested with iodine. Which part turns blue-purple?",
+        "choices": [
+          "The covered part",
+          "The uncovered part",
+          "The whole leaf",
+          "Only the veins"
+        ],
+        "answer": 1,
+        "explanation": "The uncovered part got light and made starch (デンプン). Iodine turns blue-purple with starch."
+      },
+      {
+        "id": "x_life_20",
+        "question": "Why is a leaf put in warm alcohol before the iodine test?",
+        "choices": [
+          "To kill germs on the leaf",
+          "To add starch to the leaf",
+          "To close the stomata",
+          "To remove green chlorophyll"
+        ],
+        "answer": 3,
+        "explanation": "Without the green color, the blue-purple of the iodine test is easy to see."
+      },
+      {
+        "id": "x_life_21",
+        "question": "Green BTB solution with waterweed stands in the sun and turns blue. Why?",
+        "choices": [
+          "The plant took in carbon dioxide",
+          "The plant gave off carbon dioxide",
+          "The water became more acidic",
+          "The sunlight bleached the BTB"
+        ],
+        "answer": 0,
+        "explanation": "Photosynthesis uses up carbon dioxide, so the water becomes alkaline and BTB turns blue."
+      },
+      {
+        "id": "x_life_22",
+        "question": "Green BTB solution with waterweed is kept in the dark overnight and turns yellow. Why?",
+        "choices": [
+          "Photosynthesis made oxygen",
+          "The plant took in carbon dioxide",
+          "Respiration added carbon dioxide",
+          "The plant made more starch"
+        ],
+        "answer": 2,
+        "explanation": "In the dark the plant only respires. Carbon dioxide makes the water acidic, so BTB turns yellow."
+      },
+      {
+        "id": "x_life_23",
+        "question": "Vaseline is spread on the underside of all the leaves of a twig in water. What happens to its water loss?",
+        "choices": [
+          "It rises a lot",
+          "It drops a lot",
+          "It stays the same",
+          "It doubles"
+        ],
+        "answer": 1,
+        "explanation": "Most plants have more stomata on the underside, so sealing it stops most transpiration (蒸散)."
+      },
+      {
+        "id": "x_life_24",
+        "question": "Twig A loses 6.0 g of water. A matching twig with sealed leaf undersides loses 1.8 g. How much left by the undersides?",
+        "choices": [
+          "7.8 g",
+          "1.8 g",
+          "4.2 g",
+          "3.0 g"
+        ],
+        "answer": 2,
+        "explanation": "6.0 − 1.8 = 4.2 g. The difference is the water lost through the undersides."
+      },
+      {
+        "id": "x_life_25",
+        "question": "Pure round peas (AA) are crossed with pure wrinkled peas (aa). Round is dominant. What seeds appear?",
+        "choices": [
+          "All round",
+          "All wrinkled",
+          "1 round : 1 wrinkled",
+          "3 round : 1 wrinkled"
+        ],
+        "answer": 0,
+        "explanation": "Every seed gets A and a. The dominant trait (顕性形質), round, shows in all of them."
+      },
+      {
+        "id": "x_life_26",
+        "question": "Two pea plants with genes Aa are crossed. A (round) is dominant. What is the expected ratio of round to wrinkled?",
+        "choices": [
+          "1 : 1",
+          "2 : 1",
+          "3 : 1",
+          "1 : 3"
+        ],
+        "answer": 2,
+        "explanation": "AA, Aa, Aa and aa are equally likely, so round to wrinkled is 3 : 1."
+      },
+      {
+        "id": "x_life_27",
+        "question": "An onion root cell has 16 chromosomes. How many does each new cell have after it divides?",
+        "choices": [
+          "8",
+          "16",
+          "32",
+          "4"
+        ],
+        "answer": 1,
+        "explanation": "In mitosis (体細胞分裂) the chromosomes are copied first, so each new cell also has 16."
+      },
+      {
+        "id": "x_life_28",
+        "question": "An onion root cell has 16 chromosomes. How many does an onion egg cell have?",
+        "choices": [
+          "32",
+          "16",
+          "4",
+          "8"
+        ],
+        "answer": 3,
+        "explanation": "Meiosis (減数分裂) halves the number, so an egg cell has 8."
       }
     ]
   },

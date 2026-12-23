@@ -14,6 +14,7 @@ import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
+import { cleanLevels, type Levels } from '@/lib/game/levels.ts';
 import { ALL_TIERS_OPEN, isTierOpen } from '@/lib/game/tiers.ts';
 import {
   TOPICS,
@@ -35,6 +36,8 @@ import {
   saveProgress,
   afterStation,
   toAttempts,
+  markHint,
+  hasMaster,
   type Progress,
   type SciTier,
   type State,
@@ -49,8 +52,10 @@ const TOPIC_INFO: Record<Topic, { name: string; ja: string; emoji: string }> = {
   body: { name: 'Human Body', ja: '人体', emoji: '🧠' },
   energy: { name: 'Energy', ja: 'エネルギー', emoji: '⚡' },
 };
-const TIER_NAME: Record<SciTier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
-const TIERS: SciTier[] = [1, 2, 3, 4];
+const TIER_NAME: Record<SciTier, string> = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert', 5: 'Master' };
+const TIERS: SciTier[] = [1, 2, 3, 4, 5];
+// Tầng 5 hiện khi máy chủ báo đã mở, hoặc máy này đã có sao tầng 5 (khi mất mạng).
+const masterOpen = (topic: Topic, progress: Progress | null, levels: Levels | null) => hasMaster(topic) && (levels?.[topic].top === 5 || (progress?.[topic].stars[4] ?? 0) > 0);
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 
 type Attempt = Record<string, unknown>;
@@ -70,6 +75,15 @@ export default function Science() {
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
   const [round, setRound] = useState(0);
+  const [levels, setLevels] = useState<Levels | null>(null);
+
+  // Tầng gợi ý của từng chủ đề tính trên máy chủ từ kết quả đã ghi (MHA-05, MHA-06); lỗi thì bỏ qua.
+  const readLevels = useCallback(async () => {
+    const r = await api.levels().catch(() => null);
+    const lv = r?.ok ? cleanLevels(r.data) : null;
+    if (lv) setLevels(lv);
+    return lv;
+  }, []);
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
   const flush = useCallback(() => {
@@ -95,16 +109,24 @@ export default function Science() {
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);
-      setProgress(loadProgress(window.localStorage, profile.id));
+      const saved = loadProgress(window.localStorage, profile.id);
+      setProgress(saved);
       // /science?topic=…&tier=…&seed=… bỏ qua màn chọn chủ đề (SCI-14); thiếu hay sai thì hiện màn chọn.
       const q = new URLSearchParams(window.location.search);
       const topic = q.get('topic');
       const tier = q.get('tier') ?? '';
       const s = Number(q.get('seed'));
-      if (isTopic(topic) && /^[1234]$/.test(tier)) begin(topic, Number(tier) as SciTier, Number.isInteger(s) && s > 0 ? s : randomSeed());
+      const seed = Number.isInteger(s) && s > 0 ? s : randomSeed();
+      if (isTopic(topic) && /^[1234]$/.test(tier)) begin(topic, Number(tier) as SciTier, seed);
+      // Tầng 5 chỉ vào được khi đã mở (MHA-09).
+      else if (isTopic(topic) && tier === '5' && masterOpen(topic, saved, await readLevels())) begin(topic, 5, seed);
       else setView('pick');
     })();
-  }, [begin]);
+  }, [begin, readLevels]);
+
+  useEffect(() => {
+    if (view === 'pick') readLevels();
+  }, [view, readLevels]);
 
   useEffect(() => {
     if (!queue) return;
@@ -168,6 +190,12 @@ export default function Science() {
 
   // Hiệu ứng động viên (BST-09..13): gọi hook trước mọi lần return sớm.
   const helps = useHelps();
+  // Dùng thẻ Hint ở câu nào thì đánh dấu câu đó (MHA-03).
+  const hintsUsed = useRef(0);
+  useEffect(() => {
+    if (helps.used > hintsUsed.current) setPlay((p) => (p ? { ...p, state: markHint(p.state) } : p));
+    hintsUsed.current = helps.used;
+  }, [helps.used]);
   const boostFb = play && view === 'play' ? feedback(play.state) : null;
   const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('science', play.tier) : false);
 
@@ -200,19 +228,24 @@ export default function Science() {
                 </span>
                 {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
               </h2>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {TIERS.map((tier) => {
-                  const open = isTierOpen(tier, p.unlocked);
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {TIERS.filter((x) => x < 5 || masterOpen(t, progress, levels)).map((tier) => {
+                  const open = tier === 5 || isTierOpen(tier, p.unlocked);
+                  const mine = levels?.[t].level === tier;
                   return (
                     <button
                       key={tier}
                       type="button"
                       disabled={!open}
                       onClick={() => begin(t, tier, randomSeed())}
-                      className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-1 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+                      className={`flex min-h-16 flex-col items-center justify-center rounded-2xl px-1 py-2 font-extrabold text-night disabled:bg-night-3 disabled:text-lilac disabled:shadow-none ${tier === 5 ? 'col-span-2 bg-grape shadow-[0_4px_0_#7d55d6] sm:col-span-4' : 'bg-sun shadow-[0_4px_0_#c99a00]'} ${mine ? 'outline outline-4 outline-offset-2 outline-white' : ''}`}
                     >
-                      <span className="text-lg">{TIER_NAME[tier]}</span>{' '}
-                      <span className="text-sm font-bold">{open ? starsText(p.stars[tier - 1]) : 'Locked'}</span>
+                      <span className="text-lg">
+                        {TIER_NAME[tier]}
+                        {tier === 5 && <span className="ja text-sm"> 達人・上級</span>}
+                      </span>{' '}
+                      <span className="text-sm font-bold">{open ? starsText(p.stars[tier - 1] ?? 0) : 'Locked'}</span>{' '}
+                      {mine && <span className="mt-0.5 rounded-full bg-night px-2 text-xs font-bold text-white">Your level</span>}
                     </button>
                   );
                 })}

@@ -18,6 +18,7 @@
 //   saveTier(storage, profileId, theme, { tier, ones }) => void  một khóa localStorage mỗi bé: `kl_memory_<profileId>`,
 //     giá trị JSON { <theme>: { tier, ones } }. Không bao giờ ném lỗi (bộ nhớ bị chặn thì bỏ qua).
 //   toAttempt(dealt, result) => kết quả gửi /api/attempts theo MEM-15 (đúng 10 trường, không có hint_used).
+import concepts from '../../content/memory-concepts.json';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { THEMES, deal, start, flip, hide, isDone, starsFor, result, nextTier, loadTier, saveTier, toAttempt } from '../../lib/game/memory.ts';
@@ -52,11 +53,12 @@ describe('chia thẻ', () => {
     expect([...THEMES]).toEqual(['planets', 'animals', 'body', 'weather', 'plants']);
     const c = content();
     for (const theme of THEMES) {
-      const ids = new Set(c[theme].map((p) => p.id));
       for (const tier of [1, 2, 3]) {
+        // Sửa 12/2026 (MHA-19): animals mỗi tầng một bộ 8 cặp khái niệm, luôn là lưới 4×4.
+        const ids = new Set((theme === 'animals' ? concepts[tier] : c[theme]).map((p) => p.id));
         for (const seed of [1, 7, 12345]) {
           const d = deal(theme, tier, seed);
-          const { cols, rows, pairs } = SIZE[tier];
+          const { cols, rows, pairs } = SIZE[theme === 'animals' ? 2 : tier];
           expect({ cols: d.cols, rows: d.rows }, `${theme} tầng ${tier}`).toEqual({ cols, rows });
           expect(d.cards).toHaveLength(pairs * 2);
           const g = groups(d.cards);
@@ -81,8 +83,8 @@ describe('chia thẻ', () => {
   it('MEM-05: tầng 1, 2 thẻ chữ hiện word; tầng 3 thẻ chữ hiện clue; thẻ hình luôn hiện emoji', () => {
     const c = content();
     for (const theme of THEMES) {
-      const byId = Object.fromEntries(c[theme].map((p) => [p.id, p]));
       for (const tier of [1, 2, 3]) {
+        const byId = Object.fromEntries((theme === 'animals' ? concepts[tier] : c[theme]).map((p) => [p.id, p])); // MHA-19
         for (const card of deal(theme, tier, 3).cards) {
           const p = byId[card.pair];
           if (card.kind === 'picture') expect(card.label).toBe(p.emoji);

@@ -30,7 +30,7 @@ describe('migration 0007', () => {
     expect(existsSync(new URL('0007_expert_tier.sql', MIG))).toBe(true);
     const list = files();
     expect(list.indexOf('0007_expert_tier.sql')).toBe(list.indexOf('0006_reading.sql') + 1);
-    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql']); // ICO-01 thêm 0008; Sửa 12/2026: STK-15/QVT-24 thêm 0009
+    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql']); // ICO-01 thêm 0008; Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010
     expect(statements(read('supabase/migrations/0007_expert_tier.sql'))).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',
       'alter table public.kid_attempts add constraint kid_attempts_tier_check check (tier between 1 and 4)',
@@ -77,7 +77,7 @@ describe('migration 0007', () => {
     const sql = list.map((f) => readFileSync(new URL(f, MIG), 'utf8')).join('\n').toLowerCase();
     const withTier = list.filter((f) => /check\s*\(\s*tier\s+between/i.test(readFileSync(new URL(f, MIG), 'utf8')));
     expect(withTier[0]).toBe('0001_init.sql');
-    expect(withTier.at(-1)).toBe('0007_expert_tier.sql');
+    expect(withTier.slice(1)).toEqual(['0007_expert_tier.sql', '0010_tier_five.sql']); // Sửa 12/2026 (MHA-11)
     for (const t of ['kid_profiles', 'kid_attempts', 'kid_reviews']) {
       expect(sql).toContain(`alter table public.${t} enable row level security`);
       expect(sql).toContain(`revoke all on table public.${t} from anon, authenticated`);
@@ -144,10 +144,11 @@ describe('API /api/attempts với tier 1–4', () => {
     }
   });
 
-  it('EXP-28: tier là 0, 5, −1, 2.5, "4", null, thiếu hay true thì 400 và không gọi Supabase; tier 4 hợp lệ thì được nhận', async () => {
+  // Sửa 12/2026 (MHA-11): tier 5 (Chuyên gia) nay hợp lệ, 6 trở lên bị từ chối.
+  it('EXP-28: tier là 0, 6, −1, 2.5, "4", null, thiếu hay true thì 400 và không gọi Supabase; tier 4 hợp lệ thì được nhận', async () => {
     let f = supabase();
     expect((await post([att()])).status).toBe(200);
-    for (const bad of [0, 5, -1, 2.5, '4', null, true, false, 10, 4.0001, [4], {}]) {
+    for (const bad of [0, 6, -1, 2.5, '4', null, true, false, 10, 4.0001, [4], {}]) {
       f = supabase();
       const res = await post([att(), att({ tier: bad })]);
       expect(res.status, `tier ${JSON.stringify(bad)}`).toBe(400);
@@ -180,7 +181,7 @@ describe('API /api/attempts với tier 1–4', () => {
     }
     // Tầng 4 hợp lệ trong cùng lô vẫn bị từ chối vì một dòng lỗi (cả lô).
     const f = supabase();
-    expect((await post([att(), logic4(), code4(), att({ tier: 5 })])).status).toBe(400);
+    expect((await post([att(), logic4(), code4(), att({ tier: 6 })])).status).toBe(400);
     expect(f).not.toHaveBeenCalled();
     // Tối đa 20 kết quả: 20 dòng tier 4 được nhận, 21 thì 400.
     const f2 = supabase();
@@ -328,7 +329,8 @@ describe('bề mặt dữ liệu cá nhân không đổi', () => {
   it('EXP-42: content/ vẫn chỉ có memory.json, science.json, reading.json; SEC-09, SEC-12 quét cả phần mới (không http, www., ://, <, >)', () => {
     const files = readdirSync(new URL('content/', ROOT)).sort();
     // Sửa 12/2026: thêm spelling.json của Quái Vật Tiếng Việt (QVT-01), cũng được quét như các file khác.
-    expect(files).toEqual(['memory.json', 'reading.json', 'science.json', 'spelling.json']);
+    // Sửa tiếp (MHA-08, MHA-19, MHA-22): ba file của mùa 2.
+    expect(files).toEqual(['memory-concepts.json', 'memory.json', 'reading.json', 'science-5.json', 'science.json', 'spelling-2.json', 'spelling.json']);
     const bad = /http|www\.|:\/\/|[<>]/i;
     const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
     const sci = JSON.parse(read('content/science.json'));

@@ -1,0 +1,196 @@
+{
+  "matter": [
+    {
+      "id": "e_matter_01",
+      "question": "A metal block is 54 g and 20 cm³. Densities in g/cm³: aluminum 2.7, iron 7.9, copper 9.0, gold 19.3. Which is it?",
+      "choices": [
+        "Iron",
+        "Aluminum",
+        "Copper",
+        "Gold"
+      ],
+      "answer": 1,
+      "explanation": "54 ÷ 20 = 2.7 g/cm³, which matches aluminum."
+    },
+    {
+      "id": "e_matter_02",
+      "question": "20 g of salt is dissolved in 80 g of water. What is the concentration by mass?",
+      "choices": [
+        "25%",
+        "20%",
+        "16%",
+        "80%"
+      ],
+      "answer": 1,
+      "explanation": "The solution is 100 g in total: 20 ÷ 100 = 20%. Do not divide by the water only."
+    },
+    {
+      "id": "e_matter_03",
+      "question": "How do you make 200 g of 5% salt water?",
+      "choices": [
+        "5 g salt and 195 g water",
+        "10 g salt and 200 g water",
+        "10 g salt and 190 g water",
+        "20 g salt and 180 g water"
+      ],
+      "answer": 2,
+      "explanation": "Salt: 200 × 0.05 = 10 g. Water: 200 − 10 = 190 g."
+    },
+    {
+      "id": "e_matter_04",
+      "question": "100 g of water holds 109 g of KNO₃ at 60 °C but 32 g at 20 °C. A full solution cools from 60 to 20 °C. What forms?",
+      "choices": [
+        "141 g of crystals",
+        "109 g of crystals",
+        "32 g of crystals",
+        "77 g of crystals"
+      ],
+      "answer": 3,
+      "explanation": "109 − 32 = 77 g can no longer stay dissolved. This is recrystallization (再結晶)."
+    },
+    {
+      "id": "e_matter_05",
+      "question": "Why can oxygen be collected over water (水上置換法)?",
+      "choices": [
+        "It barely dissolves in water",
+        "It is lighter than hydrogen",
+        "It reacts with water",
+        "It is heavier than water"
+      ],
+      "answer": 0,
+      "explanation": "A gas that barely dissolves can push the water out of the jar."
+    },
+    {
+      "id": "e_matter_06",
+      "question": "Why is ammonia not collected over water?",
+      "choices": [
+        "It is heavier than air",
+        "It has no smell",
+        "It dissolves very well in water",
+        "It burns in water"
+      ],
+      "answer": 2,
+      "explanation": "Ammonia dissolves very well and is lighter than air, so we use upward delivery (上方置換法)."
+    },
+    {
+      "id": "e_matter_07",
+      "question": "Zinc is dropped into dilute hydrochloric acid and bubbles appear. Which gas is it?",
+      "choices": [
+        "Hydrogen",
+        "Oxygen",
+        "Carbon dioxide",
+        "Ammonia"
+      ],
+      "answer": 0,
+      "explanation": "Zinc and acid make hydrogen, which burns with a pop."
+    },
+    {
+      "id": "e_matter_08",
+      "question": "How much sugar is in 250 g of 8% sugar water?",
+      "choices": [
+        "8 g",
+        "16 g",
+        "20 g",
+        "25 g"
+      ],
+      "answer": 2,
+      "explanation": "250 × 0.08 = 20 g."
+    },
+    {
+      "id": "e_matter_09",
+      "question": "100 g of 10% salt water is mixed with 100 g of 20% salt water. What is the new concentration?",
+      "choices": [
+        "30%",
+        "15%",
+        "10%",
+        "12%"
+      ],
+      "answer": 1,
+      "explanation": "Salt: 10 + 20 = 30 g in 200 g, so 30 ÷ 200 = 15%."
+    },
+    {
+      "id": "e_matter_10",
+      "question": "50 g of water is added to 150 g of 8% salt water. What is the new concentration?",
+      "choices": [
+        "4%",
+        "8%",
+        "5%",
+        "6%"
+      ],
+      "answer": 3,
+      "explanation": "Salt stays 150 × 0.08 = 12 g. The solution is now 200 g: 12 ÷ 200 = 6%."
+    },
+    {
+      "id": "e_matter_11",
+      "question": "A plastic ball is 0.85 g/cm³. Ethanol is 0.79, olive oil 0.92, water 1.00 and salt water 1.10. In which does it sink?",
+      "choices": [
+        "Ethanol",
+        "Olive oil",
+        "Water",
+        "Salt water"
+      ],
+      "answer": 0,
+      "explanation": "An object sinks only in a liquid less dense than itself. Only ethanol is below 0.85."
+    },
+    {
+      "id": "e_matter_12",
+      "question": "A mixture of water and ethanol is slowly heated. Which comes off first, and why?",
+      "choices": [
+        "Water, its boiling point is lower",
+        "Ethanol, its boiling point is lower",
+        "Water, its boiling point is higher",
+        "Ethanol, its density is higher"
+      ],
+      "answer": 1,
+      "explanation": "Ethanol boils at 78 °C and water at 100 °C. This is distillation (蒸留)."
+    },
+    {
+      "id": "e_matter_13",
+      "question": "Cooling hot, full salt (NaCl) water gives very few crystals. Why?",
+      "choices": [
+        "Salt turns into a gas",
+        "Salt changes into sugar",
+        "Its solubility hardly changes",
+        "Cold water holds far more salt"
+      ],
+      "answer": 2,
+      "explanation": "Salt dissolves almost equally well in hot and cold water, so we evaporate the water instead."
+    },
+    {
+      "id": "e_matter_14",
+      "question": "2.4 g of magnesium burns completely and makes 4.0 g of magnesium oxide. How much oxygen joined it?",
+      "choices": [
+        "1.6 g",
+        "6.4 g",
+        "2.4 g",
+        "4.0 g"
+      ],
+      "answer": 0,
+      "explanation": "Mass is conserved (質量保存の法則): 4.0 − 2.4 = 1.6 g."
+    },
+    {
+      "id": "e_matter_15",
+      "question": "Copper and oxygen combine in a 4 : 1 mass ratio. How much copper oxide forms from 2.0 g of copper?",
+      "choices": [
+        "0.5 g",
+        "2.0 g",
+        "8.0 g",
+        "2.5 g"
+      ],
+      "answer": 3,
+      "explanation": "Oxygen: 2.0 ÷ 4 = 0.5 g. Copper oxide: 2.0 + 0.5 = 2.5 g."
+    },
+    {
+      "id": "e_matter_16",
+      "question": "Which equation for burning hydrogen is balanced?",
+      "choices": [
+        "H₂ + O₂ → H₂O",
+        "2H₂ + O₂ → 2H₂O",
+        "H₂ + 2O₂ → 2H₂O",
+        "2H₂ + 2O₂ → 2H₂O"
+      ],
+      "answer": 1,
+      "explanation": "Both sides have 4 hydrogen atoms and 2 oxygen atoms."
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "1": [
+    {
+      "id": "c_dolphin",
+      "word": "Mammal",
+      "name": "Dolphin",
+      "emoji": "🐬",
+      "fact": "A dolphin is a mammal: it breathes air with lungs and feeds its baby milk.",
+      "clue": "Breathes air and feeds milk"
+    },
+    {
+      "id": "c_frog",
+      "word": "Amphibian",
+      "name": "Frog",
+      "emoji": "🐸",
+      "fact": "A frog is an amphibian: tadpoles have gills, adults have lungs.",
+      "clue": "Gills first, then lungs"
+    },
+    {
+      "id": "c_snake",
+      "word": "Reptile",
+      "name": "Snake",
+      "emoji": "🐍",
+      "fact": "A snake is a reptile with dry scales and no legs.",
+      "clue": "Dry scales, sheds its skin"
+    },
+    {
+      "id": "c_penguin",
+      "word": "Bird",
+      "name": "Penguin",
+      "emoji": "🐧",
+      "fact": "A penguin is a bird: it has feathers and lays eggs.",
+      "clue": "Has feathers but cannot fly"
+    },
+    {
+      "id": "c_shark",
+      "word": "Fish",
+      "name": "Shark",
+      "emoji": "🦈",
+      "fact": "A shark is a fish. Its skeleton is made of cartilage.",
+      "clue": "Gills for its whole life"
+    },
+    {
+      "id": "c_bee",
+      "word": "Insect",
+      "name": "Bee",
+      "emoji": "🐝",
+      "fact": "A bee is an insect with six legs, a head, a thorax and an abdomen.",
+      "clue": "Six legs, three body parts"
+    },
+    {
+      "id": "c_spider",
+      "word": "Arachnid",
+      "name": "Spider",
+      "emoji": "🕷️",
+      "fact": "A spider is an arachnid, not an insect. It has eight legs.",
+      "clue": "Eight legs, two body parts"
+    },
+    {
+      "id": "c_octopus",
+      "word": "Mollusc",
+      "name": "Octopus",
+      "emoji": "🐙",
+      "fact": "An octopus is a mollusc, like squids and snails.",
+      "clue": "Soft body with no bones"
+    }
+  ],
+  "2": [
+    {
+      "id": "t_bat",
+      "word": "Flying mammal",
+      "name": "Bat",
+      "emoji": "🦇",
+      "fact": "Bats are the only mammals that can truly fly.",
+      "clue": "Fur and milk, but it flies"
+    },
+    {
+      "id": "t_whale",
+      "word": "Sea mammal",
+      "name": "Whale",
+      "emoji": "🐋",
+      "fact": "A whale has lungs and must come up to breathe.",
+      "clue": "Lives in water, breathes air"
+    },
+    {
+      "id": "t_kangaroo",
+      "word": "Marsupial",
+      "name": "Kangaroo",
+      "emoji": "🦘",
+      "fact": "A kangaroo is a marsupial. The newborn is about as small as a bean.",
+      "clue": "Baby grows in a pouch"
+    },
+    {
+      "id": "t_owl",
+      "word": "Bird of prey",
+      "name": "Owl",
+      "emoji": "🦉",
+      "fact": "An owl is a bird of prey. Soft feathers make its flight silent.",
+      "clue": "Hunts with sharp claws"
+    },
+    {
+      "id": "t_snail",
+      "word": "Gastropod",
+      "name": "Snail",
+      "emoji": "🐌",
+      "fact": "A snail is a gastropod. The word means stomach and foot.",
+      "clue": "Walks on one big foot"
+    },
+    {
+      "id": "t_crab",
+      "word": "Crustacean",
+      "name": "Crab",
+      "emoji": "🦀",
+      "fact": "A crab is a crustacean, like shrimps and lobsters.",
+      "clue": "Hard shell and ten legs"
+    },
+    {
+      "id": "t_lizard",
+      "word": "Scaly reptile",
+      "name": "Lizard",
+      "emoji": "🦎",
+      "fact": "A lizard is a reptile. It is ectothermic (変温動物): its body warms and cools with the air.",
+      "clue": "Warms up in the sun"
+    },
+    {
+      "id": "t_monkey",
+      "word": "Primate",
+      "name": "Monkey",
+      "emoji": "🐒",
+      "fact": "A monkey is a primate, like apes and humans.",
+      "clue": "Grasping hands, big brain"
+    }
+  ],
+  "3": [
+    {
+      "id": "r_cow",
+      "word": "Herbivore",
+      "name": "Cow",
+      "emoji": "🐄",
+      "fact": "A cow is a herbivore with flat teeth for grinding grass.",
+      "clue": "Grinds grass with flat teeth"
+    },
+    {
+      "id": "r_lion",
+      "word": "Carnivore",
+      "name": "Lion",
+      "emoji": "🦁",
+      "fact": "A lion is a carnivore with sharp canine teeth.",
+      "clue": "Big cat that eats only meat"
+    },
+    {
+      "id": "r_pig",
+      "word": "Omnivore",
+      "name": "Pig",
+      "emoji": "🐷",
+      "fact": "A pig is an omnivore, just like most people.",
+      "clue": "Farm animal that eats anything"
+    },
+    {
+      "id": "r_butterfly",
+      "word": "Pollinator",
+      "name": "Butterfly",
+      "emoji": "🦋",
+      "fact": "A butterfly moves pollen from flower to flower while it drinks nectar.",
+      "clue": "Carries pollen around"
+    },
+    {
+      "id": "r_caterpillar",
+      "word": "Larva",
+      "name": "Caterpillar",
+      "emoji": "🐛",
+      "fact": "A caterpillar is a larva. Later it becomes a pupa, then an adult.",
+      "clue": "Young stage of a moth"
+    },
+    {
+      "id": "r_eagle",
+      "word": "Top predator",
+      "name": "Eagle",
+      "emoji": "🦅",
+      "fact": "An eagle is at the top of its food chain.",
+      "clue": "Top hunter of the sky"
+    },
+    {
+      "id": "r_hedgehog",
+      "word": "Hibernator",
+      "name": "Hedgehog",
+      "emoji": "🦔",
+      "fact": "A hedgehog lowers its body temperature to save energy in winter.",
+      "clue": "Sleeps through the winter"
+    },
+    {
+      "id": "r_swan",
+      "word": "Migrant",
+      "name": "Swan",
+      "emoji": "🦢",
+      "fact": "Many swans fly from Siberia to Japan to spend the winter (渡り鳥).",
+      "clue": "Flies far south for winter"
+    }
+  ]
+}

@@ -14,17 +14,19 @@ describe('đổi tầng', () => {
     expect(nextTier(1, [T, F, T, F, T, T, F, T, T, T])).toBe(1); // 7/10
   });
 
-  it('MTH-07: sai 2 bài liền thì xuống tầng, tối thiểu 1', () => {
-    expect(nextTier(2, [T, T, F, F])).toBe(1);
-    expect(nextTier(1, [F, F])).toBe(1);
-    expect(nextTier(3, [T, F, T, F])).toBe(3);
+  // Sửa 12/2026 (MHA-01): luật "sai 2 bài liền" được thay bằng "dưới 5 trong 10 bài gần nhất".
+  it('MTH-07: dưới 5/10 bài gần nhất thì xuống tầng, tối thiểu 1; sai 2 bài liền thì chưa xuống', () => {
+    expect(nextTier(2, [T, F, F, T, F, F, T, F, T, F])).toBe(1);
+    expect(nextTier(1, [F, F, F, F, F, F, F, F, F, F])).toBe(1);
+    expect(nextTier(2, [T, T, F, F])).toBe(2);
+    expect(nextTier(3, [T, F, T, F, T, F, T, F, T, F])).toBe(3);
   });
 });
 
 describe('kế hoạch buổi học', () => {
   it('MTH-08: có dạng đến hạn ôn và dạng mới theo thứ tự bài học, mỗi dạng mở đầu bằng 例題', () => {
     // Sửa 12/2026 (MDO-03, MDO-04, CHU-05): dạng mới nay xếp trước dạng ôn; các dạng ưu tiên (平方根, 中2) coi như đã học để kiểm thứ tự cũ.
-    const learned = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.add', 'neg.sub', 'eq.both'];
+    const learned = ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify', 'neg.add', 'neg.sub', 'eq.both'];
     const items = planSession({ due: ['eq.both'], learned, tiers: {}, seed: 1 });
     const firstNew = LESSON_ORDER.find((t) => !learned.includes(t));
     expect(items[0]).toMatchObject({ type: 'example', template: firstNew });
@@ -38,7 +40,7 @@ describe('kế hoạch buổi học', () => {
 
   it('MTH-08: bé mới bắt đầu học từ dạng đầu tiên', () => {
     // Sửa 12/2026 (MDO-03, CHU-05): bài mới ưu tiên (平方根, 中2) lên trước; khi đã học hết thì bắt đầu từ dạng đầu của LESSON_ORDER.
-    const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear'], tiers: {}, seed: 5 });
+    const items = planSession({ due: [], learned: ['sqrt.basic', 'sqrt.calc', 'sqrt.mix', 'expr.xy', 'func.linear', 'neg.mix', 'sqrt.simplify'], tiers: {}, seed: 5 });
     expect(items[0]).toMatchObject({ type: 'example', template: LESSON_ORDER[0] });
     expect(items.filter((i) => i.type === 'problem').length).toBeGreaterThanOrEqual(5);
   });
