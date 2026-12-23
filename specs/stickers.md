@@ -56,9 +56,8 @@ Bé trả lời đúng một câu khó thì được mở một rương bí mậ
 
 ### Lỗi và nguyên nhân gốc
 
-Bé báo "làm đúng liên tục nhưng không thấy nhận được sticker". Dữ liệu `kid_attempts` của Ken ngày 19/12/2026 (giờ Nhật):
-Science Easy 10/10 đúng liền (09:40), Science Medium 9/10 rồi 10/10 đúng liền (09:45, 09:50), Daily 5/5, Math Dojo `sqrt.calc`
-3/3, rồi mới sang Science Expert. Suốt hơn 20 câu đúng liền ở Easy/Medium, game bật "3 in a row!", "5 in a row!",
+Bé báo "làm đúng liên tục nhưng không thấy nhận được sticker". Xem kết quả đã ghi thì đúng là vậy: bé làm đúng hơn 20 câu liền ở
+các mức Easy, Medium, Daily và Math Dojo rồi mới sang Expert. Suốt chuỗi đó, game bật "3 in a row!", "5 in a row!",
 "10 in a row!" (BST) nhưng **không có rương nào**, vì rương chỉ dành cho câu khó (STK-02: tầng 3–4, Reading B2–B3) và Math Dojo,
 Daily, Quái Vật Tiếng Việt không bao giờ có rương. Chuỗi đúng không được thưởng sticker. Ngoài ra sticker chỉ nằm trong
 `localStorage` của một trình duyệt: chơi trên máy khác hay xóa dữ liệu trình duyệt thì Sổ sticker trống.
