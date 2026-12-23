@@ -18,6 +18,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    Tháng 12/2026: chạy thêm `supabase/migrations/0009_stickers_spelling.sql` (sticker và tiến độ Quái Vật Tiếng Việt lưu
    trên máy chủ, cho phép ghi kết quả chính tả); chưa chạy thì `/api/stickers`, `/api/spelling` trả 502 và kết quả Quái Vật
    không lưu được (game vẫn chơi bằng bản trên máy).
+   Mùa 2: chạy thêm `supabase/migrations/0010_tier_five.sql` (cho phép ghi kết quả tầng 5 của Science Quiz); chưa chạy thì API
+   trả 502 khi lưu các kết quả đó và hàng đợi kết quả trên máy của bé bị kẹt.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):

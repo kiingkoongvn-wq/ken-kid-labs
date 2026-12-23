@@ -605,8 +605,8 @@ for (const game of GAMES) {
     const dump = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])));
     const bestKeys = Object.keys(dump).filter((k) => k.startsWith('kl_best'));
     expect(bestKeys).toEqual([BEST_KEY]);
-    // Sửa 12/2026 (MHA-21): riêng Daily còn ghi xu vào kl_spelling.
-    for (const k of Object.keys(dump).filter((x) => !(game === 'daily' && x.startsWith('kl_spelling_')))) expect(k, `khóa lạ: ${k}`).toMatch(/^kl_(best|progress|queue|memory|science|daily|logic|code|reading|hyakumasu_best|stickers)(_.+)?$/);
+    // Sửa 12/2026 (MHA-21): riêng Daily còn ghi xu vào kl_spelling và ví chờ kl_coins.
+    for (const k of Object.keys(dump).filter((x) => !(game === 'daily' && /^kl_(spelling|coins)_/.test(x)))) expect(k, `khóa lạ: ${k}`).toMatch(/^kl_(best|progress|queue|memory|science|daily|logic|code|reading|hyakumasu_best|stickers)(_.+)?$/);
     expect(dump[BEST_KEY]).not.toMatch(/Ken|Aya|2468|fake-family-code|PIN|family/i);
     const rec = JSON.parse(dump[BEST_KEY]);
     for (const [g, v] of Object.entries(rec)) {

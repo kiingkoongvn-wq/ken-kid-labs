@@ -293,10 +293,11 @@ function ProblemView({
       record(null, linearAnswer(vals.lcoef, vals.lconst), res);
       reveal = p.kind === 'linear' ? linText(p.solution.coef, p.solution.constant) : undefined;
     } else if (isRoot) {
-      // Khung □√□ (+ □): còn ô trống thì không gửi (MHA-17).
-      if (!vals.rcoef || !vals.rad || (rootConst && !vals.rconst)) return;
-      res = checkRoot(p, vals.rcoef, vals.rad, vals.rconst);
-      record(null, rootAnswer(vals.rcoef, vals.rad, vals.rconst), res);
+      // Khung □√□ (+ □): ô trước căn để trống là 1, ô khác còn trống thì không gửi (MHA-17).
+      const rcoef = vals.rcoef || '1';
+      if (!vals.rad || (rootConst && !vals.rconst)) return;
+      res = checkRoot(p, rcoef, vals.rad, vals.rconst);
+      record(null, rootAnswer(rcoef, vals.rad, vals.rconst), res);
       reveal = answerText(p);
     } else if (!isEq) {
       if (!vals.value) return;
@@ -375,7 +376,7 @@ function ProblemView({
         {isRoot && (
           <>
             <span className="w-full text-base font-bold text-lilac">
-              Write the answer as {rootConst ? '□√□ + □' : '□√□'}, with the smallest number inside √
+              Write the answer as {rootConst ? '□√□ + □' : '□√□'}, with the smallest number inside √ (√2 = 1√2)
             </span>
             <span>=</span>
             <AnswerInput label="Number in front of the root" value={vals.rcoef} active={active === 'rcoef'} onSelect={() => setActive('rcoef')} width="w-16" />

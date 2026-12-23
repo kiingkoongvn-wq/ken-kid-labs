@@ -116,7 +116,7 @@
     },
     {
       "id": "t_lizard",
-      "word": "Cold-blooded",
+      "word": "Scaly reptile",
       "name": "Lizard",
       "emoji": "🦎",
       "fact": "A lizard is ectothermic (変温動物): its body warms and cools with the air.",
@@ -138,7 +138,7 @@
       "name": "Cow",
       "emoji": "🐄",
       "fact": "A cow is a herbivore with flat teeth for grinding grass.",
-      "clue": "Eats only plants"
+      "clue": "Grinds grass with flat teeth"
     },
     {
       "id": "r_lion",
@@ -146,7 +146,7 @@
       "name": "Lion",
       "emoji": "🦁",
       "fact": "A lion is a carnivore with sharp canine teeth.",
-      "clue": "Eats only meat"
+      "clue": "Big cat that eats only meat"
     },
     {
       "id": "r_pig",
@@ -154,7 +154,7 @@
       "name": "Pig",
       "emoji": "🐷",
       "fact": "A pig is an omnivore, just like most people.",
-      "clue": "Eats plants and animals"
+      "clue": "Farm animal that eats anything"
     },
     {
       "id": "r_butterfly",
@@ -178,7 +178,7 @@
       "name": "Eagle",
       "emoji": "🦅",
       "fact": "An eagle is at the top of its food chain.",
-      "clue": "No animal hunts it"
+      "clue": "Top hunter of the sky"
     },
     {
       "id": "r_hedgehog",

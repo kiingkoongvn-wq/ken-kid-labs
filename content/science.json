@@ -617,7 +617,7 @@
       },
       {
         "id": "life_3_22",
-        "question": "In a microscope that flips the image, an object is at the top left. Which way do you move the slide to center it?",
+        "question": "A microscope flips the image. An object appears at the top left. Which way do you move the slide to center it?",
         "choices": [
           "To the top left",
           "To the bottom right",

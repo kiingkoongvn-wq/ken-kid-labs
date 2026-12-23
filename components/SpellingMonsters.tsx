@@ -43,6 +43,7 @@ import {
   joinTiles,
   cleanProgress,
   mergeProgress,
+  collectCoins,
   toAttempt,
   potionsLeft,
   usePotion as spendPotion,
@@ -227,7 +228,9 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border-2 border-[#141A33] bg-white px-3 py-1 font-extrabold">Trang sách {pagesWon(progress)}/10</span>
-            <span className="rounded-full border-2 border-[#141A33] bg-white px-3 py-1 font-extrabold">Lâu đài {pagesWon(progress, 1)}/10</span>
+            <a href="#mua-2" className="flex min-h-11 items-center rounded-full border-2 border-[#141A33] bg-[#CFC4F5] px-3 font-extrabold">
+              Lâu đài {pagesWon(progress, 1)}/10
+            </a>
             <span className="rounded-full border-2 border-[#141A33] bg-white px-3 py-1 font-extrabold text-[#7A4B00]">{progress.coins} xu</span>
             <Btn onClick={onBook} className="min-h-12 text-lg">
               Sổ Bí Kíp
@@ -241,7 +244,7 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
         )}
       </header>
       {SEASONS.map((monsters, season) => (
-      <section key={season} aria-labelledby={`qvt-season-${season}`} data-testid={`qvt-season-${season + 1}`} className={season === 1 ? 'border-t-[3px] border-[#141A33] bg-[#CFC4F5]' : ''}>
+      <section key={season} aria-labelledby={`qvt-season-${season}`} id={`mua-${season + 1}`} data-testid={`qvt-season-${season + 1}`} className={season === 1 ? 'scroll-mt-52 border-t-[3px] border-[#141A33] bg-[#CFC4F5]' : ''}>
       <h2 id={`qvt-season-${season}`} className="mx-auto max-w-5xl px-4 pt-5 text-2xl font-extrabold text-[#1B2340]">
         {season === 0 ? 'Mùa 1: Lấy lại Sách Thần' : 'Mùa 2: Lâu Đài Hỏi Ngã'}
       </h2>
@@ -846,7 +849,9 @@ export default function SpellingMonsters() {
       // QVT-27: gộp bản trên máy chủ với bản trên máy; máy chủ lỗi thì dùng bản trên máy.
       const r2 = await api.spellingGet().catch(() => null);
       const server = r2?.ok && r2.data?.progress ? cleanProgress(r2.data.progress) : null;
-      const p = server ? mergeProgress(server, local) : local;
+      const merged = server ? mergeProgress(server, local) : local;
+      // MHA-21: xu Daily Challenge còn chờ, chỉ cộng khi đã đọc được bản trên máy chủ.
+      const p = r2?.ok ? collectCoins(storage(), profile.id, merged) : merged;
       progressRef.current = p;
       setProgress(p);
       saveProgress(storage(), profile.id, p);

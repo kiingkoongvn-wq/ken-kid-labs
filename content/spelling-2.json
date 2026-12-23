@@ -11,7 +11,7 @@
       "lose": "Chóng mặt quá, ta bay về hang đây!",
       "hit": "Xoay ba vòng rồi rơi tõm vào chiếc mũ",
       "miss": "Vỗ cánh phành phạch, dấu hỏi dấu ngã bay tứ tung",
-      "tip": "Mẹo nhớ từ láy: huyền, nặng đi với ngã (sạch sẽ, rõ ràng); sắc, ngang đi với hỏi (mát mẻ, vui vẻ)."
+      "tip": "Mẹo nhớ từ láy: huyền, nặng thường đi với ngã (sạch sẽ, rõ ràng); sắc, ngang thường đi với hỏi (mát mẻ, vui vẻ); hỏi đi với hỏi, ngã đi với ngã."
     },
     {
       "id": "cua-kep",
@@ -102,7 +102,7 @@
       "lose": "Thôi, ta trả kẹo, đừng đuổi nữa!",
       "hit": "Dính chân vào kẹo, giậm bình bịch",
       "miss": "Rắc đường đầy đường đi của dũng sĩ",
-      "tip": "Mẹo nhớ: trước I, E, Ê viết K, GH, NGH: kẹo, ghế, nghỉ. Trước chữ khác viết C, G, NG."
+      "tip": "Mẹo nhớ: trước I, E, Ê viết K, GH, NGH: kẹo, ghế, nghỉ. Trước chữ khác viết C, G, NG. Âm quờ luôn viết QU."
     },
     {
       "id": "dieu-hau",
@@ -1435,13 +1435,13 @@
       "id": "c20-05",
       "monster": "rong-dem",
       "type": "pick",
-      "text": "Hai anh em biết chia ___ đồ chơi.",
+      "text": "Chú thợ dùng cái ___ xúc đất.",
       "options": [
-        "sẻ",
-        "xẻ"
+        "sẻng",
+        "xẻng"
       ],
-      "answer": "sẻ",
-      "why": "\"Chia sẻ\" viết S."
+      "answer": "xẻng",
+      "why": "\"Cái xẻng\" viết X."
     },
     {
       "id": "c20-06",

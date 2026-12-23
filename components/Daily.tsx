@@ -14,7 +14,7 @@ import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import { dailyKey, buildDaily, canPlay, streakAfter, finishDaily, loadDaily, saveDaily, toAttempts, buildBoss, bossAttempt, dailyCoins, type DailyAnswer, type DailyQuestion, type DailyRecord } from '@/lib/game/daily.ts';
-import { giveCoins } from './dailyCoins.ts';
+import { giveCoins, settleCoins } from './dailyCoins.ts';
 import { fmt } from '@/lib/game/templates.ts';
 
 type Attempt = Record<string, unknown>;
@@ -47,7 +47,6 @@ export default function Daily() {
   const [typed, setTyped] = useState('');
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
-  const coins = useRef<Promise<void>>(Promise.resolve());
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
   const flush = useCallback(() => {
@@ -64,6 +63,7 @@ export default function Daily() {
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);
+      settleCoins(profile.id); // xu còn chờ từ lần trước
       const day = pickDate();
       const rec = loadDaily(window.localStorage, profile.id);
       setToday(day);
@@ -103,7 +103,7 @@ export default function Daily() {
       saveDaily(window.localStorage, me.id, rec);
       setRecord(rec);
       // Xu của ngày (MHA-21): chỉ cộng ở đây, ngay khi xong câu 5, nên mở lại trang không cộng lần nữa.
-      if (res.correct > 0) coins.current = giveCoins(me.id, dailyCoins(res.correct));
+      if (res.correct > 0) giveCoins(me.id, dailyCoins(res.correct));
     }
   };
 
@@ -111,8 +111,7 @@ export default function Daily() {
     if (!me || !record) return;
     queue?.add([attempt]);
     flush();
-    // Chờ lần cộng trước xong rồi mới cộng tiếp, để không mất xu.
-    if (correct && record.correct > 0) coins.current = coins.current.then(() => giveCoins(me.id, dailyCoins(record.correct)));
+    if (correct && record.correct > 0) giveCoins(me.id, dailyCoins(record.correct));
   };
 
   const submit = () => {
@@ -263,6 +262,10 @@ function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer
   const [picked, setPicked] = useState<number | null>(null);
   const shownAt = useRef(Date.now());
   const ok = picked === q.answer;
+  const note = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (picked !== null) note.current?.scrollIntoView({ block: 'nearest' });
+  }, [picked]);
   return (
     <section data-testid="daily-boss" className="flex flex-col gap-3 rounded-3xl border-4 border-sun bg-night-2 p-4">
       <h2 className="text-2xl font-extrabold">
@@ -304,9 +307,9 @@ function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer
           />
         </>
       )}
-      <div aria-live="polite">
+      <div ref={note} aria-live="polite" className="scroll-mb-6">
         {picked !== null && (
-          <div className={`rounded-2xl p-3 text-lg font-bold ${ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
+          <div className={`rounded-2xl bg-night p-3 text-lg font-bold ${ok ? 'text-mint' : 'text-pink'}`}>
             <p>{ok ? 'Correct ✓' : 'Not quite ✗'}</p>
             <p className="mt-1 text-white">{q.explanation}</p>
           </div>

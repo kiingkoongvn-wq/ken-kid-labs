@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
-import { mockApi, KEN } from './api-mock.js';
+import { mockApi, KEN, AYA } from './api-mock.js';
 import { choiceByText, choicesOf, content, hasHScroll, header, liveFeedback, nextButton, playStation, questionOf, seedProgress, smallButtons, stationUrl } from './science-helpers.js';
 import { DATE, playDaily } from './daily-helpers.js';
 import { cardsOf } from './memory-helpers.js';
@@ -52,6 +52,21 @@ test('MHA-03: Math Dojo dùng thẻ Hint thì bài đó gửi hint_used true, b�
   }
   await expect.poll(() => sentOf(state).length).toBeGreaterThanOrEqual(2);
   expect(sentOf(state).slice(0, 2).map((a) => a.hint_used)).toEqual([true, false]);
+});
+
+test('MHA-03: dùng Hint rồi Skip thì câu thay thế gửi hint_used false', async ({ page }) => {
+  const state = await mockApi(page, { loggedIn: true });
+  await page.goto(stationUrl('life', 1, 7));
+  await page.getByRole('button', { name: /^Hint, 3 left$/ }).click();
+  await page.getByRole('button', { name: /^Skip, 1 left$/ }).click();
+  await playStation(page, { topic: 'life', tier: 1 });
+  await expect.poll(() => sentOf(state).length).toBe(10);
+  expect(sentOf(state).map((a) => a.hint_used)).toEqual(Array(10).fill(false));
+});
+
+test('MHA-03: trang bố mẹ nói mỗi bài làm có ghi việc dùng gợi ý', async ({ page }) => {
+  await page.goto('/parents');
+  await expect(page.locator('main li').filter({ hasText: 'Mỗi bài làm' }).first()).toContainText('có dùng thẻ gợi ý');
 });
 
 test('MHA-06: màn chọn Science đánh dấu "Your level" đúng tầng từng chủ đề', async ({ page }) => {
@@ -113,6 +128,16 @@ test('MHA-09: Master chỉ hiện ở Vật chất khi đã mở; link tới t�
   await page.goto('/science?topic=matter&tier=5&seed=3');
   await expect(page.getByTestId('topic-matter')).toBeVisible();
   await expect(page.getByRole('button', { name: /^Master/ })).toHaveCount(0);
+});
+
+test('MHA-09: API lỗi nhưng máy đã có sao tầng 5 thì vẫn hiện Master', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.route('**/api/levels', (r) => r.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"x"}' }));
+  await seedProgress(page, KEN.id, { matter: { unlocked: 4, stars: [3, 3, 3, 3, 2] } });
+  await page.goto('/science');
+  const master = page.getByTestId('topic-matter').getByRole('button', { name: /^Master/ });
+  await expect(master).toContainText('2 stars');
+  await expect(master).toContainText('達人');
 });
 
 test('MHA-09: đã mở tầng 5 thì vào chơi được câu Chuyên gia', async ({ page }) => {
@@ -196,6 +221,20 @@ test('MHA-17: sqrt.simplify: chưa rút gọn thì nhắc riêng và gửi not_s
   await expect(page.getByRole('status')).toContainText('Correct!');
 });
 
+test('MHA-17: ô hệ số để trống được hiểu là 1', async ({ page }) => {
+  const state = await mockApi(page, { loggedIn: true });
+  await startMath(page, 'sqrt.simplify');
+  const [, a, op, b] = /^√(\d+)([-+])√(\d+)$/.exec(await mathPrompt(page));
+  await expect(page.getByTestId('answer-box')).toContainText('√2 = 1√2');
+  await page.getByRole('textbox', { name: 'Number inside the root' }).click();
+  await tapNumber(page, Math.round(Number(a) + Number(b) + (op === '+' ? 2 : -2) * Math.sqrt(a * b)));
+  await check(page);
+  await expect(page.getByRole('status')).toBeVisible(); // đúng, hoặc nhắc chưa rút gọn: đều là có chấm
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect.poll(() => sentOf(state).length).toBeGreaterThan(0);
+  expect(sentOf(state)[0].answer).toMatch(/^1√\d+/);
+});
+
 test('MHA-19: ghép cặp động vật là lưới 4×4, thẻ hình đọc tên con vật, không lộ khái niệm', async ({ page }) => {
   await mockApi(page, { loggedIn: true });
   const sets = read('memory-concepts.json');
@@ -214,6 +253,19 @@ test('MHA-19: ghép cặp động vật là lưới 4×4, thẻ hình đọc tê
     expect(await hasHScroll(page)).toBe(false);
   }
   await a11y(page, 'ghép cặp');
+  // Chữ ở mọi thẻ nằm gọn trong thẻ trên điện thoại nhỏ.
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const tier of [1, 2, 3]) {
+    await page.goto(`/memory?theme=animals&tier=${tier}&seed=7`);
+    const cards = cardsOf(page);
+    for (let i = 0; i < 16; i += 2) {
+      await page.goto(`/memory?theme=animals&tier=${tier}&seed=7`);
+      await cards.nth(i).click();
+      await cards.nth(i + 1).click();
+      const over = await cards.evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight).map((e) => e.textContent));
+      expect(over, `tầng ${tier}`).toEqual([]);
+    }
+  }
 });
 
 const wallet = async (page) => (await stored(page, `kl_spelling_${KEN.id}`))?.coins ?? 0;
@@ -264,8 +316,59 @@ test('MHA-21: sai Câu Trùm thì giữ nguyên xu', async ({ page }) => {
   const item = await bossItem(page);
   await choiceByText(page, item.choices[(item.answer + 1) % item.choices.length]).click();
   await expect(page.getByTestId('daily-boss')).toContainText('Bé vẫn giữ 25 xu');
+  await expect(liveFeedback(page)).toBeInViewport();
+  await a11y(page, 'sai Câu Trùm');
   await expect(choicesOf(page).first()).toBeVisible();
   expect(await wallet(page)).toBe(25);
+});
+
+test('MHA-21: đóng trang khi máy chủ chưa trả lời thì xu không mất, lần mở sau cộng đúng một lần vào ví của máy chủ', async ({ page }) => {
+  const state = await mockApi(page, { loggedIn: true });
+  const numbers = await openBoss(page);
+  await page.evaluate(() => localStorage.clear());
+  state.spelling = { ...HERO, coins: 100 }; // máy chủ có nhiều xu hơn máy này
+  const hang = (r) => (r.request().method() === 'GET' ? undefined : r.fallback()); // GET không bao giờ trả lời
+  await page.route('**/api/spelling', hang);
+  await page.goto(`/daily?date=${DATE}`);
+  await playDaily(page, { numbers });
+  await expect(page.getByTestId('daily-boss')).toBeVisible();
+  expect(await stored(page, `kl_coins_${KEN.id}`)).toBe(25);
+  await page.goto('about:blank');
+  await page.unroute('**/api/spelling', hang);
+  for (let i = 0; i < 2; i++) {
+    await page.goto(`/daily?date=${DATE}`);
+    await expect.poll(() => wallet(page)).toBe(125);
+    await page.waitForLoadState('networkidle');
+  }
+  expect(state.spelling.coins).toBe(125);
+  expect(await stored(page, `kl_coins_${KEN.id}`)).toBeNull();
+});
+
+test('MHA-21: xu còn chờ được cộng khi mở Quái Vật Tiếng Việt', async ({ page }) => {
+  const state = await mockApi(page, { loggedIn: true, spelling: { ...HERO, coins: 40 } });
+  await page.goto('/parents');
+  await page.evaluate((k) => localStorage.setItem(k, '25'), `kl_coins_${KEN.id}`);
+  await page.goto('/quai-vat');
+  await expect(page.getByText('65 xu')).toBeVisible();
+  await expect.poll(() => state.spelling.coins).toBe(65);
+  expect(await stored(page, `kl_coins_${KEN.id}`)).toBeNull();
+});
+
+test('MHA-21: trình duyệt đã đổi sang bé khác giữa chừng thì không đọc, không ghi tiến độ của bé kia', async ({ page }) => {
+  const state = await mockApi(page, { loggedIn: true });
+  const numbers = await openBoss(page);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`/daily?date=${DATE}`);
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  state.spelling = { ...HERO, hero: { name: 'Mai', scarf: '#E5484D' }, coins: 7 };
+  state.spellingPuts.length = 0;
+  await page.route('**/api/me', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(AYA) }));
+  await playDaily(page, { numbers });
+  await page.waitForLoadState('networkidle');
+  expect(state.spellingPuts).toEqual([]);
+  expect(await stored(page, `kl_spelling_${KEN.id}`)).toBeNull();
+  expect(await stored(page, `kl_coins_${KEN.id}`)).toBe(25);
 });
 
 const HERO = { hero: { name: 'Bin', scarf: '#E5484D' }, story: true, stars: { 'nong-noc': 3 }, coins: 0, cards: ['nong-noc'], potions: 0, missed: [] };

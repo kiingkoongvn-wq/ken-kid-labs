@@ -258,7 +258,7 @@ export default function MemoryMatch() {
               </button>
             );
           return (
-            <button key={i} type="button" onClick={() => onCard(i)} className={`${base} ${look} ${dealt.tier === 3 || dealt.theme === 'animals' ? 'text-xs leading-tight sm:text-sm' : 'text-sm sm:text-lg'}`} {...extra}>
+            <button key={i} type="button" onClick={() => onCard(i)} className={`${base} ${look} ${dealt.tier === 3 ? 'text-xs leading-tight sm:text-sm' : dealt.theme === 'animals' ? 'break-words px-0.5 text-sm leading-tight tracking-tight sm:text-base sm:tracking-normal' : 'text-sm sm:text-lg'}`} {...extra}>
               {c.label}
             </button>
           );

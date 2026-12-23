@@ -449,7 +449,7 @@ function sqrtSimplify(params: Params): Problem {
       let n = Math.floor(Math.sqrt(a));
       if (n * n === a) n -= 1;
       const prompt = `What is the largest whole number n with n < √${a}?`;
-      return value(prompt, n, [`${n}${sup2} = ${n * n} and ${n + 1}${sup2} = ${(n + 1) * (n + 1)}`, `${n * n} < ${a} ${(n + 1) ** 2 === a ? '=' : '<'} ${(n + 1) * (n + 1)}, so n = ${n}`]);
+      return value(prompt, n, [`${n}${sup2} = ${n * n} and ${n + 1}${sup2} = ${(n + 1) * (n + 1)}`, (n + 1) ** 2 === a ? `${a} is not less than ${a}, so n = ${n}` : `${n * n} < ${a} < ${(n + 1) * (n + 1)}, so n = ${n}`]);
     }
     default: {
       const minus = form === 2;

@@ -228,7 +228,7 @@ export default function Science() {
                 </span>
                 {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
               </h2>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {TIERS.filter((x) => x < 5 || masterOpen(t, progress, levels)).map((tier) => {
                   const open = tier === 5 || isTierOpen(tier, p.unlocked);
                   const mine = levels?.[t].level === tier;
@@ -240,7 +240,10 @@ export default function Science() {
                       onClick={() => begin(t, tier, randomSeed())}
                       className={`flex min-h-16 flex-col items-center justify-center rounded-2xl px-1 py-2 font-extrabold text-night disabled:bg-night-3 disabled:text-lilac disabled:shadow-none ${tier === 5 ? 'col-span-2 bg-grape shadow-[0_4px_0_#7d55d6] sm:col-span-4' : 'bg-sun shadow-[0_4px_0_#c99a00]'} ${mine ? 'outline outline-4 outline-offset-2 outline-white' : ''}`}
                     >
-                      <span className="text-lg">{TIER_NAME[tier]}</span>{' '}
+                      <span className="text-lg">
+                        {TIER_NAME[tier]}
+                        {tier === 5 && <span className="ja text-sm"> 達人・上級</span>}
+                      </span>{' '}
                       <span className="text-sm font-bold">{open ? starsText(p.stars[tier - 1] ?? 0) : 'Locked'}</span>{' '}
                       {mine && <span className="mt-0.5 rounded-full bg-night px-2 text-xs font-bold text-white">Your level</span>}
                     </button>

@@ -403,4 +403,33 @@ export const pagesWon = (p: Progress, season = 0) => SEASONS[season].filter((m) 
 
 // MHA-21: xu thưởng từ Daily Challenge vào cùng ví.
 export const MAX_COINS = 1_000_000;
+// Ví chờ (MHA-21): xu của Daily Challenge ghi ngay ở đây, chuyển vào ví khi đã gộp được với máy chủ.
+type Store = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
+const pendingKey = (profileId: string) => `kl_coins_${profileId}`;
+export function pendingCoins(storage: Store, profileId: string): number {
+  try {
+    const n = Number(storage.getItem(pendingKey(profileId)));
+    return Number.isInteger(n) && n > 0 ? Math.min(MAX_COINS, n) : 0;
+  } catch {
+    return 0;
+  }
+}
+export function holdCoins(storage: Store, profileId: string, n: number): void {
+  try {
+    storage.setItem(pendingKey(profileId), String(pendingCoins(storage, profileId) + n));
+  } catch {
+    // Bộ nhớ bị chặn: chơi bình thường, chỉ không giữ được xu.
+  }
+}
+// Chuyển xu chờ vào tiến độ rồi lưu; lấy ra khỏi ví chờ cùng lúc nên không cộng hai lần.
+export function collectCoins(storage: Store, profileId: string, p: Progress): Progress {
+  const next = addCoins(p, pendingCoins(storage, profileId));
+  saveProgress(storage, profileId, next);
+  try {
+    storage.removeItem(pendingKey(profileId));
+  } catch {
+    // như trên
+  }
+  return next;
+}
 export const addCoins = (p: Progress, n: number): Progress => (Number.isInteger(n) && n > 0 ? { ...p, coins: Math.min(MAX_COINS, p.coins + n) } : p);

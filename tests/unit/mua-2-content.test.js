@@ -81,6 +81,9 @@ describe('ghép cặp động vật', () => {
       expect(labels).toEqual(set.map((p) => (tier === 3 ? p.clue : p.word)).sort());
     }
     expect(ids.size).toBe(24);
+    // Đặc điểm chung của nhiều con trên cùng bàn (BH-14): đứng một mình thì bé ghép đúng vẫn bị báo sai.
+    const shared = /^(eats only (meat|plants)|eats plants and animals|cold-blooded|no animal hunts it|lays eggs|has no backbone)$/i;
+    for (const tier of [2, 3]) expect(concepts[tier].map((p) => (tier === 3 ? p.clue : p.word)).filter((x) => shared.test(x))).toEqual([]);
     expect(strings(concepts).filter((s) => BAD.test(s))).toEqual([]);
     for (const t of THEMES.filter((x) => x !== 'animals')) expect(deal(t, 1, 4).cards).toHaveLength(12);
   });

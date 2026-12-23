@@ -18,7 +18,7 @@ Math Dojo và Memory Match đã tự đổi tầng (chỉ lưu trên máy). Scie
 |---|---|---|
 | MHA-01 | `nextTier(tier, history, min, max)`: xét 10 kết quả gần nhất (chưa đủ 10 thì giữ nguyên); ít nhất 8 đúng sạch thì lên một tầng (tối đa `max`); dưới 5 đúng (đúng có gợi ý vẫn là đúng) thì xuống một tầng (tối thiểu `min`); còn lại giữ nguyên. Mỗi phần tử của `history` là `true`, `false` hoặc `'hint'`. | unit |
 | MHA-02 | Math Dojo: mọi bài của dạng (cả bài dễ) vào lịch sử 10 bài gần nhất qua `recordMark`; đổi tầng thì lịch sử của dạng về rỗng; bản ghi cũ chỉ có `true`/`false` vẫn đọc được. | unit |
-| MHA-03 | Dùng thẻ Hint ở một câu của Math Dojo hay Science Quiz thì kết quả của câu đó gửi `hint_used: true` (Science: 50:50 cũng vậy như SCI-12); câu không dùng thì `false`. | unit, e2e |
+| MHA-03 | Dùng thẻ Hint ở một câu của Math Dojo hay Science Quiz thì kết quả của câu đó gửi `hint_used: true` (Science: 50:50 cũng vậy như SCI-12); câu không dùng thì `false`. Trang `/parents` nói rõ có ghi việc dùng gợi ý. | unit, e2e |
 | MHA-04 | `scienceLevels(rows)` (hàm thuần; `rows` mới trước cũ sau, chưa tin cậy) trả cho từng chủ đề `{ level, top }`: `top` là tầng cao nhất đã mở = 1 + tầng cao nhất từng có 10 câu liền nhau (cùng chủ đề, cùng tầng) với ít nhất 8 đúng sạch, tối đa 5 với `matter` và 4 với chủ đề khác; `level` bằng `top`, giảm 1 (tối thiểu 1) khi 10 câu gần nhất ở tầng `top` có dưới 5 câu đúng. Dòng hỏng, tầng ngoài 1–5, chủ đề lạ bị bỏ qua. | unit |
 | MHA-05 | `GET /api/levels`: chưa đăng nhập 401, thiếu cấu hình 503, Supabase lỗi 502; đã đăng nhập thì đọc `kid_attempts` của đúng bé trong cookie (chỉ cột `skill,tier,correct,hint_used`, `game=eq.science`, mới nhất trước, tối đa 1000 dòng) và trả `{ science: { <topic>: { level, top } } }`. Mã hồ sơ trong query bị bỏ qua. Không ghi gì. | unit |
 | MHA-06 | Màn chọn của Science Quiz đánh dấu tầng `level` của từng chủ đề bằng chữ "Your level" (không chỉ bằng màu). API lỗi thì không đánh dấu, vẫn chơi được mọi tầng 1–4. | e2e |
@@ -42,16 +42,16 @@ Math Dojo và Memory Match đã tự đổi tầng (chỉ lưu trên máy). Scie
 | MHA-14 | `sqrt.simplify`: tầng 2 cộng, trừ căn đồng dạng; tầng 3 nhân phân phối và trục căn thức; tầng 4 hiệu hai bình phương, bình phương của tổng (hiệu) và số nguyên lớn nhất nhỏ hơn √a. Các đề mẫu cho đúng: 5√3; 3√2; 2√3 − 2; 2√3; 1; 4 + 2√3; 7. | unit |
 | MHA-15 | Mỗi (mẫu mới, tầng) sinh ít nhất 30 đề khác nhau; cùng seed cùng đề; `params` tối đa 8 khóa số nguyên trong ±10000; bước cuối của lời giải là đáp số; đáp số kiểm lại bằng phép tính số thực khớp. | unit |
 | MHA-16 | Đáp số thập phân, phân số chấm chính xác: `-1.5`, `-3/2`, `−15/10` đều đúng cho −1,5. Phím "." chỉ hiện (và chỉ nhận từ bàn phím máy tính) ở bài `neg.mix`; mẫu khác vẫn không nhận dấu chấm. | unit, e2e |
-| MHA-17 | Đáp số dạng căn nhập vào khung □√□ (có thêm + □ khi có số hạng tự do). Bằng giá trị nhưng chưa rút gọn (√12 thay vì 2√3) thì sai với mã `not_simplified` và lời nhắc riêng. | unit, e2e |
+| MHA-17 | Đáp số dạng căn nhập vào khung □√□ (có thêm + □ khi có số hạng tự do). Bằng giá trị nhưng chưa rút gọn (√12 thay vì 2√3) thì sai với mã `not_simplified` và lời nhắc riêng. Ô hệ số để trống được hiểu là 1 (√2 = 1√2) và màn hình có nhắc. | unit, e2e |
 
 ## Bộ đề khác
 
 | Mã | Tiêu chí | Kiểm bằng |
 |---|---|---|
 | MHA-18 | Sự sống tầng 3 và 4 mỗi tầng có thêm 10 câu (tổng 20 câu mới) ở cuối danh sách, câu cũ giữ nguyên vị trí. Có câu về kính hiển vi, bào tử, lá bọc giấy bạc với iốt, cồn ấm, BTB. | unit |
-| MHA-19 | Ghép cặp động vật dùng 3 bộ khái niệm, mỗi bộ 8 cặp (`content/memory-concepts.json`): tầng 1 lớp động vật, tầng 2 nhóm dễ nhầm, tầng 3 vai trò và thích nghi (thẻ chữ là câu đố). Trong một bộ, khái niệm và câu đố không trùng nhau. Tên trợ năng của thẻ hình là tên con vật, không lộ khái niệm. Chủ đề khác giữ nguyên (hành tinh tầng 1 vẫn 6 cặp). | unit, e2e |
+| MHA-19 | Ghép cặp động vật dùng 3 bộ khái niệm, mỗi bộ 8 cặp (`content/memory-concepts.json`): tầng 1 lớp động vật, tầng 2 nhóm dễ nhầm, tầng 3 vai trò và thích nghi (thẻ chữ là câu đố). Trong một bộ, khái niệm và câu đố không trùng nhau. Tên trợ năng của thẻ hình là tên con vật, không lộ khái niệm. Chủ đề khác giữ nguyên (hành tinh tầng 1 vẫn 6 cặp). Trong một bộ, mỗi thẻ chữ chỉ hợp với một con vật. | unit, e2e |
 | MHA-20 | `buildBoss(date)` trả một câu khoa học tầng 3 (cao hơn câu trong ngày một tầng), cùng ngày thì mọi bé cùng câu, khác chủ đề với hai câu khoa học trong ngày; ngày sai thì ném lỗi. Kết quả gửi riêng: `daily`, `daily.science`, tier 3, `params.n` 6. | unit |
-| MHA-21 | Làm xong 5 câu Daily, bé nhận 5 xu mỗi câu đúng (vào ví xu của Quái Vật Tiếng Việt). Màn kết quả mời "Câu Trùm" một lần: đúng thì nhận thêm đúng số xu đó (xu nhân đôi), sai thì không mất gì. Mở lại trang thì không cộng lần nữa và không mời lại. | unit, e2e |
+| MHA-21 | Làm xong 5 câu Daily, bé nhận 5 xu mỗi câu đúng (vào ví xu của Quái Vật Tiếng Việt). Màn kết quả mời "Câu Trùm" một lần: đúng thì nhận thêm đúng số xu đó (xu nhân đôi), sai thì không mất gì. Mở lại trang thì không cộng lần nữa và không mời lại. Xu được ghi ngay vào ví chờ `kl_coins_<mã hồ sơ>` (chỉ một số nguyên) lúc xong câu, rồi mới gộp với máy chủ và chuyển vào ví; đóng trang sớm, mạng lỗi hay máy chủ có nhiều xu hơn đều không mất xu, lần mở Daily hoặc Quái Vật sau sẽ cộng nốt đúng một lần. Trình duyệt đã đổi sang bé khác thì không đọc, không ghi tiến độ của bé kia. Trả lời xong thì trang cuộn tới lời giải. | unit, e2e |
 
 ## Chính tả mùa 2: Lâu Đài Hỏi Ngã
 

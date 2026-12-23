@@ -21,7 +21,7 @@ export default function Parents() {
         <ul className="list-disc pl-6">
           <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, PIN (PIN chỉ lưu dạng đã băm, không ai đọc lại được).</li>
           <li>
-            Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm. Đây là kết quả học dùng để lên lịch ôn và phân tích
+            Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm, có dùng thẻ gợi ý hay không. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
           </li>
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
@@ -58,7 +58,7 @@ export default function Parents() {
             duyệt thì các thông tin này mất và bé có thể gặp lại đoạn đã đọc.
           </li>
           <li>
-            Kids Lab tự gợi ý tầng Science Quiz hợp sức bé: tính từ 10 câu gần nhất của các kết quả đã ghi ở trên, không ghi thêm dữ liệu nào.
+            Kids Lab tự gợi ý tầng Science Quiz hợp sức bé: tính từ các kết quả đã ghi ở trên (nhiều nhất 1000 câu gần đây), không ghi thêm dữ liệu nào.
             Còn tầng đã mở và sao của Science Quiz, thông báo mở khóa đã xem ở sảnh, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
             trình duyệt thì các thông tin này mất.
           </li>
