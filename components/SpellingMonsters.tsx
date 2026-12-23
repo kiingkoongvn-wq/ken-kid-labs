@@ -244,7 +244,7 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
         )}
       </header>
       {SEASONS.map((monsters, season) => (
-      <section key={season} aria-labelledby={`qvt-season-${season}`} id={`mua-${season + 1}`} data-testid={`qvt-season-${season + 1}`} className={season === 1 ? 'scroll-mt-52 border-t-[3px] border-[#141A33] bg-[#CFC4F5]' : ''}>
+      <section key={season} aria-labelledby={`qvt-season-${season}`} id={`mua-${season + 1}`} data-testid={`qvt-season-${season + 1}`} className={season === 1 ? 'scroll-mt-72 border-t-[3px] border-[#141A33] bg-[#CFC4F5]' : ''}>
       <h2 id={`qvt-season-${season}`} className="mx-auto max-w-5xl px-4 pt-5 text-2xl font-extrabold text-[#1B2340]">
         {season === 0 ? 'Mùa 1: Lấy lại Sách Thần' : 'Mùa 2: Lâu Đài Hỏi Ngã'}
       </h2>

@@ -9,7 +9,7 @@ import season2 from '../../content/spelling-2.json';
 import { TOPICS, buildStation, bankOf } from '../../lib/game/science.ts';
 import { deal, pairById, THEMES } from '../../lib/game/memory.ts';
 import { buildDaily, buildBoss, bossAttempt, dailyCoins } from '../../lib/game/daily.ts';
-import { MONSTERS, SEASONS, BOSS, newBattle, answer, correctChoice, questionById, rightSpelling, emptyProgress, isUnlocked, recordWin, addCoins, toAttempt, pagesWon } from '../../lib/game/spelling.ts';
+import { MONSTERS, SEASONS, BOSS, newBattle, answer, correctChoice, questionById, rightSpelling, emptyProgress, isUnlocked, recordWin, addCoins, toAttempt, pagesWon, loadProgress, holdCoins, pendingCoins, collectCoins } from '../../lib/game/spelling.ts';
 import { MONSTER_ART } from '../../components/spelling/art.tsx';
 
 const BAD = /http|www\.|:\/\/|[<>]/i;
@@ -191,5 +191,27 @@ describe('chính tả mùa 2', () => {
         b = answer(b, correctChoice(b)).battle;
       }
     }
+  });
+});
+
+describe('ví xu chờ', () => {
+  const store = (init = {}) => {
+    const m = new Map(Object.entries(init));
+    return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  };
+  it('MHA-21: giữ xu, cộng dồn, chuyển vào ví đúng một lần; giá trị hỏng coi như 0; bộ nhớ bị chặn không ném lỗi', () => {
+    const s = store();
+    const p = loadProgress(s, 'x');
+    holdCoins(s, 'x', 25);
+    holdCoins(s, 'x', 25);
+    expect(pendingCoins(s, 'x')).toBe(50);
+    const once = collectCoins(s, 'x', p);
+    expect(once.coins).toBe(p.coins + 50);
+    expect(collectCoins(s, 'x', once).coins).toBe(once.coins);
+    expect(loadProgress(s, 'x').coins).toBe(once.coins);
+    for (const bad of ['-5', '1.5', 'abc', '{}', '']) expect(pendingCoins(store({ kl_coins_x: bad }), 'x'), bad).toBe(0);
+    const boom = () => { throw new Error('blocked'); };
+    const blocked = { getItem: boom, setItem: boom, removeItem: boom };
+    expect(() => { holdCoins(blocked, 'x', 5); collectCoins(blocked, 'x', p); }).not.toThrow();
   });
 });

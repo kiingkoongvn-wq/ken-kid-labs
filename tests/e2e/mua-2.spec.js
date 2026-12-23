@@ -403,6 +403,16 @@ test('MHA-24: bản đồ và Sổ Bí Kíp chia hai mùa, chương 11 mở sẵ
   await expect(s2.locator('ol > li').nth(0).getByRole('button')).toBeEnabled();
   await expect(s2.locator('ol > li').nth(1).getByRole('button')).toBeDisabled();
   await a11y(page, 'bản đồ');
+  // "Lâu đài N/10" nhảy xuống mùa 2, tiêu đề không bị đầu trang dính che (điện thoại nhỏ).
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole('link', { name: 'Lâu đài 0/10' }).click();
+  await expect.poll(async () => {
+    const top = (await s2.getByRole('heading', { level: 2 }).boundingBox()).y;
+    const bar = await page.locator('header').boundingBox();
+    return top >= bar.y + bar.height && top < 740;
+  }).toBe(true);
+  await page.setViewportSize(size);
   expect(await hasHScroll(page)).toBe(false);
   await page.getByRole('button', { name: /Sổ Bí Kíp/ }).click();
   await expect(page.getByTestId('qvt-book-1')).toContainText('Đã có 1/10');
