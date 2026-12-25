@@ -168,6 +168,11 @@ export class Geo {
     for (const { p, n } of s) this.v.push({ p: at(m, p), n: turn(m, n), c, ink });
     return this;
   }
+  // Đổi màu từng đỉnh theo vị trí (đĩa sáng nhạt dần ra ngoài).
+  shade(f: (p: V3) => number) {
+    for (const v of this.v) v.c = v.c.map((x) => x * f(v.p)) as V3;
+    return this;
+  }
   pack(): Float32Array {
     // Viền mực đẩy đỉnh theo pháp tuyến trung bình của mọi mặt chạm đỉnh đó để góc không bị hở.
     const sum = new Map<string, V3>();
@@ -218,7 +223,7 @@ void main() {
 }`;
 
 export type Mesh = { vao: WebGLVertexArrayObject; count: number };
-export type Look = { tint?: V3; ink?: number; flash?: number; alpha?: number; flat?: boolean; dim?: number; mirror?: boolean; bothSides?: boolean };
+export type Look = { tint?: V3; ink?: number; flash?: number; alpha?: number; flat?: boolean; dim?: number; mirror?: boolean; bothSides?: boolean; add?: boolean };
 
 export class Painter {
   gl: WebGL2RenderingContext;
@@ -274,11 +279,20 @@ export class Painter {
     gl.uniform1f(u.uDim, k.dim ?? 0);
     gl.uniform1f(u.uInk, 0);
     gl.frontFace(k.mirror ? gl.CW : gl.CCW);
-    const soft = (k.alpha ?? 1) < 1;
+    const soft = (k.alpha ?? 1) < 1 || !!k.add;
     if (soft) gl.enable(gl.BLEND);
+    if (k.add) {
+      // Ánh sáng: cộng vào nền, không che vật đứng sau nó.
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.depthMask(false);
+    }
     if (k.bothSides) gl.disable(gl.CULL_FACE);
     gl.drawArrays(gl.TRIANGLES, 0, m.count);
     if (k.bothSides) gl.enable(gl.CULL_FACE);
+    if (k.add) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(true);
+    }
     if (soft) gl.disable(gl.BLEND);
     if (k.ink && !soft) {
       gl.uniform1f(u.uInk, k.ink);

@@ -7,12 +7,12 @@ export type FighterId = 'ren' | 'sora' | 'yuki' | 'tora';
 export const FIGHTER_IDS: FighterId[] = ['ren', 'sora', 'yuki', 'tora'];
 export const isFighter = (v: unknown): v is FighterId => FIGHTER_IDS.includes(v as FighterId);
 
-export type FighterInfo = { name: string; kind: string; ja: string; move: string; moveJa: string; color: string; glow: string };
+export type FighterInfo = { name: string; kind: string; ja: string; move: string; moveJa: string; hits: [string, string]; color: string; glow: string };
 export const FIGHTERS: Record<FighterId, FighterInfo> = {
-  ren: { name: 'Ren', kind: 'Samurai', ja: '侍', move: 'Crimson Slash', moveJa: '紅蓮斬', color: '#ff7a45', glow: '#b3261e' },
-  sora: { name: 'Sora', kind: 'Ninja', ja: '忍者', move: 'Shuriken Storm', moveJa: '手裏剣嵐', color: '#7ff0c8', glow: '#4b3a9e' },
-  yuki: { name: 'Yuki', kind: 'Snow guard', ja: '薙刀', move: 'Snow Moon', moveJa: '雪月花', color: '#a9e4ff', glow: '#2b7fb8' },
-  tora: { name: 'Tora', kind: 'Oni', ja: '鬼', move: 'Thunder Drum', moveJa: '雷神太鼓', color: '#ffe26b', glow: '#b86a00' },
+  ren: { name: 'Ren', kind: 'Samurai', ja: '侍', move: 'Crimson Slash', moveJa: '紅蓮斬', hits: ['一文字!', '燕返し!'], color: '#ff7a45', glow: '#b3261e' },
+  sora: { name: 'Sora', kind: 'Ninja', ja: '忍者', move: 'Shuriken Storm', moveJa: '手裏剣嵐', hits: ['苦無突き!', '影走り!'], color: '#7ff0c8', glow: '#4b3a9e' },
+  yuki: { name: 'Yuki', kind: 'Snow guard', ja: '薙刀', move: 'Snow Moon', moveJa: '雪月花', hits: ['薙ぎ払い!', '氷月!'], color: '#a9e4ff', glow: '#2b7fb8' },
+  tora: { name: 'Tora', kind: 'Oni', ja: '鬼', move: 'Thunder Drum', moveJa: '雷神太鼓', hits: ['鬼殴り!', '地割り!'], color: '#ffe26b', glow: '#b86a00' },
 };
 
 const INK = '#1d1626';

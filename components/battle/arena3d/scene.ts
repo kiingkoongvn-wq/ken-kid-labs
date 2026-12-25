@@ -1,6 +1,6 @@
 // Cảnh đấu 3D của Brain Battle (BTL-21): vẽ mỗi khung hình từ trạng thái mà giao diện đưa vào, không giữ luật chơi.
 import type { FighterId } from '../Fighter.tsx';
-import { CLIPS, mix, sample, type Clip, type Pose } from './clips.ts';
+import { CLIPS, FINISH, mix, sample, type Clip, type Pose } from './clips.ts';
 import { ID, Painter, chain, lens, lookAt, move, mul, rotX, rotY, rotZ, size, type Look, type M4, type Mesh, type V3 } from './gl.ts';
 import { ELBOW, HIP, LEG, NECK, SHOULDER, TAIL, WRIST, dice, model, props, scenery, type Joint, type Model } from './models.ts';
 
@@ -61,6 +61,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   let alive = true;
   let lit = 0; // độ tối của cảnh, đổi dần
 
+  const late = () => (st.strike?.special ? FINISH - 0.38 : 0); // K.O. bằng tuyệt chiêu: chờ nhịp kết liễu
+
   const fit = () => {
     const ratio = Math.min(window.devicePixelRatio || 1, 2) * scale;
     const [w, h] = [Math.max(1, Math.round(canvas.clientWidth * ratio)), Math.max(1, Math.round(canvas.clientHeight * ratio))];
@@ -78,24 +80,35 @@ export function createScene(canvas: HTMLCanvasElement) {
     const isDown = st.down === (mine ? 'me' : 'foe');
     const idle = sample(CLIPS.idle, now + (mine ? 0 : 0.6));
     let clip: Clip | null = null;
-    if (hit && t < 1.25) clip = byThis ? (hit.blocked ? CLIPS.block : hit.special ? (who === 'sora' ? CLIPS.throw : CLIPS.special) : CLIPS.attack) : CLIPS.hurt;
+    if (hit && t < 1.9) {
+      if (!byThis) clip = hit.special ? CLIPS.crush : CLIPS.hurt;
+      else if (hit.special) clip = who === 'sora' ? CLIPS.throw : CLIPS.special;
+      else if (hit.blocked) clip = who === 'sora' ? CLIPS.block : CLIPS.guard;
+      else clip = hit.id % 2 ? CLIPS.attack : CLIPS.sweep;
+    }
     let q = clip ? mix(sample(clip, t), idle, clamp((t - clip.len + 0.08) / 0.08)) : idle;
-    if (clip && t < 0.06) q = mix(idle, q, clip === CLIPS.block ? 1 : t / 0.06);
-    if (isDown) q = sample(CLIPS.down, now - downAt);
-    else if (st.down && now - downAt > 1.25) q = mix(idle, sample(CLIPS.cheer, now - downAt), clamp((now - downAt - 1.25) / 0.25));
-    else if (st.windup && !mine && !(clip && t < 1.2)) q = sample(CLIPS.windup, now);
-    const gone = !!hit?.blocked && byThis === true && t < 0.2; // đang thế thân
+    if (clip && t < 0.06) q = mix(idle, q, clip === CLIPS.block || clip === CLIPS.guard ? 1 : t / 0.06);
+    const ko = now - downAt - late();
+    if (isDown) q = ko < 0.3 && hit?.special && !byThis ? sample(CLIPS.crush, t) : sample(CLIPS.down, ko);
+    else if (st.down && ko > 1.25) q = mix(idle, sample(CLIPS.cheer, now - downAt), clamp((ko - 1.25) / 0.25));
+    else if (st.windup && !mine && !clip) q = sample(CLIPS.windup, now);
+    const gone = clip === CLIPS.block && t < 0.2; // đang thế thân
     const reach = 2 * x - 1.05;
     const root = chain(move(-side * x + side * q.dash * (q.dash > 0 ? reach : back), q.up, q.dash > 0.5 ? 0.12 : 0), rotY(side * YAW * (1 - q.yaw) + side * 0.25 * q.yaw), size(side, 1, 1));
-    const hurtNow = (hit && !byThis && t > 0.36 && t < 1) || isDown;
-    const flash = hit && !byThis && t > 0.37 && t < 0.46 ? 1 : hit?.special && byThis && t < 0.2 ? 0.55 * hump(t, 0, 0.2) : 0;
+    const hurtNow = (hit && !byThis && t > 0.36 && t < (hit.special ? 1.6 : 1)) || isDown;
+    const flash = hit && !byThis && ((t > 0.37 && t < 0.45) || (hit.special && t > FINISH && t < FINISH + 0.08)) ? 1 : hit?.special && byThis && t < 0.2 ? 0.55 * hump(t, 0, 0.2) : 0;
     const face = hurtNow ? 'shut' : st.down && !isDown ? 'glad' : (now + (mine ? 0 : 1.7)) % 3.4 < 0.1 ? 'shut' : 'eyes';
     return { parts: gone ? [] : rig(model(paint, who), who, q, root, face, now), flash, mirror: side === -1, glow: st.windup && !mine && !hit };
   }
 
   function effects(t: number, x: number) {
     const s = st.strike;
-    if (!s || t > 1.25) return;
+    // Đất nứt dưới chỗ ngã sau tuyệt chiêu hay K.O.
+    if (s && (s.special || st.down)) {
+      const k = clamp((t - (s.special ? FINISH : 0.4)) / 0.08) * (st.down ? 1 : 1 - clamp((t - 2.6) / 0.4));
+      if (k > 0) paint.draw(fx.crack, chain(move((s.by === 'me' ? 1 : -1) * (x + 0.35), 0.03, 0), size(1.5 * k, 1, 1.5 * k)), { flat: true });
+    }
+    if (!s || t > 1.9) return;
     const to = s.by === 'me' ? 1 : -1; // hướng đánh
     const who = s.by === 'me' ? st.me : st.foe;
     const c = COLOR[who];
@@ -103,7 +116,21 @@ export function createScene(canvas: HTMLCanvasElement) {
     const glow = (tint: V3 = [1, 1, 1], alpha = 1): Look => ({ tint, alpha: Math.min(alpha, 0.99), flat: true, bothSides: true });
     const solid = (tint?: V3): Look => ({ tint, ink: 0.02 });
 
-    if (s.blocked) {
+    // Cộng sáng: quầng sáng quanh vật và vũng sáng trên mặt đất.
+    const shine = (px: number, py: number, pz: number, r: number, a: number, tint = c) => {
+      if (a <= 0) return;
+      paint.draw(fx.light, chain(move(px, py, pz), size(r)), { tint, alpha: Math.min(1, a), flat: true, add: true, bothSides: true });
+      paint.draw(fx.pool, chain(move(px, 0.045, 0), size(r * 1.5, 1, r)), { tint, alpha: Math.min(1, a * 0.7), flat: true, add: true });
+    };
+    if (s.blocked && s.by === 'me' && who !== 'sora' && t < 0.34) {
+      // Đỡ: hai vệt sáng bắt chéo và tia lửa trước mặt.
+      const a = 1 - clamp((t - 0.18) / 0.16);
+      const px = -to * x + to * 0.7;
+      for (const k of [-1, 1]) paint.draw(fx.beam, chain(move(px, 1, 0.7), rotZ(k * 0.55), size(0.28, 0.26 * clamp(t / 0.06), 0.28), move(0, -4.5, 0)), glow([1, 1, 1], a));
+      shine(px, 1, 0.75, 1.5, a, [1, 0.8, 0.5]);
+      for (let i = 0; i < 10; i++) paint.draw(fx.spark, chain(move(px + to * Math.cos(i) * t * 5, 1 + Math.sin(i * 2.1) * t * 5, 0.8), rotZ(i), size(1.3 * a)), glow([1, 0.75, 0.4]));
+    }
+    if (s.blocked && !s.special && who === 'sora') {
       // Thế thân: khúc gỗ hiện ra trong khói rồi đổ.
       const k = clamp((t - 0.65) / 0.3);
       if (t < 1) paint.draw(fx.log, chain(move(-to * x, 0, 0), rotZ(to * k * k * 1.5), size(1 - clamp((t - 0.88) / 0.12))), solid());
@@ -121,23 +148,41 @@ export function createScene(canvas: HTMLCanvasElement) {
       paint.draw(fx.arc, m(1.06, 0.62), glow(tint, a * 0.9));
       paint.draw(fx.arc, m(0.97, 0.7), glow([1, 1, 1], a));
     };
-    const thrown = s.special && who === 'sora' && !s.blocked;
+    const thrown = s.special && who === 'sora';
+    if (s.special) swing(FINISH - 0.05, 0.42, -0.4, 1.55, c);
     if (!thrown) swing(0.35, 0.36, 0, s.special ? 1.15 : 0.9, c);
     if (s.special && !thrown) swing(0.43, 0.38, -1.5, 1.1, c);
-    // Tia lửa, vòng sóng, bụi.
-    const h = t - 0.38;
-    if (h > 0 && h < 0.26) {
-      const g = (s.special ? 0.85 : 0.62) * (0.35 + clamp(h / 0.09));
-      const a = 1 - clamp((h - 0.13) / 0.13);
-      paint.draw(fx.star, chain(move(hx - to * 0.2, 0.95, 0.75), rotZ(h * 3), size(g * 1.18)), glow(c, a * 0.95));
-      paint.draw(fx.star, chain(move(hx - to * 0.2, 0.95, 0.8), rotZ(h * 3 + 0.2), size(g * 0.8)), glow([1, 1, 1], a));
-    }
-    if (h > 0 && h < 0.5) paint.draw(fx.ring, chain(move(hx, 0.03, 0), size(0.3 + h * (s.special ? 6 : 3.6), 1, 0.3 + h * (s.special ? 6 : 3.6))), glow([1, 1, 1], 1 - h * 2));
-    if (h > 0 && h < 0.5)
-      for (let i = 0; i < 9; i++) {
-        const a = i * 0.7 - 2.4;
-        paint.draw(fx.spark, chain(move(hx + Math.cos(a) * h * 5, 1 + Math.sin(a) * h * 4 - h * h * 5, 0.7), rotZ(h * 9 + i), size(1.3 - h * 2.4)), glow(i % 2 ? c : [1, 1, 1]));
+    // Tia lửa, vòng sóng, quầng sáng cho từng nhịp trúng đòn.
+    const impact = (h: number, power: number) => {
+      if (h <= 0 || h > 0.6) return;
+      if (h < 0.26) {
+        const g = power * (0.35 + clamp(h / 0.09));
+        const a = 1 - clamp((h - 0.13) / 0.13);
+        paint.draw(fx.star, chain(move(hx - to * 0.2, 0.95, 0.75), rotZ(h * 3), size(g * 1.18)), glow(c, a * 0.95));
+        paint.draw(fx.star, chain(move(hx - to * 0.2, 0.95, 0.8), rotZ(h * 3 + 0.2), size(g * 0.8)), glow([1, 1, 1], a));
       }
+      const wide = 0.3 + h * power * 4.4;
+      paint.draw(fx.ring, chain(move(hx, 0.05, 0), size(wide, 1, wide)), glow(power > 0.7 ? c : [1, 1, 1], 1 - h / 0.6));
+      if (power > 0.7) paint.draw(fx.ring, chain(move(hx, 0.95, 0.3), rotX(P / 2), size(wide * 0.5, 1, wide * 0.5)), glow(c, 1 - h / 0.45));
+      shine(hx, 0.9, 0.9, 1.9 * power + h * 2, 0.95 - h / 0.6);
+      for (let i = 0; i < 11; i++) {
+        const a = i * 0.6 - 2.6;
+        paint.draw(fx.spark, chain(move(hx + Math.cos(a) * h * 5, 1 + Math.sin(a) * h * 4 - h * h * 5, 0.7), rotZ(h * 9 + i), size(Math.max(0, 1.3 - h * 2.2))), glow(i % 2 ? c : [1, 1, 1]));
+      }
+    };
+    const h = t - 0.38;
+    impact(h, s.special ? 0.7 : 0.62);
+    if (s.special) {
+      impact(t - FINISH, 1);
+      // Cột sáng dội xuống lúc kết liễu, hào quang sau lưng người ra chiêu.
+      const k = t - FINISH;
+      if (k > 0 && k < 0.4) paint.draw(fx.beam, chain(move(hx, 0, 0), size(1.6 * (1 - k / 0.4), 1, 1.6 * (1 - k / 0.4))), { tint: c, alpha: 0.9, flat: true, add: true });
+      const g = clamp(t / 0.15) * (1 - clamp((t - 0.24) / 0.12));
+      if (g > 0) {
+        paint.draw(fx.halo, chain(move(-to * x, 1.25, -0.5), rotZ(t * 2), size(0.75 + g * 0.4)), { tint: c, alpha: g, flat: true, add: true, bothSides: true });
+        shine(-to * x, 1.1, -0.4, 2.3, g * 0.8);
+      }
+    }
     for (let i = 0; i < 8; i++) {
       const g = hump(t, 0.42 + (i % 3) * 0.03, 0.95);
       const a = (i / 8) * P * 2;
@@ -149,9 +194,11 @@ export function createScene(canvas: HTMLCanvasElement) {
       if (g > 0) paint.draw(fx.puff, chain(move(-to * x - to * (0.2 + i * 0.22), 0.14, 0.1), size(g * 0.5)), solid([0.93, 0.87, 0.72]));
     }
     if (!s.special) return;
+    const glowing = hump(t, 0.4, 1.7);
+    shine(hx, 0.6, 0.5, 2.6, glowing * 0.55);
     if (who === 'ren')
       for (let i = 0; i < 11; i++) {
-        const g = hump(t, 0.4 + (i % 4) * 0.05, 1.05 + (i % 3) * 0.05);
+        const g = Math.max(hump(t, 0.4 + (i % 4) * 0.04, 0.96), hump(t, FINISH - 0.04 + (i % 4) * 0.04, 1.7 + (i % 3) * 0.05) * 1.25);
         if (g <= 0) continue;
         const a = (i / 11) * P * 2;
         const at4 = chain(move(hx + Math.cos(a) * 0.95, 0, Math.sin(a) * 0.7), rotZ(Math.sin(t * 22 + i) * 0.12), size(1, g * (1.3 + (i % 3) * 0.35), 1), size(1.15));
@@ -162,7 +209,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       for (let i = 0; i < 12; i++) {
         const t0 = 0.27 + i * 0.03;
         const k = (t - t0) / 0.16;
-        if (k <= 0 || k > 3.4) continue;
+        if (k <= 0 || k > 4) continue;
         const [y0, y1] = [2.5, 0.35 + ((i * 7) % 10) * 0.13];
         const z = ((i * 5) % 7) * 0.12 - 0.3;
         const f = Math.min(1, k);
@@ -172,17 +219,17 @@ export function createScene(canvas: HTMLCanvasElement) {
       }
     if (who === 'yuki') {
       for (let i = 0; i < 9; i++) {
-        const g = clamp((t - 0.4 - (i % 4) * 0.03) / 0.1) * (1 - clamp((t - 1.02) / 0.16));
+        const g = clamp((t - 0.4 - (i % 4) * 0.03) / 0.1) * (1 - clamp((t - 1.62) / 0.16)) * (t > FINISH ? 1.25 : 0.8);
         if (g <= 0) continue;
         const a = (i / 9) * P * 2;
         paint.draw(fx.ice, chain(move(hx + Math.cos(a) * 0.95, 0, Math.sin(a) * 0.65), rotZ(-Math.cos(a) * 0.4), size(g * (1 + (i % 3) * 0.3))), solid());
       }
-      const g = hump(t, 0.18, 1.2);
+      const g = hump(t, 0.18, 1.75);
       if (g > 0) paint.draw(fx.moon, chain(move(hx, 2, -1.6), rotZ(0.4), size(g * 1.25)), glow());
     }
     if (who === 'tora')
       for (let i = 0; i < 3; i++) {
-        const on = (t > 0.36 + i * 0.06 && t < 0.52 + i * 0.06) || (t > 0.62 + i * 0.05 && t < 0.72 + i * 0.05);
+        const on = (t > 0.36 + i * 0.06 && t < 0.52 + i * 0.06) || (t > FINISH - 0.04 + i * 0.04 && t < FINISH + 0.2 + i * 0.04);
         if (on) paint.draw(fx.bolt, chain(move(hx + (i - 1) * 0.85, 0, i === 1 ? 0.5 : -0.4), size(i % 2 ? -1 : 1, 1, 1), size(i === 1 ? 1.3 : 0.9, 1, 1)), glow(i === 1 ? [1, 1, 1] : [1, 0.9, 0.5]));
       }
   }
@@ -191,24 +238,27 @@ export function createScene(canvas: HTMLCanvasElement) {
     fit();
     const [w, h] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
     const t = st.strike ? now - start : 99;
-    const special = !!st.strike?.special && t < 1.25;
+    const special = !!st.strike?.special && t < 1.85;
     const unit = TALL / fr.spot; // một px là bao nhiêu đơn vị ở mặt phẳng z = 0
     const x = (fr.gap + fr.spot / 2) * unit;
     // Máy quay: lắc nhẹ, tiến gần khi ra tuyệt chiêu, rung khi trúng đòn.
     const far = (h * unit) / 2 / Math.tan(FOV / 2);
-    const zoom = special ? 1 - 0.2 * hump(t, 0.05, 1.25) : 1 - 0.05 * hump(t, 0.2, 0.9);
-    const koTurn = st.down ? clamp((now - downAt - 0.4) / 1.2) : 0;
+    const zoom = special ? 1 - 0.2 * hump(t, 0.05, 1.8) : 1 - 0.05 * hump(t, 0.2, 0.9);
+    const koTurn = st.down ? clamp((now - downAt - late() - 0.4) / 0.5) * (1 - 0.75 * clamp((now - downAt - late() - 1.3) / 0.7)) : 0;
     const side = st.strike?.by === 'foe' ? -1 : 1;
-    const orbit = Math.sin(now * 0.32) * 0.045 + (special ? side * 0.22 * hump(t, 0, 1.25) : 0) + (st.down ? (st.down === 'foe' ? -1 : 1) * 0.14 * koTurn : 0);
-    const shake = t > 0.36 && t < 0.72 ? (special ? 0.11 : 0.055) * (1 - (t - 0.36) / 0.36) : 0;
-    const d = far * zoom;
+    const orbit = Math.sin(now * 0.32) * 0.045 + (special ? side * 0.22 * hump(t, 0, 1.8) : 0) + (st.down ? (st.down === 'foe' ? -1 : 1) * 0.14 * koTurn : 0);
+    const jolt = (from: number, power: number) => (t > from && t < from + 0.36 ? power * (1 - (t - from) / 0.36) : 0);
+    const shake = Math.max(jolt(0.37, 0.055), special ? jolt(FINISH, 0.14) : 0);
+    // K.O.: áp sát rồi lùi ra; màn hẹp thì lùi xa hơn để thấy cả người thua.
+    const wide = st.down && w * unit < 9 ? 0.4 * clamp((now - downAt - late() - 1.3) / 0.7) : 0;
+    const d = far * zoom * (1 - 0.3 * koTurn + wide);
     const lift = 0.2; // máy quay nhìn hơi chếch xuống
     const eye: V3 = [Math.sin(orbit) * d + Math.sin(now * 71) * shake, 1 + Math.sin(lift) * d + Math.cos(now * 83) * shake, Math.cos(orbit) * Math.cos(lift) * d];
     // Mặt đất dưới chân chiến binh phải rơi đúng độ cao fr.foot của giao diện.
     const drop = Math.cos(lift) / ((d + Math.sin(lift)) * Math.tan(FOV / 2)); // gốc tọa độ thấp hơn tâm nhìn bấy nhiêu NDC
     const shift = (fr.foot / h) * 2 - 1 + drop;
     const vp = mul(lens(FOV, w / h, 0.5, 90, shift), lookAt(eye, [0, 1, 0]));
-    lit += ((t < 1.05 ? 1 : 0) - lit) * 0.25;
+    lit += ((t < (st.strike?.special ? 1.6 : 1.05) ? 1 : 0) - lit) * 0.25;
     const sky = SKY.map((v, i) => v * (1 - lit * (1 - [0.42, 0.55, 0.58][i]))) as V3;
     paint.begin(vp, sky, [d + 9, d + 42]);
     paint.draw(world.ground, ID, { dim: lit });
@@ -222,6 +272,8 @@ export function createScene(canvas: HTMLCanvasElement) {
       paint.draw(fx.petal, chain(move(p.x + Math.sin(now * 0.8 + p.c * 9) * 0.7 - now * 0.12 * p.s % 20, y, p.z), rotY(now * 1.4 + p.c * 6), rotX(now * 1.8 + p.c * 9), size(1.2)), { tint: p.c > 0.6 ? [1, 0.6, 0.42] : p.c > 0.3 ? [1, 0.85, 0.6] : [1, 0.93, 0.85], flat: true, bothSides: true, dim: lit });
     }
     effects(t, x);
+    // Lóe sáng cả màn hình đúng một lần ở nhịp kết liễu, mờ để không chói mắt.
+    if (special && t > FINISH && t < FINISH + 0.22) paint.draw(fx.wall, chain(move(0, 1, eye[2] - 1)), { alpha: 0.5 * (1 - (t - FINISH) / 0.22), flat: true, bothSides: true });
   }
 
   function loop(ms: number) {
@@ -258,18 +310,22 @@ export function createScene(canvas: HTMLCanvasElement) {
 }
 
 // Tranh động cho màn chọn và màn kết quả: một ngữ cảnh WebGL vẽ lần lượt rồi chép sang canvas 2D của từng ô.
-type Card = { to: HTMLCanvasElement; who: FighterId; glad: boolean };
+type Card = { to: HTMLCanvasElement; who: FighterId; glad: boolean; lost: () => void };
 let studio: { paint: Painter; from: HTMLCanvasElement } | null = null;
 const cards = new Set<Card>();
 let showing = 0;
-export function portrait(to: HTMLCanvasElement, who: FighterId, glad: boolean): () => void {
+export function portrait(to: HTMLCanvasElement, who: FighterId, glad: boolean, lost: () => void): () => void {
   if (!studio) {
     const from = document.createElement('canvas');
     from.width = from.height = 320;
+    from.addEventListener('webglcontextlost', () => {
+      studio = null;
+      for (const c of [...cards]) c.lost();
+    });
     studio = { from, paint: new Painter(from, true) };
   }
   const { from, paint } = studio;
-  const card = { to, who, glad };
+  const card = { to, who, glad, lost };
   cards.add(card);
   to.width = to.height = 320;
   const tick = (ms: number) => {

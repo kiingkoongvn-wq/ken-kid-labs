@@ -338,6 +338,11 @@ body {
 .btl-ko-late {
   animation-delay: 0.9s;
 }
+.btl-solid .btl-ko-late {
+  top: 11%;
+  font-size: min(20cqw, 23cqh);
+  animation-delay: 1.25s;
+}
 @keyframes btl-ko {
   from {
     transform: scale(2.6);
@@ -1008,6 +1013,9 @@ body {
 .btl-word {
   transform: translateX(-50%) rotate(-8deg);
   animation: btl-word 0.8s 0.36s ease-out both;
+}
+.btl-guard {
+  animation-delay: 0s;
 }
 @keyframes btl-word {
   from {

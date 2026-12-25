@@ -36,7 +36,8 @@ type Fx = { id: number; by: 'me' | 'foe'; hit: Hit };
 const TICK_MS = 100;
 const COUNT_MS = 800;
 const NEXT_MS = 1500; // đúng thì tự sang câu
-const KO_MS = 2600;
+const SPECIAL_MS = 2000; // tuyệt chiêu diễn hai nhịp nên chờ lâu hơn
+const KO_MS = 3200;
 const FX_MS = 1250; // diễn xong một đòn thì hai bên về thế thủ
 const GUARD_MS = 300; // BTL-17: bỏ qua cú bấm đúp "Next" rơi vào đáp án của câu mới
 const SUBJECT_INFO: Record<Subject, { name: string; ja: string }> = { math: { name: 'Math', ja: '数学' }, science: { name: 'Science', ja: '理科' }, mix: { name: 'Mix', ja: 'ミックス' } };
@@ -204,12 +205,13 @@ export default function Battle() {
 
   // Trả lời đúng thì tự đi tiếp; sai hay hết giờ thì chờ bé đọc giải thích (BTL-12).
   const lastCorrect = battle?.phase === 'reveal' && battle.answers.at(-1)?.correct === true;
+  const bigHit = fx?.by === 'me' && fx.hit.special;
   const over = battle ? battle.status !== 'play' : false;
   useEffect(() => {
     if (view !== 'fight' || !lastCorrect) return;
-    const t = window.setTimeout(advance, over ? KO_MS : NEXT_MS);
+    const t = window.setTimeout(advance, over ? KO_MS : bigHit ? SPECIAL_MS : NEXT_MS);
     return () => window.clearTimeout(t);
-  }, [view, lastCorrect, over, advance, battle?.round]);
+  }, [view, lastCorrect, over, bigHit, advance, battle?.round]);
 
   useEffect(() => {
     if (!asking) return;
@@ -376,11 +378,12 @@ type Pose = 'idle' | 'windup' | 'attack' | 'special' | 'hurt' | 'down';
 function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D & { small: boolean; battle: BattleState; setup: Setup; foe: FighterId; fx: Fx | null; count: number | null }) {
   const [spent, setSpent] = useState(0); // đòn đã diễn xong
   const fxId = fx?.id ?? 0;
+  const long = solid && fx?.hit.special === true;
   useEffect(() => {
     if (!fxId) return;
-    const t = window.setTimeout(() => setSpent(fxId), FX_MS);
+    const t = window.setTimeout(() => setSpent(fxId), long ? SPECIAL_MS - 100 : FX_MS);
     return () => window.clearTimeout(t);
-  }, [fxId]);
+  }, [fxId, long]);
   const hit = fx && spent !== fx.id ? fx.hit : null;
   const byMe = fx?.by === 'me';
   const by = byMe ? setup.fighter : foe;
@@ -390,7 +393,7 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
   const mePose: Pose = down === 'me' ? 'down' : !hit ? 'idle' : byMe ? swing : 'hurt';
   const foePose: Pose = down === 'foe' ? 'down' : windup ? 'windup' : !hit ? 'idle' : byMe ? 'hurt' : 'attack';
   const info = FIGHTERS[by];
-  const word = hit?.special ? 'ドドーン!' : byMe ? 'ザシュッ!' : 'ドカッ!';
+  const word = hit?.special ? 'ドドーン!' : info.hits[fxId % 2 ? 0 : 1];
   const one = (who: 'me' | 'foe', id: FighterId, pose: Pose) => (
     <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-pose={pose}>
       {!solid && (
@@ -434,6 +437,11 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
               {!solid && <div className={`btl-spot btl-fx ${byMe ? 'btl-spot-foe' : 'btl-spot-me'}`}>
                 <Slash who={by} special={hit.special} flip={!byMe} />
               </div>}
+              {hit.blocked && (
+                <div className="btl-spot btl-spot-me">
+                  <span className="btl-word btl-guard ja btl-outline absolute left-1/2 top-[-6%] whitespace-nowrap text-[length:calc(var(--btl-size)*0.2)] font-extrabold text-sky">防御!</span>
+                </div>
+              )}
               <div className={`btl-spot ${byMe ? 'btl-spot-foe' : 'btl-spot-me'}`}>
                 <span className={`btl-damage btl-outline absolute inset-x-0 -top-[14%] text-center text-[length:calc(var(--btl-size)*0.3)] font-extrabold leading-none ${byMe ? 'text-sun' : 'text-[#ff8a94]'}`}>−{byMe ? hit.damage : hit.taken}</span>
                 <span className="btl-word ja btl-outline absolute bottom-[16%] left-1/2 whitespace-nowrap text-[length:calc(var(--btl-size)*0.17)] font-extrabold text-white">{word}</span>

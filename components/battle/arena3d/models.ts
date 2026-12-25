@@ -304,7 +304,7 @@ export function scenery(p: Painter): { solid: Mesh; ground: Mesh } {
 }
 
 // ---------- hiệu ứng ----------
-export type Props = Record<'arc' | 'star' | 'ring' | 'puff' | 'log' | 'shuriken' | 'flame' | 'core' | 'ice' | 'bolt' | 'petal' | 'moon' | 'spark', Mesh>;
+export type Props = Record<'arc' | 'star' | 'ring' | 'puff' | 'log' | 'shuriken' | 'flame' | 'core' | 'ice' | 'bolt' | 'petal' | 'moon' | 'spark' | 'light' | 'pool' | 'halo' | 'crack' | 'wall' | 'beam', Mesh>;
 export function props(p: Painter): Props {
   const crescent = (r: number, w: number, from: number, to: number) => {
     const a: [number, number][] = [];
@@ -332,7 +332,45 @@ export function props(p: Painter): Props {
   const wood = new Geo().add(rod(0.3, 0.28, 1.25, 12), '#b27a45').add(rod(0.22, 0.22, 0.02, 12), '#f0cf9a', move(0, 1.25, 0)).add(rod(0.09, 0.07, 0.4, 8), '#b27a45', chain(move(0.2, 0.7, 0.1), rotZ(-1)));
   const crystal = new Geo().add(lathe([[0.16, 0], [0.2, 0.7], [0, 1.15]], 5), '#c8f0ff').add(lathe([[0.1, 0], [0.12, 0.4], [0, 0.7]], 5), '#8fd8ff', chain(move(0.2, 0, 0.05), rotZ(-0.4))).add(lathe([[0.1, 0], [0.11, 0.35], [0, 0.6]], 5), '#e8fbff', chain(move(-0.2, 0, 0.08), rotZ(0.45)));
   const star4 = new Geo().add(spokes(4, 0.36, 0.13, 0.05), '#e3ebf6').add(rod(0.06, 0.06, 0.06, 8), '#1d1626', chain(move(0, 0, -0.03), rotX(P / 2)));
+  // Đĩa sáng: trắng ở giữa, đen ở mép; vẽ kiểu cộng sáng nên mép tan vào nền.
+  const disc = (flatOnGround: boolean) => {
+    const g = new Geo();
+    const n = 28;
+    for (let k = 0; k < 6; k++)
+      for (let i = 0; i < n; i++) {
+        const at = (r: number, j: number): V3 => {
+          const a = (j / n) * P * 2;
+          return flatOnGround ? [Math.cos(a) * r, 0, Math.sin(a) * r] : [Math.cos(a) * r, Math.sin(a) * r, 0];
+        };
+        g.add(quad(at(k / 6, i), at((k + 1) / 6, i), at((k + 1) / 6, i + 1), at(k / 6, i + 1), flatOnGround ? [0, 1, 0] : [0, 0, 1]), w, undefined, false);
+      }
+    return p.mesh(g.shade((v) => Math.max(0, 1 - Math.hypot(...v)) ** 2));
+  };
+  // Vết nứt: bảy nhánh gấp khúc tỏa ra từ chỗ ngã.
+  const crack = new Geo();
+  const rnd = dice(31);
+  for (let i = 0; i < 8; i++) {
+    let a = (i / 8) * P * 2 + rnd() * 0.5;
+    let [x, z] = [0, 0];
+    for (let k = 0; k < 4; k++) {
+      const l = 0.22 + rnd() * 0.18;
+      const [nx, nz] = [x + Math.cos(a) * l, z + Math.sin(a) * l * 0.8];
+      const [t0, t1] = [0.075 * (1 - k / 4), 0.075 * (1 - (k + 1) / 4)];
+      crack.add(quad([x - Math.sin(a) * t0, 0, z + Math.cos(a) * t0], [x + Math.sin(a) * t0, 0, z - Math.cos(a) * t0], [nx + Math.sin(a) * t1, 0, nz - Math.cos(a) * t1], [nx - Math.sin(a) * t1, 0, nz + Math.cos(a) * t1], [0, 1, 0]), '#4a3a2c', undefined, false);
+      [x, z] = [nx, nz];
+      a += (rnd() - 0.5) * 1.5;
+    }
+  }
+  const halo = new Geo();
+  for (let i = 0; i < 24; i++) halo.add(strip([[0.92, 0.035], [i % 2 ? 1.25 : 1.5, 0]], [[0.92, -0.035], [i % 2 ? 1.25 : 1.5, -0.001]], 0.01), w, rotZ((i / 24) * P * 2), false);
+  halo.add(crescent(0.9, 0.09, 0, P), w, undefined, false).add(crescent(0.9, 0.09, P, P * 2), w, undefined, false);
   return {
+    light: disc(false),
+    pool: disc(true),
+    halo: p.mesh(halo),
+    crack: p.mesh(crack),
+    wall: one(quad([-60, -60, 0], [60, -60, 0], [60, 60, 0], [-60, 60, 0], [0, 0, 1]), w, false),
+    beam: one(rod(0.14, 0.14, 9, 10), w, false),
     arc: one(crescent(1.5, 0.36, -1.1, 1.7), w, false),
     star: one(spokes(9, 1, 0.42, 0.02), w, false),
     ring: one(lathe([[0.86, 0.05], [1, 0.05]], 32).map((v) => ({ ...v, n: [0, 1, 0] as V3 })), w, false),

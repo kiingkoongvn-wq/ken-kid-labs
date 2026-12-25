@@ -1,5 +1,6 @@
 // BTL-01..08, BTL-14 (specs/battle.md): logic trận đối kháng với máy.
 import { describe, it, expect } from 'vitest';
+import { CLIPS, FINISH, GUARD, sample } from '../../components/battle/arena3d/clips.ts';
 import { SUBJECTS, ROUNDS, MAX_HP, WINDUP_MS, BLOCK_DAMAGE, newBattle, limitMs, tick, answer, next, loadRecord, saveRecord, recordBattle } from '../../lib/game/battle.ts';
 
 const LEVELS = [1, 2, 3];
@@ -199,5 +200,20 @@ describe('BTL-08, BTL-14: thành tích và đồng hồ', () => {
     expect(tick(b, 60000).battle.elapsed).toBe(250);
     expect(tick(b, -5).battle.elapsed).toBe(0);
     expect(tick(b, NaN).battle.elapsed).toBe(0);
+  });
+  it('BTL-21: động tác 3D liền mạch: khung chính đúng thứ tự, đòn xong thì về thế thủ, không giá trị hỏng', () => {
+    for (const [name, clip] of Object.entries(CLIPS)) {
+      const times = clip.keys.map(([t]) => t);
+      expect(times, name).toEqual([...times].sort((a, b) => a - b));
+      expect([times[0], times.at(-1)], name).toEqual([0, clip.len]);
+      for (let t = 0; t <= clip.len + 0.5; t += 0.05) for (const v of Object.values(sample(clip, t))) expect(Number.isFinite(v), `${name} ${t}`).toBe(true);
+      if (clip.loop) expect(sample(clip, 0), name).toEqual(sample(clip, clip.len));
+      else if (name !== 'down') {
+        const end = sample(clip, clip.len);
+        expect(Math.cos(end.pitch), name).toBeCloseTo(1, 5); // lộn đủ vòng
+        expect({ ...end, pitch: 0 }, name).toEqual(GUARD);
+      }
+    }
+    for (const n of ['special', 'throw', 'crush']) expect(CLIPS[n].len).toBeGreaterThan(FINISH);
   });
 });

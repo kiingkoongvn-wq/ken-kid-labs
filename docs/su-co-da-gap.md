@@ -130,3 +130,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** dòng "Not quite" của Câu Trùm dùng lại màu của game khác nhưng nằm trong khung sáng hơn nên khó đọc.
 - **Nguyên nhân gốc:** nền trong suốt đổi màu theo khung chứa; test đo axe trước khi trả lời, không đo sau khi trả lời sai.
 - **Chặn bằng:** MHA-21 đo axe cả sau khi trả lời sai. Màn mới có phản hồi thì đo ở cả hai trạng thái đúng và sai.
+
+## BH-16: Hiệu ứng chỉ chạy ở đòn đầu tiên
+
+- **Chuyện gì:** trong Brain Battle, từ đòn thứ hai trở đi số máu vẫn trừ nhưng nhân vật đứng yên, không có hiệu ứng.
+- **Nguyên nhân gốc:** mã của mỗi đòn đếm từ hiệu ứng đang có, mà hiệu ứng bị xóa sau mỗi đòn nên mã luôn quay về 1 và
+  hình không biết là đòn mới. Test chỉ xem đòn đầu tiên.
+- **Chặn bằng:** BTL-19 và BTL-21 kiểm cả đòn thứ hai. Thứ gì lặp lại theo lượt thì test ít nhất hai lượt liên tiếp.

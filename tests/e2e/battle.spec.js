@@ -1,4 +1,4 @@
-// BTL-09..13, BTL-15, BTL-16 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+// BTL-09..13, BTL-15..22 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
@@ -6,7 +6,9 @@ import { mockApi, KEN } from './api-mock.js';
 
 const bank = JSON.parse(readFileSync(new URL('../../content/science.json', import.meta.url), 'utf8'));
 const ITEMS = new Map(Object.values(bank).flatMap((t) => Object.values(t).flat()).map((q) => [q.question, q]));
-const url = (level = 1, seed = 5) => `/battle?subject=science&level=${level}&fighter=ren&seed=${seed}`;
+// Luật và giao diện giống nhau ở hai bản; test dài chạy bản 2D vì máy CI vẽ 3D bằng CPU. Cảnh 3D có test riêng (BTL-20..22).
+const solid = (level = 1, seed = 5) => `/battle?subject=science&level=${level}&fighter=ren&seed=${seed}`;
+const url = (level, seed) => `${solid(level, seed)}&view=2d`;
 const choices = (page) => page.getByTestId('btl-choices').getByRole('button');
 const hp = async (page, who) => Number((await page.getByTestId(`btl-hp-${who}`).innerText()).match(/\d+/)[0]);
 const item = async (page) => ITEMS.get(await page.getByTestId('btl-question').innerText());
@@ -18,6 +20,7 @@ async function open(page, path = url()) {
   return api;
 }
 async function pick(page, correct) {
+  await expect(page.getByTestId('btl-question')).toBeVisible();
   await page.clock.runFor(400); // qua khoảng chống bấm đúp (BTL-17)
   const q = await item(page);
   const texts = await choices(page).locator('[data-choice]').allInnerTexts();
@@ -35,7 +38,7 @@ async function playOut(page, correct) {
   for (let i = 1; i <= 15; i++) {
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
     await pick(page, correct);
-    if (correct) await page.clock.runFor(2500);
+    if (correct) await page.clock.runFor(3500); // lâu nhất là cảnh K.O.
     else await page.getByRole('button', { name: /^(Next|See result)$/ }).click();
     if (await page.getByTestId('btl-result').isVisible()) return i;
   }
@@ -175,7 +178,7 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
     if (i < 3) await page.clock.runFor(1600);
   }
   await expect(fb).toContainText('Crimson Slash!');
-  await page.clock.runFor(1600);
+  await page.clock.runFor(2200);
   for (let i = 4; i <= 15; i++) {
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
     let warned = false;
@@ -189,7 +192,7 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
       await expect(page.getByTestId('btl-log')).toHaveCount(1); // BTL-19: khúc gỗ thế thân
       return;
     }
-    await page.clock.runFor(1600);
+    await page.clock.runFor(2200);
   }
   throw new Error('không câu nào đối thủ ra đòn');
 });
@@ -236,7 +239,7 @@ test('BTL-18: nút Fight! thấy ngay trên điện thoại; xoay ngang vẫn th
 });
 
 test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử động riêng, trúng đòn rồi trở lại thế thủ', async ({ page }) => {
-  await open(page, '/battle');
+  await open(page, '/battle?view=2d');
   const cards = page.getByRole('group', { name: 'Fighter' }).getByRole('button');
   for (const [i, n] of ['Ren', 'Sora', 'Yuki', 'Tora'].entries()) {
     await expect(cards.nth(i)).toContainText(n);
@@ -259,22 +262,88 @@ test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử đ�
 });
 
 test('BTL-20: máy tính: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được', async ({ page }) => {
-  for (const size of [{ width: 1280, height: 720 }, { width: 900, height: 620 }, { width: 1920, height: 1080 }]) {
+  const sizes = [{ width: 1280, height: 720 }, { width: 900, height: 620 }, { width: 1920, height: 1080 }];
+  for (const size of sizes) {
     await page.setViewportSize(size);
     for (const subject of ['science', 'math']) {
       await open(page, `/battle?subject=${subject}&level=3&fighter=yuki&seed=6`);
+      await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
       await expect(page.getByTestId('btl-question')).toBeVisible();
       const arena = await page.locator('.btl-arena').boundingBox();
       expect([arena.width, arena.height]).toEqual([size.width, size.height]);
       const panel = await page.locator('.btl-panel').boundingBox();
       for (const who of ['me', 'foe']) {
-        const head = await page.getByTestId(`btl-${who}`).locator('[data-part="head"]').boundingBox();
-        expect(head.y).toBeGreaterThan(0);
-        expect(head.y + head.height).toBeLessThanOrEqual(panel.y);
+        // Đầu chiếm nửa trên của ô dành cho chiến binh, ở cả bản 3D lẫn 2D.
+        const spot = await page.getByTestId(`btl-${who}`).boundingBox();
+        expect(spot.y).toBeGreaterThan(0);
+        expect(spot.y + spot.height / 2).toBeLessThanOrEqual(panel.y);
       }
+      await page.goto(`/battle?subject=${subject}&level=3&fighter=yuki&seed=6&view=2d`);
+      await expect(page.getByTestId('btl-question')).toBeVisible();
       await page.clock.runFor(31000);
       await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeInViewport({ ratio: 1 });
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     }
   }
+});
+
+// Số màu khác nhau trên canvas 3D: cảnh trống chỉ có một màu.
+const colors = async (page) => {
+  const png = await page.getByTestId('btl-3d').screenshot();
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data;
+    const set = new Set();
+    for (let i = 0; i < d.length; i += 404) set.add(((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4));
+    return set.size;
+  }, png.toString('base64'));
+};
+
+test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đều được diễn, không tải gì từ ngoài', async ({ page, external }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const files = [];
+  page.on('request', (r) => /\.(glb|gltf|png|jpe?g|webp|mp3|ogg|wav)(\?|$)/.test(r.url()) && files.push(r.url()));
+  await open(page, solid());
+  await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(0);
+  await page.clock.runFor(300);
+  expect(await colors(page)).toBeGreaterThan(40);
+  for (let i = 1; i <= 2; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    await pick(page, true);
+    await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');
+    await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'hurt');
+    await page.clock.runFor(1600);
+  }
+  expect([errors, files, external]).toEqual([[], [], []]);
+});
+
+test('BTL-22: không có WebGL2 thì dùng bản 2D ngay từ màn chọn', async ({ page }) => {
+  await page.addInitScript(() => {
+    const old = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      return kind === 'webgl2' ? null : old.call(this, kind, ...rest);
+    };
+  });
+  await open(page, '/battle');
+  await expect(page.getByRole('group', { name: 'Fighter' }).locator('svg')).toHaveCount(4);
+  await page.goto(solid());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await pick(page, true);
+  await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
+});
+
+test('BTL-22: mất ngữ cảnh đồ họa giữa trận thì chuyển sang 2D và đấu tiếp', async ({ page }) => {
+  await open(page, solid());
+  await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+  await page.getByTestId('btl-3d').evaluate((c) => c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await expect(page.getByTestId('btl-3d')).toHaveCount(0);
+  await pick(page, true);
+  await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
 });

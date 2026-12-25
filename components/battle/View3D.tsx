@@ -58,7 +58,7 @@ export function Portrait3D({ who, glad, onFail, className = '' }: { who: Fighter
     let off = false;
     import('./arena3d/scene.ts')
       .then(({ portrait }) => {
-        if (!off) stop = portrait(canvas, who, glad);
+        if (!off) stop = portrait(canvas, who, glad, onFail);
       })
       .catch(() => !off && onFail());
     return () => {

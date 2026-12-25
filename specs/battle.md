@@ -3,7 +3,8 @@
 - **Mã tiền tố:** `BTL`
 - **Trạng thái:** nháp (đợt 1: đấu với máy, kết quả lưu trên máy của bé)
 - **File liên quan:** `lib/game/battle.ts` (logic thuần), `components/Battle.tsx`, `components/battle/Fighter.tsx`,
-  `app/battle/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`, `app/globals.css`
+  `components/battle/Stage.tsx`, `components/battle/Effects.tsx` (bản 2D),
+  `components/battle/View3D.tsx`, `components/battle/arena3d/` (bản 3D), `app/battle/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`, `app/globals.css`
 
 ## Mục tiêu
 
@@ -53,13 +54,16 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 | BTL-15 | Trên điện thoại 390 × 844, câu hỏi và mọi nút đáp án nằm trọn trong màn hình lúc vào câu; không cuộn ngang kể cả lúc ra đòn; axe không báo lỗi nặng ở màn chọn, trong trận, sau khi trả lời đúng và sai, và ở màn kết quả. Hoạt ảnh tắt khi bé chọn giảm chuyển động. | e2e |
 | BTL-17 | Trong 0,3 giây đầu của một câu, bấm vào đáp án không tính: bấm đúp "Next" không tự chọn đáp án của câu sau. | e2e |
 | BTL-18 | Màn chọn trên điện thoại (390 × 664): nút "Fight!" luôn thấy được mà không cần cuộn. Điện thoại xoay ngang (844 × 390): võ đài và câu hỏi nằm hai cột, mọi nút đáp án nằm trong màn hình lúc vào câu. | e2e |
-| BTL-19 | Bốn chiến binh dáng người tự vẽ, mỗi người một vũ khí và một tuyệt chiêu: Ren (kiếm, "Crimson Slash"), Sora (phi tiêu, "Shuriken Storm"), Yuki (đao dài, "Snow Moon"), Tora (chùy, "Thunder Drum"). Tay, chân, vũ khí cử động riêng khi đứng thủ, vung tay, ra đòn, trúng đòn, ngã và ăn mừng. Ra đòn thì cảnh tối đi, có vệt chém và chữ tượng thanh; đỡ đòn thì hiện khói và khúc gỗ thế thân. Mọi thứ vẽ bằng SVG và CSS trong repo, `aria-hidden`. | e2e |
+| BTL-19 | Bốn chiến binh dáng người tự vẽ, mỗi người một vũ khí và một tuyệt chiêu: Ren (kiếm, "Crimson Slash"), Sora (phi tiêu, "Shuriken Storm"), Yuki (đao dài, "Snow Moon"), Tora (chùy, "Thunder Drum"). Tay, chân, vũ khí cử động riêng khi đứng thủ, vung tay, ra đòn, trúng đòn, ngã và ăn mừng. Ra đòn thì cảnh tối đi, có vệt chém và chữ tượng thanh; đỡ đòn thì hiện khói và khúc gỗ thế thân. Đây là bản 2D (xem BTL-22), cùng thiết kế với bản 3D. | e2e |
 | BTL-20 | Máy tính (từ 900 × 620): cảnh đền mùa thu phủ kín màn hình, câu hỏi là một bảng nổi ở giữa phía dưới, thanh máu ở đáy; bảng câu hỏi không che mặt chiến binh lúc đang hỏi, và khi đọc lời giải thích thì nút "Next" nằm trong màn hình. | e2e |
+| BTL-21 | Trận đấu là cảnh 3D (WebGL2) với nhân vật 3D ở cả màn chọn, trong trận và màn kết quả: cảnh đền mùa thu, hai chiến binh đứng thủ, lao tới, chém, đỡ, văng ra, ngã, ăn mừng; mỗi người hai kiểu đòn thường và một tuyệt chiêu hai nhịp có phát sáng (lửa, phi tiêu, băng, sét); máy quay lắc nhẹ, áp sát khi ra tuyệt chiêu và K.O. Mọi đòn trong trận đều được diễn, không chỉ đòn đầu. Mô hình, bộ vẽ và hiệu ứng đều tự viết trong repo: không thư viện mới, không tải mô hình, ảnh hay âm thanh. Lóe sáng toàn màn hình nhiều nhất một lần mỗi tuyệt chiêu và luôn trong suốt một phần. | e2e, unit |
+| BTL-22 | Máy không có WebGL2, mất ngữ cảnh đồ họa giữa trận, hay bé chọn giảm chuyển động: tự chuyển sang bản 2D, trận đấu tiếp tục, không báo lỗi. Máy chậm thì cảnh 3D tự hạ độ nét. | e2e |
 | BTL-16 | Quyền riêng tư: trận đấu không gửi câu trả lời lên máy chủ, không request ra ngoài; chỉ sticker mở được gửi `/api/stickers` như mọi rương. Trang `/parents` nói rõ Brain Battle chỉ lưu số trận thắng, thua, hòa trên máy của bé. | e2e |
 
 ## Quy ước cho test
 
 - `/battle?subject=<math|science|mix>&level=<1-3>&fighter=<ren|sora|yuki|tora>&seed=<số nguyên dương>`: bỏ qua màn chọn và đếm ngược.
+- Thêm `&view=2d` để dùng bản 2D. Cảnh 3D là `btl-3d` (canvas, có `data-ready="true"` khi đã dựng xong).
 - `data-testid`: `btl-question` (câu hỏi), `btl-choices` (nút đáp án), `btl-hp-me`, `btl-hp-foe` (chữ số máu), `btl-feedback`, `btl-result`.
 
 ## Bảo mật và dữ liệu cá nhân
