@@ -137,3 +137,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** mã của mỗi đòn đếm từ hiệu ứng đang có, mà hiệu ứng bị xóa sau mỗi đòn nên mã luôn quay về 1 và
   hình không biết là đòn mới. Test chỉ xem đòn đầu tiên.
 - **Chặn bằng:** BTL-19 và BTL-21 kiểm cả đòn thứ hai. Thứ gì lặp lại theo lượt thì test ít nhất hai lượt liên tiếp.
+
+## BH-17: Test cảnh 3D lúc xanh lúc đỏ
+
+- **Chuyện gì:** hai test e2e của cảnh 3D hết giờ hoặc thấy nhân vật đã về thế thủ, dù trang chạy đúng.
+- **Nguyên nhân gốc:** máy chạy test vẽ WebGL bằng CPU nên khung lớn rất chậm; một test mở sáu cảnh 3D; đồng hồ giả của
+  Playwright vẫn tự trôi nên đòn diễn xong trước khi test kịp xem.
+- **Chặn bằng:** BTL-20 tách theo cỡ màn hình, BTL-21 dùng khung nhỏ và dừng hẳn đồng hồ (`freeze`). Test hoạt ảnh nào cần
+  bắt đúng một thời điểm thì dừng đồng hồ trước khi bấm.

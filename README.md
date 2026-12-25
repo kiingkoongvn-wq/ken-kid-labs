@@ -39,7 +39,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
 - Chỉ lưu trên máy của bé (`localStorage`), không gửi lên máy chủ: thành tích Brain Battle `kl_battle_<mã hồ sơ>` (số trận thắng, thua,
   hòa, chuỗi thắng).
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
-- Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn mọi kết quả, lịch ôn, sticker và tiến độ Quái Vật (`on delete cascade`).
+- Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, lịch ôn, sticker và tiến độ Quái Vật (`on delete cascade`). Dữ liệu chỉ có trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.
 
 ## Lệnh

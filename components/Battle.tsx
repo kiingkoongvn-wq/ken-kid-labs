@@ -1,5 +1,5 @@
 'use client';
-// Brain Battle (specs/battle.md, BTL-09..20): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
+// Brain Battle (specs/battle.md, BTL-09..22): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
 // Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Không gửi câu trả lời lên máy chủ (BTL-16).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
@@ -318,7 +318,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
           </p>
         )}
       </div>
-      <p className="text-lg">Answer fast to hit hard. Answer while your rival swings to block!</p>
+      <p className="text-lg">Answer fast to hit hard. Rival swinging? Answer right to block!</p>
       <div role="group" aria-label="Fighter" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FIGHTER_IDS.map((n) => {
           const f = FIGHTERS[n];
@@ -347,6 +347,9 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
       <Options label="Level" items={LEVELS.map((id) => ({ id, ...LEVEL_INFO[id] }))} value={setup.level} onPick={(level) => onChange({ ...setup, level })} />
       <button type="button" onClick={onFight} className="sticky bottom-3 z-10 mt-2 min-h-16 rounded-2xl bg-coral text-3xl font-extrabold text-night shadow-[0_6px_0_#c9473a] active:translate-y-1">
         Fight!
+        <span className="block text-lg leading-tight">
+          {SUBJECT_INFO[setup.subject].name} · {LEVEL_INFO[setup.level].name}
+        </span>
       </button>
     </Shell>
   );
@@ -496,11 +499,22 @@ function FightScreen({
   const last = reveal ? battle.answers.at(-1) : undefined;
   const nextRef = useRef<HTMLButtonElement>(null);
   const waiting = reveal && !last?.correct;
+  // Bị đánh thì xem hết đòn rồi bảng giải thích mới mở ra, để bảng không che cảnh (BTL-20).
+  const [read, setRead] = useState(-1);
+  const hurt = fx?.by === 'foe';
+  const beaten = battle.hp <= 0;
   useEffect(() => {
-    if (waiting) nextRef.current?.focus();
-  }, [waiting]);
+    if (!waiting) return;
+    const still = !hurt || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t = window.setTimeout(() => setRead(battle.round), still ? 0 : beaten ? 2200 : 900);
+    return () => window.clearTimeout(t);
+  }, [waiting, hurt, beaten, battle.round]);
+  const explain = waiting && read === battle.round;
+  useEffect(() => {
+    if (explain) nextRef.current?.focus();
+  }, [explain]);
   const left = Math.max(0, 1 - battle.elapsed / limitMs(battle));
-  const short = q.choices.every((c) => c.length <= 14);
+  const short = q.choices.every((c) => c.length <= 14 && c.split(' ').every((w) => w.length <= 10));
   return (
     <main className="btl-fight mx-auto flex min-h-dvh max-w-3xl flex-col gap-2 px-3 py-2">
       <div className="btl-left flex flex-col gap-2">
@@ -522,7 +536,7 @@ function FightScreen({
         </span>
         <Health name={FIGHTERS[foe].name} hp={battle.foeHp} side="foe" />
       </div>
-      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} small={waiting} />
+      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} small={explain} />
       </div>
 
       <div className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
@@ -561,15 +575,15 @@ function FightScreen({
           </div>
         </>
       )}
-      <div className={waiting ? 'sticky bottom-0 flex flex-col gap-2 rounded-2xl border-2 border-lilac bg-night p-3' : ''}>
-        <div data-testid="btl-feedback" aria-live="polite" className="text-lg font-bold">
+      <div className={explain ? 'sticky bottom-0 flex flex-col gap-2 rounded-2xl border-2 border-lilac bg-night p-3' : ''}>
+        <div data-testid="btl-feedback" aria-live="polite" className="min-h-7 text-lg font-bold">
           {last?.correct && (
             <p className="text-center text-xl font-extrabold text-mint">
               {fx?.hit.blocked ? 'Blocked! ' : ''}
               {fx?.hit.special ? `${FIGHTERS[setup.fighter].move}! ` : ''}Hit! −{fx?.hit.damage ?? 0}
             </p>
           )}
-          {waiting && (
+          {explain && (
             <>
               <p className="font-extrabold text-sun">
                 {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: {q.choices[q.answer]}
@@ -580,7 +594,7 @@ function FightScreen({
             </>
           )}
         </div>
-        {waiting && (
+        {explain && (
           <button ref={nextRef} type="button" onClick={onNext} onKeyDown={(e) => e.repeat && e.preventDefault()} className="min-h-12 rounded-xl bg-mint text-xl font-extrabold text-night">
             {battle.status === 'play' ? 'Next' : 'See result'}
           </button>
@@ -608,7 +622,8 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
   const ko = battle.hp <= 0 || battle.foeHp <= 0;
   return (
     <Shell>
-      <div data-testid="btl-result" className="flex flex-col gap-4">
+      <div data-testid="btl-result" className="btl-result flex flex-col gap-4">
+        <div className="flex flex-col gap-4">
         <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${FIGHTERS[hero].glow}, #24143a 75%)` }}>
           <div className="w-28 shrink-0 sm:w-40">
             <Hero who={hero} glad solid={solid} onFlat={onFlat} />
@@ -624,6 +639,8 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
           {correct} of {battle.answers.length} correct · Best combo {battle.bestStreak}
           {record && record.streak > 1 && ` · ${record.streak} wins in a row`}
         </p>
+        </div>
+        <div className="flex flex-col gap-4">
         <Chest show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
         <div className="grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={onAgain} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]">
@@ -632,6 +649,7 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
           <button type="button" onClick={onPick} className="min-h-14 rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
             Change fighter
           </button>
+        </div>
         </div>
         {missed.length > 0 && (
           <section aria-labelledby="btl-review">

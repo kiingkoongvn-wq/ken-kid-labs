@@ -38,7 +38,10 @@ export function Arena3D({ state, onFail }: { state: State; onFail: () => void })
         s.set(now.current);
         canvas.dataset.ready = 'true';
       })
-      .catch(lost);
+      .catch((e) => {
+        console.warn('Cảnh 3D không chạy, dùng bản 2D', e);
+        lost();
+      });
     return () => {
       off = true;
       watch?.disconnect();

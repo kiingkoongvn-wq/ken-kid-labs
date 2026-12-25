@@ -219,7 +219,13 @@ function roof(g: Geo, w: number, d: number, h: number, color: string, m: M4) {
   g.add(box(w * 0.6, 0.14, 0.2, 0.05), '#2d3445', chain(m, move(0, h + 0.04, 0)));
 }
 
+// Dựng cảnh mất vài trăm mili giây trên máy yếu nên chỉ dựng một lần; các trận sau chỉ nạp lại vào GPU.
+let land: { solid: Float32Array; ground: Float32Array } | null = null;
 export function scenery(p: Painter): { solid: Mesh; ground: Mesh } {
+  land ??= build();
+  return { solid: p.mesh(land.solid), ground: p.mesh(land.ground) };
+}
+function build() {
   const rnd = dice(77);
   const flat = new Geo();
   flat.add(patch([[-60, 14], [60, 14], [60, -40], [-60, -40]], 0), '#45a468', undefined, false);
@@ -300,7 +306,7 @@ export function scenery(p: Painter): { solid: Mesh; ground: Mesh } {
     if (Math.abs(x) < 4.8 && Math.abs(z - 0.4) < 2.4) continue;
     for (const k of [-1, 0, 1]) g.add(lathe([[0.035, 0], [0, 0.26 + rnd() * 0.12]], 3), k ? '#58b574' : '#8fd98c', chain(move(x + k * 0.07, 0, z), rotZ(k * -0.45)), false);
   }
-  return { solid: p.mesh(g), ground: p.mesh(flat) };
+  return { solid: g.pack(), ground: flat.pack() };
 }
 
 // ---------- hiệu ứng ----------

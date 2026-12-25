@@ -461,6 +461,18 @@ body {
   }
 }
 
+/* Điện thoại xoay ngang: màn kết quả chia hai cột để thấy cả chữ thắng thua lẫn rương. */
+@media (max-height: 480px) and (min-width: 640px) {
+  .btl-result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .btl-result > section {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Khớp của chiến binh (components/battle/Fighter.tsx), tọa độ trong khung 200×200. */
 .btl-rig * {
   transform-box: view-box;

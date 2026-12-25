@@ -1,6 +1,7 @@
 // BTL-01..08, BTL-14 (specs/battle.md): logic trận đối kháng với máy.
 import { describe, it, expect } from 'vitest';
 import { CLIPS, FINISH, GUARD, sample } from '../../components/battle/arena3d/clips.ts';
+import { pace } from '../../components/battle/arena3d/scene.ts';
 import { SUBJECTS, ROUNDS, MAX_HP, WINDUP_MS, BLOCK_DAMAGE, newBattle, limitMs, tick, answer, next, loadRecord, saveRecord, recordBattle } from '../../lib/game/battle.ts';
 
 const LEVELS = [1, 2, 3];
@@ -215,5 +216,13 @@ describe('BTL-08, BTL-14: thành tích và đồng hồ', () => {
       }
     }
     for (const n of ['special', 'throw', 'crush']) expect(CLIPS[n].len).toBeGreaterThan(FINISH);
+  });
+  it('BTL-22: máy chậm thì hạ độ nét, máy rất chậm cũng hạ, một lần khựng do chuyển tab thì không', () => {
+    const run = (times) => times.reduce(pace, { scale: 1, slow: 0, gap: false }).scale;
+    expect(run(Array(300).fill(16))).toBe(1);
+    expect(run(Array(14).fill(60))).toBeLessThan(1);
+    expect(run(Array(5).fill(700))).toBeLessThan(1);
+    expect(run([...Array(20).fill(16), 60000, ...Array(20).fill(16), 5000, ...Array(20).fill(16)])).toBe(1);
+    expect(run(Array(2000).fill(100))).toBeGreaterThan(0.3); // không mờ quá
   });
 });

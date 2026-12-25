@@ -247,17 +247,18 @@ export class Painter {
     gl.enable(gl.CULL_FACE);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
   }
-  mesh(g: Geo): Mesh {
+  mesh(g: Geo | Float32Array): Mesh {
     const { gl } = this;
+    const data = g instanceof Geo ? g.pack() : g;
     const vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, g.pack(), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     for (let i = 0; i < 4; i++) {
       gl.enableVertexAttribArray(i);
       gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, i * 12);
     }
-    return { vao, count: g.v.length };
+    return { vao, count: data.length / 12 };
   }
   begin(vp: M4, sky: V3, fogAt: [number, number], clearAlpha = 1) {
     const { gl, u } = this;

@@ -44,6 +44,15 @@ const clamp = (x: number) => Math.min(1, Math.max(0, x));
 // 0 → 1 → 0 trong khoảng [a, b].
 const hump = (t: number, a: number, b: number) => (t <= a || t >= b ? 0 : Math.sin(((t - a) / (b - a)) * P));
 
+// Độ nét của cảnh (1 là đủ nét). Khung hình chậm liên tục thì hạ dần; một lần khựng do chuyển tab thì bỏ qua (BTL-22).
+export type Pace = { scale: number; slow: number; gap: boolean };
+export function pace(p: Pace, dt: number): Pace {
+  const gap = dt >= 400;
+  const slow = gap ? p.slow + (p.gap ? 5 : 0) : dt > 40 ? p.slow + 1 : Math.max(0, p.slow - 0.5);
+  return slow > 12 && p.scale > 0.45 ? { scale: p.scale * 0.75, slow: 0, gap } : { scale: p.scale, slow, gap };
+}
+const MOST = 2_400_000; // số điểm ảnh tối đa, để màn 4K không phải vẽ gấp nhiều lần
+
 export function createScene(canvas: HTMLCanvasElement) {
   const paint = new Painter(canvas);
   const world = scenery(paint);
@@ -55,8 +64,7 @@ export function createScene(canvas: HTMLCanvasElement) {
   let start = 0; // lúc đòn hiện tại bắt đầu
   let downAt = 0;
   let last = 0;
-  let slow = 0;
-  let scale = 1;
+  let speed: Pace = { scale: 1, slow: 0, gap: false };
   let raf = 0;
   let alive = true;
   let lit = 0; // độ tối của cảnh, đổi dần
@@ -64,7 +72,8 @@ export function createScene(canvas: HTMLCanvasElement) {
   const late = () => (st.strike?.special ? FINISH - 0.38 : 0); // K.O. bằng tuyệt chiêu: chờ nhịp kết liễu
 
   const fit = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 2) * scale;
+    const area = canvas.clientWidth * canvas.clientHeight || 1;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MOST / area)) * speed.scale;
     const [w, h] = [Math.max(1, Math.round(canvas.clientWidth * ratio)), Math.max(1, Math.round(canvas.clientHeight * ratio))];
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
@@ -272,6 +281,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       paint.draw(fx.petal, chain(move(p.x + Math.sin(now * 0.8 + p.c * 9) * 0.7 - now * 0.12 * p.s % 20, y, p.z), rotY(now * 1.4 + p.c * 6), rotX(now * 1.8 + p.c * 9), size(1.2)), { tint: p.c > 0.6 ? [1, 0.6, 0.42] : p.c > 0.3 ? [1, 0.85, 0.6] : [1, 0.93, 0.85], flat: true, bothSides: true, dim: lit });
     }
     effects(t, x);
+    if (st.strike && t < 1 && canvas.dataset.strike !== `${st.strike.id}`) canvas.dataset.strike = `${st.strike.id}`;
     // Lóe sáng cả màn hình đúng một lần ở nhịp kết liễu, mờ để không chói mắt.
     if (special && t > FINISH && t < FINISH + 0.22) paint.draw(fx.wall, chain(move(0, 1, eye[2] - 1)), { alpha: 0.5 * (1 - (t - FINISH) / 0.22), flat: true, bothSides: true });
   }
@@ -281,11 +291,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     const dt = ms - last;
     last = ms;
     // Máy yếu: khung hình chậm liên tục thì hạ độ nét.
-    slow = dt > 40 && dt < 400 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 12 && scale > 0.45) {
-      scale *= 0.75;
-      slow = 0;
-    }
+    speed = pace(speed, dt);
     render(ms / 1000);
     raf = requestAnimationFrame(loop);
   }

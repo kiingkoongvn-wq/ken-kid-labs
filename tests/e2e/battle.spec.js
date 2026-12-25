@@ -19,6 +19,10 @@ async function open(page, path = url()) {
   await page.goto(path);
   return api;
 }
+// Dừng đồng hồ của trang: từ đây thời gian chỉ trôi khi test gọi clock.runFor/fastForward.
+async function freeze(page) {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+}
 async function pick(page, correct) {
   await expect(page.getByTestId('btl-question')).toBeVisible();
   await page.clock.runFor(400); // qua khoảng chống bấm đúp (BTL-17)
@@ -59,7 +63,7 @@ test('BTL-09: thẻ Brain Battle trên sảnh tới /battle; chưa đăng nhập
 });
 
 test('BTL-10, BTL-15: chọn chiến binh, môn, mức rồi đếm ngược vào trận', async ({ page }) => {
-  await open(page, '/battle');
+  await open(page, '/battle?view=2d');
   for (const [group, n] of [['Fighter', 4], ['Subject', 3], ['Level', 3]]) await expect(page.getByRole('group', { name: group }).getByRole('button')).toHaveCount(n);
   await page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ }).click();
   await expect(page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ })).toHaveAttribute('aria-pressed', 'true');
@@ -261,16 +265,13 @@ test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử đ�
   await expect.poll(() => pose('me')).toBe('attack');
 });
 
-test('BTL-20: máy tính: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được', async ({ page }) => {
-  const sizes = [{ width: 1280, height: 720 }, { width: 900, height: 620 }, { width: 1920, height: 1080 }];
-  for (const size of sizes) {
-    await page.setViewportSize(size);
-    for (const subject of ['science', 'math']) {
-      await open(page, `/battle?subject=${subject}&level=3&fighter=yuki&seed=6`);
-      await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+for (const [width, height] of [[1280, 720], [900, 620], [1920, 1080]])
+  test(`BTL-20: máy tính ${width}×${height}: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const check = async () => {
       await expect(page.getByTestId('btl-question')).toBeVisible();
       const arena = await page.locator('.btl-arena').boundingBox();
-      expect([arena.width, arena.height]).toEqual([size.width, size.height]);
+      expect([arena.width, arena.height]).toEqual([width, height]);
       const panel = await page.locator('.btl-panel').boundingBox();
       for (const who of ['me', 'foe']) {
         // Đầu chiếm nửa trên của ô dành cho chiến binh, ở cả bản 3D lẫn 2D.
@@ -278,13 +279,73 @@ test('BTL-20: máy tính: cảnh phủ kín màn hình, bảng câu hỏi không
         expect(spot.y).toBeGreaterThan(0);
         expect(spot.y + spot.height / 2).toBeLessThanOrEqual(panel.y);
       }
-      await page.goto(`/battle?subject=${subject}&level=3&fighter=yuki&seed=6&view=2d`);
-      await expect(page.getByTestId('btl-question')).toBeVisible();
+    };
+    for (const subject of ['math', 'science']) {
+      await open(page, `/battle?subject=${subject}&level=3&fighter=yuki&seed=6&view=2d`);
+      await check();
       await page.clock.runFor(31000);
       await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeInViewport({ ratio: 1 });
       expect(await sideways(page)).toBeLessThanOrEqual(0);
     }
+    await page.goto('/battle?subject=science&level=3&fighter=yuki&seed=6');
+    await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+    await check();
+  });
+
+test('BTL-20: bị đánh thì xem hết đòn rồi mới hiện giải thích; giảm chuyển động thì hiện ngay', async ({ page }) => {
+  // Mức Hard, seed 1..: tìm câu mà đối thủ chém ngay khi bé trả lời sai.
+  const late = async (wait) => {
+    for (let seed = 1; seed <= 12; seed++) {
+      await page.goto(url(3, seed));
+      await expect(page.getByTestId('btl-question')).toBeVisible();
+      await freeze(page);
+      const before = await hp(page, 'me');
+      await pick(page, false);
+      await page.clock.runFor(20);
+      if ((await hp(page, 'me')) === before) continue;
+      const next = page.getByRole('button', { name: 'Next', exact: true });
+      await expect(next).toHaveCount(wait ? 0 : 1);
+      await page.clock.runFor(1000);
+      await expect(next).toHaveCount(1);
+      return;
+    }
+    throw new Error('không câu nào đối thủ ra đòn');
+  };
+  await open(page);
+  await late(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await late(false);
+});
+
+test('BTL-20: màn 360: chữ dài không tràn khỏi nút đáp án; nút Fight! ghi môn và mức đang chọn', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, '/battle?view=2d');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toContainText('Mix · Easy');
+  const long = (q) => q.choices.some((c) => c.split(' ').some((w) => w.length > 10)) && q.choices.every((c) => c.length <= 14);
+  let seen = 0;
+  for (let seed = 1; seed <= 60 && seen < 2; seed++) {
+    await page.goto(url(1 + (seed % 3), seed));
+    if (!long(await item(page))) continue;
+    seen++;
+    for (const b of await choices(page).all()) expect(await b.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
   }
+  expect(seen).toBeGreaterThan(0);
+});
+
+test('BTL-10: tham số lạ trên địa chỉ thì về màn chọn, seed lạ thì vẫn vào trận', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, '/battle?view=2d&subject=math&level=1&fighter=%3Cscript%3E');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toBeVisible();
+  for (const q of ['subject=math&level=1&fighter=__proto__', 'subject=x&level=1&fighter=ren', 'subject=math&level=9&fighter=ren']) {
+    await page.goto(`/battle?view=2d&${q}`);
+    await expect(page.getByRole('button', { name: 'Fight!' })).toBeVisible();
+  }
+  for (const seed of ['-1', 'abc', '1e308']) {
+    await page.goto(url(1, seed));
+    await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
 });
 
 // Số màu khác nhau trên canvas 3D: cảnh trống chỉ có một màu.
@@ -308,17 +369,22 @@ test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đề
   page.on('pageerror', (e) => errors.push(e.message));
   const files = [];
   page.on('request', (r) => /\.(glb|gltf|png|jpe?g|webp|mp3|ogg|wav)(\?|$)/.test(r.url()) && files.push(r.url()));
+  await page.setViewportSize({ width: 390, height: 664 }); // khung nhỏ: máy CI vẽ 3D bằng CPU
   await open(page, solid());
   await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
   await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(0);
-  await page.clock.runFor(300);
+  await freeze(page);
+  await page.clock.runFor(100);
   expect(await colors(page)).toBeGreaterThan(40);
   for (let i = 1; i <= 2; i++) {
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
     await pick(page, true);
     await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');
     await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'hurt');
-    await page.clock.runFor(1600);
+    // Chính cảnh 3D báo đòn nào đang được vẽ, không phải giao diện.
+    await page.clock.runFor(60);
+    await expect(page.getByTestId('btl-3d')).toHaveAttribute('data-strike', String(i));
+    await page.clock.fastForward(1600);
   }
   expect([errors, files, external]).toEqual([[], [], []]);
 });
@@ -346,4 +412,14 @@ test('BTL-22: mất ngữ cảnh đồ họa giữa trận thì chuyển sang 2D
   await expect(page.getByTestId('btl-3d')).toHaveCount(0);
   await pick(page, true);
   await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
+});
+
+test('BTL-22: bé chọn giảm chuyển động thì dùng bản 2D ở cả màn chọn lẫn trong trận', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/battle');
+  await expect(page.getByRole('group', { name: 'Fighter' }).locator('svg')).toHaveCount(4);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.goto(solid());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveCount(0);
 });
