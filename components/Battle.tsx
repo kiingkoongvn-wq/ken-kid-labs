@@ -337,7 +337,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
               </span>
               <span className="text-xl font-extrabold">{f.name}</span>
               <span className="font-bold text-lilac">
-                {f.kind} <span className="ja">{f.ja}</span>
+                {f.kind} <span className="ja whitespace-nowrap">{f.ja}</span>
               </span>
             </button>
           );

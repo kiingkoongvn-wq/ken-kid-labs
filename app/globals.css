@@ -467,6 +467,10 @@ body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     align-items: start;
+    gap: 0.5rem 1rem;
+  }
+  .btl-result > div {
+    gap: 0.5rem;
   }
   .btl-result > section {
     grid-column: 1 / -1;

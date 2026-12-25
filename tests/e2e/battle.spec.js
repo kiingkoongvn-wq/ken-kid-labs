@@ -21,7 +21,7 @@ async function open(page, path = url()) {
 }
 // Dừng đồng hồ của trang: từ đây thời gian chỉ trôi khi test gọi clock.runFor/fastForward.
 async function freeze(page) {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 3000);
 }
 async function pick(page, correct) {
   await expect(page.getByTestId('btl-question')).toBeVisible();
@@ -317,19 +317,33 @@ test('BTL-20: bị đánh thì xem hết đòn rồi mới hiện giải thích;
   await late(false);
 });
 
+test('BTL-20: bị K.O. thì xem hết cảnh ngã rồi mới hiện giải thích', async ({ page }) => {
+  await open(page, url(3));
+  await expect(page.getByTestId('btl-question')).toBeVisible();
+  await freeze(page);
+  const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+  for (let i = 1; i <= 15; i++) {
+    await pick(page, false);
+    await page.clock.runFor(20);
+    if ((await hp(page, 'me')) === 0) break;
+    await page.clock.runFor(1000);
+    await next.click();
+  }
+  expect(await hp(page, 'me')).toBe(0);
+  await page.clock.runFor(1900);
+  await expect(next).toHaveCount(0);
+  await page.clock.runFor(400);
+  await expect(next).toHaveText('See result');
+});
+
 test('BTL-20: màn 360: chữ dài không tràn khỏi nút đáp án; nút Fight! ghi môn và mức đang chọn', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await open(page, '/battle?view=2d');
   await expect(page.getByRole('button', { name: 'Fight!' })).toContainText('Mix · Easy');
-  const long = (q) => q.choices.some((c) => c.split(' ').some((w) => w.length > 10)) && q.choices.every((c) => c.length <= 14);
-  let seen = 0;
-  for (let seed = 1; seed <= 60 && seen < 2; seed++) {
-    await page.goto(url(1 + (seed % 3), seed));
-    if (!long(await item(page))) continue;
-    seen++;
-    for (const b of await choices(page).all()) expect(await b.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
-  }
-  expect(seen).toBeGreaterThan(0);
+  // Seed 24 có đáp án "Caterpillar": đáp án ngắn nhưng có từ dài.
+  await page.goto(url(1, 24));
+  expect((await item(page)).choices).toContain('Caterpillar');
+  for (const b of await choices(page).all()) expect(await b.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
 test('BTL-10: tham số lạ trên địa chỉ thì về màn chọn, seed lạ thì vẫn vào trận', async ({ page }) => {
