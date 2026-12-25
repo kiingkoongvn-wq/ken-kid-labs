@@ -68,6 +68,10 @@ export default function Parents() {
             Sticker bé mở được trong rương cũng được lưu trên máy chủ, nên đổi máy vẫn còn.
           </li>
           <li>
+            Brain Battle (đối kháng với máy bằng câu hỏi Toán và Khoa học): số trận thắng, thua, hòa và chuỗi thắng chỉ lưu trên máy của bé. Kids Lab
+            không gửi câu trả lời trong trận lên máy chủ, nên trận đấu chưa hiện trong biểu đồ tiến bộ.
+          </li>
+          <li>
             Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm
             dữ liệu nào. Bố mẹ xem biểu đồ của từng bé ở trang quản lý sau khi đăng nhập.
           </li>
