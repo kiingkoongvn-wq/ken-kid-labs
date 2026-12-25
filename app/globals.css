@@ -259,7 +259,7 @@ body {
 /* Brain Battle (specs/battle.md, BTL-15): mọi đòn nằm trong khung .btl-arena (overflow hidden) nên trang không cuộn ngang.
    Khoảng lao tới tính theo bề rộng võ đài (cqw). Tắt hết khi giảm chuyển động (luật chung ở đầu file). */
 .btl-arena {
-  container-type: inline-size;
+  container-type: size;
   height: clamp(140px, 32dvh, 420px);
   transition: height 0.3s ease 0.7s;
 }
@@ -313,26 +313,6 @@ body {
   transform-origin: left;
   transition: transform 0.1s linear;
 }
-.btl-right {
-  --btl-dir: -1;
-}
-.btl-idle {
-  animation: btl-idle 1.6s ease-in-out infinite;
-}
-@keyframes btl-idle {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-.btl-aura {
-  animation: btl-aura 1.4s ease-in-out infinite;
-}
-@keyframes btl-aura {
-  50% {
-    transform: scale(1.22);
-    opacity: 0.65;
-  }
-}
 .btl-flame {
   transform-box: fill-box;
   transform-origin: bottom;
@@ -341,156 +321,6 @@ body {
 @keyframes btl-flame {
   to {
     transform: scale(0.88, 1.12);
-  }
-}
-.btl-attack {
-  position: relative;
-  z-index: 1;
-  animation: btl-attack 0.6s cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes btl-attack {
-  15% {
-    transform: translateX(calc(var(--btl-dir, 1) * -5cqw)) rotate(calc(var(--btl-dir, 1) * -10deg));
-  }
-  45%,
-  60% {
-    transform: translateX(calc(var(--btl-dir, 1) * 36cqw)) rotate(calc(var(--btl-dir, 1) * 16deg));
-  }
-}
-.btl-special {
-  position: relative;
-  z-index: 1;
-  animation: btl-special 0.95s cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes btl-special {
-  25% {
-    transform: translateY(-20%) scale(1.15);
-    filter: brightness(1.5);
-  }
-  45% {
-    transform: translate(18cqw, -45%) rotate(180deg) scale(1.2);
-  }
-  65%,
-  75% {
-    transform: translateX(38cqw) rotate(376deg) scale(1.15);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-.btl-hurt {
-  animation: btl-hurt 0.5s 0.22s;
-}
-@keyframes btl-hurt {
-  20% {
-    transform: translateX(calc(var(--btl-dir, 1) * -7cqw)) rotate(calc(var(--btl-dir, 1) * -14deg));
-    filter: brightness(2.4);
-  }
-  50% {
-    transform: translateX(calc(var(--btl-dir, 1) * -3cqw));
-    filter: none;
-  }
-}
-.btl-windup {
-  animation: btl-windup 0.28s linear infinite;
-  filter: drop-shadow(0 0 12px #ff4d5e);
-}
-@keyframes btl-windup {
-  0%,
-  100% {
-    transform: rotate(12deg) translateX(-2px);
-  }
-  50% {
-    transform: rotate(12deg) translateX(3px);
-  }
-}
-.btl-down {
-  transform: translateY(18%) rotate(calc(var(--btl-dir, 1) * -80deg));
-  filter: grayscale(0.7);
-  animation: btl-down 0.7s ease-in;
-}
-@keyframes btl-down {
-  from {
-    transform: none;
-    filter: brightness(2.4);
-  }
-  40% {
-    transform: translate(calc(var(--btl-dir, 1) * -4cqw), -30%) rotate(calc(var(--btl-dir, 1) * -40deg));
-  }
-}
-.btl-shake {
-  animation: btl-shake 0.4s 0.25s;
-}
-@keyframes btl-shake {
-  20% {
-    transform: translate(-6px, 4px);
-  }
-  40% {
-    transform: translate(6px, -4px);
-  }
-  60% {
-    transform: translate(-4px, -2px);
-  }
-  80% {
-    transform: translate(3px, 2px);
-  }
-}
-.btl-slash {
-  animation: btl-slash 0.7s ease-out both;
-}
-@keyframes btl-slash {
-  0%,
-  28% {
-    opacity: 0;
-    clip-path: inset(0 0 100% 0);
-  }
-  45%,
-  70% {
-    opacity: 1;
-    clip-path: inset(0);
-  }
-  100% {
-    opacity: 0;
-    clip-path: inset(100% 0 0 0);
-  }
-}
-.btl-damage {
-  animation: btl-damage 1.3s ease-out both;
-}
-@keyframes btl-damage {
-  0%,
-  22% {
-    opacity: 0;
-    transform: scale(0.3);
-  }
-  34% {
-    opacity: 1;
-    transform: scale(1.3);
-  }
-  45%,
-  75% {
-    opacity: 1;
-    transform: none;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-40%);
-  }
-}
-.btl-cutin {
-  z-index: 2;
-  animation: btl-cutin 1.1s ease-in-out both;
-}
-@keyframes btl-cutin {
-  0% {
-    transform: translateX(-100%);
-  }
-  20%,
-  70% {
-    transform: none;
-  }
-  100% {
-    transform: translateX(100%);
   }
 }
 .btl-warn {
@@ -506,7 +336,7 @@ body {
 }
 /* Chờ đòn cuối diễn xong rồi mới hiện chữ K.O. */
 .btl-ko-late {
-  animation-delay: 0.75s;
+  animation-delay: 0.9s;
 }
 @keyframes btl-ko {
   from {
@@ -514,9 +344,701 @@ body {
     opacity: 0;
   }
 }
-/* Không có hoạt ảnh thì vệt chém và băng tên chiêu không tự mất, nên ẩn hẳn. */
+/* Hai chiến binh đứng đối xứng quanh giữa võ đài; mọi khoảng cách tính theo --btl-size. */
+.btl-cast {
+  --btl-size: min(38cqw, 62cqh);
+  --btl-gap: min(6cqw, 20cqh);
+  --btl-foot: 5cqh;
+  --btl-dash: calc(var(--btl-size) * 0.62 + var(--btl-gap) * 2);
+  position: absolute;
+  inset: 0;
+}
+.btl-spot {
+  position: absolute;
+  bottom: var(--btl-foot);
+  width: var(--btl-size);
+  height: var(--btl-size);
+}
+.btl-spot-me {
+  right: calc(50% + var(--btl-gap));
+}
+.btl-spot-foe {
+  --btl-dir: -1;
+  left: calc(50% + var(--btl-gap));
+}
+/* Cảnh cao hơn khung để chỗ đứng (55% chiều cao cảnh) rơi đúng chân chiến binh; phần cỏ dưới bị cắt. */
+.btl-stage {
+  height: 170%;
+}
+.btl-top {
+  top: 0.5rem;
+}
+.btl-big {
+  top: 14%;
+}
+.btl-cutin {
+  top: 4%;
+}
+/* Máy tính (BTL-20): cảnh phủ kín màn hình, câu hỏi là bảng nổi, máu ở đáy. */
+@media (min-width: 900px) and (min-height: 620px) {
+  .btl-fight {
+    position: relative;
+    display: block;
+    height: 100dvh;
+    max-width: none;
+    padding: 0;
+    overflow: hidden;
+  }
+  .btl-left {
+    display: contents;
+  }
+  .btl-arena {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+  }
+  .btl-cast {
+    --btl-size: 32cqh;
+    --btl-gap: min(7cqw, 11cqh);
+    --btl-foot: 47cqh;
+  }
+  .btl-stage {
+    height: 100%;
+  }
+  .btl-top {
+    top: 4.5rem;
+  }
+  .btl-cutin {
+    top: 14%;
+  }
+  .btl-head,
+  .btl-bars,
+  .btl-panel {
+    position: absolute;
+    z-index: 10;
+  }
+  .btl-head {
+    inset: 0.75rem 1rem auto;
+  }
+  .btl-head > * {
+    padding: 0.25rem 1rem;
+    border-radius: 999px;
+    background: #24143a;
+  }
+  .btl-head > button[aria-pressed='true'] {
+    background: #cbb8ff;
+  }
+  .btl-bars {
+    inset: auto 1rem 0.75rem;
+  }
+  .btl-bars > * {
+    padding: 0.25rem 0.75rem 0.5rem;
+    border-radius: 0.75rem;
+    background: #24143a;
+  }
+  .btl-panel {
+    bottom: 5.75rem;
+    left: 50%;
+    width: min(46rem, 92vw);
+    max-height: calc(100dvh - 10.5rem);
+    overflow-y: auto;
+    padding: 0.75rem 1rem;
+    border: 2px solid #6d78b8;
+    border-radius: 1rem;
+    background: #1d2350;
+    transform: translateX(-50%);
+  }
+}
+
+/* Khớp của chiến binh (components/battle/Fighter.tsx), tọa độ trong khung 200×200. */
+.btl-rig * {
+  transform-box: view-box;
+}
+.r-arm {
+  transform-origin: 90px 124px;
+}
+.r-head {
+  transform-origin: 98px 108px;
+}
+.r-body {
+  transform-origin: 96px 164px;
+}
+.r-leg-front {
+  transform-origin: 104px 156px;
+}
+.r-leg-back {
+  transform-origin: 84px 156px;
+}
+.r-cloth {
+  transform-origin: 78px 100px;
+  animation: r-cloth 1.1s ease-in-out infinite alternate;
+}
+@keyframes r-cloth {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(7deg) scaleX(1.06);
+  }
+}
+.r-eyes {
+  transform-origin: 120px 78px;
+  animation: r-blink 3.7s linear infinite;
+}
+@keyframes r-blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+/* Đứng thủ */
+.btl-idle .r-arm {
+  animation: r-arm-idle 1.3s ease-in-out infinite alternate;
+}
+.btl-idle .r-head,
+.btl-idle .r-body {
+  animation: r-breathe 1.3s ease-in-out infinite alternate;
+}
+@keyframes r-arm-idle {
+  from {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: translateY(3px) rotate(-7deg);
+  }
+}
+@keyframes r-breathe {
+  to {
+    transform: translateY(3px) scaleY(0.985);
+  }
+}
+
+/* Ăn mừng */
+.btl-cheer {
+  animation: btl-cheer 0.7s ease-in-out infinite;
+}
+.btl-cheer .r-arm {
+  transform: rotate(-108deg);
+  animation: r-arm-cheer 0.35s ease-in-out infinite alternate;
+}
+@keyframes btl-cheer {
+  45% {
+    transform: translateY(-9%);
+  }
+}
+@keyframes r-arm-cheer {
+  to {
+    transform: rotate(-128deg);
+  }
+}
+
+/* Vung tay lấy đà */
+.btl-windup {
+  animation: btl-windup 0.24s linear infinite;
+  filter: drop-shadow(0 0 10px #ff4d5e);
+}
+.btl-windup .r-arm {
+  transform: rotate(-118deg);
+}
+.btl-windup .r-body,
+.btl-windup .r-head {
+  transform: rotate(-9deg);
+}
+.btl-windup .r-leg-front {
+  transform: rotate(-24deg);
+}
+@keyframes btl-windup {
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+/* Lao tới chém: chạy, vung, chém, nhảy về */
+.btl-attack {
+  position: relative;
+  z-index: 1;
+  animation: btl-attack 0.85s cubic-bezier(0.35, 0, 0.25, 1);
+}
+@keyframes btl-attack {
+  12% {
+    transform: translateX(calc(var(--btl-dir, 1) * -14%)) skewX(calc(var(--btl-dir, 1) * 6deg));
+  }
+  34%,
+  60% {
+    transform: translateX(calc(var(--btl-dir, 1) * var(--btl-dash)));
+  }
+  80% {
+    transform: translate(calc(var(--btl-dir, 1) * var(--btl-dash) * 0.4), -22%);
+  }
+}
+.btl-attack .r-arm {
+  animation: r-arm-slash 0.85s ease-in-out;
+}
+@keyframes r-arm-slash {
+  14%,
+  30% {
+    transform: rotate(-135deg);
+  }
+  42%,
+  58% {
+    transform: rotate(62deg);
+  }
+}
+.btl-attack .r-leg-front {
+  animation: r-run 0.85s linear;
+}
+.btl-attack .r-leg-back {
+  animation: r-run 0.85s linear reverse;
+}
+@keyframes r-run {
+  8% {
+    transform: rotate(-42deg);
+  }
+  18% {
+    transform: rotate(38deg);
+  }
+  28% {
+    transform: rotate(-42deg);
+  }
+  40%,
+  60% {
+    transform: rotate(-30deg);
+  }
+  75% {
+    transform: rotate(34deg);
+  }
+}
+.btl-attack .r-body,
+.btl-attack .r-head {
+  animation: r-lean 0.85s ease-in-out;
+}
+@keyframes r-lean {
+  12% {
+    transform: rotate(-12deg);
+  }
+  34%,
+  60% {
+    transform: rotate(14deg);
+  }
+}
+
+/* Tuyệt chiêu: nhảy lên, lộn vòng, bổ xuống */
+.btl-special {
+  position: relative;
+  z-index: 1;
+  animation: btl-special 1.1s cubic-bezier(0.35, 0, 0.25, 1);
+}
+@keyframes btl-special {
+  14% {
+    transform: scale(1.12, 0.84);
+    filter: brightness(1.7);
+  }
+  34% {
+    transform: translate(calc(var(--btl-dir, 1) * var(--btl-dash) * 0.5), -75%) rotate(calc(var(--btl-dir, 1) * 200deg));
+    filter: brightness(1.3);
+  }
+  46%,
+  70% {
+    transform: translateX(calc(var(--btl-dir, 1) * var(--btl-dash))) rotate(calc(var(--btl-dir, 1) * 360deg));
+    filter: none;
+  }
+  71% {
+    transform: translateX(calc(var(--btl-dir, 1) * var(--btl-dash)));
+  }
+  86% {
+    transform: translate(calc(var(--btl-dir, 1) * var(--btl-dash) * 0.45), -26%);
+  }
+}
+.btl-special .r-arm {
+  animation: r-arm-special 1.1s ease-in-out;
+}
+@keyframes r-arm-special {
+  14%,
+  40% {
+    transform: rotate(-150deg);
+  }
+  50%,
+  68% {
+    transform: rotate(75deg);
+  }
+}
+.btl-special .r-leg-front {
+  animation: r-tuck 1.1s ease-in-out;
+}
+.btl-special .r-leg-back {
+  animation: r-tuck 1.1s ease-in-out reverse;
+}
+@keyframes r-tuck {
+  30% {
+    transform: rotate(-60deg);
+  }
+  50%,
+  68% {
+    transform: rotate(-32deg);
+  }
+}
+
+/* Trúng đòn: lóe trắng, văng ra, nằm xuống rồi bật dậy */
+.btl-hurt {
+  animation: btl-hurt 0.85s 0.32s;
+}
+@keyframes btl-hurt {
+  0%,
+  9% {
+    filter: brightness(0) invert(1);
+  }
+  10% {
+    filter: none;
+  }
+  30% {
+    transform: translate(calc(var(--btl-dir, 1) * -26%), -24%) rotate(calc(var(--btl-dir, 1) * -48deg));
+  }
+  48%,
+  64% {
+    transform: translate(calc(var(--btl-dir, 1) * -34%), 20%) rotate(calc(var(--btl-dir, 1) * -84deg));
+  }
+  84% {
+    transform: translate(calc(var(--btl-dir, 1) * -12%), -16%);
+  }
+}
+.btl-hurt .r-arm,
+.btl-hurt .r-leg {
+  animation: r-flail 0.85s 0.32s ease-in-out;
+}
+@keyframes r-flail {
+  20%,
+  60% {
+    transform: rotate(-55deg);
+  }
+}
+
+/* Gục */
+.btl-down {
+  transform: translate(calc(var(--btl-dir, 1) * -34%), 22%) rotate(calc(var(--btl-dir, 1) * -86deg));
+  animation: btl-down 0.75s 0.36s ease-in backwards;
+}
+.btl-down .r-arm {
+  transform: rotate(-70deg);
+}
+.btl-down .r-shadow,
+.btl-hurt .r-shadow,
+.btl-special .r-shadow {
+  opacity: 0;
+}
+@keyframes btl-down {
+  from {
+    transform: none;
+    filter: brightness(0) invert(1);
+  }
+  12% {
+    filter: brightness(0) invert(1);
+  }
+  14% {
+    filter: none;
+  }
+  55% {
+    transform: translate(calc(var(--btl-dir, 1) * -22%), -50%) rotate(calc(var(--btl-dir, 1) * -50deg));
+  }
+  85% {
+    transform: translate(calc(var(--btl-dir, 1) * -34%), 14%) rotate(calc(var(--btl-dir, 1) * -80deg));
+  }
+}
+
+/* Máy quay, cảnh tối đi, rung */
+.btl-cam {
+  animation: btl-cam 9s ease-in-out infinite alternate;
+}
+@keyframes btl-cam {
+  from {
+    transform: scale(1.03) translateX(-0.8%);
+  }
+  to {
+    transform: scale(1.06) translateX(0.8%);
+  }
+}
+.btl-petal {
+  transform-box: view-box;
+  animation: btl-petal 11s linear infinite;
+}
+@keyframes btl-petal {
+  from {
+    transform: translate(40px, -80px);
+  }
+  50% {
+    transform: translate(-20px, 160px);
+  }
+  to {
+    transform: translate(-90px, 420px);
+  }
+}
+.btl-dim {
+  background: #08231fb3;
+  opacity: 0;
+  animation: btl-dim 1.2s ease-out;
+}
+@keyframes btl-dim {
+  12%,
+  70% {
+    opacity: 1;
+  }
+}
+.btl-shake {
+  animation: btl-shake 0.4s 0.32s;
+}
+.btl-shake-big {
+  animation: btl-zoom 1.2s ease-out;
+}
+@keyframes btl-shake {
+  20% {
+    transform: translate(-6px, 4px) scale(1.02);
+  }
+  40% {
+    transform: translate(6px, -4px) scale(1.03);
+  }
+  60% {
+    transform: translate(-4px, -2px) scale(1.02);
+  }
+  80% {
+    transform: translate(3px, 2px);
+  }
+}
+@keyframes btl-zoom {
+  40% {
+    transform: scale(1.1);
+  }
+  46% {
+    transform: scale(1.12) translate(-9px, 6px);
+  }
+  52% {
+    transform: scale(1.12) translate(9px, -6px);
+  }
+  58% {
+    transform: scale(1.1) translate(-6px, -4px);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+}
+
+/* Vệt chém, tia lửa, khói; 0,32 giây đầu là lúc chạy tới */
+.btl-fx {
+  z-index: 2;
+}
+.btl-fx > svg > * {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+.btl-slash {
+  animation: btl-slash 0.45s 0.3s ease-out both;
+}
+@keyframes btl-slash {
+  from {
+    opacity: 0;
+    transform: rotate(-80deg) scale(0.7);
+  }
+  35%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(30deg) scale(1.15);
+  }
+}
+.btl-burst {
+  animation: btl-burst 0.4s 0.36s ease-out both;
+}
+@keyframes btl-burst {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.15) rotate(14deg);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5) rotate(24deg);
+  }
+}
+.btl-fx .btl-ring {
+  transform-origin: 100px 150px;
+  animation: btl-ring 0.55s 0.36s ease-out both;
+}
+@keyframes btl-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.btl-fx .btl-dust,
+.btl-fx .btl-smoke {
+  transform-origin: 100px 180px;
+  animation: btl-dust 0.7s 0.5s ease-out both;
+}
+.btl-fx .btl-smoke {
+  animation-delay: 0s;
+}
+@keyframes btl-dust {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  30%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.3);
+  }
+}
+.btl-fx .btl-log {
+  transform-origin: 100px 188px;
+  animation: btl-log 1.1s 0.1s ease-in both;
+}
+@keyframes btl-log {
+  from {
+    opacity: 0;
+  }
+  10%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(-70deg);
+  }
+}
+.btl-fx .btl-rise {
+  transform-origin: 100px 192px;
+  animation: btl-rise 0.75s 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+@keyframes btl-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.5, 0.1);
+  }
+  35%,
+  70% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-30px) scale(1.25);
+  }
+}
+.btl-throw {
+  animation: btl-throw 0.4s ease-in both;
+}
+@keyframes btl-throw {
+  from {
+    opacity: 0;
+    transform: translateX(-260px);
+  }
+  20%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+}
+.btl-bolt {
+  animation: btl-bolt 0.6s 0.4s steps(1) both;
+}
+@keyframes btl-bolt {
+  from,
+  30%,
+  60%,
+  to {
+    opacity: 0;
+  }
+  5%,
+  40%,
+  70% {
+    opacity: 1;
+  }
+}
+.btl-damage {
+  z-index: 3;
+  animation: btl-damage 1.2s ease-out both;
+}
+@keyframes btl-damage {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  50%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+.btl-word {
+  transform: translateX(-50%) rotate(-8deg);
+  animation: btl-word 0.8s 0.36s ease-out both;
+}
+@keyframes btl-word {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-8deg) scale(2);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: translateX(-50%) rotate(-8deg);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) rotate(-8deg);
+  }
+}
+.btl-cutin {
+  animation: btl-cutin 1.15s ease-in-out both;
+}
+@keyframes btl-cutin {
+  0% {
+    transform: translateX(-100%);
+  }
+  18%,
+  75% {
+    transform: none;
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+/* Không có hoạt ảnh thì hiệu ứng không tự mất nên ẩn hẳn. */
 @media (prefers-reduced-motion: reduce) {
-  .btl-slash,
+  .btl-fx,
+  .btl-word,
   .btl-cutin {
     display: none;
   }

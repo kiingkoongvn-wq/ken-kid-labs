@@ -252,6 +252,10 @@ test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử đ�
   expect(moving).toBeGreaterThan(3);
   await page.clock.runFor(2000);
   await expect.poll(() => pose('me')).toBe('idle');
+  // Đòn ở câu sau cũng phải diễn, không chỉ đòn đầu.
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  await pick(page, true);
+  await expect.poll(() => pose('me')).toBe('attack');
 });
 
 test('BTL-20: máy tính: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được', async ({ page }) => {
