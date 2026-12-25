@@ -404,6 +404,10 @@ body {
     --btl-gap: min(7cqw, 11cqh);
     --btl-foot: 47cqh;
   }
+  .btl-solid .btl-cast {
+    --btl-size: 27cqh;
+    --btl-foot: 48cqh;
+  }
   .btl-stage {
     height: 100%;
   }
@@ -1022,6 +1026,10 @@ body {
 }
 .btl-cutin {
   animation: btl-cutin 1.15s ease-in-out both;
+}
+/* Trong cảnh 3D tên chiêu là chữ nghiêng, không có băng màu, để không che chiến binh. */
+.btl-cutin-3d {
+  rotate: -4deg;
 }
 @keyframes btl-cutin {
   0% {
