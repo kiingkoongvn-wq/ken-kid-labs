@@ -18,6 +18,7 @@ async function open(page, path = url()) {
   return api;
 }
 async function pick(page, correct) {
+  await page.clock.runFor(400); // qua khoảng chống bấm đúp (BTL-17)
   const q = await item(page);
   const texts = await choices(page).locator('[data-choice]').allInnerTexts();
   const i = texts.findIndex((t) => (t === q.choices[q.answer]) === correct);
@@ -90,6 +91,7 @@ test('BTL-11, BTL-15: đúng thì đối thủ mất máu rồi tự sang câu; 
   await page.clock.runFor(2000);
   await expect(page.getByText('Round 2 of 15')).toBeVisible();
   // Phím số chọn đáp án.
+  await page.clock.runFor(400);
   await page.keyboard.press('1');
   await expect(page.getByTestId('btl-feedback')).not.toBeEmpty();
 });
@@ -113,6 +115,8 @@ test('BTL-12, BTL-15: sai thì dừng lại giải thích và chờ Next; hết 
 
 for (const level of [1, 2, 3])
   test(`BTL-13, BTL-16: mức ${level}: thắng thì có một rương, không gửi câu trả lời lên máy chủ`, async ({ page, external }) => {
+    const writes = [];
+    page.on('request', (r) => r.method() !== 'GET' && writes.push(`${r.method()} ${new URL(r.url()).pathname} ${r.postData()}`));
     const api = await open(page, url(level));
     await playOut(page, true);
     const result = page.getByTestId('btl-result');
@@ -122,6 +126,8 @@ for (const level of [1, 2, 3])
     await a11y(page, 'thắng');
     await page.getByRole('button', { name: 'Chest 1' }).click();
     await expect(page.getByTestId('sticker-reveal')).toBeVisible();
+    expect(writes.map((w) => w.split(' ').slice(0, 2).join(' '))).toEqual(['POST /api/stickers']);
+    expect(writes[0]).toMatch(/ \{"add":"[A-Za-z]+-[123]"\}$/);
     const saved = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
     expect(JSON.parse(saved[`kl_battle_${KEN.id}`])).toEqual({ wins: 1, losses: 0, draws: 0, streak: 1, best: 1 });
     expect(Object.keys(saved).sort()).toEqual([`kl_battle_${KEN.id}`, `kl_stickers_${KEN.id}`]);
@@ -137,7 +143,7 @@ test('BTL-13: thua thì có lời động viên, xem lại câu sai, không có 
   const q = await item(page);
   await playOut(page, false);
   const result = page.getByTestId('btl-result');
-  await expect(result).toContainText('So close!');
+  await expect(result).toContainText('Good try!');
   await expect(result).toContainText(q.question);
   await expect(result).toContainText(q.choices[q.answer]);
   await expect(page.getByTestId('chest')).toHaveCount(0);
@@ -158,4 +164,69 @@ test('BTL-16: trang bố mẹ nói rõ Brain Battle chỉ lưu trên máy của 
   await page.goto('/parents');
   const text = (await page.locator('main li').filter({ hasText: 'Brain Battle' }).allInnerTexts()).join('\n');
   for (const s of ['thắng', 'thua', 'hòa', 'chỉ lưu trên máy của bé', 'không gửi']) expect(text).toContain(s);
+});
+
+test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối thủ vung tay là đỡ đòn', async ({ page }) => {
+  await open(page, url(3, 4));
+  const fb = page.getByTestId('btl-feedback');
+  for (let i = 1; i <= 3; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    await pick(page, true);
+    if (i < 3) await page.clock.runFor(1600);
+  }
+  await expect(fb).toContainText('Tidal Slash!');
+  await page.clock.runFor(1600);
+  for (let i = 4; i <= 15; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    let warned = false;
+    for (let t = 0; t < 28 && !warned; t++) {
+      await page.clock.runFor(900);
+      warned = await page.getByText('Incoming!').isVisible();
+    }
+    await pick(page, true);
+    if (warned) return expect(fb).toContainText('Blocked!');
+    await page.clock.runFor(1600);
+  }
+  throw new Error('không câu nào đối thủ ra đòn');
+});
+
+test('BTL-13: hết 15 câu mà không ai K.O. thì so máu', async ({ page }) => {
+  await open(page, url(1, 2));
+  expect(await playOut(page, false)).toBe(15);
+  await expect(page.getByTestId('btl-result')).toContainText('All 15 rounds done!');
+  await expect(page.getByTestId('btl-result')).toContainText('0 of 15 correct');
+});
+
+test('BTL-17: bấm đáp án ngay khi câu vừa hiện thì không tính; giữ Enter không lướt qua lời giải thích', async ({ page }) => {
+  await open(page);
+  await pick(page, false);
+  const nextBtn = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(nextBtn).toBeFocused();
+  await nextBtn.evaluate((el) => {
+    const e = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    window.__prevented = e.defaultPrevented;
+  });
+  expect(await page.evaluate(() => window.__prevented)).toBe(true);
+  // Bấm Next rồi bấm luôn đáp án đầu trong cùng một nhịp.
+  await page.evaluate(async () => {
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Next').click();
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    document.querySelector('[data-testid="btl-choices"] button').click();
+  });
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  await expect(page.getByTestId('btl-feedback')).toBeEmpty();
+});
+
+test('BTL-18: nút Fight! thấy ngay trên điện thoại; xoay ngang vẫn thấy đủ đáp án', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open(page, '/battle');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  for (const seed of [1, 2, 3, 4, 5]) {
+    await page.goto(url(3, seed));
+    await expect(page.getByTestId('btl-question')).toBeInViewport({ ratio: 1 });
+    for (const b of await choices(page).all()) await expect(b).toBeInViewport({ ratio: 1 });
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  }
 });

@@ -35,6 +35,7 @@ const TICK_MS = 100;
 const COUNT_MS = 800;
 const NEXT_MS = 1500; // đúng thì tự sang câu
 const KO_MS = 2200;
+const GUARD_MS = 300; // BTL-17: bỏ qua cú bấm đúp "Next" rơi vào đáp án của câu mới
 const SUBJECT_INFO: Record<Subject, { name: string; ja: string }> = { math: { name: 'Math', ja: '数学' }, science: { name: 'Science', ja: '理科' }, mix: { name: 'Mix', ja: 'ミックス' } };
 const LEVEL_INFO: Record<Level, { name: string; ja: string }> = { 1: { name: 'Easy', ja: '初級' }, 2: { name: 'Medium', ja: '中級' }, 3: { name: 'Hard', ja: '上級' } };
 const LEVELS: Level[] = [1, 2, 3];
@@ -162,7 +163,7 @@ export default function Battle() {
   const choose = useCallback(
     (i: number) => {
       const b = live.current;
-      if (!b) return;
+      if (!b || b.elapsed < GUARD_MS) return;
       const r = answer(b, i);
       if (r.battle === b) return;
       update(r.battle);
@@ -249,7 +250,7 @@ export default function Battle() {
 function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
+      <a href="/" className="flex min-h-11 items-center self-start text-lg font-extrabold text-sun">
         ← Kids Lab
       </a>
       {children}
@@ -274,7 +275,7 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
             onClick={() => onPick(x.id)}
             className={`min-h-14 rounded-xl border-2 px-2 text-lg font-extrabold leading-tight ${value === x.id ? 'border-sun bg-sun text-night' : 'border-night-3 bg-night-2 text-white'}`}
           >
-            {x.name} <span className="ja block text-sm">{x.ja}</span>
+            {x.name} <span className="ja block text-base">{x.ja}</span>
           </button>
         ))}
       </div>
@@ -291,7 +292,7 @@ function PickScreen({ setup, record, onChange, onFight }: { setup: Setup; record
         </h1>
         {record && (
           <p className="font-bold text-lilac">
-            {record.wins} wins · {record.losses} losses{record.streak > 1 && <span className="text-sun"> · {record.streak} in a row</span>}
+            Wins {record.wins} · Losses {record.losses} · Draws {record.draws}{record.streak > 1 && <span className="text-sun"> · {record.streak} in a row</span>}
           </p>
         )}
       </div>
@@ -322,7 +323,7 @@ function PickScreen({ setup, record, onChange, onFight }: { setup: Setup; record
       </div>
       <Options label="Subject" items={SUBJECTS.map((id) => ({ id, ...SUBJECT_INFO[id] }))} value={setup.subject} onPick={(subject) => onChange({ ...setup, subject })} />
       <Options label="Level" items={LEVELS.map((id) => ({ id, ...LEVEL_INFO[id] }))} value={setup.level} onPick={(level) => onChange({ ...setup, level })} />
-      <button type="button" onClick={onFight} className="mt-2 min-h-16 rounded-2xl bg-coral text-3xl font-extrabold text-night shadow-[0_6px_0_#c9473a] active:translate-y-1">
+      <button type="button" onClick={onFight} className="sticky bottom-3 z-10 mt-2 min-h-16 rounded-2xl bg-coral text-3xl font-extrabold text-night shadow-[0_6px_0_#c9473a] active:translate-y-1">
         Fight!
       </button>
     </Shell>
@@ -388,7 +389,7 @@ function Stage() {
   );
 }
 
-function Arena({ battle, setup, foe, fx, count }: { battle: BattleState; setup: Setup; foe: Name; fx: Fx | null; count: number | null }) {
+function Arena({ battle, setup, foe, fx, count, small }: { small: boolean; battle: BattleState; setup: Setup; foe: Name; fx: Fx | null; count: number | null }) {
   const mine = FIGHTERS[setup.fighter];
   const theirs = FIGHTERS[foe];
   const byMe = fx?.by === 'me';
@@ -397,7 +398,7 @@ function Arena({ battle, setup, foe, fx, count }: { battle: BattleState; setup: 
   const windup = battle.foeMove === 'windup' && battle.phase === 'ask';
   const slash = { '--btl-c': byMe ? mine.color : theirs.color } as CSSProperties;
   return (
-    <div className="btl-arena relative h-[32dvh] max-h-[420px] min-h-[140px] sm:h-[42dvh] [@media(max-height:700px)]:h-[24dvh] overflow-hidden rounded-2xl border-2 border-white/70">
+    <div className={`btl-arena relative overflow-hidden rounded-2xl border-2 border-white/70 ${small ? 'btl-arena-small' : ''}`}>
       <div key={`shake${fx?.id ?? 0}`} className={`absolute inset-0 ${fx ? 'btl-shake' : ''}`}>
         <Stage />
         <div className="absolute bottom-[9%] left-[7%]">
@@ -477,7 +478,8 @@ function FightScreen({
   const left = Math.max(0, 1 - battle.elapsed / limitMs(battle));
   const short = q.choices.every((c) => c.length <= 14);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-2 px-3 py-2">
+    <main className="btl-fight mx-auto flex min-h-dvh max-w-3xl flex-col gap-2 px-3 py-2">
+      <div className="btl-left flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
           ← Kids Lab
@@ -496,8 +498,10 @@ function FightScreen({
         </span>
         <Health name={FIGHTERS[foe].name} hp={battle.foeHp} side="foe" />
       </div>
-      <Arena battle={battle} setup={setup} foe={foe} fx={fx} count={count} />
+      <Arena battle={battle} setup={setup} foe={foe} fx={fx} count={count} small={waiting} />
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-2">
       {count === null && (
         <>
           <div className="flex items-center gap-2">
@@ -546,15 +550,18 @@ function FightScreen({
               <p className="font-extrabold text-sun">
                 {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: {q.choices[q.answer]}
               </p>
-              <p>{q.why}</p>
+              {q.why.map((w) => (
+                <p key={w}>{w}</p>
+              ))}
             </>
           )}
         </div>
         {waiting && (
-          <button ref={nextRef} type="button" onClick={onNext} className="min-h-12 rounded-xl bg-mint text-xl font-extrabold text-night">
+          <button ref={nextRef} type="button" onClick={onNext} onKeyDown={(e) => e.repeat && e.preventDefault()} className="min-h-12 rounded-xl bg-mint text-xl font-extrabold text-night">
             {battle.status === 'play' ? 'Next' : 'See result'}
           </button>
         )}
+      </div>
       </div>
     </main>
   );
@@ -564,7 +571,7 @@ function FightScreen({
 
 const RESULT = {
   won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. Your rival wants a rematch!' },
-  lost: { title: 'So close!', ja: 'もう一回', line: 'Every fighter trains. Read these answers, then try again!' },
+  lost: { title: 'Good try!', ja: 'もう一回', line: 'Every fighter trains. Read these answers, then try again!' },
   draw: { title: "It's a draw!", ja: '引き分け', line: 'You are evenly matched. One more round?' },
 };
 
@@ -581,7 +588,7 @@ function ResultScreen({ battle, setup, foe, record, profileId, match, onAgain, o
         <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${FIGHTERS[hero].glow}, #24143a 75%)` }}>
           <Fighter who={hero} mood="cheer" className="w-28 shrink-0 sm:w-36" />
           <div>
-            <p className="font-extrabold">{ko ? 'K.O.!' : 'Time over!'}</p>
+            <p className="font-extrabold">{ko ? 'K.O.!' : `All ${ROUNDS} rounds done!`}</p>
             <h1 className="text-4xl font-extrabold">{t.title}</h1>
             <p className="ja text-xl font-bold">{t.ja}</p>
           </div>
@@ -610,7 +617,11 @@ function ResultScreen({ battle, setup, foe, record, profileId, match, onAgain, o
                 <li key={q.prompt} className="py-3">
                   <p className="font-extrabold">{q.prompt}</p>
                   <p className="font-extrabold text-mint">{q.choices[q.answer]}</p>
-                  <p className="text-lilac">{q.why}</p>
+                  {q.why.map((w) => (
+                    <p key={w} className="text-lilac">
+                      {w}
+                    </p>
+                  ))}
                 </li>
               ))}
             </ul>

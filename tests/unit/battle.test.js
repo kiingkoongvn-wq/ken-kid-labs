@@ -41,6 +41,7 @@ describe('BTL-01: dựng trận', () => {
             expect(new Set(q.choices).size).toBe(q.choices.length);
             expect(q.choices[q.answer]).toBeTruthy();
             expect(q.why.length).toBeGreaterThan(0);
+            for (const w of q.why) expect(w.trim()).not.toBe('');
             if (subject !== 'mix') expect(q.subject).toBe(subject);
             else if (i) expect(q.subject).not.toBe(b.questions[i - 1].subject);
             if (q.subject === 'math') expect(Number(q.choices[q.answer].replace('−', '-'))).toBe(evaluate(q.prompt) + 0);
@@ -51,6 +52,17 @@ describe('BTL-01: dựng trận', () => {
     const at = new Set();
     for (let seed = 1; seed <= 20; seed++) for (const q of newBattle({ subject: 'math', level: 1, seed }).questions) at.add(q.answer);
     expect([...at].sort()).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe('BTL-01: không đoán mẹo được', () => {
+  it('BTL-01: lựa chọn của bài toán đối xứng quanh 0', () => {
+    for (const level of LEVELS)
+      for (let seed = 1; seed <= 50; seed++)
+        for (const q of newBattle({ subject: 'math', level, seed }).questions) {
+          const nums = q.choices.map((c) => Number(c.replace('−', '-')));
+          if (nums[q.answer] !== 0) for (const n of nums) expect(nums, q.prompt).toContain(-n);
+        }
   });
 });
 

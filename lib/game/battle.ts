@@ -22,7 +22,7 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
   3: { accuracy: 0.8, from: 0.35, to: 0.7, damage: 13 },
 };
 
-export type BattleQuestion = { subject: 'math' | 'science'; prompt: string; choices: string[]; answer: number; why: string };
+export type BattleQuestion = { subject: 'math' | 'science'; prompt: string; choices: string[]; answer: number; why: string[] };
 export type Battle = {
   level: Level;
   questions: BattleQuestion[];
@@ -42,20 +42,22 @@ export type Battle = {
 export type Hit = { damage: number; taken: number; special: boolean; blocked: boolean };
 const NO_HIT: Hit = { damage: 0, taken: 0, special: false, blocked: false };
 
-const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : level === 3 ? 25000 : 20000);
+const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : level === 3 ? 30000 : 20000);
 export const limitMs = (b: Battle) => limitOf(b.questions[b.round], b.level);
 
-// Lựa chọn sai của bài toán: ưu tiên lỗi hay gặp (nhầm dấu), rồi các số gần đáp án.
+// Lựa chọn của bài toán: a, −a, b, −b (b gần a). Bốn số đối xứng quanh 0 nên nhìn lựa chọn không đoán được đáp án (BTL-01).
 function mathChoices(answer: number, r: Rng): number[] {
-  const near = shuffle(r, [answer + 1, answer - 1, answer + 2, answer - 2, answer + 10, answer - 10]);
-  return shuffle(r, [...new Set([answer, -answer, ...near])].slice(0, 4));
+  const a = Math.abs(answer);
+  const near = shuffle(r, [a + 1, a - 1, a + 2, a - 2, a + 10, a - 10].filter((n) => n > 0));
+  const [b, c] = near;
+  return shuffle(r, a === 0 ? [0, b, -b, c] : [a, -a, b, -b]);
 }
 
 function mathQuestion(n: number, level: Level, r: Rng): BattleQuestion {
   const p = generate(MATH[n % MATH.length], level, r.int(1, 2 ** 30));
   if (p.kind !== 'value') throw new Error('mẫu toán phải có một đáp số');
   const nums = mathChoices(p.answer, r);
-  return { subject: 'math', prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps.join('  ') };
+  return { subject: 'math', prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
 }
 
 export function newBattle({ subject, level, seed }: { subject: Subject; level: Level; seed: number }): Battle {
@@ -72,7 +74,7 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
       else {
         const topic = TOPICS[(topicStart + n) % TOPICS.length];
         const s = makeQuestion(topic, level, r.int(0, bankOf(topic, level).length - 1), r);
-        q = { subject: 'science', prompt: s.question, choices: s.choices, answer: s.answer, why: s.explanation };
+        q = { subject: 'science', prompt: s.question, choices: s.choices, answer: s.answer, why: [s.explanation] };
       }
     } while (seen.has(q.prompt));
     seen.add(q.prompt);

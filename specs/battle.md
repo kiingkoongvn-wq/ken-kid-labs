@@ -20,7 +20,7 @@ trả lời đúng là ra đòn, càng nhanh càng đau; sai hay chậm thì đ�
 
 ## Luật (đợt 1)
 
-- Mỗi bên 100 máu, tối đa 15 câu. Giới hạn mỗi câu: Toán 15 giây; Khoa học 20 giây, riêng mức Hard 25 giây.
+- Mỗi bên 100 máu, tối đa 15 câu. Giới hạn mỗi câu: Toán 15 giây; Khoa học 20 giây, riêng mức Hard 30 giây (câu dài).
 - Máy: mỗi câu định sẵn theo seed là đúng hay sai và ra đòn lúc nào. Mức Easy / Medium / Hard: tỉ lệ đúng 50 / 65 / 80%, ra đòn
   trong khoảng 55–80 / 45–75 / 35–70% thời gian, mỗi đòn 9 / 11 / 13 máu. Trước khi chém máy vung tay 1,5 giây.
 
@@ -30,7 +30,7 @@ trả lời đúng là ra đòn, càng nhanh càng đau; sai hay chậm thì đ�
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| BTL-01 | `newBattle({ subject, level, seed })` với `subject` là `math`, `science`, `mix` và `level` 1–3 cho 15 câu không trùng, mỗi câu 3–4 lựa chọn khác nhau, đúng một đáp án, có lời giải thích. Cùng đầu vào thì cùng trận; đáp án đúng nằm ở mọi vị trí. `mix` xen kẽ Toán và Khoa học. Câu Toán: đáp án đúng bằng giá trị của phép tính. | unit |
+| BTL-01 | `newBattle({ subject, level, seed })` với `subject` là `math`, `science`, `mix` và `level` 1–3 cho 15 câu không trùng, mỗi câu 3–4 lựa chọn khác nhau, đúng một đáp án, có lời giải thích. Cùng đầu vào thì cùng trận; đáp án đúng nằm ở mọi vị trí. `mix` xen kẽ Toán và Khoa học. Câu Toán: đáp án đúng bằng giá trị của phép tính, và lựa chọn đối xứng quanh 0 (a, −a, b, −b với b gần a) nên không đoán được đáp án nếu chỉ nhìn các lựa chọn. | unit |
 | BTL-02 | Trả lời đúng: đối thủ mất 8–16 máu, trả lời càng nhanh mất càng nhiều; hết câu đó, máy chưa kịp ra đòn thì không ra đòn nữa. | unit |
 | BTL-03 | Ba câu đúng liên tiếp (3, 6, 9 …) thì đòn đó là tuyệt chiêu, mạnh gấp 1,5 lần (làm tròn). Trả lời sai hay hết giờ thì chuỗi về 0. | unit |
 | BTL-04 | Máy định đúng câu này: tới giờ thì vung tay 1,5 giây rồi chém. Trả lời đúng khi máy đang vung tay là đỡ đòn: chỉ mất 2 máu và không bao giờ bị K.O. vì đòn đỡ; đòn của bé vẫn trúng. Máy đã chém rồi thì bé vẫn trả lời và ra đòn được. | unit |
@@ -46,10 +46,12 @@ trả lời đúng là ra đòn, càng nhanh càng đau; sai hay chậm thì đ�
 | BTL-09 | Sảnh có thẻ "Brain Battle" là liên kết thường tới `/battle`. Chưa đăng nhập thì `/battle` hiện "Please choose your player first." và liên kết về `/`. | e2e |
 | BTL-10 | Màn chọn có 4 chiến binh, 3 môn, 3 mức (nút có `aria-pressed`), thành tích và nút "Fight!". Bấm thì đếm 3, 2, 1 rồi vào trận. | e2e |
 | BTL-11 | Trong trận thấy máu hai bên bằng số, "Round N of 15", đồng hồ, câu hỏi và các nút đáp án cao ít nhất 48 px, bấm được bằng phím 1–4. Trả lời đúng: máu đối thủ giảm, hiện "Hit!" (đỡ đòn: "Blocked!"; tuyệt chiêu: tên chiêu), rồi tự sang câu sau. | e2e |
-| BTL-12 | Trả lời sai hay hết giờ: đồng hồ dừng, hiện đáp án đúng kèm lời giải thích, chờ bé bấm "Next". | e2e |
+| BTL-12 | Trả lời sai hay hết giờ: đồng hồ dừng, hiện đáp án đúng kèm lời giải thích (bài toán: mỗi bước một dòng), chờ bé bấm "Next". Giữ phím Enter không làm lướt qua lời giải thích. | e2e |
 | BTL-13 | Kết thúc trận: "K.O.!" hay hết câu, tiêu đề thắng / thua / hòa, số câu đúng, danh sách câu sai kèm đáp án đúng, nút "Fight again" và "Change fighter". Thắng ở **mọi mức** đều được mở đúng một rương sticker; thua thì có lời động viên, không có rương. | e2e |
 | BTL-14 | Rời tab hay máy bị đứng thì đồng hồ không trôi: mỗi nhịp tính nhiều nhất 0,25 giây. | unit |
 | BTL-15 | Trên điện thoại 390 × 844, câu hỏi và mọi nút đáp án nằm trọn trong màn hình lúc vào câu; không cuộn ngang kể cả lúc ra đòn; axe không báo lỗi nặng ở màn chọn, trong trận, sau khi trả lời đúng và sai, và ở màn kết quả. Hoạt ảnh tắt khi bé chọn giảm chuyển động. | e2e |
+| BTL-17 | Trong 0,3 giây đầu của một câu, bấm vào đáp án không tính: bấm đúp "Next" không tự chọn đáp án của câu sau. | e2e |
+| BTL-18 | Màn chọn trên điện thoại (390 × 664): nút "Fight!" luôn thấy được mà không cần cuộn. Điện thoại xoay ngang (844 × 390): võ đài và câu hỏi nằm hai cột, mọi nút đáp án nằm trong màn hình lúc vào câu. | e2e |
 | BTL-16 | Quyền riêng tư: trận đấu không gửi câu trả lời lên máy chủ, không request ra ngoài; chỉ sticker mở được gửi `/api/stickers` như mọi rương. Trang `/parents` nói rõ Brain Battle chỉ lưu số trận thắng, thua, hòa trên máy của bé. | e2e |
 
 ## Quy ước cho test
