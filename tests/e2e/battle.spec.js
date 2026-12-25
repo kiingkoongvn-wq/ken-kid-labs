@@ -6,7 +6,7 @@ import { mockApi, KEN } from './api-mock.js';
 
 const bank = JSON.parse(readFileSync(new URL('../../content/science.json', import.meta.url), 'utf8'));
 const ITEMS = new Map(Object.values(bank).flatMap((t) => Object.values(t).flat()).map((q) => [q.question, q]));
-const url = (level = 1, seed = 5) => `/battle?subject=science&level=${level}&fighter=Aquo&seed=${seed}`;
+const url = (level = 1, seed = 5) => `/battle?subject=science&level=${level}&fighter=ren&seed=${seed}`;
 const choices = (page) => page.getByTestId('btl-choices').getByRole('button');
 const hp = async (page, who) => Number((await page.getByTestId(`btl-hp-${who}`).innerText()).match(/\d+/)[0]);
 const item = async (page) => ITEMS.get(await page.getByTestId('btl-question').innerText());
@@ -58,8 +58,8 @@ test('BTL-09: thẻ Brain Battle trên sảnh tới /battle; chưa đăng nhập
 test('BTL-10, BTL-15: chọn chiến binh, môn, mức rồi đếm ngược vào trận', async ({ page }) => {
   await open(page, '/battle');
   for (const [group, n] of [['Fighter', 4], ['Subject', 3], ['Level', 3]]) await expect(page.getByRole('group', { name: group }).getByRole('button')).toHaveCount(n);
-  await page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Thundra/ }).click();
-  await expect(page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Thundra/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ }).click();
+  await expect(page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('group', { name: 'Level' }).getByRole('button', { name: /Hard/ }).click();
   await a11y(page, 'chọn');
   expect(await sideways(page)).toBeLessThanOrEqual(0);
@@ -174,7 +174,7 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
     await pick(page, true);
     if (i < 3) await page.clock.runFor(1600);
   }
-  await expect(fb).toContainText('Tidal Slash!');
+  await expect(fb).toContainText('Crimson Slash!');
   await page.clock.runFor(1600);
   for (let i = 4; i <= 15; i++) {
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
@@ -184,7 +184,11 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
       warned = await page.getByText('Incoming!').isVisible();
     }
     await pick(page, true);
-    if (warned) return expect(fb).toContainText('Blocked!');
+    if (warned) {
+      await expect(fb).toContainText('Blocked!');
+      await expect(page.getByTestId('btl-log')).toHaveCount(1); // BTL-19: khúc gỗ thế thân
+      return;
+    }
     await page.clock.runFor(1600);
   }
   throw new Error('không câu nào đối thủ ra đòn');
@@ -228,5 +232,45 @@ test('BTL-18: nút Fight! thấy ngay trên điện thoại; xoay ngang vẫn th
     await expect(page.getByTestId('btl-question')).toBeInViewport({ ratio: 1 });
     for (const b of await choices(page).all()) await expect(b).toBeInViewport({ ratio: 1 });
     expect(await sideways(page)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử động riêng, trúng đòn rồi trở lại thế thủ', async ({ page }) => {
+  await open(page, '/battle');
+  const cards = page.getByRole('group', { name: 'Fighter' }).getByRole('button');
+  for (const [i, n] of ['Ren', 'Sora', 'Yuki', 'Tora'].entries()) {
+    await expect(cards.nth(i)).toContainText(n);
+    for (const part of ['head', 'arm', 'leg-front', 'leg-back', 'weapon']) await expect(cards.nth(i).locator(`[data-part="${part}"]`)).toHaveCount(1);
+  }
+  await page.goto(url());
+  const pose = (who) => page.getByTestId(`btl-${who}`).getAttribute('data-pose');
+  expect([await pose('me'), await pose('foe')]).toEqual(['idle', 'idle']);
+  await pick(page, true);
+  await expect.poll(() => pose('me')).toBe('attack');
+  expect(await pose('foe')).toBe('hurt');
+  const moving = await page.evaluate(() => new Set(document.getAnimations().map((a) => a.effect.target?.getAttribute?.('data-part'))).size);
+  expect(moving).toBeGreaterThan(3);
+  await page.clock.runFor(2000);
+  await expect.poll(() => pose('me')).toBe('idle');
+});
+
+test('BTL-20: máy tính: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được', async ({ page }) => {
+  for (const size of [{ width: 1280, height: 720 }, { width: 900, height: 620 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(size);
+    for (const subject of ['science', 'math']) {
+      await open(page, `/battle?subject=${subject}&level=3&fighter=yuki&seed=6`);
+      await expect(page.getByTestId('btl-question')).toBeVisible();
+      const arena = await page.locator('.btl-arena').boundingBox();
+      expect([arena.width, arena.height]).toEqual([size.width, size.height]);
+      const panel = await page.locator('.btl-panel').boundingBox();
+      for (const who of ['me', 'foe']) {
+        const head = await page.getByTestId(`btl-${who}`).locator('[data-part="head"]').boundingBox();
+        expect(head.y).toBeGreaterThan(0);
+        expect(head.y + head.height).toBeLessThanOrEqual(panel.y);
+      }
+      await page.clock.runFor(31000);
+      await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeInViewport({ ratio: 1 });
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+    }
   }
 });

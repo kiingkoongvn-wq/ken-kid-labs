@@ -9,7 +9,8 @@
 
 Bé chọn một chiến binh rồi đấu 1–1 với máy bằng câu hỏi Toán và Khoa học có sẵn. Hai bên cùng làm một câu có đồng hồ:
 trả lời đúng là ra đòn, càng nhanh càng đau; sai hay chậm thì đối thủ chém. Hết máu là K.O. Chủ dự án muốn luật chơi theo kiểu
-đối kháng trả lời nhanh đã thấy ở một trang học tiếng Nhật; hình, tên, chữ và mã nguồn ở đây tự làm.
+đối kháng trả lời nhanh đã thấy ở một trang học tiếng Nhật, và nhân vật cũng dáng người, đánh nhau có hiệu ứng như vậy;
+hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của trang nào.
 
 ## Ngoài phạm vi
 
@@ -52,11 +53,13 @@ trả lời đúng là ra đòn, càng nhanh càng đau; sai hay chậm thì đ�
 | BTL-15 | Trên điện thoại 390 × 844, câu hỏi và mọi nút đáp án nằm trọn trong màn hình lúc vào câu; không cuộn ngang kể cả lúc ra đòn; axe không báo lỗi nặng ở màn chọn, trong trận, sau khi trả lời đúng và sai, và ở màn kết quả. Hoạt ảnh tắt khi bé chọn giảm chuyển động. | e2e |
 | BTL-17 | Trong 0,3 giây đầu của một câu, bấm vào đáp án không tính: bấm đúp "Next" không tự chọn đáp án của câu sau. | e2e |
 | BTL-18 | Màn chọn trên điện thoại (390 × 664): nút "Fight!" luôn thấy được mà không cần cuộn. Điện thoại xoay ngang (844 × 390): võ đài và câu hỏi nằm hai cột, mọi nút đáp án nằm trong màn hình lúc vào câu. | e2e |
+| BTL-19 | Bốn chiến binh dáng người tự vẽ, mỗi người một vũ khí và một tuyệt chiêu: Ren (kiếm, "Crimson Slash"), Sora (phi tiêu, "Shuriken Storm"), Yuki (đao dài, "Snow Moon"), Tora (chùy, "Thunder Drum"). Tay, chân, vũ khí cử động riêng khi đứng thủ, vung tay, ra đòn, trúng đòn, ngã và ăn mừng. Ra đòn thì cảnh tối đi, có vệt chém và chữ tượng thanh; đỡ đòn thì hiện khói và khúc gỗ thế thân. Mọi thứ vẽ bằng SVG và CSS trong repo, `aria-hidden`. | e2e |
+| BTL-20 | Máy tính (từ 900 × 620): cảnh đền mùa thu phủ kín màn hình, câu hỏi là một bảng nổi ở giữa phía dưới, thanh máu ở đáy; bảng câu hỏi không che mặt chiến binh lúc đang hỏi, và khi đọc lời giải thích thì nút "Next" nằm trong màn hình. | e2e |
 | BTL-16 | Quyền riêng tư: trận đấu không gửi câu trả lời lên máy chủ, không request ra ngoài; chỉ sticker mở được gửi `/api/stickers` như mọi rương. Trang `/parents` nói rõ Brain Battle chỉ lưu số trận thắng, thua, hòa trên máy của bé. | e2e |
 
 ## Quy ước cho test
 
-- `/battle?subject=<math|science|mix>&level=<1-3>&fighter=<Aquo|Fuwa|Mebu|Pip>&seed=<số nguyên dương>`: bỏ qua màn chọn và đếm ngược.
+- `/battle?subject=<math|science|mix>&level=<1-3>&fighter=<ren|sora|yuki|tora>&seed=<số nguyên dương>`: bỏ qua màn chọn và đếm ngược.
 - `data-testid`: `btl-question` (câu hỏi), `btl-choices` (nút đáp án), `btl-hp-me`, `btl-hp-foe` (chữ số máu), `btl-feedback`, `btl-result`.
 
 ## Bảo mật và dữ liệu cá nhân
