@@ -349,3 +349,43 @@ for (const [name, path] of [['bản đồ', '/battle/map?view=2d'], ['Quick Figh
     await expect(fight).toBeVisible();
     expect(page.url()).toBe(url);
   });
+
+test('MAP-38: Back khi vừa K.O. vẫn tới màn kết quả; bấm Back hay "Back to map" dồn dập không rời trò', async ({ page }) => {
+  await open(page, { path: '/battle/map?view=2d' });
+  const url = page.url();
+  const fight = page.getByRole('button', { name: /^Fight!/ });
+  const question = page.getByTestId('btl-question');
+  const ask = page.getByRole('dialog', { name: 'Leave this fight?' });
+  const start = async () => {
+    await fight.click();
+    for (let i = 0; i < 3; i++) await page.clock.runFor(900);
+    await expect(question).toBeVisible();
+  };
+  await start();
+  await page.goBack();
+  await expect(ask).toBeVisible();
+  // Phím Esc là "Keep fighting"; Back khi đang hỏi là "Leave".
+  await page.keyboard.press('Escape');
+  await expect(ask).toHaveCount(0);
+  await page.goBack();
+  await expect(ask).toBeVisible();
+  await page.goBack();
+  await expect(fight).toBeVisible();
+  expect(page.url()).toBe(url);
+  await start();
+  const next = page.getByRole('button', { name: 'Next', exact: true });
+  const end = page.getByRole('button', { name: 'See result' });
+  for (let i = 0; i < 30 && !(await end.count()); i++) {
+    await page.clock.runFor(400);
+    await choices(page).first().click();
+    await page.clock.runFor(3500);
+    if (await next.count()) await next.click();
+  }
+  await page.goBack();
+  await expect(ask).toHaveCount(0);
+  await end.click();
+  await expect(page.getByTestId('btl-result')).toBeVisible();
+  await page.getByRole('button', { name: /Back to map/ }).evaluate((b) => { b.click(); b.click(); });
+  await expect(fight).toBeVisible();
+  expect(page.url()).toBe(url);
+});
