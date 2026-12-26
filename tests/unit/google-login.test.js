@@ -734,3 +734,15 @@ describe('mở cho mọi Gmail', () => {
     expect((await admin({ action: 'create', name: 'Ba', grade: '7', color: 'mint', pin: '1234', home: '100' }, signed)).status).toBe(400);
   });
 });
+
+describe('Secret dán dính ký tự thừa', () => {
+  it('GGL-31: bỏ xuống dòng, khoảng trắng và ký tự ẩn trước khi gửi cho Google', async () => {
+    const db = await fakeDb();
+    const env = { ...ENV, GOOGLE_CLIENT_ID: ` ${ENV.GOOGLE_CLIENT_ID}\n`, GOOGLE_CLIENT_SECRET: `\u200b${ENV.GOOGLE_CLIENT_SECRET}\r\n` };
+    const { to, res } = await google(db, 'me@gmail.com', { env, claims: { aud: ENV.GOOGLE_CLIENT_ID } });
+    expect(to.searchParams.get('client_id')).toBe(ENV.GOOGLE_CLIENT_ID);
+    expect(db.tokenCalls[0].get('client_id')).toBe(ENV.GOOGLE_CLIENT_ID);
+    expect(db.tokenCalls[0].get('client_secret')).toBe(ENV.GOOGLE_CLIENT_SECRET);
+    expect(res.status).toBe(200);
+  });
+});
