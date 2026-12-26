@@ -12,6 +12,9 @@ export const REGIONS = [
 ] as const;
 export const STAGES = REGIONS.length * STEPS;
 export const NEED = 2; // số sao để đi tiếp
+// Boss ra đòn thưa mà nặng (MAP-35): máu bé mất mỗi đòn và tỉ lệ câu có đòn, theo vùng.
+const BOSS_DAMAGE = [14, 13, 12, 11, 10];
+const BOSS_ACCURACY = [0.3, 0.25, 0.25, 0.2, 0.2];
 const EXTRA_AFTER = 3;
 const EXTRA_MS = 5000;
 const MAX_LOSSES = 99;
@@ -41,7 +44,6 @@ export function stageInfo(n: number): Stage {
   const level = step <= 3 ? 1 : step <= 7 ? 2 : 3;
   const far = (n - 1) / (STAGES - 1); // 0 ở chặng đầu, 1 ở chặng cuối
   // Tổng đòn cả trận gần như nhau (nhẹ dần về cuối vì đòn tới sớm hơn) dù trận dài hay ngắn, nên bé không thua chỉ vì nhiều câu.
-  const accuracy = [0.5, 0.6, 0.7][level - 1];
   return {
     n,
     region,
@@ -50,8 +52,8 @@ export function stageInfo(n: number): Stage {
     questions,
     level,
     foeMax: 11 * questions,
-    damage: Math.round((145 - 35 * far) / questions),
-    accuracy,
+    damage: boss ? BOSS_DAMAGE[region] : Math.round((145 - 35 * far) / questions),
+    accuracy: boss ? BOSS_ACCURACY[region] : [0.5, 0.6, 0.7][level - 1],
     from: 0.6 - 0.28 * far,
     to: 0.85 - 0.28 * far,
     windup: Math.round(1500 - 600 * far),

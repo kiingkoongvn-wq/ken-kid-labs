@@ -43,7 +43,7 @@ function sciencePool(stage: Stage, r: Rng): BattleQuestion[] {
             return { topic: q.topic, prompt: q.question, choices: order.map((o) => q.choices[o]), answer: order.indexOf(q.answer), why: [q.explanation] };
           }),
         )
-      : tiers(region, levels).flatMap((t) =>
+      : scienceTiers(stage).flatMap((t) =>
           TOPICS.flatMap((topic) =>
             bankOf(topic, t).map((_, i) => () => {
               const q = makeQuestion(topic, t, i, r);
@@ -59,11 +59,15 @@ function sciencePool(stage: Stage, r: Rng): BattleQuestion[] {
     if (i < 0) [used, i] = [new Set(), 0];
     const [{ topic, ...q }] = left.splice(i, 1);
     used.add(topic);
-    out.push({ subject: 'science', skill: topic, ...q, ms: region === 4 ? 30000 : 25000 });
+    out.push({ subject: 'science', skill: topic, ...q, ms: region >= CHU ? 30000 : 25000 });
   }
   return out;
 }
-const tiers = (region: number, levels: Level[]): SciTier[] => (region === 4 ? [3] : [...new Set(levels.flatMap((l): SciTier[] => (l === 1 ? [1] : l === 2 ? [1, 2] : [2])))]);
+// Tầng Science Quiz của 中1 và 中2, khó hơn 小6 (MAP-07).
+const scienceTiers = ({ region, level, boss }: Stage): SciTier[] => {
+  if (region === CHU) return level === 3 || boss ? [3, 4] : [3];
+  return level === 1 && !boss ? [3, 4] : [4];
+};
 
 // Chủ đề hiện ở bảng chặng, theo vùng.
 const SCIENCE_LINE = ['circuits, water and air, stars', 'pendulums, solutions, seeds, weather', 'levers, burning, body, rocks', 'life, matter, Earth, body, energy', 'life, matter, Earth, body, energy (hard)'];
