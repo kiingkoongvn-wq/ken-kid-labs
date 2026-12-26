@@ -58,7 +58,7 @@ export default function Parents() {
             Sticker bé mở được trong rương cũng được lưu trên máy chủ, nên đổi máy vẫn còn.
           </li>
           <li>
-            Mỗi trận Brain Battle (đấu với quái vật bằng câu hỏi Toán và Khoa học): giờ chơi, môn, mức, chiến binh, quái vật, thắng, thua hay hòa, máu hai
+            Mỗi trận Brain Battle (đấu với quái vật bằng câu hỏi Toán, Khoa học, Tiếng Anh và Tiếng Việt): giờ chơi, môn, mức, chiến binh, quái vật, thắng, thua hay hòa, máu hai
             bên, số câu đúng và chuỗi đúng dài nhất. Mỗi câu trong trận ghi dạng câu, lựa chọn của bé, đúng hay sai và thời gian; không ghi chữ của câu hỏi.
           </li>
           <li>

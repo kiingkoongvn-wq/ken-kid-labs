@@ -288,7 +288,7 @@ function skillsBlock(k: Skills) {
 
 // 20 trận Brain Battle gần nhất và các dạng câu hay sai trong trận (SAV-16).
 const RESULT_VI = { won: 'Thắng', lost: 'Thua', draw: 'Hòa' };
-const SUBJECT_VI = { math: 'Toán', science: 'Khoa học', mix: 'Toán + Khoa học' };
+const SUBJECT_VI = { math: 'Toán', science: 'Khoa học', english: 'Tiếng Anh', vietnamese: 'Tiếng Việt', mix: 'Trộn các môn' };
 const LEVEL_VI = ['', 'Dễ', 'Vừa', 'Khó'];
 // "26/12 12:10" theo giờ Nhật; tự ghép vì định dạng vi-VN của mỗi máy chủ có thể khác nhau.
 const tokyoTime = (iso: string) => {

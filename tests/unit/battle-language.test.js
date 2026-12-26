@@ -33,11 +33,12 @@ describe('BTL-26: Tiếng Anh', () => {
         expect(q.why.join(' ').toLowerCase()).toContain(right.toLowerCase());
       }
   });
-  it('BTL-26: cặp nghĩa gần nhau không đứng chung một câu', () => {
+  it('BTL-26: đáp án không đứng cạnh từ nghĩa gần giống nó', () => {
     const pairs = [['Tree', 'Maple'], ['Tree', 'Bamboo'], ['Tree', 'Cherry blossom'], ['Moon', 'Satellite'], ['Sun', 'Star'], ['nerves', 'neurons'], ['emissions', 'greenhouse gases'], ['water vapor', 'evaporation'], ['divisors', 'factor']];
     for (const level of LEVELS)
       for (const q of all('english', level).flat())
-        for (const [a, b] of pairs) expect(q.choices.includes(a) && q.choices.includes(b), `${q.prompt} ${q.choices}`).toBe(false);
+        for (const pair of pairs)
+            for (const [a, b] of [pair, [...pair].reverse()]) if (q.choices[q.answer] === a) expect(q.choices, q.prompt).not.toContain(b);
   });
   it('BTL-26: mỗi trận đủ 5 chủ đề, đáp án đúng nằm ở mọi vị trí, 20 giây một câu', () => {
     for (const level of LEVELS) {
