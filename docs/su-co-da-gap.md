@@ -179,3 +179,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   thanh địa chỉ ẩn hiện. Quái vật "định bỏ qua" một phần số câu, bé không nhìn thấy điều đó nên tưởng là lỗi.
 - **Chặn bằng:** BTL-30 đo khung võ đài ở mọi trạng thái, BTL-31 kiểm mọi câu ở mọi mức. Luật ngẫu nhiên mà bé không nhìn thấy thì không
   được làm phản hồi của trò khác nhau ở cùng một thao tác. Cỡ khung trong trận dùng `svh`, không dùng `dvh`.
+
+## BH-22: Chữ báo chỉ ẩn nhờ animation nên không tự mất khi giảm chuyển động
+
+- **Chuyện gì:** review thấy máy bật giảm chuyển động thì chữ "Boss power up!" nằm giữa võ đài tới hết trận (chưa lên trang thật).
+- **Nguyên nhân gốc:** chữ biến mất nhờ khung hình cuối của animation, mà giảm chuyển động lại tắt animation. Test chỉ kiểm lúc chữ hiện.
+- **Chặn bằng:** gỡ chữ bằng hẹn giờ; MAP-22 chạy với `reducedMotion: 'reduce'` và kiểm chữ đã mất. Thứ gì phải tự biến mất thì hẹn giờ gỡ
+  khỏi trang, animation chỉ để cho đẹp.

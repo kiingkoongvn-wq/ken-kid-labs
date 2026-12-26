@@ -458,6 +458,21 @@ function Health({ name, hp, max, side }: { name: string; hp: number; max: number
   );
 }
 
+// Hẹn giờ mới gỡ chữ, không trông vào animation: khi giảm chuyển động thì animation không chạy (BH-22).
+function PowerUp() {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setOn(false), 2400);
+    return () => clearTimeout(id);
+  }, []);
+  if (!on) return null;
+  return (
+    <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.6rem,8cqw,3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
+      Boss power up!
+    </p>
+  );
+}
+
 type Pose = 'idle' | 'windup' | 'attack' | 'special' | 'hurt' | 'down';
 
 function Guard() {
@@ -563,11 +578,7 @@ function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D &
           {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
         </p>
       )}
-      {rage && !down && (
-        <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.6rem,8cqw,3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
-          Boss power up!
-        </p>
-      )}
+      {rage && !down && <PowerUp />}
       {battle.streak >= 2 && !windup && !hit && !guarding && !down && (
         <p className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-night px-3 py-1 font-extrabold text-sun">
           {battle.streak} combo{battle.streak % SPECIAL_EVERY === SPECIAL_EVERY - 1 && ' · next hit is special!'}

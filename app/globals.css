@@ -1141,7 +1141,7 @@ body {
 
 /* Boss đổi dạng (specs/ban-do.md, MAP-22): dòng chữ hiện lên rồi mờ dần. */
 .btl-rage {
-  top: 34%;
+  top: 17%;
   pointer-events: none;
   animation: btl-rage 2.4s ease-out both;
 }
@@ -1164,5 +1164,14 @@ body {
   .map-now,
   .map-pop {
     animation: none;
+  }
+}
+
+/* Bản 2D trên màn hẹp: quái vật có cấp thu lại và đứng xích vào để cánh, gai không lẹm mép phải (MAP-24). */
+@media (max-width: 639px) {
+  .btl-spot-foe:not([data-rank='0']) svg {
+    scale: -0.8 0.8; /* dấu trừ: vẫn quay mặt về phía bé */
+    translate: -9% 0;
+    transform-origin: 50% 96%;
   }
 }

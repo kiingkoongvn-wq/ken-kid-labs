@@ -191,10 +191,11 @@ test('MAP-14: hai thẻ Quick Fight và Adventure Map qua lại', async ({ page 
   await expect(page.getByRole('group', { name: 'Subject' })).toBeVisible();
 });
 
-test('MAP-15: lịch sử và trang bố mẹ nói về bản đồ', async ({ page }) => {
+test('MAP-15, MAP-21: lịch sử và trang bố mẹ nói về bản đồ', async ({ page }) => {
   const battle = { subject: 'mix', level: 1, foe: 'drago', result: 'won', hp: 50, foe_hp: 0, rounds: 7, correct: 6, played_at: '2026-12-26T03:00:00Z', stage: 13 };
-  await open(page, { path: '/history', history: { days: [], battles: [battle, { ...battle, stage: null }], records: { battle: { wins: 2, losses: 0, draws: 0, streak: 2, best: 2 }, stars: 25, best: {}, daily: 0, warmup: null } } });
+  await open(page, { path: '/history', history: { days: [], battles: [battle, { ...battle, stage: null }, { ...battle, foe: 'tengu', stage: 22 }], records: { battle: { wins: 2, losses: 0, draws: 0, streak: 2, best: 2 }, stars: 25, best: {}, daily: 0, warmup: null } } });
   await expect(page.getByText('Map 小5 Stage 2')).toBeVisible();
+  await expect(page.getByText(/Tengu/)).toBeVisible(); // MAP-21
   await expect(page.getByText(/^Mix · Easy/)).toBeVisible();
   await expect(page.getByText('25 stars')).toBeVisible();
   await page.goto('/parents');
@@ -223,6 +224,7 @@ test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm
       await expect(foe).toHaveAttribute('data-rank', String(i + 1));
       await expect(foe).toHaveAttribute('data-rage', 'false');
       seen.add(await foe.locator('svg').innerHTML());
+      expect(await foe.locator('svg').evaluate((s) => getComputedStyle(s).scale), 'quay mặt về phía bé').toMatch(/^-/);
       if (stage !== n) expect(['drago', 'kongo', 'raiju', 'gale', 'golmo']).not.toContain(await foe.getAttribute('data-who'));
     }
   }
@@ -231,6 +233,7 @@ test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm
 
 test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé', async ({ page }) => {
   const path = '/battle/map?stage=11&fighter=ren&seed=2&view=2d';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, { path, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
   const known = await learn(page, path);
   await page.goto(path);
@@ -248,7 +251,11 @@ test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé',
   }
   expect(states[0]).toBe('false');
   expect(states.at(-1)).toBe('true');
-  await expect(page.getByText('Boss power up!')).toBeVisible();
+  const banner = page.getByText('Boss power up!');
+  await expect(banner).toBeVisible();
+  // BH-22: giảm chuyển động thì không có animation, chữ vẫn phải tự mất.
+  await page.clock.runFor(2600);
+  await expect(banner).toHaveCount(0);
 });
 
 test('MAP-20, MAP-25: bản 3D vẽ đúng cấp, không request ra ngoài', async ({ page, external, consoleErrors }) => {

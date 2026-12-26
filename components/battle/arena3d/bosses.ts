@@ -6,11 +6,11 @@ import { ring, spike, type Bones } from './models.ts';
 import { claws, limb, tailOf, type Parts } from './parts.ts';
 
 const P = Math.PI;
-export const BOSS_SIZE: Record<BossId, number> = { kaede: 1.5, tengu: 1.45, hyoga: 1.52, narukami: 1.46, ryuo: 1.5 };
+export const BOSS_SIZE: Record<BossId, number> = { kaede: 1.5, tengu: 1.45, setsuga: 1.52, narukami: 1.46, ryuo: 1.64 };
 export const BOSS_RIG: Record<BossId, Bones> = {
   kaede: { neck: [0, 0.7, 0.06], hip: 0.42, shoulder: [0.46, 0.5, 0.04], elbow: [0, -0.3, 0], wrist: [0, -0.3, 0], leg: [0.23, 0, 0], tail: [0, 0.5, -0.3], tailOn: 'torso', size: BOSS_SIZE.kaede, flat: 0.06 },
   tengu: { neck: [0, 0.62, 0.06], hip: 0.5, shoulder: [0.34, 0.46, 0.02], elbow: [0, -0.24, 0], wrist: [0, -0.24, 0], leg: [0.19, 0, 0], tail: [0, 0.02, -0.26], tailOn: 'torso', wing: [0.16, 0.42, -0.24], size: BOSS_SIZE.tengu, flat: 0.1 },
-  hyoga: { neck: [0, 0.58, 0.2], hip: 0.44, shoulder: [0.52, 0.5, 0.04], elbow: [0, -0.32, 0], wrist: [0, -0.34, 0], leg: [0.26, 0, 0], tail: [0, 0.42, -0.36], tailOn: 'torso', size: BOSS_SIZE.hyoga, flat: 0.08 },
+  setsuga: { neck: [0, 0.58, 0.2], hip: 0.44, shoulder: [0.52, 0.5, 0.04], elbow: [0, -0.32, 0], wrist: [0, -0.34, 0], leg: [0.26, 0, 0], tail: [0, 0.42, -0.36], tailOn: 'torso', size: BOSS_SIZE.setsuga, flat: 0.08 },
   narukami: { neck: [0, 0.62, 0.06], hip: 0.5, shoulder: [0.42, 0.48, 0.02], elbow: [0, -0.26, 0], wrist: [0, -0.26, 0], leg: [0.21, 0, 0], tail: [0, 0.5, -0.42], tailOn: 'torso', size: BOSS_SIZE.narukami, flat: 0.1 },
   ryuo: { neck: [0, 0.62, 0.1], hip: 0.46, shoulder: [0.36, 0.44, 0.08], elbow: [0, -0.2, 0], wrist: [0, -0.2, 0], leg: [0.25, 0.02, 0], tail: [0, 0, -0.32], tailOn: 'torso', wing: [0.14, 0.46, -0.26], size: BOSS_SIZE.ryuo, flat: 0.1 },
 };
@@ -85,7 +85,7 @@ function tengu(): Parts {
 }
 
 // Người tuyết khổng lồ: lông trắng, mặt xanh, sừng và gai băng.
-function hyoga(): Parts {
+function setsuga(): Parts {
   const [fur, shade, skin, ice, bright] = ['#eef6ff', '#b4cdea', '#5b8fd0', '#8fdcff', '#e6fbff'];
   const shard = (r: number, h: number) => lathe([[r * 0.8, 0], [r, h * 0.45], [0, h]], 5);
   const torso = new Geo().add(lathe([[0, -0.2], [0.38, -0.18], [0.46, 0.04], [0.56, 0.36], [0.42, 0.62], [0, 0.72]], 20), fur);
@@ -193,4 +193,4 @@ function ryuo(): Parts {
   };
 }
 
-export const BOSS_MAKE: Record<BossId, () => Parts> = { kaede, tengu, hyoga, narukami, ryuo };
+export const BOSS_MAKE: Record<BossId, () => Parts> = { kaede, tengu, setsuga, narukami, ryuo };

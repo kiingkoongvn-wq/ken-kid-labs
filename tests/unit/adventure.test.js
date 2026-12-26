@@ -298,18 +298,19 @@ describe('MAP-11, MAP-15: gửi kết quả', () => {
     expect(cleanBattles([{ ...row, stage: 12 }, { ...row, stage: null }, row, { ...row, stage: 99 }]).map((b) => b.stage)).toEqual([12, null, null, null]);
     expect(recordsOf(cleanSave({ map: { stars: [3, 2] } })).stars).toBe(5);
   });
-  it('MAP-15: admin thấy vùng, chặng, số sao và trận trên bản đồ', async () => {
+  it('MAP-15, MAP-21: admin thấy vùng, chặng, số sao và trận trên bản đồ', async () => {
     const login = await handleAdminPost({ request: req('/admin', { method: 'POST', raw: new URLSearchParams({ action: 'login', password: FAKE_ENV.ADMIN_PASSWORD }).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }), env: FAKE_ENV });
     const cookie = cookieFrom(login, 'kl_admin');
     const battle = { subject: 'mix', level: 1, foe: 'drago', result: 'won', hp: 50, foe_hp: 0, rounds: 7, correct: 6, played_at: info.played_at, stage: 13 };
     const stars = ALL.map((n) => (n <= 11 ? 2 : n === 12 ? 3 : 0));
     const show = async (data) => {
-      mockFetch((url) => jsonRes(url.includes('kid_profiles') ? [{ id: KID_ID, display_name: 'Bé', grade: 7 }] : url.includes('kid_battles') ? [battle] : url.includes('kid_progress') ? (data ? [{ rev: 1, data }] : []) : []));
+      mockFetch((url) => jsonRes(url.includes('kid_profiles') ? [{ id: KID_ID, display_name: 'Bé', grade: 7 }] : url.includes('kid_battles') ? [battle, { ...battle, foe: 'setsuga', stage: 33 }] : url.includes('kid_progress') ? (data ? [{ rev: 1, data }] : []) : []));
       return (await handleAdminGet({ request: req(`/admin?kid=${KID_ID}`, { cookie }), env: FAKE_ENV })).text();
     };
     const html = await show({ map: { stars } });
     expect(html).toMatch(/data-testid="map-progress"[^>]*>[^<]*vùng 小5, chặng 2[^<]*25\/165 sao/);
     expect(html).toContain('Bản đồ 小5, chặng 2');
+    expect(html).toContain('<td>Setsuga</td>');
     expect(await show(null)).toContain('chưa có sao nào trên bản đồ');
   });
 });

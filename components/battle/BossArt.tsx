@@ -56,7 +56,7 @@ export const BOSS_LOOK: Record<BossId, Look> = {
       </>
     ),
   },
-  hyoga: {
+  setsuga: {
     fur: '#eef6ff', hand: '#5b8fd0', foot: '#5b8fd0', iris: '#7df3ff', arm: 29, eye: [116, 68],
     fist: <path d="M106 142 h26 q8 14 0 26 h-24 q-10 -12 -2 -26 z M126 146 l16 2 l-12 7 l14 4 l-14 6" fill="#5b8fd0" {...line} />,
     back: <path d="M64 126 L26 108 L56 106 L32 72 L70 92 L64 56 L90 98 z" fill="#8fdcff" {...line} />,

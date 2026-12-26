@@ -143,7 +143,7 @@ export default function Monster({ who, look = PLAIN, face = 'ready', flip = fals
   const k = LOOK[who];
   const [x, y] = k.eye;
   const rank = isBoss(who) ? 0 : look.rank; // boss có hình riêng, không mặc giáp của quái vật thường
-  const big = (1.2 * scaleOf(look)).toFixed(3);
+  const big = (1.2 * scaleOf(look) * (look.boss ? 1.2 : 1)).toFixed(3);
   const tone = look.rage ? 'saturate(1.5) hue-rotate(-14deg) brightness(1.08)' : rank === 1 ? 'saturate(.7) brightness(1.22)' : undefined;
   const color = look.rage ? '#ff5a2c' : ACTORS[who].color;
   return (

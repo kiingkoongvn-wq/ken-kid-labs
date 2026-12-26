@@ -1,13 +1,13 @@
 // Danh sách nhân vật của Brain Battle: bốn chiến binh cho bé chọn, năm quái vật do máy điều khiển, và chiêu của từng người
 // (specs/battle.md, BTL-23, BTL-24). Chỉ có dữ liệu; hình 3D ở arena3d/, hình 2D ở Fighter.tsx và Monster.tsx.
 export type FighterId = 'ren' | 'sora' | 'yuki' | 'tora';
-export type BossId = 'kaede' | 'tengu' | 'hyoga' | 'narukami' | 'ryuo';
+export type BossId = 'kaede' | 'tengu' | 'setsuga' | 'narukami' | 'ryuo';
 export type MonsterId = 'drago' | 'kongo' | 'raiju' | 'gale' | 'golmo' | BossId;
 export type ActorId = FighterId | MonsterId;
 export const FIGHTER_IDS: FighterId[] = ['ren', 'sora', 'yuki', 'tora'];
 export const MONSTER_IDS: MonsterId[] = ['drago', 'kongo', 'raiju', 'gale', 'golmo'];
 // Boss của năm vùng trên bản đồ, theo thứ tự vùng (specs/ban-do.md, MAP-21).
-export const BOSS_IDS: BossId[] = ['kaede', 'tengu', 'hyoga', 'narukami', 'ryuo'];
+export const BOSS_IDS: BossId[] = ['kaede', 'tengu', 'setsuga', 'narukami', 'ryuo'];
 export const isBoss = (v: unknown): v is BossId => BOSS_IDS.includes(v as BossId);
 export const isFighter = (v: unknown): v is FighterId => FIGHTER_IDS.includes(v as FighterId);
 export const isMonster = (v: unknown): v is MonsterId => MONSTER_IDS.includes(v as MonsterId) || isBoss(v);
@@ -70,28 +70,28 @@ export const MONSTERS: Record<MonsterId, Actor> = {
   // Năm boss (MAP-21).
   kaede: {
     name: 'Kaede', kind: 'Maple guardian', ja: '楓の大樹', color: '#ff9a3c', glow: '#7a2f1c',
-    moves: [m('Root Rise', '根上がり', 'earth', 'slam', ['spikes']), m('Leaf Blades', '紅葉の刃', 'wind', 'cast', ['circle', 'blades']), m('Log Punch', '丸太の拳', 'steel', 'attack', ['claws']), m('Leaf Storm', '紅葉嵐', 'wind', 'breath', ['feathers', 'tornado'])],
+    moves: [m('Root Rise', '根の突き上げ', 'earth', 'slam', ['spikes']), m('Leaf Blades', '紅葉の刃', 'wind', 'cast', ['circle', 'blades']), m('Log Punch', '丸太の拳', 'steel', 'attack', ['claws']), m('Leaf Storm', '紅葉嵐', 'wind', 'breath', ['feathers', 'tornado'])],
     ults: [m('Autumn Fire', '紅葉の炎', 'fire', 'summon', ['circle', 'feathers', 'pillar'], ['pillar', 'spikes'])],
   },
   tengu: {
     name: 'Tengu', kind: 'Wind master', ja: '大天狗', color: '#7dffd0', glow: '#14535a',
-    moves: [m('Fan Gust', '団扇風', 'wind', 'sweep', ['blades']), m('Wind Seals', '風の札', 'seal', 'cast', ['circle', 'seals']), m('Crow Dive', '烏落とし', 'steel', 'attack', ['claws']), m('Twister', '竜巻', 'wind', 'cast', ['circle', 'tornado'])],
+    moves: [m('Fan Gust', '団扇の風', 'wind', 'sweep', ['blades']), m('Wind Seals', '風の札', 'seal', 'cast', ['circle', 'seals']), m('Crow Dive', '烏の急降下', 'steel', 'attack', ['claws']), m('Twister', '竜巻', 'wind', 'cast', ['circle', 'tornado'])],
     ults: [m('Great Typhoon', '大台風', 'wind', 'summon', ['circle', 'tornado', 'seals'], ['tornado', 'blades', 'bolt'])],
   },
-  hyoga: {
-    name: 'Hyoga', kind: 'Ice yeti', ja: '氷牙', color: '#8fe3ff', glow: '#1d4f9a',
-    moves: [m('Avalanche', '雪崩', 'ice', 'slam', ['crystals', 'spikes']), m('Icicle Rain', '氷柱雨', 'ice', 'cast', ['circle', 'shards']), m('Frost Punch', '霜の拳', 'steel', 'attack', ['claws']), m('Frozen Roar', '凍る雄叫び', 'ice', 'breath', ['roar', 'shards'])],
+  setsuga: {
+    name: 'Setsuga', kind: 'Ice yeti', ja: '雪男の王', color: '#8fe3ff', glow: '#1d4f9a',
+    moves: [m('Avalanche', '雪崩', 'ice', 'slam', ['crystals', 'spikes']), m('Icicle Rain', '氷柱の雨', 'ice', 'cast', ['circle', 'shards']), m('Frost Punch', '霜の拳', 'steel', 'attack', ['claws']), m('Frozen Roar', '凍てつく雄叫び', 'ice', 'breath', ['roar', 'shards'])],
     ults: [m('Absolute Zero', '絶対零度', 'ice', 'summon', ['circle', 'tornado', 'crystals'], ['crystals', 'shards'])],
   },
   narukami: {
     name: 'Narukami', kind: 'Thunder general', ja: '雷将', color: '#ffe95c', glow: '#40247f',
-    moves: [m('Drum Beat', '雷太鼓', 'thunder', 'slam', ['bolt', 'roar']), m('Chain Bolt', '連雷', 'thunder', 'cast', ['circle', 'chain']), m('Storm Fist', '嵐の拳', 'steel', 'attack', ['claws', 'chain']), m('Spark Wave', '火花波', 'thunder', 'breath', ['chain', 'blades'])],
+    moves: [m('Drum Beat', '雷太鼓', 'thunder', 'slam', ['bolt', 'roar']), m('Chain Bolt', '連雷', 'thunder', 'cast', ['circle', 'chain']), m('Storm Fist', '嵐の拳', 'steel', 'attack', ['claws', 'chain']), m('Spark Wave', '火花の波', 'thunder', 'breath', ['chain', 'blades'])],
     ults: [m('Heaven Strike', '天雷', 'thunder', 'summon', ['circle', 'bolt', 'chain'], ['bolt', 'spikes'])],
   },
   ryuo: {
     name: 'Ryuo', kind: 'Dragon king', ja: '炎竜王', color: '#ff7a1f', glow: '#5c0f1c',
-    moves: [m('Royal Breath', '王の息', 'fire', 'breath', ['breath']), m('King Claw', '王の爪', 'steel', 'sweep', ['claws', 'blades']), m('Meteor', '隕石', 'fire', 'cast', ['circle', 'boulder', 'fireball']), m('Lava Pillar', '溶岩柱', 'fire', 'slam', ['circle', 'pillar', 'spikes'])],
-    ults: [m('Dragon King Wrath', '竜王の怒り', 'fire', 'summon', ['circle', 'fireball', 'tornado'], ['pillar', 'bolt', 'spikes'])],
+    moves: [m('Royal Breath', '王の息', 'fire', 'breath', ['breath']), m("King's Claw", '王の爪', 'steel', 'sweep', ['claws', 'blades']), m('Meteor', '隕石', 'fire', 'cast', ['circle', 'boulder', 'fireball']), m('Lava Pillar', '溶岩柱', 'fire', 'slam', ['circle', 'pillar', 'spikes'])],
+    ults: [m("Dragon King's Wrath", '竜王の怒り', 'fire', 'summon', ['circle', 'fireball', 'tornado'], ['pillar', 'bolt', 'spikes'])],
   },
 };
 export const ACTORS: Record<ActorId, Actor> = { ...FIGHTERS, ...MONSTERS };
