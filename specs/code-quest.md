@@ -3,6 +3,7 @@
 - **Mã tiền tố:** `CQ`
 - **Trạng thái:** nháp (giai đoạn 3b)
 - **Sửa đổi sau:** giai đoạn Expert thêm tầng 4 (xem [expert-tier.md](expert-tier.md)); chỗ nào trong file này nói "ba tầng", "tầng 1–3" hay `stars` ba số thì đọc là bốn tầng, 1–4, bốn số; hai thuật ngữ Nhật cho phép thêm "達人" ở dòng khái niệm tầng 4.
+- **Sửa 12/2026:** cách chơi đoán ở file này thành màn thưởng của từng vùng; cách chơi chính ở [robot-kho-bau.md](robot-kho-bau.md).
 - **File liên quan:** `lib/game/codequest.ts`, `components/CodeQuest.tsx`, `app/code/page.tsx`, `lib/game/rng.ts`,
   `lib/server/progress.ts`, `supabase/migrations/0005_logic_code.sql`
 
