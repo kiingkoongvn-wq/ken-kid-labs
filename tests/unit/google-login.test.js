@@ -16,6 +16,7 @@ const ENV = {
   GOOGLE_CLIENT_SECRET: 'fake-google-secret',
   GOOGLE_HOMES: '1: me@gmail.com, bo@gmail.com\n2: hang.xom@gmail.com',
 };
+const CLOSED = { ...ENV, GOOGLE_OPEN: '0' };
 const NEW_ID = 'aaaaaaaa-2222-4333-8444-555555555555';
 const PIN = '246810';
 
@@ -46,14 +47,20 @@ async function fakeDb({ parentPin = {} } = {}) {
     const table = u.pathname.split('/').at(-1);
     if (!db[table]) return jsonRes([]);
     const filters = [...u.searchParams].filter(([k]) => !['select', 'order', 'limit', 'on_conflict'].includes(k));
-    const hit = (r) => filters.every(([k, v]) => (v === 'is.null' ? r[k] === null : v.startsWith('eq.') && String(r[k]) === v.slice(3)));
+    const hit = (r) => filters.every(([k, v]) => (v === 'is.null' ? r[k] == null : v.startsWith('gte.') ? r[k] >= Number(v.slice(4)) : v.startsWith('eq.') && String(r[k]) === v.slice(3)));
     const method = init.method ?? 'GET';
-    if (method === 'GET') return jsonRes(db[table].filter(hit));
+    if (method === 'GET') {
+      const found = db[table].filter(hit);
+      if (u.searchParams.get('order') === 'home.desc') found.sort((a, b) => b.home - a.home);
+      return jsonRes(found.slice(0, Number(u.searchParams.get('limit') ?? found.length)));
+    }
     const body = init.body ? JSON.parse(init.body) : null;
     db.writes.push({ method, table, url: u.search, body });
     const back = (rows) => (String(init.headers?.Prefer).includes('return=representation') ? jsonRes(rows) : new Response(null, { status: 204 }));
     if (method === 'POST') {
       const old = table === 'kid_homes' && db[table].find((r) => r.home === body.home);
+      if (body.owner_tag && db[table].some((r) => r.owner_tag === body.owner_tag)) return jsonRes({}, 409);
+      if (old && !u.searchParams.has('on_conflict')) return jsonRes({}, 409);
       if (old) {
         if (init.headers.Prefer.includes('merge-duplicates')) Object.assign(old, body);
         return back([]);
@@ -108,9 +115,9 @@ const HTML = (res) => {
 };
 
 describe('cấu hình', () => {
-  it('GGL-01: thiếu Secret hoặc danh sách rỗng thì như cũ, không có google', async () => {
+  it('GGL-01: thiếu Secret, hoặc đã đóng đăng ký mà danh sách rỗng, thì như cũ, không có google', async () => {
     await fakeDb();
-    for (const over of [{ GOOGLE_CLIENT_ID: '' }, { GOOGLE_CLIENT_SECRET: undefined }, { GOOGLE_HOMES: '' }, { GOOGLE_HOMES: 'linh tinh' }, { SUPABASE_URL: '' }, { SESSION_SECRET: 'ngan' }]) {
+    for (const over of [{ GOOGLE_CLIENT_ID: '' }, { GOOGLE_CLIENT_SECRET: undefined }, { GOOGLE_HOMES: '', GOOGLE_OPEN: '0' }, { GOOGLE_HOMES: 'linh tinh', GOOGLE_OPEN: '0' }, { SUPABASE_URL: '' }, { SESSION_SECRET: 'ngan' }]) {
       const env = { ...ENV, ...over };
       expect((await handleGoogleStart(req('/api/session/google'), env)).status).toBe(404);
       expect((await handleGoogleCallback(req('/api/session/google/callback?code=a&state=b'), env)).status).toBe(404);
@@ -211,7 +218,7 @@ describe('đi tới Google và quay về', () => {
 
   it('GGL-06: email lạ, chưa xác minh hay không do Google quản lý thì 403, không ghi gì, không in email', async () => {
     const db = await fakeDb();
-    const env = { ...ENV, GOOGLE_HOMES: `${ENV.GOOGLE_HOMES}\n3: x@yahoo.co.jp, y@congty.jp` };
+    const env = { ...CLOSED, GOOGLE_HOMES: `${ENV.GOOGLE_HOMES}\n3: x@yahoo.co.jp, y@congty.jp` };
     const cases = [['la@gmail.com', {}], ['me@gmail.com', { email_verified: false }], ['me@gmail.com', { email_verified: undefined }], ['x@yahoo.co.jp', {}], [undefined, {}]];
     for (const [email, claims] of cases) {
       const { res } = await google(db, email, { claims, env });
@@ -587,5 +594,75 @@ describe('admin, dữ liệu và tài liệu', () => {
     const t = read('README.md');
     for (const s of ['`GOOGLE_CLIENT_ID`', '`GOOGLE_CLIENT_SECRET`', '`GOOGLE_HOMES`', '0014_homes.sql', '/bo-me']) expect(t).toContain(s);
     expect(t).toMatch(/không lưu email/i);
+  });
+});
+
+describe('mở cho mọi Gmail', () => {
+  const homesOf = (db) => db.kid_homes.filter((h) => h.home >= 100);
+  const names = async (cookie, env = ENV) => {
+    const res = await handleProfiles(req('/api/profiles', { cookie }), env);
+    return res.status === 200 ? (await res.json()).profiles.map((p) => p.name) : res.status;
+  };
+
+  it('GGL-23: email lạ được nhà riêng từ số 100, lần sau vào đúng nhà đó, không thấy con nhà khác', async () => {
+    const db = await fakeDb();
+    const a = await google(db, 'la.a@gmail.com');
+    expect(a.res.status).toBe(200);
+    expect(await a.res.text()).toContain('url=/bo-me');
+    expect(a.home).toMatch(/^kl_home=100\./);
+    expect((await google(db, 'laa@gmail.com')).home).toMatch(/^kl_home=100\./);
+    expect((await google(db, 'khac@gmail.com')).home).toMatch(/^kl_home=101\./);
+    expect(homesOf(db).map((h) => h.home)).toEqual([100, 101]);
+    expect(await names(a.home)).toEqual([]);
+    expect((await login(a.home, KID_ID)).status).toBe(401);
+    // Không khai danh sách nào vẫn đăng nhập được.
+    expect((await google(db, 'moi@gmail.com', { env: { ...ENV, GOOGLE_HOMES: '' } })).res.status).toBe(200);
+    // Lưu dấu, không lưu email.
+    expect(JSON.stringify(db.kid_homes) + JSON.stringify(db.writes)).not.toMatch(/laa|la\.a|khac@|1234567890/);
+  });
+
+  it('GGL-24: migration 0015 chỉ nới số nhà và thêm owner_tag', () => {
+    const sql = read('supabase/migrations/0015_open_signup.sql').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
+    for (const s of ['check (home between 1 and 32767)', 'add column owner_tag text unique']) expect(sql).toContain(s);
+    expect(sql).not.toMatch(/drop table|drop column|\btruncate\b|\bdelete from\b|\bupdate public|create policy|grant/);
+  });
+
+  it('GGL-25: đủ 500 nhà tự tạo thì email mới bị từ chối, nhà cũ vẫn vào', async () => {
+    const db = await fakeDb();
+    const first = await google(db, 'cu@gmail.com');
+    db.kid_homes.push({ home: 599, pin_hash: null, owner_tag: 'x' });
+    const before = db.writes.length;
+    const full = await google(db, 'them@gmail.com');
+    expect(full.res.status).toBe(403);
+    expect(await full.res.text()).not.toContain('them@gmail.com');
+    expect(db.writes.length).toBe(before);
+    expect((await google(db, 'cu@gmail.com')).home.split('.')[0]).toBe(first.home.split('.')[0]);
+  });
+
+  it('GGL-26: nhà tự tạo bị xóa, đổi chủ hoặc đóng đăng ký thì phiên hết hiệu lực', async () => {
+    const db = await fakeDb();
+    const { home } = await google(db, 'la@gmail.com');
+    expect(await names(home)).toEqual([]);
+    expect(await names(home, CLOSED)).toBe(401);
+    const row = homesOf(db)[0];
+    const tag = row.owner_tag;
+    row.owner_tag = 'chu-khac';
+    expect(await names(home)).toBe(401);
+    row.owner_tag = tag;
+    db.kid_homes = db.kid_homes.filter((h) => h.home !== 100);
+    expect(await names(home)).toBe(401);
+  });
+
+  it('GGL-28: admin đặt lại mã PIN bố mẹ cho nhà tự tạo, thêm hồ sơ chỉ vào nhà 1–99', async () => {
+    const db = await fakeDb();
+    await google(db, 'la@gmail.com');
+    const admin = async (fields, cookie) =>
+      handleAdminPost({ request: req('/admin', { method: 'POST', cookie, raw: new URLSearchParams(fields).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }), env: ENV });
+    fast();
+    const signed = cookieFrom(await admin({ action: 'login', password: ENV.ADMIN_PASSWORD }), 'kl_admin');
+    expect((await admin({ action: 'reset_parent_pin', home: '100', pin: PIN }, signed)).status).toBe(303);
+    expect(await verifyPin(PIN, homesOf(db)[0].pin_hash)).toBe(true);
+    expect(homesOf(db)[0].owner_tag).toBeTruthy();
+    expect((await admin({ action: 'create', name: 'Ba', grade: '7', color: 'mint', pin: '1234', home: '100' }, signed)).status).toBe(400);
   });
 });
