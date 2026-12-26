@@ -289,7 +289,7 @@ describe('mỗi nhà chỉ thấy con mình', () => {
       const env = { ...ENV, ...over };
       expect(await names(home, env), JSON.stringify(over)).toBe(401);
       expect(await readKid(req('/', { cookie: kid }), env)).toBeNull();
-      expect((await page(home, '/bo-me', env)).status).toBe(over.GOOGLE_HOMES === '' ? 404 : 401);
+      expect((await page(home, '/bo-me', env)).status).toBe(401);
     }
     // Cookie bé của lượt Google không dùng một mình được, kể cả với mã gia đình.
     expect(await readKid(req('/', { cookie: cookieFrom(ok, 'kl_kid') }), ENV)).toBeNull();
