@@ -43,7 +43,11 @@ export function parseHomes(env: Env): Map<string, number> {
   return out;
 }
 
-export const googleReady = (env: Env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && (openSignup(env) || parseHomes(env).size));
+// Mã dán từ trang của Google hay dính xuống dòng, khoảng trắng hoặc ký tự ẩn (GGL-31).
+const pasted = (v: unknown) => String(v ?? '').replace(/[\s\u200b-\u200d\ufeff]+/g, '');
+export const googleKeys = (env: Env) => ({ id: pasted(env.GOOGLE_CLIENT_ID), secret: pasted(env.GOOGLE_CLIENT_SECRET) });
+
+export const googleReady = (env: Env) => Boolean(googleKeys(env).id && googleKeys(env).secret && (openSignup(env) || parseHomes(env).size));
 
 // Dấu đối chiếu của một email trong một nhà: tính bằng khóa bí mật, không suy ngược ra email được.
 export const homeTag = (secret: string, home: number, email: string) => hmac(secret, `home-tag:${home}:${email}`);

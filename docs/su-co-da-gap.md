@@ -249,3 +249,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** test bố cục chỉ đo lúc câu hỏi vừa hiện. Phần chờ mở rương và phần đã mở cao khác nhau mà không ai cuộn lại.
 - **Chặn bằng:** GDN-12 đo sau khi mở rương, trả lời sai, giải xong ở bốn cỡ máy; GDN-08 đo cả chiều cao nút. Màn nào đổi chiều cao sau
   thao tác của bé thì đo ở trạng thái cuối.
+
+## BH-32: Client ID dán vào Cloudflare dính xuống dòng, Google báo không tìm thấy ứng dụng
+
+- **Chuyện gì:** bật đăng nhập Google xong, người dùng gặp "Lỗi 401: invalid_client" trên trang thật.
+- **Nguyên nhân gốc:** Secret giữ nguyên dấu xuống dòng khi dán; code đưa thẳng vào URL. Sau khi cài chỉ kiểm trang chuyển hướng (303), không đọc giá trị `client_id` trong đó.
+- **Chặn bằng:** GGL-31 bỏ ký tự thừa. Cài Secret xong thì đọc lại giá trị công khai nó sinh ra, không chỉ nhìn mã trạng thái.
