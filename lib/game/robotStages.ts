@@ -31,7 +31,7 @@ export const WORLDS = [
       { name: 'Slippery ice', map: ['>~~~.*', '#####~', '#####~', 'G*....'], sol: 'MMRMR5(M)', intro: 'Ice! The robot slides until the ice ends.', tip: 'One Move takes the robot across all the ice.' },
       { name: 'Road and stairs', map: ['>...*.', '####..', '###*.#', '##G.##'], sol: '5(M)R3(MRML)', tip: 'First the long road. Then find the part that repeats on the stairs.' },
       { name: 'Ice corner', map: ['>~~~#', '###~#', '#*~~#', '#.###', '#...G'], sol: 'MRMRML2(M)L3(M)', tip: 'On ice, a rock stops the robot. Turn after each slide.' },
-      { name: 'Gem garden', map: ['#*#*#*#', '>.....G'], sol: '3(MLMLLMLM)', tip: 'Get one gem, come back to the path and turn right again. Put all of that in Repeat 3.' },
+      { name: 'Gem garden', map: ['#*#*#*#', '>.....G'], sol: '3(MLMLLMLM)', tip: 'Get one gem, come back to the path, turn to the chest and move one more square. Put all of that in Repeat 3.' },
     ],
   },
   {
@@ -59,9 +59,9 @@ export const WORLDS = [
       { name: 'Royal stairs', map: ['>..####', '##.####', '##*..##', '####.##', '####*..', '######.', '######G'], sol: '3(2(M)R2(M)L)', tip: 'These stairs have two squares on each step.' },
       { name: 'Gem hall', map: ['#*#*#b###', '>.....D.G'], sol: '3(MLMLLMLM)2(M)', tip: 'Visit all three rooms the same way. The last one opens the door.' },
       { name: 'Left or right?', map: ['>.*#.', '##.#G', '##.*.'], sol: '12(?(R?(LL:):M))', intro: 'You can put an If inside another If, too.', tip: 'At a wall, turn right. If there is still a wall, turn left two times.' },
-      { name: 'Big maze', map: ['>..#...', '##.#.#*', '##...#.', '######.', 'G.*..#.', '####.#.', '####...'], sol: '4(12(?(R?(LL:):M)))', tip: 'Use the same maze robot, but put it inside another Repeat.' },
+      { name: 'Big maze', map: ['>..#...', '##.#.#*', '##...#.', '######.', 'G.*..#.', '####.#.', '####...'], sol: '4(12(?(R?(LL:):M)))', tip: 'Use the same maze robot, but put it inside another Repeat. Make the outside one 3 or more.' },
       { name: 'Spiral tower', map: ['>....*', '#####.', 'b.DG#.', '.####.', '.####.', '*.....'], sol: '5(5(M)R)', tip: 'It is fine to bump into a wall. Five moves and a turn, again and again.' },
-      { name: 'The last treasure', map: ['>...###', '###.###', '###..*.', '######.', 'b*.....', '.######', '..D...G'], sol: '4(12(?(R?(LL:):M)))', tip: 'Follow the path like in Big maze. The button is on the way.' },
+      { name: 'The last treasure', map: ['>...###', '###.###', '###..*.', '######.', 'b*.....', '.######', '..D...G'], sol: '4(12(?(R?(LL:):M)))', tip: 'Use the same program as in Big maze. The button is on the way.' },
     ],
   },
 ] as const satisfies readonly { name: string; ja: string; skill: string; stages: readonly StageData[] }[];

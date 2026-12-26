@@ -102,15 +102,14 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   };
 
   const upcoming = STAGES[stage.index + 1] ?? null;
+  const full = blocks >= MAX_BLOCKS ? `${MAX_BLOCKS} blocks is the most you can use. Try a shorter program.` : '';
   const message = tip
-    ? stage.tip
+    ? `${stage.tip} ${full}`.trim()
     : ended && !win
       ? run.capped
         ? 'That program is very long! Make it shorter and run it again.'
         : `The robot stopped at ${place(frame)}. Change your blocks and run again!`
-      : blocks >= MAX_BLOCKS
-        ? `${MAX_BLOCKS} blocks is the most you can use. Try a shorter program.`
-        : (stage.intro ?? 'Lead the robot to the treasure chest.');
+      : full || (stage.intro ?? 'Lead the robot to the treasure chest.');
   const btn = 'min-h-12 min-w-11 rounded-2xl px-4 text-lg font-extrabold disabled:bg-night-3 disabled:text-lilac disabled:shadow-none';
   const goal = (ok: boolean, text: string) => (
     <li className={`flex items-center gap-2 text-lg font-bold short:text-base short:leading-tight ${ok ? 'text-mint' : 'text-lilac'}`}>
