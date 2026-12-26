@@ -37,7 +37,7 @@ và độ dốc a của `func.linear` tối đa 5 / 9 / 12; ở `expr.xy` dạng
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| CHU-01 | (Sửa 12/2026, MHA-12: thêm `neg.mix`, `sqrt.simplify` ở cuối danh sách.) `TEMPLATES` có thêm đúng `expr.xy` rồi `func.linear` **ở cuối**, sau 17 mẫu đã có (17 mẫu cũ giữ nguyên vị trí và thứ tự, nên đề cũ không đổi); `TEMPLATE_INFO` có tên tiếng Anh và thuật ngữ Nhật: `expr.xy` chứa 式の値, `func.linear` chứa 一次関数. | unit |
+| CHU-01 | (Sửa 12/2026, LVL-05: sau 21 dạng 中学 còn các dạng tiểu học ở cuối `TEMPLATES`.) (Sửa 12/2026, MHA-12: thêm `neg.mix`, `sqrt.simplify` ở cuối danh sách.) `TEMPLATES` có thêm đúng `expr.xy` rồi `func.linear` **ở cuối**, sau 17 mẫu đã có (17 mẫu cũ giữ nguyên vị trí và thứ tự, nên đề cũ không đổi); `TEMPLATE_INFO` có tên tiếng Anh và thuật ngữ Nhật: `expr.xy` chứa 式の値, `func.linear` chứa 一次関数. | unit |
 | CHU-02 | Cùng mẫu, tầng, seed thì cùng đề. Với 500 seed mỗi mẫu ở mỗi tầng: `kind` là `value`, đáp số là số nguyên, đề không có `+ −`, `− −`, `1x`, `1xy`; xuất hiện đúng các dạng theo tầng ở trên (mỗi dạng được phép đều có xuất hiện, dạng không được phép thì không). | unit |
 | CHU-03 | Mọi số trong đề có giá trị tuyệt đối tối đa 9 / 20 / 50; hệ số, độ dốc trong giới hạn; x, y, a, b, n khác 0; ở `expr.xy` có ít nhất một số âm trong x, y; ở `func.linear` dạng 2, 3 hai điểm có hoành độ khác nhau (p < q), nằm trên đường y = ax + b, và đáp số tính lại từ `params` khớp `answer`. | unit |
 | CHU-04 | 例題 của mỗi mẫu và dạng có ít nhất 2 bước, dòng cuối kết thúc bằng `= <đáp số>` (dấu trừ in ấn `−`); số âm thay vào x, y luôn đặt trong ngoặc (ví dụ `× (−2)`); `func.linear` dạng 2 có bước `÷` giữa hai hiệu, dạng 3 tìm a trước rồi b. | unit |

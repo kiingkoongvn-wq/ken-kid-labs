@@ -48,7 +48,7 @@ function expected(t, p) {
 describe('mẫu đề giai đoạn 2', () => {
   it('MTH-12: có thêm 5 mẫu đề 文字の式 và 比例と反比例', () => {
     requireNew();
-    expect(TEMPLATES).toHaveLength(21); // Sửa 12/2026 (SQR-01, CHU-01, MHA-12): 14 mẫu 中1 + 3 mẫu 平方根 + 2 mẫu 中2 + 2 mẫu mùa 2
+    expect(TEMPLATES.filter((t) => !/^g[1-6]_/.test(t))).toHaveLength(21); // Sửa 12/2026 (LVL-05): không kể dạng tiểu học. // Sửa 12/2026 (SQR-01, CHU-01, MHA-12): 14 mẫu 中1 + 3 mẫu 平方根 + 2 mẫu 中2 + 2 mẫu mùa 2
   });
 
   it('MTH-12: cùng mẫu, tầng, seed thì cùng đề; seed khác thì thường khác', () => {

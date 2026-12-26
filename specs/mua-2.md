@@ -31,13 +31,13 @@ Math Dojo và Memory Match đã tự đổi tầng (chỉ lưu trên máy). Scie
 | MHA-08 | Chỉ `matter` có tầng 5 (`content/science-5.json`, ít nhất 15 câu, `id` bắt đầu `e_`, đúng ràng buộc của SCI-01 đến SCI-03, câu không trùng các tầng khác, đáp án trải đều các vị trí). `buildStation('matter', 5, seed)` trả 10 câu; chủ đề khác ở tầng 5 ném lỗi. | unit |
 | MHA-09 | Nút "Master" (達人・上級) của Vật chất chỉ hiện khi `top` là 5 hoặc bé đã có sao tầng 5; `/science?topic=matter&tier=5` khi chưa mở thì về màn chọn. | e2e |
 | MHA-10 | Sao tầng 5 lưu ở phần tử thứ năm của `stars`; bản ghi 3 hay 4 sao đọc như trước (EXP-09), chưa chơi tầng 5 thì bản ghi vẫn 4 sao. | unit |
-| MHA-11 | (Sửa 12/2026, ICO-13: thêm migration 0016.) (Sửa 12/2026, GGL-24: thêm migration 0015.) (Sửa 12/2026, MAP-11: thêm migration 0013.) (Sửa 12/2026, BTL-28: thêm migration 0012.) (Sửa 12/2026, SAV-01: sau 0010 có 0011.) `POST /api/attempts` nhận `tier` 1–5 (6 trở lên bị 400); migration `0010_tier_five.sql` nới `kid_attempts_tier_check` thành 1–5, không đụng gì khác; bảng kỹ năng ở `/admin` tính và hiện được "Tầng 5 (Chuyên gia)". | unit |
+| MHA-11 | (Sửa 12/2026, LVL-01: thêm migration 0017.) (Sửa 12/2026, ICO-13: thêm migration 0016.) (Sửa 12/2026, GGL-24: thêm migration 0015.) (Sửa 12/2026, MAP-11: thêm migration 0013.) (Sửa 12/2026, BTL-28: thêm migration 0012.) (Sửa 12/2026, SAV-01: sau 0010 có 0011.) `POST /api/attempts` nhận `tier` 1–5 (6 trở lên bị 400); migration `0010_tier_five.sql` nới `kid_attempts_tier_check` thành 1–5, không đụng gì khác; bảng kỹ năng ở `/admin` tính và hiện được "Tầng 5 (Chuyên gia)". | unit |
 
 ## Toán: số âm và căn bậc hai tầng 2–4
 
 | Mã | Tiêu chí | Kiểm bằng |
 |---|---|---|
-| MHA-12 | Hai mẫu mới ở cuối `TEMPLATES`, `LESSON_ORDER`, `PRIORITY_TEMPLATES`: `neg.mix`, `sqrt.simplify`, chỉ có tầng 2–4 (`tierRange`); mẫu cũ vẫn 1–3 và đề không đổi. `planSession` kẹp tầng vào khoảng của mẫu; tầng dễ của khối không thấp hơn tầng nhỏ nhất của mẫu. | unit |
+| MHA-12 | (Sửa 12/2026, LVL-05: sau 21 dạng 中学 còn các dạng tiểu học ở cuối `TEMPLATES`.) Hai mẫu mới ở cuối `TEMPLATES`, `LESSON_ORDER`, `PRIORITY_TEMPLATES`: `neg.mix`, `sqrt.simplify`, chỉ có tầng 2–4 (`tierRange`); mẫu cũ vẫn 1–3 và đề không đổi. `planSession` kẹp tầng vào khoảng của mẫu; tầng dễ của khối không thấp hơn tầng nhỏ nhất của mẫu. | unit |
 | MHA-13 | `neg.mix`: tầng 2 bốn số nguyên hoặc ba số thập phân; tầng 3 phân số, nhân chia nối tiếp, lũy thừa hai và ba; tầng 4 bài nhiệt độ và trung bình các độ lệch. Các đề mẫu của bản duyệt cho đúng đáp số: 1; −1,5; 1/12; 12; 0; −17; −2; 71. | unit |
 | MHA-14 | `sqrt.simplify`: tầng 2 cộng, trừ căn đồng dạng; tầng 3 nhân phân phối và trục căn thức; tầng 4 hiệu hai bình phương, bình phương của tổng (hiệu) và số nguyên lớn nhất nhỏ hơn √a. Các đề mẫu cho đúng: 5√3; 3√2; 2√3 − 2; 2√3; 1; 4 + 2√3; 7. | unit |
 | MHA-15 | Mỗi (mẫu mới, tầng) sinh ít nhất 30 đề khác nhau; cùng seed cùng đề; `params` tối đa 8 khóa số nguyên trong ±10000; bước cuối của lời giải là đáp số; đáp số kiểm lại bằng phép tính số thực khớp. | unit |
