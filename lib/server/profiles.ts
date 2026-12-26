@@ -1,10 +1,11 @@
 // Mã gia đình, danh sách hồ sơ, đăng nhập bằng PIN, đăng xuất, /api/me (PRF-01..10).
 import 'server-only';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
-import { json, fail, isCrossSite, readJsonObject, cookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, readFamily, readKid, skipPin } from './session.ts';
+import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
+import { sessionReady, signFamily, signKid, signHome, readHome, readKid, skipPin } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
+import { FAMILY_HOME, googleReady } from './homes.ts';
 
 export { signFamily, signKid, readKid, readFamily } from './session.ts';
 
@@ -18,13 +19,16 @@ const toPublic = (r: ProfileRow) => ({ id: r.id, name: r.display_name, grade: r.
 // Chế độ thử nhanh (PRF-16..20): mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
 const withPinFlag = (env: Env, data: Record<string, unknown>) => (skipPin(env) ? { ...data, pinRequired: false } : data);
 
+// GGL-01, GGL-20: chỉ có trường google khi đã cấu hình; ở danh sách hồ sơ nghĩa là máy này vào bằng Google.
+const withGoogle = (on: boolean, data: Record<string, unknown>) => (on ? { ...data, google: true } : data);
+
 const NOT_READY = 'Kids Lab chưa được cấu hình xong.';
 const upstream = () => fail(502, 'Tạm thời không kết nối được. Thử lại sau nhé.');
 
-async function listProfiles(env: Env) {
+async function listProfiles(env: Env, home: number) {
   const cfg = supabaseConfig(env);
   if (!cfg) throw new UpstreamError(0);
-  const rows = await sbJson<ProfileRow[]>(cfg, `kid_profiles?select=${PUBLIC_COLS}&order=created_at.asc&limit=20`);
+  const rows = await sbJson<ProfileRow[]>(cfg, `kid_profiles?select=${PUBLIC_COLS}&home=eq.${home}&order=created_at.asc&limit=20`);
   return (rows || []).map(toPublic);
 }
 
@@ -42,8 +46,11 @@ export async function handleFamily(request: Request, env: Env) {
     return fail(401, 'Mã gia đình chưa đúng.');
   }
   try {
-    const profiles = await listProfiles(env);
-    return json(200, withPinFlag(env, { profiles }), { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
+    const profiles = await listProfiles(env, FAMILY_HOME);
+    const res = json(200, withPinFlag(env, { profiles }), { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
+    // GGL-09: máy chuyển sang nhà của mã gia đình thì bỏ phiên của nhà trước.
+    for (const name of ['kl_home', 'kl_kid']) res.headers.append('Set-Cookie', dropCookie(name));
+    return res;
   } catch {
     return upstream();
   }
@@ -51,9 +58,10 @@ export async function handleFamily(request: Request, env: Env) {
 
 // GET /api/profiles
 export async function handleProfiles(request: Request, env: Env) {
-  if (!(await readFamily(request, env))) return fail(401, 'Cần mã gia đình.');
+  const where = await readHome(request, env);
+  if (!where) return json(401, withGoogle(googleReady(env), { ok: false, error: 'Cần đăng nhập Google hoặc mã gia đình.' }));
   try {
-    return json(200, withPinFlag(env, { profiles: await listProfiles(env) }));
+    return json(200, withPinFlag(env, withGoogle(Boolean(where.google), { profiles: await listProfiles(env, where.home) })));
   } catch {
     return upstream();
   }
@@ -73,23 +81,32 @@ export async function handleLogin(request: Request, env: Env) {
   const noPin = skipPin(env);
   if (typeof id !== 'string' || !UUID_RE.test(id)) return fail(400, 'Dữ liệu không hợp lệ.');
   if (!noPin && (typeof pin !== 'string' || !PIN_RE.test(pin))) return fail(400, 'Dữ liệu không hợp lệ.');
-  if (!(await readFamily(request, env))) return fail(401, 'Cần mã gia đình.');
+  const where = await readHome(request, env);
+  if (!where) return fail(401, 'Cần đăng nhập Google hoặc mã gia đình.');
+  const { home, google } = where;
   const profileId = id.toLowerCase();
+  // GGL-08: luôn lọc theo nhà, nên hồ sơ của nhà khác giống như không có.
+  const own = `kid_profiles?id=eq.${profileId}&home=eq.${home}`;
+  const enter = async () => {
+    const res = json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), noPin, google?.home)) });
+    if (google) res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, google.home, google.tag)));
+    return res;
+  };
   if (noPin) {
     // PRF-17: chỉ kiểm hồ sơ có thật, không đọc pin_hash, không đổi số lần sai.
     try {
-      const rows = await sbJson<{ id: string }[]>(cfg, `kid_profiles?id=eq.${profileId}&select=id`);
+      const rows = await sbJson<{ id: string }[]>(cfg, `${own}&select=id`);
       if (!rows?.[0]) {
         await delay;
         return fail(401, 'Không tìm thấy hồ sơ.');
       }
-      return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), true)) });
+      return await enter();
     } catch {
       return upstream();
     }
   }
   try {
-    const rows = await sbJson<LoginRow[]>(cfg, `kid_profiles?id=eq.${profileId}&select=id,pin_hash,failed_attempts,locked_until`);
+    const rows = await sbJson<LoginRow[]>(cfg, `${own}&select=id,pin_hash,failed_attempts,locked_until`);
     const row = rows?.[0];
     if (!row) {
       await delay;
@@ -99,10 +116,10 @@ export async function handleLogin(request: Request, env: Env) {
       return fail(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
     }
     const patch = (data: Record<string, unknown>) =>
-      sbJson(cfg, `kid_profiles?id=eq.${profileId}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
+      sbJson(cfg, own, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
     if (await verifyPin(String(pin), row.pin_hash)) {
       await patch({ failed_attempts: 0, locked_until: null });
-      return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId)) });
+      return await enter();
     }
     const failed = (row.failed_attempts ?? 0) + 1;
     const locked_until = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : null;
@@ -118,6 +135,17 @@ export async function handleLogin(request: Request, env: Env) {
 export async function handleLogout(request: Request) {
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
   return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', '', { maxAge: 0 }) });
+}
+
+// Mọi cookie phiên của máy này: đăng xuất Google thì xóa hết (GGL-16).
+export const LEAVE_COOKIES = () => [...['kl_home', 'kl_family', 'kl_kid'].map((n) => dropCookie(n)), dropCookie('kl_parent', '/bo-me')];
+
+// POST /api/session/leave
+export async function handleLeave(request: Request) {
+  if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
+  const res = json(200, { ok: true });
+  for (const c of LEAVE_COOKIES()) res.headers.append('Set-Cookie', c);
+  return res;
 }
 
 // GET /api/me

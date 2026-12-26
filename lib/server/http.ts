@@ -81,9 +81,11 @@ export function getCookie(request: Request, name: string): string | null {
 
 export const MAX_AGE = 30 * 86400;
 
-export function cookie(name: string, value: string, { path = '/', maxAge = MAX_AGE } = {}) {
-  return `${name}=${value}; HttpOnly; Secure; SameSite=Strict; Path=${path}; Max-Age=${maxAge}`;
+export function cookie(name: string, value: string, { path = '/', maxAge = MAX_AGE, sameSite = 'Strict' } = {}) {
+  return `${name}=${value}; HttpOnly; Secure; SameSite=${sameSite}; Path=${path}; Max-Age=${maxAge}`;
 }
+
+export const dropCookie = (name: string, path = '/') => cookie(name, '', { path, maxAge: 0 });
 
 // Làm chậm khi đoán sai (mã gia đình, PIN, mật khẩu admin). Handler tạo hẹn giờ ngay khi nhận request
 // và chỉ chờ nó khi sai, nên lần đúng không bị chậm.

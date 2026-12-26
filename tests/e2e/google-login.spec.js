@@ -1,0 +1,58 @@
+// GGL-xx: nút đăng nhập Google ở trang đầu; /api/* được giả lập, không gọi Google thật.
+import AxeBuilder from '@axe-core/playwright';
+import { test, expect } from './fixtures.js';
+import { mockApi } from './api-mock.js';
+
+const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+const clean = async (page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+
+test('GGL-01: chưa cấu hình thì trang đầu không có nút Google', async ({ page }) => {
+  await mockApi(page);
+  await page.goto('/');
+  await expect(page.getByLabel('Family code')).toBeVisible();
+  await expect(page.getByText(/Google/)).toHaveCount(0);
+});
+
+test('GGL-20: có nút Google phía trên mã gia đình; mã gia đình vẫn dùng được', async ({ page }) => {
+  await mockApi(page, { google: 'ready' });
+  await page.goto('/');
+  const button = page.getByRole('link', { name: 'Sign in with Google' });
+  await expect(button).toHaveAttribute('href', '/api/session/google');
+  const code = page.getByLabel('Family code');
+  expect((await button.boundingBox()).y).toBeLessThan((await code.boundingBox()).y);
+  expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  expect(await noScroll(page)).toBe(true);
+  await clean(page);
+  await code.fill('fake-family-code');
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('button', { name: /Ken/ })).toBeVisible();
+  await expect(page.getByText('Sign out of Google')).toHaveCount(0);
+});
+
+test('GGL-16, GGL-20: vào bằng Google thì màn chọn hồ sơ có liên kết Bố mẹ và nút đăng xuất', async ({ page }) => {
+  const state = await mockApi(page, { google: 'in' });
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: /Parents.*Bố mẹ/ })).toHaveAttribute('href', '/bo-me');
+  expect(await noScroll(page)).toBe(true);
+  await clean(page);
+  await page.getByRole('button', { name: /Ken/ }).click();
+  await page.getByRole('button', { name: /Not Ken/ }).click();
+  await page.getByRole('button', { name: 'Sign out of Google' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible();
+  expect(state.leaves).toBe(1);
+});
+
+test('GGL-21: /parents nói rõ email không được lưu và ai xem được', async ({ page }) => {
+  await page.goto('/parents');
+  const text = await page.locator('main').innerText();
+  for (const s of ['đăng nhập bằng Google', 'không lưu email', 'Mỗi nhà chỉ xem', 'Quên mã đó']) expect(text).toContain(s);
+});
+
+test('GGL-01, GGL-22: bản build không có Secret: /bo-me và /api/session/google trả 404, header chặt', async ({ request }) => {
+  for (const path of ['/bo-me', '/api/session/google']) {
+    const res = await request.get(path, { maxRedirects: 0 });
+    expect(res.status(), path).toBe(404);
+    expect(res.headers()['content-security-policy']).toMatch(/^default-src 'none'/);
+    expect(res.headers()['cache-control']).toContain('no-store');
+  }
+});

@@ -97,7 +97,7 @@ export function requiredReviews(changes) {
     if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|[\w.-]+\.config\.\w+$|tsconfig\.json$|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
     // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
-    if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
+    if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
   }
   // File mới ở gốc repo (cấu hình mới)
   if (changes.some((c) => c.status === 'A' && !c.path.includes('/') && !/^package(-lock)?\.json$/.test(c.path) && !/\.md$/.test(c.path))) set.add('secrets-and-config-auditor');
