@@ -37,9 +37,10 @@ async function a11y(page, where) {
   expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${where}: ${v.id}`)).toEqual([]);
 }
 const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-// Đánh tới hết trận; correct: trả lời đúng hay sai mọi câu.
-async function playOut(page, correct) {
+// Đánh tới hết trận; plan: đúng hay sai mọi câu, hoặc hàm theo số thứ tự câu.
+async function playOut(page, plan) {
   for (let i = 1; i <= 15; i++) {
+    const correct = typeof plan === 'function' ? plan(i) : plan;
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
     await pick(page, correct);
     if (correct) await page.clock.runFor(3500); // lâu nhất là cảnh K.O.
@@ -214,9 +215,10 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
 
 test('BTL-13: hết 15 câu mà không ai K.O. thì so máu', async ({ page }) => {
   await open(page, url(1, 2));
-  expect(await playOut(page, false)).toBe(15);
+  // Cứ ba câu đúng một câu: hai bên đều mất máu mà không ai gục (sai hết thì gục ở câu 12, BTL-31).
+  expect(await playOut(page, (i) => i % 3 === 0)).toBe(15);
   await expect(page.getByTestId('btl-result')).toContainText('All 15 rounds done!');
-  await expect(page.getByTestId('btl-result')).toContainText('0 of 15 correct');
+  await expect(page.getByTestId('btl-result')).toContainText('5 of 15 correct');
 });
 
 test('BTL-17: bấm đáp án ngay khi câu vừa hiện thì không tính; giữ Enter không lướt qua lời giải thích', async ({ page }) => {

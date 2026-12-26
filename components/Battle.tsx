@@ -434,7 +434,7 @@ function Guard() {
   );
 }
 
-function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D & { small: boolean; battle: BattleState; setup: Setup; foe: MonsterId; fx: Fx | null; count: number | null }) {
+function Arena({ solid, onFlat, battle, setup, foe, fx, count }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; fx: Fx | null; count: number | null }) {
   const [spent, setSpent] = useState(0); // đòn đã diễn xong
   const fxId = fx?.id ?? 0;
   const long = solid && fx?.hit.special === true;
@@ -477,7 +477,7 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
     [setup.fighter, foe, windup, down, fx],
   );
   return (
-    <div className={`btl-arena ${solid ? 'btl-solid' : ''} relative overflow-hidden rounded-2xl border-2 border-white/70 ${small ? 'btl-arena-small' : ''}`}>
+    <div className={`btl-arena ${solid ? 'btl-solid' : ''} relative overflow-hidden rounded-2xl border-2 border-white/70`}>
       {solid && <Arena3D state={state} onFail={onFlat} />}
       <div key={`shake${hit ? fxId : 0}`} className={`absolute inset-0 ${hit && !solid ? (hit.special ? 'btl-shake-big' : 'btl-shake') : ''}`}>
         {!solid && (
@@ -522,7 +522,7 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
         </div>
       </div>
       {windup && <p className="btl-warn btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-[#b3122a] px-4 py-1 text-center font-extrabold text-white">Incoming! Answer now to block!</p>}
-      {hit && fx && !hit.special && !windup && !small && (
+      {hit && fx && !hit.special && !windup && (
         <p key={`move${fxId}`} data-testid="btl-move" aria-hidden="true" className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full border-2 bg-night px-4 py-1 text-center font-extrabold text-white" style={{ borderColor: info.color }}>
           {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
         </p>
@@ -589,7 +589,7 @@ function FightScreen({
   const left = Math.max(0, 1 - battle.elapsed / limitMs(battle));
   const short = q.choices.every((c) => c.length <= 14 && c.split(' ').every((w) => w.length <= 10));
   return (
-    <main className="btl-fight mx-auto flex min-h-dvh max-w-3xl flex-col gap-2 px-3 py-2">
+    <main className="btl-fight mx-auto flex max-w-3xl flex-col gap-2 px-3 py-2">
       <div className="btl-left flex flex-col gap-2">
       <div className="btl-head flex items-center justify-between gap-2">
         <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
@@ -609,7 +609,7 @@ function FightScreen({
         </span>
         <Health name={ACTORS[foe].name} hp={battle.foeHp} side="foe" />
       </div>
-      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} small={explain} />
+      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} />
       </div>
 
       <div className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
@@ -648,8 +648,8 @@ function FightScreen({
           </div>
         </>
       )}
-      <div className={explain ? 'sticky bottom-0 flex flex-col gap-2 rounded-2xl border-2 border-lilac bg-night p-3' : ''}>
-        <div data-testid="btl-feedback" aria-live="polite" className="min-h-7 text-lg font-bold">
+      <div className={explain ? 'btl-explain sticky bottom-0 flex flex-col gap-2 rounded-2xl border-2 border-lilac bg-night p-3' : ''}>
+        <div data-testid="btl-feedback" aria-live="polite" className="min-h-7 overflow-y-auto text-lg font-bold">
           {last?.correct && (
             <p className="text-center text-xl font-extrabold text-mint">
               {fx?.hit.blocked ? 'Blocked! ' : ''}
