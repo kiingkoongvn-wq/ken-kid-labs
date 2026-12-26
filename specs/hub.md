@@ -20,7 +20,7 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
 | HUB-01 | Khi đã đăng nhập, sảnh chào bé bằng tên, hiện số dạng đến hạn ôn, thẻ Math Dojo dẫn tới `/math`. (Sửa ở giai đoạn 3a: Science Quiz và Daily Challenge không còn "Coming soon", xem HUB-06, HUB-07.) | e2e |
-| HUB-02 | Trang `/parents` (tiếng Việt) nói rõ ghi những gì, không ghi IP, giữ bao lâu, cách xóa; trang `/` và `/math` không có liên kết ra trang ngoài. | e2e |
+| HUB-02 | (Sửa 12/2026, AUD-10: nay có ghi IP và trình duyệt.) Trang `/parents` (tiếng Việt) nói rõ ghi những gì, có ghi IP và trình duyệt, giữ bao lâu, cách xóa; trang `/` và `/math` không có liên kết ra trang ngoài. | e2e |
 | HUB-03 | Nút "Đổi bé" trên sảnh gọi `POST /api/session/logout` và quay về màn chọn hồ sơ. | e2e |
 | HUB-04 | Khi đã đăng nhập, thẻ Memory Match trên sảnh là liên kết `<a href="/memory">` bấm được (cả bằng bàn phím); bấm vào thì tới `/memory`. Sảnh không còn chữ "Coming soon" nào (sửa ở giai đoạn 3a: trước đó còn hai thẻ "Coming soon"). | e2e |
 | HUB-05 | (Sửa 12/2026, SAV-17: phần tiến độ nay lưu ở máy chủ.) Trang `/parents` nói rõ Memory Match ghi gì (chủ đề, tầng, số lượt, số sao, thời gian; không ghi chữ bé nhập) và tầng, số sao của mọi trò được lưu trên máy chủ. | e2e |
