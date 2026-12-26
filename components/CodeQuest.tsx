@@ -1,7 +1,7 @@
 'use client';
 // Code Quest (CQ-16..25): chọn tầng → phiên 5 câu "robot dừng ở ô nào?" (chạm ô, Check, xem robot đi từng bước) → kết quả.
 // Chương trình chỉ là chữ để đọc (không thực thi). Mỗi câu kiểm xong thì vào hàng đợi rồi gửi /api/attempts.
-// Tầng đã mở và sao chỉ lưu trong localStorage.
+// Tầng đã mở và sao lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
@@ -65,11 +65,11 @@ export default function CodeQuest() {
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   const begin = useCallback((tier: Tier, base: number) => {
     setRound((r) => r + 1);

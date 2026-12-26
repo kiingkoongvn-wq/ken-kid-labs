@@ -8,6 +8,7 @@ import { MAX_HP, ROUNDS, SUBJECTS } from '../game/battle.ts';
 import { cleanBattles, type BattleItem } from '../game/history.ts';
 
 export const BATTLE_LIMIT = 20;
+const FIRST_DAY = Date.parse('2026-12-01T00:00:00Z');
 const Name = z.string().regex(/^[a-z]{1,20}$/);
 const Hp = z.number().int().min(0).max(MAX_HP);
 const Few = z.number().int().min(0).max(ROUNDS);
@@ -39,8 +40,10 @@ export async function handleBattles(request: Request, env: Env) {
   const parsed = Body.safeParse(await readJsonObject(request));
   if (!parsed.success) return fail(400, 'Dữ liệu không hợp lệ.');
   if (parsed.data.id !== profileId) return fail(409, 'Đã đổi người chơi.');
+  // Đồng hồ máy bé sai (tương lai, hay trước khi có trò này) thì lấy giờ máy chủ, để không mất trận và không kẹt hàng đợi.
   const now = new Date().toISOString();
-  const rows = parsed.data.battles.map((b) => ({ ...b, profile_id: profileId, played_at: Date.parse(b.played_at) > Date.now() ? now : b.played_at }));
+  const okTime = (t: string) => Date.parse(t) >= FIRST_DAY && Date.parse(t) <= Date.now();
+  const rows = parsed.data.battles.map((b) => ({ ...b, profile_id: profileId, played_at: okTime(b.played_at) ? b.played_at : now }));
   try {
     await sbJson(cfg, 'kid_battles?on_conflict=id', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
     return json(200, { ok: true });

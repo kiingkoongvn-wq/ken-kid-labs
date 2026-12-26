@@ -5,6 +5,7 @@ import { supabaseConfig, sbJson, UpstreamError, type Env, type SupabaseConfig } 
 import { json, fail, isCrossSite, readLimited } from './http.ts';
 import { readKid } from './session.ts';
 import { cleanSave, type Save } from '../game/save.ts';
+import { tokyoToday } from '../game/schedule.ts';
 
 export const MAX_SAVE = 60000; // khớp ràng buộc của kid_progress
 const MAX_REV = 2_000_000_000;
@@ -56,6 +57,9 @@ export async function handleSavePut(request: Request, env: Env) {
   const body = await readBody(request);
   if (!body) return fail(400, 'Dữ liệu không hợp lệ.');
   if (body.id !== id) return conflict();
+  // Đồng hồ máy bé chạy nhanh: ngày tương lai sẽ thắng ngày chơi thật ở mọi máy khi gộp (SAV-05).
+  const daily = body.save.daily;
+  if (daily && daily.lastDate > tokyoToday()) daily.lastDate = tokyoToday();
   const rev = body.rev + 1;
   try {
     if (body.rev === 0) {

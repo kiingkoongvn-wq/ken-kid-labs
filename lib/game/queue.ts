@@ -44,7 +44,15 @@ export function createQueue<T = unknown>(storage: Storage, key: string, ids = fa
             ok = false;
           }
           if (!ok) return;
-          save(load().slice(batch.length));
+          // Bỏ đúng những mục vừa gửi, không bỏ theo số lượng: một lần gửi khác (tab khác) có thể đã bỏ chúng rồi (SAV-13, BH-19).
+          const sent = batch.map((x) => JSON.stringify(x));
+          save(
+            load().filter((x) => {
+              const i = sent.indexOf(JSON.stringify(x));
+              if (i >= 0) sent.splice(i, 1);
+              return i < 0;
+            }),
+          );
         }
       } finally {
         sending = false;

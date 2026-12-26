@@ -1,6 +1,6 @@
 'use client';
 // Math Dojo 中1 (MTH-04..10, MTH-14, MTH-19): khởi động 百ます → 例題 → 類題 từng bước, chẩn đoán lỗi, 類題 làm lại khi sai,
-// kết quả vào hàng đợi trên máy rồi gửi /api/attempts (không kèm mã hồ sơ).
+// kết quả vào hàng đợi trên máy rồi gửi /api/attempts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
@@ -58,11 +58,11 @@ export default function MathDojo() {
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   useEffect(() => {
     (async () => {

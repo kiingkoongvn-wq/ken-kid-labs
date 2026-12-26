@@ -83,9 +83,9 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function RecordList({ records: r }: { records: Records }) {
   const b = r.battle;
   const rows: [string, string][] = [
-    ...(b.wins + b.losses + b.draws > 0 ? [['Brain Battle', `${b.wins} wins · ${b.losses} losses · ${b.draws} draws · best streak ${b.best}`] as [string, string]] : []),
+    ...(b.wins + b.losses + b.draws > 0 ? [['Brain Battle', `Wins ${b.wins} · Losses ${b.losses} · Draws ${b.draws} · Best streak ${b.best}`] as [string, string]] : []),
     ...POINTS.filter((g) => r.best[g] > 0).map((g): [string, string] => [GAME[g], `${r.best[g]} points`]),
-    ...(r.daily > 0 ? [['Daily streak', `${r.daily} ${r.daily === 1 ? 'day' : 'days'}`] as [string, string]] : []),
+    ...(r.daily > 0 ? [['Best daily streak', `${r.daily} ${r.daily === 1 ? 'day' : 'days'}`] as [string, string]] : []),
     ...(r.warmup ? [['百ます warm-up', `${Math.round(r.warmup / 1000)} seconds`] as [string, string]] : []),
   ];
   return (
@@ -157,7 +157,7 @@ function Days({ list }: { list: DayPlay[] }) {
                       {GAME[d.game]}
                     </span>
                     <span className="tabular-nums">
-                      {d.correct} of {d.questions} right
+                      {d.correct} of {d.questions} {d.game === 'memory' || d.game === 'logic' ? 'cleared' : 'right'}
                     </span>
                   </li>
                 ))}

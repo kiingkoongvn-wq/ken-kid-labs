@@ -803,11 +803,11 @@ export default function SpellingMonsters() {
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Record<string, unknown>>(storage(), `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     void queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
   useEffect(() => {
     if (!queue) return;
     flush();

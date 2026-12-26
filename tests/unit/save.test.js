@@ -10,6 +10,7 @@ import { computeStats } from '../../lib/game/stats.ts';
 import { createQueue } from '../../lib/game/queue.ts';
 import { handleSaveGet, handleSavePut } from '../../lib/server/save.ts';
 import { handleBattles } from '../../lib/server/battles.ts';
+import { tokyoToday } from '../../lib/game/schedule.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { handleHistory } from '../../lib/server/history.ts';
 import { handleAttempts } from '../../lib/server/progress.ts';
@@ -207,6 +208,22 @@ describe('/api/save', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
+  it('SAV-05: ngày Daily ở tương lai được ghi là hôm nay (giờ Nhật)', async () => {
+    const f = mockFetch(() => new Response(null, { status: 201 }));
+    await put({ id: KID_ID, rev: 0, save: { daily: { lastDate: '2999-01-01', streak: 3, best: 4, correct: 5, stars: 3 } } });
+    expect(JSON.parse(f.mock.calls[0][1].body)[0].data.daily).toEqual({ lastDate: tokyoToday(), streak: 3, best: 4, correct: 5, stars: 3 });
+  });
+
+  it('SAV-12: /api/attempts có id của bé khác với cookie thì 409, không ghi; đúng bé thì ghi theo cookie', async () => {
+    const attempts = [{ game: 'battle', skill: 'battle.life', template: 'battle.science', tier: 1, params: {}, answer: '1', correct: true, time_ms: 5 }];
+    const send = async (id) => handleAttempts(req('/api/attempts', { method: 'POST', cookie: await kid(), body: { id, attempts, ids: [U(1)] } }), FAKE_ENV);
+    const f = mockFetch(() => new Response(null, { status: 201 }));
+    expect((await send(OTHER_ID)).status).toBe(409);
+    expect(f).not.toHaveBeenCalled();
+    expect((await send(KID_ID)).status).toBe(200);
+    expect(JSON.parse(f.mock.calls[0][1].body)[0]).toMatchObject({ profile_id: KID_ID, client_id: U(1) });
+  });
+
   it('SAV-08: body sai hoặc quá dài → 400', async () => {
     const f = mockFetch();
     for (const b of [{}, { id: KID_ID, rev: -1, save: {} }, { id: KID_ID, rev: 1.5, save: {} }, { id: KID_ID, rev: 0 }, { id: KID_ID, rev: 0, save: [] }, { id: KID_ID, rev: 0, save: { x: 'a'.repeat(61000) } }]) expect((await put(b)).status).toBe(400);
@@ -246,13 +263,13 @@ describe('/api/battles, /api/attempts, /api/history', () => {
 
   it('SAV-09: ghi trận của bé trong cookie, gửi lại thì bỏ qua, giờ tương lai thành hiện tại', async () => {
     const f = mockFetch(() => new Response(null, { status: 201 }));
-    expect((await post([battle({ profile_id: OTHER_ID }), battle({ id: U(2), played_at: '2999-01-01T00:00:00Z' })])).status).toBe(200);
+    expect((await post([battle({ profile_id: OTHER_ID }), battle({ id: U(2), played_at: '2999-01-01T00:00:00Z' }), battle({ id: U(3), played_at: '0000-01-01T00:00:00Z' })])).status).toBe(200);
     const [url, init] = f.mock.calls[0];
     expect(url).toContain('/kid_battles?on_conflict=id');
     expect(init.headers.Prefer).toContain('ignore-duplicates');
     const rows = JSON.parse(init.body);
     expect(rows[0]).toEqual({ ...battle(), profile_id: KID_ID });
-    expect(Date.parse(rows[1].played_at)).toBeLessThanOrEqual(Date.now());
+    for (const r of rows.slice(1)) expect(Math.abs(Date.parse(r.played_at) - Date.now())).toBeLessThan(60000);
     f.mockClear();
     for (const bad of [{ id: 'x' }, { level: 4 }, { hp: 101 }, { foe: '<b>' }, { result: 'win' }, { correct: 10 }, { played_at: 'hôm qua' }, { rounds: ROUNDS + 1 }]) expect((await post([battle(bad)])).status, JSON.stringify(bad)).toBe(400);
     expect((await post([])).status).toBe(400);
@@ -313,6 +330,27 @@ describe('/api/battles, /api/attempts, /api/history', () => {
     expect(x.cid).toMatch(/^[0-9a-f-]{36}$/);
     expect(x.cid).not.toBe(y.cid);
     expect(q.peek(1)[0].cid, 'gửi lại vẫn cùng mã').toBe(x.cid);
+  });
+
+  it('SAV-13: hai lần gửi chồng nhau (hai tab) không làm mất kết quả thêm vào giữa chừng', async () => {
+    const s = store();
+    const [a, b] = [createQueue(s, 'k', true), createQueue(s, 'k', true)];
+    a.add(Array.from({ length: 24 }, (_, i) => ({ i })));
+    const waiting = [];
+    let down = false;
+    const server = new Map();
+    const send = (batch) =>
+      down
+        ? Promise.resolve(false)
+        : new Promise((done) => waiting.push(() => { for (const x of batch) server.set(x.cid, x.i); done(true); }));
+    const both = [a.flush(send), b.flush(send)];
+    a.add([{ i: 24 }]);
+    down = true; // hai lô đầu tới nơi, rồi mất mạng
+    waiting.forEach((go) => go());
+    await Promise.all(both);
+    const left = a.peek(200).map((x) => x.i);
+    expect([...server.values(), ...left].sort((x, y) => x - y)).toEqual(Array.from({ length: 25 }, (_, i) => i));
+    expect(left).toEqual([20, 21, 22, 23, 24]);
   });
 
   it('SAV-14: câu Brain Battle được tính vào thống kê', () => {

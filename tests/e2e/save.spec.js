@@ -93,7 +93,7 @@ test('SAV-15: trang lịch sử có kỷ lục, trận gần nhất và trò the
   await lobby(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('My History');
   const rec = page.getByTestId('history-records');
-  for (const s of ['7 wins', 'best streak 5', '120 points', '4 days', '83 seconds']) await expect(rec).toContainText(s);
+  for (const s of ['Wins 7', 'Best streak 5', '120 points', '4 days', '83 seconds']) await expect(rec).toContainText(s);
   const b = page.getByTestId('history-battles');
   await expect(b.getByRole('listitem')).toHaveCount(2);
   await expect(b.getByRole('listitem').first()).toContainText(/Win.*Drago.*9 of 11 right/s);

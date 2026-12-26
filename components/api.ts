@@ -26,10 +26,11 @@ export const api = {
   reviews: () => call('/api/reviews'),
   levels: () => call('/api/levels'), // MHA-05
   // cid do hàng đợi gắn (SAV-10) gửi riêng trong ids, để mỗi kết quả vẫn đúng các trường cũ.
-  attempts: (items: Record<string, unknown>[]) => {
+  // id: bé của hàng đợi; máy chủ từ chối (409) nếu tab khác đã đổi sang bé khác (SAV-12).
+  attempts: (items: Record<string, unknown>[], id?: string) => {
     const attempts = items.map(({ cid: _, ...a }) => a);
     const ids = items.some((x) => x.cid) ? items.map((x) => x.cid ?? crypto.randomUUID()) : undefined;
-    return call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts, ids }) });
+    return call('/api/attempts', { method: 'POST', body: JSON.stringify({ id, attempts, ids }) });
   },
   battles: (id: string, battles: unknown[]) => call('/api/battles', { method: 'POST', body: JSON.stringify({ id, battles }) }), // SAV-09
   history: () => call('/api/history'), // SAV-15

@@ -24,9 +24,10 @@ const Attempt = z.object({
   time_ms: z.number().int().min(0).max(3600000),
   hint_used: z.boolean().optional(),
 });
+// id (SAV-12): bé mà máy nghĩ là đang chơi, chỉ để từ chối khi cookie đã là bé khác; dòng ghi vẫn lấy mã từ cookie.
 // ids (SAV-10): mã máy bé gắn cho từng kết quả, để gửi lại sau khi mất phản hồi không thành hai dòng.
 const Body = z
-  .object({ attempts: z.array(Attempt).min(1).max(20), ids: z.array(z.uuid()).optional() })
+  .object({ attempts: z.array(Attempt).min(1).max(20), ids: z.array(z.uuid()).optional(), id: z.string().optional() })
   .refine((b) => !b.ids || (b.ids.length === b.attempts.length && new Set(b.ids).size === b.ids.length));
 
 const upstream = () => fail(502, 'Tạm thời chưa lưu được. Kết quả sẽ được gửi lại sau.');
@@ -40,6 +41,7 @@ export async function handleAttempts(request: Request, env: Env) {
   if (!cfg) return fail(503, 'Kids Lab chưa được cấu hình xong.');
   const parsed = Body.safeParse(await readJsonObject(request));
   if (!parsed.success) return fail(400, 'Dữ liệu không hợp lệ.');
+  if (parsed.data.id !== undefined && parsed.data.id !== profileId) return fail(409, 'Đã đổi người chơi.');
 
   const { ids } = parsed.data;
   const rows = parsed.data.attempts.map((a, i) => ({

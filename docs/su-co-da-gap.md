@@ -153,3 +153,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Lỗi kèm theo:** luật CSS riêng cho nhịp đỡ bị luật chung cùng độ ưu tiên đứng sau ghi đè, nên lửa bị cắt giữa chừng.
 - **Chặn bằng:** hai test BTL-25 riêng cho 2D và 3D, kiểm cả tư thế hai bên trước và sau nhịp đỡ. Tiêu chí ghi "cả hai bản" thì mỗi
   bản một test.
+
+## BH-19: Hai lần gửi chồng nhau làm rơi kết quả chưa gửi
+
+- **Chuyện gì:** review thấy khi mạng chập chờn, hàng đợi kết quả của Brain Battle có thể bỏ mất câu chưa gửi (chưa lên trang thật).
+- **Nguyên nhân gốc:** gửi xong thì hàng đợi bỏ N mục đầu. Lần gửi thứ hai chạy chồng cũng bỏ N mục đầu, lúc đó đã là mục khác. Test
+  chỉ có một lần gửi mỗi lúc.
+- **Chặn bằng:** hàng đợi bỏ đúng những mục đã gửi; SAV-13 có test hai hàng đợi cùng khóa gửi chồng nhau và một mục thêm vào giữa chừng.
+  Dữ liệu dùng chung giữa nhiều tab thì xóa theo mục, không theo số lượng hay vị trí.

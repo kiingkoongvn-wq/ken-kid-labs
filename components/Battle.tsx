@@ -97,7 +97,7 @@ async function flush(id: string) {
   // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi.
   const done = (r: { ok: boolean; status: number }) => r.ok || r.status === 400;
   await q.battles.flush(async (batch) => done(await api.battles(id, batch)));
-  await q.attempts.flush(async (batch) => done(await api.attempts(batch)));
+  await q.attempts.flush(async (batch) => done(await api.attempts(batch, id)));
 }
 
 const WORD: Record<Element, string> = { steel: 'ザシュッ!', fire: 'ゴォォッ!', wind: 'ビュオッ!', earth: 'ズドン!', thunder: 'バリバリッ!', ice: 'カキン!', seal: 'バシッ!' };

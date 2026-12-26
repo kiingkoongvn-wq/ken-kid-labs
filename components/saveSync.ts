@@ -8,6 +8,7 @@ const TRIES = 3;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 let last: { id: string; rev: number; server: Save } | null = null; // bản máy chủ biết gần nhất, để gửi nhanh khi rời trang
+let current: string | null = null; // bé đang chơi, nhớ cả khi lần đồng bộ đầu bị lỗi
 let sending = false;
 
 // Máy chủ đã nhận bản gộp nhưng bé đang chơi: không đụng tiến độ trên máy, chỉ ghi nhớ phần đã khớp.
@@ -40,6 +41,8 @@ async function run(id: string, playing: () => boolean): Promise<void> {
 // Trước khi vào sảnh hay vào game: chờ tối đa 3 giây.
 export async function syncSave(id: string): Promise<void> {
   listen();
+  if (last?.id !== id) last = null;
+  current = id;
   let late = false;
   await Promise.race([
     run(id, () => late).catch(() => {}),
@@ -60,7 +63,8 @@ export async function enter() {
 }
 
 function leave() {
-  if (!last || sending) return;
+  if (sending || !current) return;
+  if (!last) return void pushSave(current);
   const { id, rev, server } = last;
   const local = readLocal(window.localStorage, id);
   const merged = mergeSave(server, local.save, local.base);
@@ -69,6 +73,7 @@ function leave() {
   api
     .savePut({ id, rev, save: merged }, true)
     .then((p) => {
+      if (p.status === 409) return pushSave(id); // máy khác vừa ghi: đọc lại rồi gộp
       if (!p.ok) return;
       last = { id, rev: Number(p.data?.rev) || 0, server: merged };
       remember(id, local, merged);
@@ -85,5 +90,5 @@ function listen() {
   listening = true;
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && leave());
   window.addEventListener('pagehide', leave);
-  window.addEventListener('online', () => last && void pushSave(last.id));
+  window.addEventListener('online', () => current && void pushSave(current));
 }

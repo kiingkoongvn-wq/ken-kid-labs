@@ -1,6 +1,6 @@
 'use client';
 // Logic Lab (LGL-16..23): chọn tầng → câu đố lưới suy luận (manh mối tiếng Anh, chọn giá trị cho từng ô) → kiểm tra, gợi ý, xem đáp án.
-// Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao chỉ lưu trong localStorage.
+// Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
@@ -57,11 +57,11 @@ export default function LogicLab() {
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   const begin = useCallback((tier: Tier, seed: number) => {
     setDone(null);

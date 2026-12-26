@@ -1,6 +1,6 @@
 'use client';
 // Memory Match (MEM-11..18): chọn chủ đề → lật thẻ tìm cặp hình + chữ → điều thú vị → kết quả vào hàng đợi rồi gửi /api/attempts.
-// Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng chỉ lưu trong localStorage.
+// Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
@@ -64,11 +64,11 @@ export default function MemoryMatch() {
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   const readTiers = (id: string) => Object.fromEntries(THEMES.map((t) => [t, loadTier(storage(), id, t)]));
 

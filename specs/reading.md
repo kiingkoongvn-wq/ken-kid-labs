@@ -155,5 +155,4 @@ Tên hàm là hợp đồng cho test (đầy đủ ở phần "Quy ước cho te
 - Test e2e kiểm cỡ chữ theo từng đoạn chữ thật (phần tử chứa văn bản), không theo khung bọc; kiểm kích thước 44 px cho nút "Read aloud"
   và "Mute" ở mọi màn mà chúng có mặt. Chữ "<S> star(s)" được so khớp không cần dấu cách phía sau (kết quả có thể liền chữ kế tiếp).
 - Trang bố mẹ (HUB-14): đoạn nói về STEM Reading có các cụm "mỗi đoạn (văn) … bốn (hoặc 4) kết quả", "không ghi chữ", "không ghi … nội dung
-  đoạn văn"; phần lưu trên máy dùng câu "mức đã mở, số sao và danh sách đoạn đã đọc chỉ lưu trên máy", "xóa dữ liệu trình duyệt thì … mất",
-  "bé có thể gặp lại đoạn đã đọc", "không gửi lên máy chủ".
+  đoạn văn"; phần tiến độ (Sửa 12/2026, SAV-17): lưu trên máy chủ, đổi máy vẫn chơi tiếp được.

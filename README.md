@@ -21,7 +21,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    Mùa 2: chạy thêm `supabase/migrations/0010_tier_five.sql` (cho phép ghi kết quả tầng 5 của Science Quiz); chưa chạy thì API
    trả 502 khi lưu các kết quả đó và hàng đợi kết quả trên máy của bé bị kẹt.
    Lưu mọi tiến độ: chạy thêm `supabase/migrations/0011_save_all.sql` **trước** khi deploy bản này; chưa chạy thì API trả 502 khi
-   lưu mọi kết quả (cột `client_id` chưa có), kết quả nằm chờ trong hàng đợi trên máy của bé.
+   lưu mọi kết quả (cột `client_id` chưa có), kết quả nằm chờ trong hàng đợi trên máy của bé; `/history` và trang tiến bộ từng bé ở `/admin` cũng báo lỗi.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -39,7 +39,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
   lịch ôn từng dạng; sticker đã mở (mã sticker, số lần); tiến độ Quái Vật Tiếng Việt (biệt danh dũng sĩ bé tự đặt, màu khăn,
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu
-  trong trận. `localStorage` chỉ là bản sao để chơi khi mất mạng.
+  trong trận. `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
 - Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, tiến độ, trận đấu, lịch ôn, sticker (`on delete cascade`). Bản sao trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.
