@@ -10,7 +10,7 @@ import { computeStats } from '../../lib/game/stats.ts';
 import { createQueue } from '../../lib/game/queue.ts';
 import { handleSaveGet, handleSavePut } from '../../lib/server/save.ts';
 import { handleBattles } from '../../lib/server/battles.ts';
-import { tokyoToday } from '../../lib/game/schedule.ts';
+import { addDays, tokyoToday } from '../../lib/game/schedule.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { handleHistory } from '../../lib/server/history.ts';
 import { handleAttempts } from '../../lib/server/progress.ts';
@@ -208,10 +208,10 @@ describe('/api/save', () => {
     expect(f).not.toHaveBeenCalled();
   });
 
-  it('SAV-05: ngày Daily ở tương lai được ghi là hôm nay (giờ Nhật)', async () => {
+  it('SAV-05: ngày Daily ở tương lai được ghi là hôm qua (giờ Nhật)', async () => {
     const f = mockFetch(() => new Response(null, { status: 201 }));
     await put({ id: KID_ID, rev: 0, save: { daily: { lastDate: '2999-01-01', streak: 3, best: 4, correct: 5, stars: 3 } } });
-    expect(JSON.parse(f.mock.calls[0][1].body)[0].data.daily).toEqual({ lastDate: tokyoToday(), streak: 3, best: 4, correct: 5, stars: 3 });
+    expect(JSON.parse(f.mock.calls[0][1].body)[0].data.daily).toEqual({ lastDate: addDays(tokyoToday(), -1), streak: 3, best: 4, correct: 5, stars: 3 });
   });
 
   it('SAV-12: /api/attempts có id của bé khác với cookie thì 409, không ghi; đúng bé thì ghi theo cookie', async () => {

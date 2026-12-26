@@ -292,7 +292,12 @@ test('EXP-39: trạm Science tầng 4 gửi đúng 10 kết quả kể cả khi 
     expect(Object.keys(a.params).sort()).toEqual(['ok', 'pick', 'q']);
     expect(a.params.q).toBeLessThan(tier4('energy').length);
   });
-  const sent = JSON.stringify(state.attempts);
+  // Sửa 12/2026 (SAV-12): id ngoài cùng chỉ để máy chủ nhận ra đã đổi bé; từng kết quả không chứa mã hồ sơ.
+  for (const b of state.attempts) {
+    expect(Object.keys(b).sort()).toEqual(['attempts', 'id', 'ids']);
+    expect(b.id).toBe(KEN.id);
+  }
+  const sent = JSON.stringify(state.attempts.map((b) => b.attempts));
   expect(sent).not.toMatch(/profile/i);
   expect(sent).not.toContain(KEN.id);
   for (const q of tier4('energy')) for (const t of [q.question, q.explanation, ...q.choices]) expect(sent.includes(t), `body không được chứa chữ: ${t}`).toBe(false);

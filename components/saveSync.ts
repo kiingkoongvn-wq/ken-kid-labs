@@ -30,7 +30,7 @@ async function run(id: string, playing: () => boolean): Promise<void> {
       agreed = p.ok;
       if (p.ok) rev = Number(p.data?.rev) || 0;
     }
-    if (agreed) last = { id, rev, server: merged };
+    if (agreed && id === current) last = { id, rev, server: merged };
     if (playing() || !same(readLocal(window.localStorage, id).save, local.save)) {
       if (agreed) remember(id, local, merged);
     } else writeLocal(window.localStorage, id, local, merged, agreed);
