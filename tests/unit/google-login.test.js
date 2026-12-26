@@ -598,6 +598,63 @@ describe('admin, dữ liệu và tài liệu', () => {
 });
 
 describe('mở cho mọi Gmail', () => {
+  const addKid = async (db, cookie, name) => post({ action: 'create', name, grade: '7', color: 'mint', pin: '1357' }, cookie);
+  const unlockedParent = async (db, email) => {
+    const { home } = await google(db, email);
+    const set = await post({ action: 'set_pin', pin: PIN, again: PIN }, home);
+    return { home, cookie: `${home}; ${cookieFrom(set, 'kl_parent')}` };
+  };
+
+  it('GGL-06: đang mở vẫn từ chối email chưa xác minh hay không do Google quản lý', async () => {
+    const db = await fakeDb();
+    for (const [email, claims] of [['la@gmail.com', { email_verified: false }], ['la@yahoo.co.jp', {}], [undefined, {}]]) {
+      const { res } = await google(db, email, { claims });
+      expect(res.status).toBe(403);
+      expect(setCookies(res)).not.toMatch(/kl_home=\d/);
+    }
+    expect(db.writes).toEqual([]);
+  });
+
+  it('GGL-23, GGL-26: hai nhà tự tạo không thấy, không đăng nhập, không xóa được con của nhau; phiên bé hết khi đóng đăng ký', async () => {
+    fast();
+    const db = await fakeDb();
+    const a = await unlockedParent(db, 'a@gmail.com');
+    expect((await addKid(db, a.cookie, 'Con A')).status).toBe(303);
+    const b = await unlockedParent(db, 'b@gmail.com');
+    expect(await names(b.home)).toEqual([]);
+    expect((await login(b.home, NEW_ID, '1357')).status).toBe(401);
+    expect((await post({ action: 'delete', id: NEW_ID, sure: '1' }, b.cookie)).status).toBe(404);
+    const ok = await login(a.home, NEW_ID, '1357');
+    expect(ok.status).toBe(200);
+    const kid = `${a.home}; ${cookieFrom(ok, 'kl_kid')}`;
+    expect(await readKid(req('/', { cookie: kid }), ENV)).toBe(NEW_ID);
+    expect(await readKid(req('/', { cookie: kid }), CLOSED)).toBeNull();
+  });
+
+  it('GGL-30: nhà tự tạo xóa được cả nhà; nhà 1 thì không', async () => {
+    fast();
+    const db = await fakeDb();
+    const a = await unlockedParent(db, 'a@gmail.com');
+    await addKid(db, a.cookie, 'Con A');
+    expect(await (await page(a.cookie)).text()).toContain('delete_home');
+    expect((await post({ action: 'delete_home' }, a.cookie)).status).toBe(400);
+    const res = await post({ action: 'delete_home', sure: '1' }, a.cookie);
+    expect(res.status).toBe(303);
+    expect(setCookies(res)).toContain('kl_home=;');
+    expect(homesOf(db)).toEqual([]);
+    expect(db.kid_profiles.map((k) => k.home).sort()).toEqual([1, 2]);
+    const fam = await parent(await fakeDb({ parentPin: { 1: PIN } }), 'me@gmail.com');
+    expect(await (await page(fam)).text()).not.toContain('delete_home');
+    expect((await post({ action: 'delete_home', sure: '1' }, fam)).status).toBe(400);
+  });
+
+  it('GGL-29: migration 0015 giới hạn lượng ghi của nhà tự tạo', () => {
+    const sql = read('supabase/migrations/0015_open_signup.sql').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
+    for (const s of ['create table public.kid_usage', 'alter table public.kid_usage enable row level security', 'revoke all on table public.kid_usage from anon, authenticated', 'h < 100', '> 1000', '> 300000', 'before insert on public.kid_attempts', 'before insert on public.kid_battles', 'before insert on public.kid_reviews'])
+      expect(sql, s).toContain(s);
+    expect(sql).not.toMatch(/security definer|to anon|to authenticated/);
+  });
+
   const homesOf = (db) => db.kid_homes.filter((h) => h.home >= 100);
   const names = async (cookie, env = ENV) => {
     const res = await handleProfiles(req('/api/profiles', { cookie }), env);
@@ -624,7 +681,7 @@ describe('mở cho mọi Gmail', () => {
   it('GGL-24: migration 0015 chỉ nới số nhà và thêm owner_tag', () => {
     const sql = read('supabase/migrations/0015_open_signup.sql').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
     for (const s of ['check (home between 1 and 32767)', 'add column owner_tag text unique']) expect(sql).toContain(s);
-    expect(sql).not.toMatch(/drop table|drop column|\btruncate\b|\bdelete from\b|\bupdate public|create policy|grant/);
+    expect(sql).not.toMatch(/drop table|drop column|\btruncate\b|\bdelete from\b|\bupdate public|create policy/);
   });
 
   it('GGL-25: đủ 500 nhà tự tạo thì email mới bị từ chối, nhà cũ vẫn vào', async () => {
@@ -663,6 +720,8 @@ describe('mở cho mọi Gmail', () => {
     expect((await admin({ action: 'reset_parent_pin', home: '100', pin: PIN }, signed)).status).toBe(303);
     expect(await verifyPin(PIN, homesOf(db)[0].pin_hash)).toBe(true);
     expect(homesOf(db)[0].owner_tag).toBeTruthy();
+    expect((await admin({ action: 'reset_parent_pin', home: '599', pin: PIN }, signed)).status).toBe(400);
+    expect(homesOf(db).length).toBe(1);
     expect((await admin({ action: 'create', name: 'Ba', grade: '7', color: 'mint', pin: '1234', home: '100' }, signed)).status).toBe(400);
   });
 });

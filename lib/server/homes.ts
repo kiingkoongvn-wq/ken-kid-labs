@@ -11,7 +11,7 @@ export const MAX_AUTO = 500; // trần số nhà tự tạo (GGL-25)
 export const parseHome = (v: unknown): number | null => (/^[1-9]\d{0,4}$/.test(String(v ?? '')) && Number(v) <= 32767 ? Number(v) : null);
 
 // Mở cho mọi Gmail, trừ khi đặt Secret GOOGLE_OPEN=0.
-export const openSignup = (env: Env) => String(env.GOOGLE_OPEN ?? '').trim() !== '0';
+export const openSignup = (env: Env) => !['0', 'false', 'off', 'no'].includes(String(env.GOOGLE_OPEN ?? '').trim().toLowerCase());
 
 // Gmail coi a.b@gmail.com và ab@gmail.com là một hộp thư.
 export function normalEmail(email: string) {

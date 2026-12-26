@@ -5,7 +5,7 @@ import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabas
 import { isCrossSite, readLimited, readLimitedBytes, getCookie, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, PIN_RE } from './pin.ts';
-import { FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
+import { AUTO_FROM, FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
 import { loadStats } from './stats.ts';
 import { STAT_GAMES, type Stats } from '../game/stats.ts';
 import { NAMES, STAGE_NAMES } from '../game/companions.ts';
@@ -511,10 +511,16 @@ export async function handleAdminPost({ request, env }: Ctx) {
       const pin = form.get('pin') || '';
       if (!home) return bad(BAD_HOME);
       if (!PARENT_PIN_RE.test(pin)) return bad('Mã PIN bố mẹ cần đúng 6 chữ số.');
+      const data = { pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null };
+      // Nhà tự tạo chỉ sửa dòng đã có: tạo mới ở đây sẽ chiếm số và làm đăng ký bị báo đầy (GGL-28).
+      if (home >= AUTO_FROM) {
+        const hit = await sbJson<unknown[]>(cfg, `kid_homes?home=eq.${home}&select=home`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(data) });
+        return hit?.length ? redirect() : bad('Chưa có nhà số này.');
+      }
       await sbJson(cfg, 'kid_homes?on_conflict=home', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ home, pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null }),
+        body: JSON.stringify({ home, ...data }),
       });
       return redirect();
     }

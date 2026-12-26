@@ -7,7 +7,7 @@
   `components/Home.tsx`, `worker/rate-limit.ts`, `supabase/migrations/0014_homes.sql`
 
 **Sửa 12/2026 (chủ dự án chọn "Mở hoàn toàn", 26/12):** Gmail nào đăng nhập được Google cũng vào được Kids Lab. Email
-chưa khai trong `GOOGLE_HOMES` được tự tạo một nhà riêng (GGL-23..28). Muốn đóng lại thì đặt Secret `GOOGLE_OPEN=0`.
+chưa khai trong `GOOGLE_HOMES` được tự tạo một nhà riêng (GGL-23..28). Muốn đóng lại thì đặt Secret `GOOGLE_OPEN=0` (`false`, `off`, `no` cũng được). Đang mở thì bỏ email khỏi `GOOGLE_HOMES` chỉ cắt quyền vào nhà đó; email ấy đăng nhập lại được và nhận một nhà mới, trống.
 
 ## Mục tiêu
 
@@ -57,7 +57,9 @@ viết rõ trong danh sách, nên xóa hay đổi chỗ một dòng không làm 
 | GGL-25 | Tối đa 500 nhà tự tạo. Đầy thì email mới nhận 403 kèm lời báo dễ hiểu, không ghi gì; nhà đã có vẫn vào được. | unit |
 | GGL-26 | Phiên của nhà tự tạo được kiểm với cơ sở dữ liệu ở mỗi lần gọi: nhà đã bị xóa, đổi chủ, hoặc đã đặt `GOOGLE_OPEN=0` thì hết hiệu lực. | unit |
 | GGL-27 | Trang `/privacy` (công khai, tiếng Việt và tiếng Anh) nói rõ ghi gì, không ghi gì, ai xem được (kể cả người quản lý Kids Lab), và cách xóa; trang đầu và `/parents` có liên kết tới đó. | e2e |
-| GGL-28 | `/admin` đặt lại được mã PIN bố mẹ cho cả nhà tự tạo; thêm hồ sơ từ `/admin` vẫn chỉ vào nhà 1–99. | unit |
+| GGL-28 | `/admin` đặt lại được mã PIN bố mẹ cho cả nhà tự tạo; thêm hồ sơ từ `/admin` vẫn chỉ vào nhà 1–99. Với số từ 100, chỉ đặt được cho nhà đã có, không tạo nhà mới. | unit |
+| GGL-29 | Nhà tự tạo (từ 100) bị giới hạn lượng ghi ngay trong cơ sở dữ liệu (`kid_usage`, trigger trên `kid_attempts`, `kid_battles`, `kid_reviews`): tối đa 1000 dòng mỗi nhà mỗi ngày và 300 000 dòng cho tất cả nhà tự tạo. Nhà 1–99 không bị giới hạn. | unit, chạy trên Postgres |
+| GGL-30 | Ở `/bo-me` đã mở khóa, nhà tự tạo có nút "Xóa cả nhà" (phải đánh dấu xác nhận): xóa mọi hồ sơ, kết quả và dòng nhà, rồi đăng xuất. Nhà 1–99 không có nút này và không xóa được. | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 
