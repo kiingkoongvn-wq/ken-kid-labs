@@ -42,13 +42,13 @@ describe('BTL-01: dựng trận', () => {
           expect(b.questions).toHaveLength(ROUNDS);
           expect(new Set(b.questions.map((q) => q.prompt)).size).toBe(ROUNDS);
           b.questions.forEach((q, i) => {
-            expect([3, 4]).toContain(q.choices.length);
+            expect(q.subject === 'vietnamese' ? [2, 3, 4] : [3, 4]).toContain(q.choices.length); // Sửa 12/2026: BTL-27
             expect(new Set(q.choices).size).toBe(q.choices.length);
             expect(q.choices[q.answer]).toBeTruthy();
             expect(q.why.length).toBeGreaterThan(0);
             for (const w of q.why) expect(w.trim()).not.toBe('');
             if (subject !== 'mix') expect(q.subject).toBe(subject);
-            else if (i) expect(q.subject).not.toBe(b.questions[i - 1].subject);
+            else expect(q.subject).toBe(['math', 'science', 'english', 'vietnamese'][i % 4]); // Sửa 12/2026: BTL-01
             if (q.subject === 'math') expect(Number(q.choices[q.answer].replace('−', '-'))).toBe(evaluate(q.prompt) + 0);
           });
         }
