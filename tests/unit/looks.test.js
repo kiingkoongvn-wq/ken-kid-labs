@@ -39,7 +39,7 @@ describe('MAP-18: quái vật lên cấp', () => {
     }
   });
   it('MAP-18: tên theo cấp, boss giữ tên riêng', () => {
-    expect([PLAIN, ...[1, 12, 23, 34, 45].map((n) => lookOf(n, false))].map((l) => foeName('drago', l))).toEqual(['Drago', 'Baby Drago', 'Horned Drago', 'Armored Drago', 'Rune Drago', 'Titan Drago']);
+    expect([PLAIN, ...[1, 12, 23, 34, 45].map((n) => lookOf(n, false))].map((l) => foeName('drago', l))).toEqual(['Drago', 'Baby Drago', 'Horned Drago', 'Iron Drago', 'Rune Drago', 'Titan Drago']);
     expect(foeName('kaede', lookOf(11, true))).toBe('Kaede');
   });
 });

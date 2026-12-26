@@ -34,8 +34,10 @@ function gear(p: Painter, who: ActorId, rank: number): Gear | undefined {
   mine.set(key, g);
   return g;
 }
+const WIDE = new Set<ActorId>(['drago', 'tengu', 'narukami', 'ryuo']); // có cánh hay vòng trống sau lưng
 const PALE: V3 = [1.2, 1.18, 1.14]; // quái vật con màu nhạt
-const FURY: V3 = [1.3, 0.78, 0.72]; // boss đổi dạng
+// Boss đổi dạng: ngả hẳn sang màu của chính nó và sáng lên, kể cả bộ lông trắng.
+const fury = (who: ActorId) => rgb(ACTORS[who].color).map((v) => 0.62 + 0.72 * v) as V3;
 // Ghép các khớp thành danh sách lưới + ma trận.
 export function rig(m: Model, who: ActorId, q: Pose, root: M4, face: 'eyes' | 'shut' | 'glad', time: number, extra?: Gear, lights?: Part[]): Part[] {
   const v = (p: V3) => move(...p);
@@ -133,7 +135,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     const face = hurtNow ? 'shut' : st.down && !isDown && ko > 0 ? 'glad' : (now + (mine ? 0 : 1.7)) % 3.4 < 0.1 ? 'shut' : 'eyes';
     const lights: Part[] = [];
     const { rank, rage } = mine ? PLAIN : look();
-    return { parts: rig(model(paint, who), who, q, root, face, now, gear(paint, who, rank), lights), lights, tint: rage ? FURY : rank === 1 && !look().boss ? PALE : undefined, flash, mirror: side === -1, glow: st.windup && !mine && !hit };
+    return { parts: rig(model(paint, who), who, q, root, face, now, gear(paint, who, rank), lights), lights, tint: rage ? fury(who) : rank === 1 && !look().boss ? PALE : undefined, flash, mirror: side === -1, glow: st.windup && !mine && !hit };
   }
 
   // xs: chỗ đứng của [người chơi, đối thủ].
@@ -258,20 +260,23 @@ export function createScene(canvas: HTMLCanvasElement) {
     const shake = Math.max(jolt(0.37, st.strike?.by === 'foe' && look().rank >= 4 ? 0.11 : 0.055), st.strike?.blocked ? jolt(0.1 - BLOCK, 0.04) : 0, special ? jolt(FINISH, 0.14) : 0);
     // K.O.: áp sát rồi lùi ra; màn hẹp thì lùi xa hơn để thấy cả người thua.
     const wide = st.down && w * unit < 9 ? 0.4 * clamp((now - downAt - late() - 1.3) / 0.7) : 0;
-    const d = far * zoom * (1 - 0.3 * koTurn + wide);
+    // Màn hẹp: quái vật to thì lùi máy cho thấy trọn cả cánh, trống và gai (MAP-24).
+    const crowd = isMonster(st.foe) && look().rank ? Math.min(1.5, Math.max(1, (xs[1] + (WIDE.has(st.foe) ? 1.3 : 1.02) * SIZE[st.foe] * scaleOf(look())) / ((w * unit) / 2))) : 1;
+    const pan = Math.min(0.3, (crowd - 1) * 1.5); // lia theo quái vật một chút, vì bên bé còn chỗ trống
+    const d = far * crowd * zoom * (1 - 0.3 * koTurn + wide);
     const lift = 0.2; // máy quay nhìn hơi chếch xuống
-    const eye: V3 = [Math.sin(orbit) * d + Math.sin(now * 71) * shake, 1 + Math.sin(lift) * d + Math.cos(now * 83) * shake, Math.cos(orbit) * Math.cos(lift) * d];
+    const eye: V3 = [pan + Math.sin(orbit) * d + Math.sin(now * 71) * shake, 1 + Math.sin(lift) * d + Math.cos(now * 83) * shake, Math.cos(orbit) * Math.cos(lift) * d];
     // Mặt đất dưới chân chiến binh phải rơi đúng độ cao fr.foot của giao diện.
     const drop = Math.cos(lift) / ((d + Math.sin(lift)) * Math.tan(FOV / 2)); // gốc tọa độ thấp hơn tâm nhìn bấy nhiêu NDC
     const shift = (fr.foot / h) * 2 - 1 + drop;
-    const vp = mul(lens(FOV, w / h, 0.5, 90, shift), lookAt(eye, [0, 1, 0]));
+    const vp = mul(lens(FOV, w / h, 0.5, 90, shift), lookAt(eye, [pan, 1, 0]));
     lit += ((t < (st.strike?.special ? 1.6 : 1.05) ? 1 : st.windup ? 0.55 : 0) - lit) * 0.25;
     const mood = MOODS[Math.max(0, look().rank - 1)];
     const sky = mood.sky.map((v, i) => v * (1 - lit * (1 - [0.42, 0.55, 0.58][i]))) as V3;
     paint.begin(vp, sky, [d + 9, d + 42]);
     paint.draw(world.ground, ID, { dim: lit, tint: mood.tint });
     paint.draw(world.solid, ID, { ink: 0.028, dim: lit, tint: mood.tint });
-    const edge = (w * unit) / 2;
+    const edge = (w * unit * crowd) / 2;
     const back = (at: number) => Math.min(1.6, Math.max(0.35, (edge - at) / 0.74 - 0.3)); // văng ra nhưng không khỏi khung hình
     const two = [figure(st.me, 1, t, now, xs[0], xs[0] + xs[1] - 1.05 - (xs[1] - x) * 1.6, back(xs[0])), figure(st.foe, -1, t, now, xs[1], xs[0] + xs[1] - 1.35, back(xs[1]) * (isMonster(st.foe) ? 0.4 : 1))];
     paint.shadow(two.flatMap((f) => f.parts));

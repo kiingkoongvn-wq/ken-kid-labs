@@ -14,7 +14,7 @@ export function lookOf(stage: number, rage: boolean): FoeLook {
 const SCALE = [1, 0.76, 0.88, 0.97, 1.03, 1.1];
 export const scaleOf = ({ rank, grow, rage, boss }: FoeLook) => (boss ? (rage ? 1.1 : 1) : SCALE[rank] * (1 + 0.08 * grow));
 
-const TITLE = ['', 'Baby ', 'Horned ', 'Armored ', 'Rune ', 'Titan '];
+const TITLE = ['', 'Baby ', 'Horned ', 'Iron ', 'Rune ', 'Titan '];
 export const foeName = (who: MonsterId, look: FoeLook) => `${isBoss(who) ? '' : TITLE[look.rank]}${ACTORS[who].name}`;
 
 // Lần ra đòn thứ nth: cấp thấp ít chiêu, 中2 bốn đòn có một tuyệt chiêu, boss đổi dạng thì cách một đòn lại ra tuyệt chiêu.
