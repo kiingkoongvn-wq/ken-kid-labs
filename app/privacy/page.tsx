@@ -19,13 +19,13 @@ export default function Privacy() {
           <strong>Đăng nhập Google:</strong> chỉ hỏi địa chỉ email. Kids Lab không lưu email, tên hay ảnh; chỉ lưu một dấu mã hóa để lần sau nhận ra đúng nhà.
         </p>
         <p>
-          <strong>Nhật ký truy cập:</strong> mỗi khi hồ sơ của bé được mở, Kids Lab ghi địa chỉ IP, tên trình duyệt và loại máy do trình duyệt gửi, cùng giờ mở. Mục đích duy nhất là kiểm tra khi nghi có người lạ dùng hồ sơ của bé. Chỉ người quản lý Kids Lab xem được, giữ 90 ngày rồi xóa.
+          <strong>Nhật ký truy cập:</strong> mỗi khi hồ sơ của bé được mở, Kids Lab ghi địa chỉ IP, tên và phiên bản trình duyệt, loại máy và hệ điều hành do trình duyệt gửi, cùng giờ mở. Mục đích duy nhất là kiểm tra khi nghi có người lạ dùng hồ sơ của bé. Chỉ người quản lý Kids Lab xem được, giữ 90 ngày rồi xóa.
         </p>
         <p>
           <strong>Không ghi:</strong> email, họ tên thật, vị trí, ngày sinh, ảnh.
         </p>
         <p>
-          <strong>Ai xem được:</strong> nhà của bạn, và người quản lý Kids Lab (xem được hồ sơ và kết quả của mọi nhà). Dữ liệu lưu ở Supabase, trang chạy trên Cloudflare.
+          <strong>Ai xem được:</strong> nhà của bạn, và người quản lý Kids Lab (xem được hồ sơ và kết quả của mọi nhà). Riêng nhật ký truy cập thì chỉ người quản lý xem được. Dữ liệu lưu ở Supabase, trang chạy trên Cloudflare.
         </p>
         <p>
           <strong>Cách xóa:</strong> vào <a href="/bo-me" className="underline">trang bố mẹ</a>, bấm “Xóa hồ sơ và kết quả” cho từng bé, nhật ký truy cập của bé đó cũng bị xóa. Muốn xóa tất cả, bấm “Xóa cả nhà” ở cùng trang: mọi hồ sơ, kết quả, nhật ký truy cập, mã PIN bố mẹ và dấu mã hóa của email đều bị xóa (nhà tự đăng ký).
@@ -36,8 +36,8 @@ export default function Privacy() {
         <p>Kids Lab is a small, family-run learning site for children. No ads, and data is never sold or shared.</p>
         <p>We store a child’s nickname, school year, colour, answers and game progress. Please do not use real full names.</p>
         <p>Google sign-in only asks for your email address. We do not keep it; we keep a keyed fingerprint so you return to the same family. We do not record real names, location, birthdays or photos.</p>
-        <p>Access log: each time a child’s profile is opened we record the IP address, the browser and device type your browser reports, and the time. We use it only to check for strangers using a child’s profile. Only the site manager can see it, and it is deleted after 90 days.</p>
-        <p>Your family and the site manager can see your data. It is stored with Supabase and the site runs on Cloudflare.</p>
+        <p>Access log: each time a child’s profile is opened we record the IP address, the browser name and version, device type and operating system your browser reports, and the time. We use it only to check for strangers using a child’s profile. Only the site manager can see it, and it is deleted after 90 days.</p>
+        <p>Your family and the site manager can see your data, except the access log, which only the manager can see. It is stored with Supabase and the site runs on Cloudflare.</p>
         <p>
           To delete it, open the <a href="/bo-me" className="underline">parents page</a> and delete a child’s profile (this also deletes its access log), or choose “Xóa cả nhà” there to erase your whole family.
         </p>

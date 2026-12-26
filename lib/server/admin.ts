@@ -140,7 +140,7 @@ details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 table{width:100%;border-collapse:collapse;background:#fff}caption{text-align:left;font-weight:700;padding:.6rem .75rem;background:#f8fafc;border-bottom:1px solid var(--line)}
 td,th{text-align:left;padding:.5rem .75rem;border-bottom:1px solid #edf0f5;vertical-align:top}
 thead th{font-size:.875rem;color:var(--soft)}tbody tr:last-child>*{border-bottom:0}
-td{text-align:right}thead th:not(:first-child){text-align:right}.access td,.access thead th{text-align:left!important}.access td{overflow-wrap:anywhere}.access td:last-child{min-width:14rem}
+td{text-align:right}thead th:not(:first-child){text-align:right}.access td,.access thead th{text-align:left!important}.access td{overflow-wrap:anywhere}.access td:nth-child(2){min-width:9rem}.access td:last-child{min-width:12rem}.access summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue)}
 .chart{display:flex;gap:4px;align-items:flex-end;margin:1rem 0 .5rem;padding-top:.5rem;background:linear-gradient(#e6ebf3 1px,transparent 1px) 0 0/100% 34px}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.72rem;text-align:center;color:var(--soft)}
 .bar{width:100%;max-width:44px;background:var(--blue);border-radius:6px 6px 0 0}.col span{display:block}.col span:first-of-type{font-weight:700;color:var(--ink);margin-top:.2rem}
@@ -347,10 +347,10 @@ function accessBlock(rows: AccessRow[] | null) {
     ? '<p class="msg" role="alert">Chưa đọc được nhật ký. Thử tải lại trang nhé.</p>'
     : !rows.length
       ? '<p class="muted">Chưa có lượt nào.</p>'
-      : `<div class="scroll"><table class="access"><caption>${rows.length} dòng gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Địa chỉ IP</th><th scope="col">Máy và trình duyệt</th></tr></thead><tbody>${rows
+      : `<div class="scroll" tabindex="0" role="region" aria-labelledby="access-h"><table class="access"><caption>${rows.length} dòng gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Địa chỉ IP</th><th scope="col">Máy và trình duyệt</th></tr></thead><tbody>${rows
           .map((r) => {
             const [from, to] = [tokyoTime(r.first_at), tokyoTime(r.last_at)];
-            return `<tr><th scope="row">${esc(from)}${from === to ? '' : `–${esc(to.split(' ').at(-1))}`}</th><td>${esc(r.ip)}</td><td>${esc(deviceName(String(r.user_agent ?? '')))}<small class="hint">${esc(r.user_agent)}</small></td></tr>`;
+            return `<tr><th scope="row">${esc(from)}${Date.parse(r.last_at) < Date.parse(r.first_at) || from === to ? '' : `–${esc(to.split(' ').at(-1))}`}</th><td>${esc(r.ip)}</td><td>${esc(deviceName(String(r.user_agent ?? '')))}${r.user_agent ? `<details><summary>Chuỗi gốc</summary><small class="hint">${esc(r.user_agent)}</small></details>` : ''}</td></tr>`;
           })
           .join('')}</tbody></table></div>`;
   return `<section class="panel" data-testid="access-log" aria-labelledby="access-h"><h2 id="access-h">Nhật ký truy cập</h2>${intro}${body}</section>`;

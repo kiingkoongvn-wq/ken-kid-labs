@@ -282,7 +282,7 @@ describe('quyền trong database (supabase/migrations)', () => {
     // Sửa 12/2026 (AUD-05): chỉ nhật ký truy cập có IP và trình duyệt; không bảng nào có email hay ngày sinh.
     const others = files.filter((f) => f !== '0017_access_log.sql').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n').toLowerCase();
     expect(others).not.toMatch(/\b(ip|user_agent)\b\s+(text|inet)/);
-    expect(sql).not.toMatch(/\b(email|birthday)\b\s+(text|date)/);
+    expect(sql).not.toMatch(/\b(email|birthday)\b\s+(text|varchar|citext|inet|date)/);
   });
 
   // Sửa 12/2026 (QVT-24): 0009 thêm 'spelling'; (SAV-01) bản cuối là 0011, thêm 'battle'; 0006 vẫn là bản có reading.

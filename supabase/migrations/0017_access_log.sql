@@ -35,3 +35,15 @@ end;
 $$;
 
 create trigger kid_access_guard before insert on public.kid_access for each row execute function public.kid_access_guard();
+
+-- Dọn mỗi ngày lúc 03:17 giờ Nhật, kể cả khi không ai chơi (AUD-06). Postgres không có pg_cron (máy thử) thì bỏ qua, còn trigger ở trên.
+do $do$
+begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    create extension if not exists pg_cron;
+    perform cron.schedule('kid_access_clean', '17 18 * * *', $job$delete from public.kid_access where day <= (now() at time zone 'Asia/Tokyo')::date - 90$job$);
+  else
+    raise notice 'Khong co pg_cron: chi don khi co luot ghi moi';
+  end if;
+end;
+$do$;

@@ -7,6 +7,7 @@ import { signHome } from '../../lib/server/session.ts';
 import { homeTag } from '../../lib/server/homes.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { handleFamilyPageGet, handleFamilyPagePost } from '../../lib/server/family-page.ts';
+import { handleHistory } from '../../lib/server/history.ts';
 import { hashPin } from '../../lib/server/pin.ts';
 
 const jobs = vi.hoisted(() => []);
@@ -69,6 +70,16 @@ describe('ghi nhật ký', () => {
     expect(writes(f).map(([, i]) => JSON.parse(i.body).profile_id)).toEqual([KID_ID]);
   });
 
+  it('AUD-01: mở trang lịch sử cũng ghi; chưa đăng nhập thì không', async () => {
+    const f = mockFetch((u) => (u.includes('kid_access') ? new Response(null, { status: 201 }) : jsonRes([])));
+    const later = [];
+    expect((await handleHistory(req('/api/history', { headers: HEAD }), FAKE_ENV, (j) => later.push(j))).status).toBe(401);
+    expect(later).toEqual([]);
+    expect((await handleHistory(req('/api/history', { headers: HEAD, cookie: await kidCookie() }), FAKE_ENV, (j) => later.push(j))).status).toBe(200);
+    for (const job of later) await job();
+    expect(writes(f).map(([, i]) => JSON.parse(i.body).profile_id)).toEqual([KID_ID]);
+  });
+
   it('AUD-01, AUD-03: route thật đưa việc ghi cho after của Next.js', async () => {
     for (const [k, v] of Object.entries(FAKE_ENV)) vi.stubEnv(k, v);
     vi.stubEnv('SKIP_PIN', '1');
@@ -77,9 +88,11 @@ describe('ghi nhật ký', () => {
     expect((await GET(req('/api/me', { cookie: await kidCookie(), headers: HEAD }))).status).toBe(200);
     const { POST } = await import('../../app/api/session/login/route.ts');
     expect((await POST(req('/api/session/login', { method: 'POST', body: { profileId: KID_ID }, cookie: `kl_family=${await signFamily(FAKE_ENV)}`, headers: HEAD }))).status).toBe(200);
-    expect(jobs).toHaveLength(2);
+    const history = await import('../../app/api/history/route.ts');
+    expect((await history.GET(req('/api/history', { cookie: await kidCookie(), headers: HEAD }))).status).toBe(200);
+    expect(jobs).toHaveLength(3);
     for (const job of jobs) await job();
-    expect(writes(f)).toHaveLength(2);
+    expect(writes(f)).toHaveLength(3);
   });
 
   it('AUD-02: chỉ tin CF-Connecting-IP; thiếu hay sai dạng thì không ghi; IPv6 ghi được', async () => {
@@ -140,6 +153,7 @@ describe('migration', () => {
   });
   it('AUD-06, AUD-07: trigger xóa dòng quá 90 ngày và giữ tối đa 20 dòng mỗi bé mỗi ngày, có khóa theo bé', () => {
     expect(sql).toMatch(/delete from public\.kid_access where day <= \(now\(\) at time zone 'asia\/tokyo'\)::date - 90/);
+    expect(sql).toMatch(/cron\.schedule\('kid_access_clean', '\d+ \d+ \* \* \*', \$job\$delete from public\.kid_access where day <= [^$]*- 90\$job\$\)/);
     expect(sql).toMatch(/pg_advisory_xact_lock\([^;]*new\.profile_id/);
     expect(sql).toMatch(/>= 20 then return null/);
     expect(sql).toContain('before insert on public.kid_access');
@@ -163,6 +177,15 @@ describe('xem nhật ký', () => {
     for (const s of ['Nhật ký truy cập', '27/12', '00:05', '01:20', IP, 'Chrome trên Windows', '90 ngày']) expect(block, s).toContain(s);
     const url = decodeURIComponent(writes(f)[0][0]);
     for (const s of [`profile_id=eq.${KID_ID}`, 'day=gt.2026-09-28', 'order=last_at.desc', 'limit=100']) expect(url, s).toContain(s);
+  });
+
+  it('AUD-08: khung cuộn có tên và vào được bằng bàn phím; cột IP có độ rộng tối thiểu; giờ cuối lệch đồng hồ thì không hiện ngược', async () => {
+    db([row({ first_at: '2026-12-26T15:06:00Z', last_at: '2026-12-26T15:05:59Z' })]);
+    const html = await kidPage();
+    const block = html.slice(html.indexOf('data-testid="access-log"'));
+    expect(block).toMatch(/<div class="scroll" tabindex="0" role="region" aria-labelledby="access-h">/);
+    expect(html).toMatch(/\.access td:nth-child\(2\)\{min-width:9rem\}/);
+    expect(block).toContain('27/12 00:06<');
   });
 
   it('AUD-08: nhận ra máy thường gặp; chuỗi lạ thì nói không rõ', async () => {

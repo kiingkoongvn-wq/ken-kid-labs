@@ -67,7 +67,7 @@ export default function Parents() {
             nhiều máy, không lấy từ thông tin nào của máy.
           </li>
           <li>
-            Nhật ký truy cập: mỗi khi hồ sơ của bé được mở, ghi địa chỉ IP, trình duyệt, loại máy và giờ mở, để kiểm tra khi nghi có người lạ dùng hồ sơ của bé. Mục này
+            Nhật ký truy cập: mỗi khi hồ sơ của bé được mở, ghi địa chỉ IP, tên và phiên bản trình duyệt, loại máy, hệ điều hành và giờ mở, để kiểm tra khi nghi có người lạ dùng hồ sơ của bé. Mục này
             chỉ người quản lý Kids Lab xem được và giữ 90 ngày rồi xóa.
           </li>
           <li>

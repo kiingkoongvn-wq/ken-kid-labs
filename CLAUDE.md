@@ -7,7 +7,7 @@ Tailwind) trên Cloudflare Workers qua OpenNext; dữ liệu ở một project S
 - `app/api/*`, `app/admin`: route handler mỏng gọi `lib/server/`. `worker/`: bọc Next.js để giới hạn số lần đăng nhập.
 - **Cloudflare tự build và deploy mỗi khi `main` có commit**, nên `main` phải luôn xanh và mọi thay đổi đi qua pull request.
 - Đây là dữ liệu học của trẻ: chỉ lưu biệt danh, lớp và kết quả bài; không lưu email. IP và trình duyệt chỉ nằm trong
-  nhật ký truy cập `kid_access` (`lib/server/access-log.ts`, giữ 90 ngày, chỉ `/admin` xem), không ghi ở chỗ nào khác.
+  nhật ký truy cập `kid_access` (`lib/server/access-log.ts`, giữ 90 ngày, chỉ `/admin` xem), code không ghi ở chỗ nào khác.
 
 ## Quy trình
 
