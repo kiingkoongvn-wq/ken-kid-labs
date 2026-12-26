@@ -7,6 +7,7 @@ import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
 import LevelToast from './LevelToast.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
+import { GRADE_JP, mathGrade } from '@/lib/game/kid-levels.ts';
 
 type View = { name: 'loading' } | { name: 'code'; google: boolean; familyCode: boolean } | { name: 'pick'; profiles: Profile[]; noPin: boolean; google: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; google: boolean; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
@@ -257,6 +258,7 @@ function dailyBadge(profileId: string): Badge {
 
 function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch: () => void }) {
   const color = profileColor(me.color);
+  const math = mathGrade(me) ?? 7; // LVL-11
   const [badge, setBadge] = useState<Badge>(null);
   useEffect(() => setBadge(dailyBadge(me.id)), [me.id]);
   return (
@@ -275,8 +277,8 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
 
       <a href="/math" className="block rounded-3xl bg-sun p-5 text-night shadow-[0_6px_0_#c99a00]">
         <span className="block text-3xl font-extrabold">Math Dojo</span>
-        <span className="ja block text-lg font-bold">数学道場・中1</span>
-        <span className="mt-1 block font-bold">Signed numbers and equations, step by step</span>
+        <span className="ja block text-lg font-bold">{math <= 6 ? '算数' : '数学'}道場・{GRADE_JP[math]}</span>
+        <span className="mt-1 block font-bold">{math <= 6 ? 'Numbers, shapes and word problems, step by step' : 'Signed numbers and equations, step by step'}</span>
       </a>
 
       {/* BTL-09: đối kháng với máy. */}

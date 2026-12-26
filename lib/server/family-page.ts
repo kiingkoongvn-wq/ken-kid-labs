@@ -8,7 +8,7 @@ import { hashPin, verifyPin, PIN_RE } from './pin.ts';
 import { AUTO_FROM, googleReady } from './homes.ts';
 import { readGoogleHome, secretOf } from './session.ts';
 import { LOCK_MINUTES, MAX_FAILED } from './profiles.ts';
-import { ADMIN_HEADERS, BRAND, COLORS, GRADE_JP, PARENT_PIN_RE, esc, invalidKid, kidParam, progressView, readKidFields, shell, type Place } from './admin.ts';
+import { ADMIN_HEADERS, BRAND, COLORS, GRADE_JP, PARENT_PIN_RE, editKidForm, esc, gradeSelect, invalidKid, kidEdit, kidParam, levelChips, levelFields, progressView, readKidFields, shell, type Place } from './admin.ts';
 
 const PATH = '/bo-me';
 const PARENT_AGE = 30 * 60;
@@ -16,7 +16,7 @@ export const MAX_KIDS = 10;
 
 type Ctx = { request: Request; env: Env };
 type HomeRow = { pin_hash: string | null; failed_attempts: number | null; locked_until: string | null };
-type KidRow = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null };
+type KidRow = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null; levels?: unknown };
 type Room = { cfg: SupabaseConfig; secret: string; home: number; row: HomeRow };
 
 const hidden = (action: string, id = '') => `<input type="hidden" name="action" value="${action}">${id ? `<input type="hidden" name="id" value="${esc(id)}">` : ''}`;
@@ -72,7 +72,6 @@ async function enter({ request, env }: Ctx): Promise<Room | Response> {
   return { cfg, secret, home: google.home, row: rows?.[0] ?? { pin_hash: null, failed_attempts: 0, locked_until: null } };
 }
 
-const gradeOptions = (now?: number) => [7, 8, 9].map((g) => `<option value="${g}"${g === now ? ' selected' : ''}>${GRADE_JP[g]} (lớp ${g})</option>`).join('');
 const COLOR_VI: Record<(typeof COLORS)[number], string> = { mint: 'Bạc hà', pink: 'Hồng', sky: 'Xanh', sun: 'Vàng', grape: 'Tím', coral: 'San hô' };
 
 function kidCard(k: KidRow) {
@@ -80,10 +79,9 @@ function kidCard(k: KidRow) {
   const id = esc(k.id);
   return `<article class="card kid" aria-labelledby="kid-${id}">
 <div class="kid-head"><span class="seal ${color}" aria-hidden="true">${esc([...String(k.display_name)][0] ?? '?')}</span><div><h2 id="kid-${id}">${esc(k.display_name)}</h2>
-<ul class="tags"><li class="chip">${esc(GRADE_JP[String(k.grade)] ?? '')} (lớp ${esc(k.grade)})</li></ul></div></div>
+<ul class="tags"><li class="chip">${esc(GRADE_JP[String(k.grade)] ?? '')} (lớp ${esc(k.grade)})</li>${levelChips(k.levels)}</ul></div></div>
 <div class="actions"><a class="btn" href="${PATH}?kid=${id}">Xem tiến bộ</a></div>
-<details class="del edit"><summary>Sửa tên hoặc lớp…</summary>
-${form('edit', `<label>Biệt danh <input name="name" maxlength="20" value="${esc(k.display_name)}" required></label><label>Lớp <select name="grade">${gradeOptions(k.grade)}</select></label><button type="submit">Lưu tên và lớp</button>`, { id: k.id })}</details>
+${editKidForm(PATH, k)}
 <details class="del"><summary>Xóa hồ sơ…</summary><p class="warn">Xóa hồ sơ là xóa luôn mọi kết quả học của bé. Không khôi phục được.</p>
 ${form('delete', `<label class="sure"><input type="checkbox" name="sure" value="1" required> Tôi muốn xóa hẳn hồ sơ của ${esc(k.display_name)}</label><button class="danger" type="submit">Xóa hồ sơ và kết quả</button>`, { id: k.id })}</details></article>`;
 }
@@ -95,9 +93,9 @@ function dashboard(kids: KidRow[], home: number) {
       : form(
           'create',
           `<h2>Thêm con</h2><div class="fields"><label class="wide">Biệt danh <span class="hint">1–20 ký tự, không cần tên thật</span><input name="name" maxlength="20" required></label>
-<label>Lớp <select name="grade">${gradeOptions()}</select></label>
+${gradeSelect()}
 <label>Màu <select name="color">${COLORS.map((c) => `<option value="${c}">${COLOR_VI[c]}</option>`).join('')}</select></label>
-</div>
+</div>${levelFields()}
 <div class="actions"><button type="submit">Thêm hồ sơ</button></div>`,
           { cls: 'card add' },
         );
@@ -118,7 +116,7 @@ ${form('delete_home', `<label class="sure"><input type="checkbox" name="sure" va
   );
 }
 
-const KID_COLS = 'id,display_name,grade,color,failed_attempts,locked_until';
+const KID_COLS = 'id,display_name,grade,color,failed_attempts,locked_until,levels';
 
 // GET /bo-me và /bo-me?kid=<uuid>
 export async function handleFamilyPageGet(ctx: Ctx) {
@@ -225,7 +223,7 @@ export async function handleFamilyPagePost(ctx: Ctx) {
       if (typeof kid === 'string') return bad(kid);
       const have = await sbJson<unknown[]>(cfg, `kid_profiles?select=id&home=eq.${home}&limit=${MAX_KIDS}`);
       if ((have?.length ?? 0) >= MAX_KIDS) return bad(`Mỗi nhà có tối đa ${MAX_KIDS} hồ sơ.`);
-      const body = { display_name: kid.name, grade: kid.grade, color: kid.color, pin_hash: await hashPin(kid.pin), home };
+      const body = { display_name: kid.name, grade: kid.grade, color: kid.color, pin_hash: await hashPin(kid.pin), home, ...(kid.levels ? { levels: kid.levels } : {}) };
       await sbJson(cfg, 'kid_profiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(body) });
       return go();
     }
@@ -243,7 +241,7 @@ export async function handleFamilyPagePost(ctx: Ctx) {
     const change: Record<string, () => Promise<object | string> | object | string> = {
       edit: () => {
         const kid = readKidFields(f, false);
-        return typeof kid === 'string' ? kid : { display_name: kid.name, grade: kid.grade };
+        return typeof kid === 'string' ? kid : kidEdit(kid);
       },
       reset_pin: async () => {
         const pin = f.get('pin') || '';

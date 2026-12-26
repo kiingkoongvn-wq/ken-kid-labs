@@ -82,7 +82,7 @@ const RULES = [
   [/^How many ways can you pick 2 (?:people|colors|fruits|cards) from (\d+)\? \(場合の数\)$/, (n) => (n * (n - 1)) / 2],
 ];
 function solve(prompt) {
-  const expr = prompt.match(/^(.+) = \? \((?:わり算|小数|分数|計算の順序|たし算|ひき算|3つの数|九九|かけ算|筆算)\)$/);
+  const expr = prompt.match(/^(.+) = \? \((?:わり算|小数|分数|計算の順序|たし算|ひき算|3つの数|九九|たし算の筆算|ひき算の筆算|かけ算の筆算)\)$/);
   if (expr) return calc(expr[1].replace(/,/g, ''));
   const row = prompt.match(/^What comes next\? ([\d, ]+), \? \(数のならび\)$/);
   if (row) { const n = row[1].split(', ').map(Number); expect(new Set(n.slice(1).map((x, i) => x - n[i])).size).toBe(1); return 2 * n.at(-1) - n.at(-2); }

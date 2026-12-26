@@ -1,6 +1,6 @@
 # Kids Lab (ken-kid-labs)
 
-Ứng dụng rèn luyện trí não và toán 中1–中2 kiểu Nhật cho các bé trong gia đình: khởi động 百ます計算, 例題 → 類題
+Ứng dụng rèn luyện trí não và toán 小1–中2 kiểu Nhật cho các bé trong gia đình: khởi động 百ます計算, 例題 → 類題
 từng bước, chẩn đoán lỗi, lịch ôn 1/3/7/14/30 ngày. Next.js trên Cloudflare Workers (OpenNext), dữ liệu ở một project
 Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
 
@@ -32,6 +32,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    tạo mất liên kết với email (bố mẹ đăng nhập lại sẽ được nhà mới).
    Đặt tên nhân vật: chạy thêm `supabase/migrations/0016_companion_names.sql` **trước** khi deploy bản này; chưa chạy thì trang icon ở
    `/admin` báo lỗi và game dùng tên mặc định.
+   Lớp 1–9 và level từng trò: chạy thêm `supabase/migrations/0017_kid_levels.sql` **trước** khi deploy bản này; chưa chạy thì đăng nhập của bé,
+   `/bo-me` và `/admin` báo lỗi (cột `levels` chưa có).
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -52,11 +54,11 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
        Nhà 1 là nhà của mã gia đình và các hồ sơ cũ. Bỏ email khỏi danh sách là máy đó hết vào được, dữ liệu của bé vẫn còn. Số của nhà đã bỏ
        thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ và đặt lại mã PIN bố mẹ của nhà cũ ở `/admin`.
        Đã có nhà 2 trở lên thì không lùi về bản trước 0014: bản cũ không lọc theo nhà nên mã gia đình thấy các bé của mọi nhà.
-4. Nhà đăng nhập Google tự thêm con ở `/bo-me` (đặt mã PIN bố mẹ 6 số ở lần đầu; quên thì đặt lại ở `/admin`). Hoặc vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
+4. Nhà đăng nhập Google tự thêm con ở `/bo-me` (đặt mã PIN bố mẹ 6 số ở lần đầu; quên thì đặt lại ở `/admin`). Hoặc vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp 1–9, level từng trò, màu, PIN 4–6 số).
 
 ## Dữ liệu của bé
 
-- Ghi: hồ sơ (biệt danh, lớp, màu, PIN đã băm), từng bài làm (dạng, tầng, câu trả lời, đúng/sai, mã lỗi, thời gian),
+- Ghi: hồ sơ (biệt danh, lớp, level từng trò, màu, PIN đã băm), từng bài làm (dạng, tầng, câu trả lời, đúng/sai, mã lỗi, thời gian),
   lịch ôn từng dạng; sticker đã mở (mã sticker, số lần); tiến độ Quái Vật Tiếng Việt (biệt danh dũng sĩ bé tự đặt, màu khăn,
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu

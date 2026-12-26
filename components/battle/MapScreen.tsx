@@ -50,14 +50,15 @@ type Props = {
   items: number[]; // số vật phẩm của từng vùng (MAP-26)
   extra: (n: number) => boolean; // chặng đang được thêm giờ (MAP-06)
   grade: number;
+  from?: number; // vùng bố mẹ đã đặt (LVL-10)
   fighter: FighterId;
   onFighter: (f: FighterId) => void;
   onFight: (n: number) => void;
   hero: (who: ActorId, glad: boolean, look?: FoeLook) => ReactNode;
 };
 
-export default function MapScreen({ stars, items, extra, grade, fighter, onFighter, onFight, hero }: Props) {
-  const goal = currentStage(stars, grade);
+export default function MapScreen({ stars, items, extra, grade, from, fighter, onFighter, onFight, hero }: Props) {
+  const goal = currentStage(stars, grade, from);
   const [region, setRegion] = useState(stageInfo(goal).region);
   const [picked, setPicked] = useState<number | null>(goal);
   // Màn nhỏ: bảng chặng nằm dưới bản đồ, bấm một chặng thì cuộn tới bảng để bé thấy quái vật và nút Fight!.

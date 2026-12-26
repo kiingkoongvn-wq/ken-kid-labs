@@ -1,9 +1,10 @@
-// Toán 小4–小6 cho bản đồ Brain Battle (specs/ban-do.md, MAP-08): tự sinh số, 4 lựa chọn, đề tiếng Anh kèm thuật ngữ Nhật.
+// Toán 小1–小6 cho Math Dojo (specs/level.md, LVL-05), riêng 小4–小6 cả cho bản đồ Brain Battle (specs/ban-do.md, MAP-08): tự sinh số, 4 lựa chọn, đề tiếng Anh kèm thuật ngữ Nhật.
 // Số thập phân luôn tính bằng số nguyên (phần mười, phần trăm) rồi mới đổi ra chữ, để không có sai số.
 import type { Rng } from './rng.ts';
 import { shuffle } from './science.ts';
 
-export type Grade = 4 | 5 | 6;
+export type Grade = 1 | 2 | 3 | 4 | 5 | 6;
+export type ElementarySkill = `g${Grade}_${string}`;
 type Level = 1 | 2 | 3;
 export type MathQuestion = { subject: 'math'; skill: string; prompt: string; choices: string[]; answer: number; why: string[] };
 
@@ -53,6 +54,205 @@ const properNumerator = (r: Rng, b: number): number => {
   do a = r.int(1, b - 1);
   while (gcd(a, b) > 1);
   return a;
+};
+
+// ---------- 小1–小3 ----------
+const sum = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} + ${comma(b)} = ? (${tag})`, ...numbers(r, a + b, [a + b + 10, a + b - 10, a + b + 1, a + b - 1], plain), why: [...why, `${comma(a)} + ${comma(b)} = ${comma(a + b)}`] });
+const minus = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} − ${comma(b)} = ? (${tag})`, ...numbers(r, a - b, [a - b + 10, a - b - 10, a - b + 1, a - b - 1], plain), why: [...why, `${comma(a)} − ${comma(b)} = ${comma(a - b)}`] });
+// Số hai chữ số a và b: hàng đơn vị cộng lại có nhớ (carry) hay không.
+const pair = (r: Rng, carry: boolean): [number, number] => {
+  const x = carry ? r.int(2, 9) : r.int(1, 8);
+  const y = carry ? r.int(10 - x, 9) : r.int(1, 9 - x);
+  return [r.int(1, 5) * 10 + x, r.int(1, 3) * 10 + y];
+};
+
+const G1: Record<string, Make> = {
+  g1_add: (level, r) => {
+    if (level === 1) return sum(r, r.int(2, 5), r.int(1, 5), 'たし算');
+    if (level === 2) {
+      const a = r.int(3, 9);
+      const b = r.int(11 - a, 9);
+      return sum(r, a, b, 'たし算', [`Make 10 first: ${a} + ${10 - a} = 10, then add ${b - 10 + a}.`]);
+    }
+    const x = r.int(1, 7);
+    return sum(r, r.int(2, 8) * 10 + x, r.int(1, 9 - x), 'たし算', ['Add the ones. The tens stay the same.']);
+  },
+  g1_sub: (level, r) => {
+    if (level === 1) {
+      const a = r.int(5, 10);
+      return minus(r, a, r.int(1, a - 2), 'ひき算');
+    }
+    if (level === 2) {
+      const a = r.int(11, 17);
+      const b = r.int(a - 9, 9);
+      return minus(r, a, b, 'ひき算', [`Go back to 10 first: ${a} − ${a - 10} = 10, then take away ${b - a + 10}.`]);
+    }
+    const x = r.int(3, 9);
+    return minus(r, r.int(2, 9) * 10 + x, r.int(1, x - 1), 'ひき算', ['Take away from the ones. The tens stay the same.']);
+  },
+  g1_next: (level, r) => {
+    const step = level === 1 ? r.pick([1, 2]) : level === 2 ? r.pick([5, 10]) : -r.pick([1, 2, 5]);
+    const from = level === 1 ? r.int(1, 40) : level === 2 ? r.int(1, 8) * step : r.int(6, 18) * -step;
+    const right = from + 3 * step;
+    const size = Math.abs(step);
+    return {
+      prompt: `What comes next? ${from}, ${from + step}, ${from + 2 * step}, ? (数のならび)`,
+      ...numbers(r, right, [right + step, right - 2 * step, right + 1, right - 1], plain),
+      why: [`The numbers go ${step > 0 ? 'up' : 'down'} by ${size} each time.`, `${from + 2 * step} ${step > 0 ? '+' : '−'} ${size} = ${right}`],
+    };
+  },
+  g1_three: (level, r) => {
+    if (level === 1) {
+      const [a, b, c] = [r.int(1, 5), r.int(1, 4), r.int(1, 6)];
+      return { prompt: `${a} + ${b} + ${c} = ? (3つの数)`, ...numbers(r, a + b + c, [a + b, b + c, a + b + c + 1, a + b + c - 1], plain), why: [`Go from left to right: ${a} + ${b} = ${a + b}`, `${a + b} + ${c} = ${a + b + c}`] };
+    }
+    const b = r.int(1, 5);
+    const c = r.int(1, 5);
+    const a = b + (level === 2 ? c : 0) + r.int(2, 8);
+    const right = level === 2 ? a - b - c : a - b + c;
+    const op = level === 2 ? '−' : '+';
+    return { prompt: `${a} − ${b} ${op} ${c} = ? (3つの数)`, ...numbers(r, right, [level === 2 ? a - b + c : a - b - c, a - b, right + 1, right - 1], plain), why: [`Go from left to right: ${a} − ${b} = ${a - b}`, `${a - b} ${op} ${c} = ${right}`] };
+  },
+  g1_story: (level, r) => {
+    if (level === 1) {
+      const [a, b] = [r.int(3, 9), r.int(2, 9)];
+      return { prompt: `Mia has ${a} apples. She gets ${b} more. How many now? (文章題)`, ...numbers(r, a + b, [Math.abs(a - b), a + b + 1, a + b - 1, a + b + 2], plain), why: ['She gets more, so add.', `${a} + ${b} = ${a + b}`] };
+    }
+    const b = r.int(2, 8);
+    const a = b + r.int(2, 9);
+    const ask = level === 2 ? `Mia has ${a} apples. She eats ${b}. How many are left?` : `Mia has ${a} apples. Ben has ${b}. How many more does Mia have?`;
+    return { prompt: `${ask} (文章題)`, ...numbers(r, a - b, [a + b, b, a - b + 1, a - b - 1], plain), why: [level === 2 ? 'Some are gone, so take away.' : '"How many more" means find the difference.', `${a} − ${b} = ${a - b}`] };
+  },
+};
+
+const G2: Record<string, Make> = {
+  g2_add: (level, r) => {
+    if (level < 3) return sum(r, ...pair(r, level === 2), 'たし算の筆算', [level === 2 ? 'Add the ones. Carry 1 ten (くり上がり).' : 'Add the ones, then add the tens.']);
+    return sum(r, r.int(51, 98), r.int(51, 98), 'たし算の筆算', ['Add the ones, then the tens. The answer is more than 100.']);
+  },
+  g2_sub: (level, r) => {
+    if (level === 3) {
+      const b = r.int(35, 89);
+      return minus(r, b + r.int(101 - b, 98), b, 'ひき算の筆算', ['Subtract the ones, then the tens. Use the hundred when you need it.']);
+    }
+    const [a, b] = pair(r, level === 2);
+    return minus(r, a + b, b, 'ひき算の筆算', [level === 2 ? 'Not enough ones? Borrow 1 ten (くり下がり).' : 'Subtract the ones, then subtract the tens.']);
+  },
+  g2_times: (level, r) => {
+    const a = level === 1 ? r.int(2, 5) : r.int(6, 9);
+    const b = r.int(2, 9);
+    if (level === 3) return { prompt: `${a} × ? = ${a * b} (九九)`, ...numbers(r, b, [a, b + 1, b - 1, b + 2, b - 2], plain), why: [`Say the ${a} times table until you get ${a * b}.`, `${a} × ${b} = ${a * b}`] };
+    return { prompt: `${a} × ${b} = ? (九九)`, ...numbers(r, a * b, [a * (b + 1), a * (b - 1), a + b, (a + 1) * b], plain), why: [`${a} × ${b} means ${b} groups of ${a}.`, `${a} × ${b} = ${a * b}`] };
+  },
+  g2_length: (level, r) => {
+    if (level === 1) {
+      const a = r.int(2, 19);
+      return { prompt: `${a} cm = ? mm (長さ)`, ...numbers(r, a * 10, [a, a * 100, a * 10 + 10, a + 10], unit('mm'), 10), why: ['1 cm = 10 mm', `${a} cm = ${a * 10} mm`] };
+    }
+    const a = r.int(2, 9);
+    if (level === 2) return { prompt: `${a} m = ? cm (長さ)`, ...numbers(r, a * 100, [a * 10, a * 1000, a * 100 + 10, a], unit('cm'), 100), why: ['1 m = 100 cm', `${a} m = ${a * 100} cm`] };
+    const b = r.int(2, 9);
+    return { prompt: `${a} m ${b} cm = ? cm (長さ)`, ...numbers(r, a * 100 + b, [a * 10 + b, a * 100 + b * 10, a * 1000 + b], unit('cm')), why: [`${a} m = ${a * 100} cm`, `${a * 100} + ${b} = ${a * 100 + b} cm`] };
+  },
+  g2_time: (level, r) => {
+    const mins = unit('minutes');
+    if (level === 1) {
+      const a = r.int(2, 9);
+      return { prompt: `${a} hours = ? minutes (時間)`, ...numbers(r, a * 60, [a * 10, a * 100, a * 60 + 10, a * 60 - 10], mins, 10), why: ['1 hour = 60 minutes', `${a} × 60 = ${a * 60} minutes`] };
+    }
+    if (level === 2) {
+      const h = r.int(1, 11);
+      const from = r.int(0, 7) * 5;
+      const right = r.int(2, 4) * 5;
+      const two = (n: number) => String(n).padStart(2, '0');
+      return { prompt: `How many minutes is it from ${h}:${two(from)} to ${h}:${two(from + right)}? (時間)`, ...numbers(r, right, [right + 5, right - 5, from + right, right + 10], mins, 5), why: ['The hour is the same, so look at the minutes.', `${from + right} − ${from} = ${right} minutes`] };
+    }
+    const b = r.int(1, 11) * 5;
+    const h = r.int(1, 3);
+    return { prompt: `${h} ${h === 1 ? 'hour' : 'hours'} ${b} minutes = ? minutes (時間)`, ...numbers(r, h * 60 + b, [h * 100 + b, h * 10 + b, h * 60 + b + 10, h * 60 + b - 10], mins, 5), why: [`${h * 60} minutes and ${b} more`, `${h * 60} + ${b} = ${h * 60 + b} minutes`] };
+  },
+  g2_number: (level, r) => {
+    const [a, b, c] = shuffle(r, [2, 3, 4, 5, 6, 7, 8, 9]);
+    if (level === 1) return { prompt: `What number is ${a} hundreds, ${b} tens and ${c} ones? (1000までの数)`, ...numbers(r, a * 100 + b * 10 + c, [a * 100 + c * 10 + b, b * 100 + a * 10 + c, c * 100 + b * 10 + a], plain), why: [`${a * 100} + ${b * 10} + ${c}`, `= ${a * 100 + b * 10 + c}`] };
+    if (level === 2) return { prompt: `How many tens make ${a * 100 + b * 10}? (1000までの数)`, ...numbers(r, a * 10 + b, [a + b, b, a * 100 + b, a * 10 + b + 10, b * 10 + a], plain), why: [`${a * 100} is ${a * 10} tens. ${b * 10} is ${b} tens.`, `${a * 10} + ${b} = ${a * 10 + b}`] };
+    const less = r.pick([10, 100]);
+    const n = less === 10 ? a * 100 : 1000 - r.int(0, 6) * 10;
+    return { prompt: `What number is ${less} less than ${n}? (1000までの数)`, ...numbers(r, n - less, [n + less, n - 1, n - (110 - less), n - 2 * less], plain, 10), why: [`Take away ${less}.`, `${n} − ${less} = ${n - less}`] };
+  },
+};
+
+const G3: Record<string, Make> = {
+  g3_add: (level, r) => {
+    if (level === 1) return sum(r, r.int(125, 589), r.int(125, 389), 'たし算の筆算', ['Add the ones, the tens, then the hundreds. Carry when you need to.']);
+    if (level === 2) {
+      const b = r.int(125, 489);
+      return minus(r, b + r.int(112, 498), b, 'ひき算の筆算', ['Subtract the ones, the tens, then the hundreds. Borrow when you need to.']);
+    }
+    return sum(r, r.int(1250, 5890), r.int(1250, 3890), 'たし算の筆算', ['Work from the right. Carry when you need to.']);
+  },
+  g3_times: (level, r) => {
+    const a = level === 2 ? r.int(112, 398) : r.int(12, 48);
+    const b = level === 3 ? r.int(11, 39) : r.int(3, 9);
+    const parts = level === 3 ? [b % 10, b - (b % 10)] : [a % 10, a - (a % 10)];
+    const other = level === 3 ? a : b;
+    const split = parts.filter(Boolean);
+    return {
+      prompt: `${a} × ${b} = ? (かけ算の筆算)`,
+      ...numbers(r, a * b, [a * b + 10, a * b - 10, a * b + 100, a * (b - 1), a * b - 100], plain, 10),
+      why: [split.length > 1 ? `Split ${level === 3 ? b : a}: ${other} × ${split[1]} = ${comma(other * split[1])}, ${other} × ${split[0]} = ${comma(other * split[0])}` : `${other} × ${split[0]}`, `${a} × ${b} = ${comma(a * b)}`],
+    };
+  },
+  g3_division: (level, r) => {
+    const b = r.int(3, 9);
+    const q = r.int(3, 9);
+    if (level === 1) return { prompt: `${b * q} ÷ ${b} = ? (わり算)`, ...numbers(r, q, [q + 1, q - 1, b, q + 2, q - 2], plain), why: [`Use the ${b} times table.`, `${b} × ${q} = ${b * q}, so the answer is ${q}`] };
+    if (level === 2) {
+      const rest = r.int(1, b - 1);
+      return { prompt: `Find the remainder (あまり): ${b * q + rest} ÷ ${b}`, ...numbers(r, rest, [b - rest, q, rest + 1, rest - 1], plain), why: [`${b} × ${q} = ${b * q}`, `${b * q + rest} − ${b * q} = ${rest}`] };
+    }
+    const d = r.pick([2, 3, 4]);
+    const top = Math.floor(9 / d);
+    const n = r.int(1, top) * 10 + r.int(1, top);
+    return { prompt: `${n * d} ÷ ${d} = ? (わり算)`, ...numbers(r, n, [n + 10, n - 10, n + 1, n - 1], plain), why: ['Divide the tens, then divide the ones.', `${n * d} ÷ ${d} = ${n}`] };
+  },
+  g3_decimal: (level, r) => {
+    const tenth = (n: number) => dec(n, 10);
+    const a = level === 1 ? r.int(1, 7) : r.int(12, 58);
+    const b = level === 1 ? r.int(1, 9 - a) : r.int(3, 38);
+    // Tầng 3 là phép trừ (a + b) − b, đáp số luôn dương.
+    const [x, y, right, op] = level === 3 ? [a + b, b, a, '−'] : [a, b, a + b, '+'];
+    return { prompt: `${tenth(x)} ${op} ${tenth(y)} = ? (小数)`, ...numbers(r, right, [right * 10, right + 10, right - 10, right + 1, right - 1], tenth), why: [`Count in 0.1s: ${x} ${op} ${y} = ${right}`, `${right} of 0.1 is ${tenth(right)}`] };
+  },
+  g3_fraction: (level, r) => {
+    const d = r.int(5, 10);
+    if (level === 1) {
+      const a = r.int(1, d - 3);
+      const b = r.int(1, d - 1 - a);
+      return { prompt: `${a}/${d} + ${b}/${d} = ? (分数)`, ...fractionsOver(r, a + b, d, [[a + b, 2 * d]]), why: ['The bottom number (分母) stays the same. Add the top numbers (分子).', `${a} + ${b} = ${a + b}, so the answer is ${a + b}/${d}`] };
+    }
+    const a = level === 2 ? r.int(3, d - 1) : d;
+    const b = r.int(1, a - 1);
+    return {
+      prompt: `${level === 2 ? `${a}/${d}` : '1'} − ${b}/${d} = ? (分数)`,
+      ...fractionsOver(r, a - b, d, [[b, d], [a, d + b]]),
+      why: [level === 2 ? 'The bottom number (分母) stays the same. Subtract the top numbers (分子).' : `1 is the same as ${d}/${d}.`, `${a} − ${b} = ${a - b}, so the answer is ${a - b}/${d}`],
+    };
+  },
+  g3_units: (level, r) => {
+    const a = r.int(2, 9);
+    if (level === 1) return { prompt: `${a} kg = ? g (重さ)`, ...numbers(r, a * 1000, [a * 100, a * 10, a * 1000 + 100], unit('g'), 1000), why: ['1 kg = 1,000 g', `${a} kg = ${comma(a * 1000)} g`] };
+    const b = r.int(1, 9) * (level === 2 ? r.pick([10, 100]) : 100);
+    if (level === 2) return { prompt: `${a} km ${b} m = ? m (長さ)`, ...numbers(r, a * 1000 + b, [a * 100 + b, a * 10000 + b, a * 1000 + (b < 100 ? b * 10 : b / 10)], unit('m'), 100), why: [`${a} km = ${comma(a * 1000)} m`, `${comma(a * 1000)} + ${b} = ${comma(a * 1000 + b)} m`] };
+    return { prompt: `${a} kg − ${b} g = ? g (重さ)`, ...numbers(r, a * 1000 - b, [a * 1000 + b, a * 1000 - b + 100, a * 1000 - b - 100, Math.abs(a * 100 - b)], unit('g'), 100), why: [`${a} kg = ${comma(a * 1000)} g`, `${comma(a * 1000)} − ${b} = ${comma(a * 1000 - b)} g`] };
+  },
+  g3_box: (level, r) => {
+    const tag = '(□を使った式)';
+    const x = level === 3 ? r.int(3, 9) : r.int(12, 48);
+    const b = level === 3 ? r.int(3, 9) : r.int(5, 29);
+    if (level === 1) return { prompt: `□ + ${b} = ${x + b}. What is □? ${tag}`, ...numbers(r, x, [x + 2 * b, x + 10, x - 10, x + 1], plain), why: ['Do the opposite: subtract.', `${x + b} − ${b} = ${x}`] };
+    if (level === 2) return { prompt: `□ − ${b} = ${x}. What is □? ${tag}`, ...numbers(r, x + b, [Math.abs(x - b), x + b + 10, x + b - 10, x + b + 1], plain), why: ['Do the opposite: add.', `${x} + ${b} = ${x + b}`] };
+    return { prompt: `□ × ${b} = ${x * b}. What is □? ${tag}`, ...numbers(r, x, [x * b - b, x + 1, x - 1, x + 2, x - 2], plain), why: ['Do the opposite: divide.', `${x * b} ÷ ${b} = ${x}`] };
+  },
 };
 
 const G4: Record<string, Make> = {
@@ -350,11 +550,15 @@ const G6: Record<string, Make> = {
   },
 };
 
-const MAKE: Record<string, Make> = { ...G4, ...G5, ...G6 };
-export const MATH_SKILLS: Record<Grade, string[]> = { 4: Object.keys(G4), 5: Object.keys(G5), 6: Object.keys(G6) };
+const MAKE: Record<string, Make> = { ...G1, ...G2, ...G3, ...G4, ...G5, ...G6 };
+const keys = (g: Record<string, Make>) => Object.keys(g) as ElementarySkill[];
+export const MATH_SKILLS: Record<Grade, ElementarySkill[]> = { 1: keys(G1), 2: keys(G2), 3: keys(G3), 4: keys(G4), 5: keys(G5), 6: keys(G6) };
 
 // Tên hiện cho bố mẹ và ở bảng chặng.
 export const ELEMENTARY_NAMES: Record<string, string> = {
+  g1_add: 'Addition たし算', g1_sub: 'Subtraction ひき算', g1_next: 'What comes next? 数のならび', g1_three: 'Three numbers 3つの数の計算', g1_story: 'Word problems 文章題',
+  g2_add: 'Adding in columns たし算の筆算', g2_sub: 'Subtracting in columns ひき算の筆算', g2_times: 'Times tables 九九', g2_length: 'Length 長さ (小2)', g2_time: 'Time 時こくと時間', g2_number: 'Numbers to 1000 1000までの数',
+  g3_add: 'Big numbers: add and subtract たし算・ひき算の筆算', g3_times: 'Multiplying in columns かけ算の筆算', g3_division: 'Division わり算 (小3)', g3_decimal: 'Decimals 小数 (小3)', g3_fraction: 'Fractions 分数 (小3)', g3_units: 'Weight and distance 重さ・長さ', g3_box: 'Find the missing number □を使った式',
   g4_division: 'Division わり算', g4_round: 'Rounding がい数', g4_decimal: 'Decimals 小数 (小4)', g4_fraction: 'Fractions 分数 (小4)', g4_area: 'Area 面積', g4_angle: 'Angles 角', g4_order: 'Order of operations 計算の順序',
   g5_decimal: 'Decimals 小数 (小5)', g5_fraction: 'Fractions 分数 (小5)', g5_percent: 'Percent 割合', g5_speed: 'Speed 速さ', g5_mean: 'Mean 平均', g5_volume: 'Volume 体積', g5_multiples: 'Multiples and factors 倍数・約数', g5_triangle: 'Triangles and parallelograms 三角形・平行四辺形',
   g6_fraction: 'Fractions 分数 (小6)', g6_ratio: 'Ratio 比', g6_circle: 'Circle area 円の面積', g6_proportion: 'Proportion 比例', g6_letters: 'Letters in math 文字と式', g6_ways: 'Counting ways 場合の数',

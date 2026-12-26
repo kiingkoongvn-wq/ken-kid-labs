@@ -11,15 +11,19 @@ export default function Parents() {
       </a>
       <h1 className="text-3xl font-extrabold">Dành cho bố mẹ</h1>
       <p>
-        Kids Lab là nơi các bé trong nhà luyện tính nhẩm và toán 中1 theo cách học ở Nhật: khởi động 百ます計算, xem 例題 (bài mẫu), rồi làm 類題
+        Kids Lab là nơi các bé trong nhà luyện tính nhẩm và toán từ lớp 1 (小1) đến 中2 theo cách học ở Nhật: khởi động 百ます計算, xem 例題 (bài mẫu), rồi làm 類題
         (bài cùng dạng) từng bước. Hệ thống nhận ra lỗi hay gặp (quên đổi dấu khi 移項, nhầm (−3)² với −3²…) và hẹn ngày ôn lại dạng bài đó sau 1,
         3, 7, 14, 30 ngày.
+      </p>
+      <p>
+        Lớp và level đặt riêng nhau: bé lớp 3 vẫn học toán lớp 6 được, và mỗi trò có level riêng. Đặt khi tạo hồ sơ, hoặc sửa sau ở mục “Sửa tên,
+        lớp, level…”. Để “Tự động” thì toán và bản đồ Brain Battle theo lớp của bé.
       </p>
 
       <section>
         <h2 className="text-xl font-extrabold text-sun">Ghi những gì</h2>
         <ul className="list-disc pl-6">
-          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp và màu. Hồ sơ nào có mã PIN của bé thì mã đó chỉ được lưu dạng đã băm.</li>
+          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, level từng trò và màu. Hồ sơ nào có mã PIN của bé thì mã đó chỉ được lưu dạng đã băm.</li>
           <li>
             Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm, có dùng thẻ gợi ý hay không. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
