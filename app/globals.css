@@ -1167,11 +1167,15 @@ body {
   }
 }
 
+/* Bản 2D: quái vật có cấp thu lại một chút để sừng boss đổi dạng không chạm mép trên (MAP-24). Dấu trừ: quay mặt về phía bé. */
+.btl-spot-foe:not([data-rank='0']) svg {
+  scale: -0.84 0.84;
+  transform-origin: 50% 96%;
+}
 /* Bản 2D trên màn hẹp: quái vật có cấp thu lại và đứng xích vào để cánh, gai không lẹm mép phải (MAP-24). */
 @media (max-width: 639px) {
   .btl-spot-foe:not([data-rank='0']) svg {
-    scale: -0.8 0.8; /* dấu trừ: vẫn quay mặt về phía bé */
+    scale: -0.8 0.8;
     translate: -9% 0;
-    transform-origin: 50% 96%;
   }
 }

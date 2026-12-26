@@ -216,6 +216,7 @@ test('MAP-17: kho câu hỏi không nằm trong mã tải của sảnh', async (
 test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm boss; Quick Fight giữ hình cũ', async ({ page }) => {
   await open(page, { path: '/battle?subject=mix&fighter=ren&level=1&seed=1&view=2d', save: null, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
   await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-rank', '0');
+  if (page.viewportSize().width > 1000) await page.setViewportSize({ width: 1280, height: 720 });
   const seen = new Set();
   for (const [i, n] of [1, 12, 23, 34, 45].entries()) {
     for (const stage of [n, n + 10]) {
@@ -225,6 +226,15 @@ test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm
       await expect(foe).toHaveAttribute('data-rage', 'false');
       seen.add(await foe.locator('svg').innerHTML());
       expect(await foe.locator('svg').evaluate((s) => getComputedStyle(s).scale), 'quay mặt về phía bé').toMatch(/^-/);
+      // MAP-24: kể cả khi boss đổi dạng (to thêm 10%), đầu và lưng vẫn trong khung.
+      const room = await foe.locator('svg').evaluate((s) => {
+        const box = s.querySelector('g').getBoundingClientRect();
+        const arena = s.closest('.btl-arena').getBoundingClientRect();
+        const more = s.closest('[data-rank]').dataset.who.match(/kaede|tengu|setsuga|narukami|ryuo/) ? 0.1 : 0;
+        return { top: box.top - box.height * more - arena.top, right: arena.right - box.right - (box.width * more) / 2 };
+      });
+      expect(room.top, `chặng ${stage} mép trên`).toBeGreaterThanOrEqual(0);
+      expect(room.right, `chặng ${stage} mép phải`).toBeGreaterThanOrEqual(-4);
       if (stage !== n) expect(['drago', 'kongo', 'raiju', 'gale', 'golmo']).not.toContain(await foe.getAttribute('data-who'));
     }
   }

@@ -90,7 +90,7 @@ describe('MAP-21: năm boss', () => {
   });
   it('MAP-21: boss cao hơn mọi quái vật thường trong vùng, tính cả độ to của từng chặng', () => {
     const tops = { mesh: (g) => { const f = g instanceof Geo ? g.pack() : g; let y = 0; for (let i = 1; i < f.length; i += 12) y = Math.max(y, f[i]); return y; } };
-    const height = (who, n) => (bones(who).hip + bones(who).neck[1] + model(tops, who).head) * SIZE[who] * scaleOf(lookOf(n, false));
+    const height = (who, n) => (bones(who).hip + bones(who).neck[1] + Math.max(model(tops, who).head, isMonster(who) && !BOSS_IDS.includes(who) ? (gearOf(tops, who, lookOf(n, false).rank).head ?? 0) : 0)) * SIZE[who] * scaleOf(lookOf(n, false));
     for (const b of BOSS) {
       const at = (n) => stageMonster(stageInfo(n).region, stageInfo(n).step);
       for (let n = b - 10; n < b; n++) expect(height(at(b), b), `${at(b)} và ${at(n)} chặng ${n}`).toBeGreaterThan(height(at(n), n));
@@ -139,6 +139,7 @@ describe('MAP-24: vừa khung hình', () => {
   // Phần soát bằng mắt nằm ở ảnh trong PR; ở đây chặn việc phóng quá to.
   it('MAP-24: không quái vật nào to quá 1,7 lần khung mẫu, boss đổi dạng không quá 1,85', () => {
     for (const who of MONSTER_IDS) expect(SIZE[who] * scaleOf(lookOf(54, false)), who).toBeLessThanOrEqual(1.7);
+    // Ryuo to nhất (1,64) để cao hơn Titan Golmo có sừng; đổi dạng ×1,1 là 1,8.
     for (const who of BOSS_IDS) expect(SIZE[who] * scaleOf(lookOf(55, true)), who).toBeLessThanOrEqual(1.85);
   });
 });
