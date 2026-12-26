@@ -34,11 +34,26 @@ describe('BTL-26: Tiếng Anh', () => {
       }
   });
   it('BTL-26: đáp án không đứng cạnh từ nghĩa gần giống nó', () => {
-    const pairs = [['Tree', 'Maple'], ['Tree', 'Bamboo'], ['Tree', 'Cherry blossom'], ['Moon', 'Satellite'], ['Sun', 'Star'], ['nerves', 'neurons'], ['emissions', 'greenhouse gases'], ['water vapor', 'evaporation'], ['divisors', 'factor']];
+    const pairs = [['Tree', 'Maple'], ['Tree', 'Bamboo'], ['Tree', 'Cherry blossom'], ['Moon', 'Satellite'], ['Sun', 'Star'], ['nerves', 'neurons'], ['emissions', 'greenhouse gases'], ['water vapor', 'evaporation'], ['divisors', 'factor'],
+      // Hai agent review tìm ra (BH-20).
+      ['Fog', 'Cloud'], ['Tongue', 'Nose'], ['Lungs', 'Nose'], ['bends', 'bounces'], ['rusts', 'rusted'], ['packets', 'byte'], ['packets', 'bit'], ['fossil fuels', 'non-renewable'],
+      ['greenhouse gases', 'water vapor'], ['greenhouse gases', 'atmosphere'], ['pattern', 'multiples'], ['factors', 'multiples'], ['habitats', 'marshes'], ['Satellite', 'Rocket'], ['Meteor', 'Comet'],
+      ['shadow', 'eclipse'], ['axis', 'orbit'], ['lungs', 'diaphragm'], ['memories', 'memory cells'], ['condensation', 'water vapor'], ['microphone', 'sensors'], ['router', 'antenna'], ['bleaching', 'fades']];
     for (const level of LEVELS)
       for (const q of all('english', level).flat())
         for (const pair of pairs)
             for (const [a, b] of [pair, [...pair].reverse()]) if (q.choices[q.answer] === a) expect(q.choices, q.prompt).not.toContain(b);
+  });
+  it('BTL-26: bỏ từ chỉ hiểu được trong bài đọc; câu ví dụ đứng riêng được và không quá dài', () => {
+    for (const level of LEVELS)
+      for (const q of all('english', level).flat()) {
+        expect(['place', 'thin', 'curiosity', 'target', 'massive', 'keystone', 'slingshot', 'sieve']).not.toContain(q.choices[q.answer]);
+        const example = q.why.find((w) => w.startsWith('Example: '));
+        if (example) {
+          expect(example).not.toMatch(/^Example: (This|That|These|Those|They|It|Its|Their)\b/);
+          expect(example.length).toBeLessThanOrEqual(149);
+        }
+      }
   });
   it('BTL-26: mỗi trận đủ 5 chủ đề, đáp án đúng nằm ở mọi vị trí, 20 giây một câu', () => {
     for (const level of LEVELS) {
@@ -70,13 +85,15 @@ describe('BTL-27: Tiếng Việt', () => {
           expect(right).toBe(raw.wrong);
           for (const c of q.choices) expect(raw.text.split(' ').map(strip)).toContain(c);
           expect(q.choices.length).toBe(4);
-          expect(q.why.join(' ')).toContain(raw.answer);
+          expect(q.fix).toBe(raw.answer);
         } else {
           expect(q.prompt.split('___')).toHaveLength(2);
           raw = bank.find((x) => (x.type === 'pick' && x.text === q.prompt && x.answer === right) || (x.type === 'fill' && x.full === right && q.prompt.replace('___', right) === x.text.replace('_', x.answer)));
           expect(raw, q.prompt).toBeTruthy();
           expect(q.choices).toHaveLength(raw.options.length);
           for (const c of q.choices) expect(c).not.toContain('_');
+          expect(q.fix).toBeUndefined();
+          expect(q.prompt.toLowerCase().split(/[\s.,!?;:"]+/), q.prompt).not.toContain(right.toLowerCase());
         }
         kinds.add(raw.type);
         expect(q.why).toContain(raw.why);

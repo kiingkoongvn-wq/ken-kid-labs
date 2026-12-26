@@ -548,6 +548,12 @@ for (const subject of ['english', 'vietnamese'])
     }
     await expect(page.getByTestId('btl-result')).toBeVisible();
     await a11y(page, 'kết quả');
+    const missed = page.getByRole('region', { name: 'Train these' }).getByRole('listitem');
+    expect(await missed.first().evaluate((e) => e.closest('[lang]').lang)).toBe(vi ? 'vi' : 'en');
+    if (vi) {
+      const find = missed.filter({ hasText: 'Từ nào viết sai?' });
+      for (const li of await find.all()) await expect(li).toContainText(' → ');
+    }
     await expect.poll(() => api.battles.length).toBe(1);
     expect(api.battles[0].battles[0].subject).toBe(subject);
   });

@@ -382,7 +382,7 @@ describe('/api/battles, /api/attempts, /api/history', () => {
 
   it('SAV-16: dạng hay sai: từ 3 câu, đúng dưới 70%, yếu nhất trước', () => {
     const rows = (skill, ok, n) => Array.from({ length: n }, (_, i) => ({ skill, correct: i < ok }));
-    expect(battleWeakSpots([...rows('battle.neg.add', 1, 4), ...rows('battle.life', 0, 3), ...rows('battle.body', 0, 2), ...rows('battle.energy', 7, 10), ...rows('battle.<b>', 0, 9), null])).toEqual([
+    expect(battleWeakSpots([...rows('battle.neg.add', 1, 4), ...rows('battle.life', 0, 3), ...rows('battle.body', 0, 2), ...rows('battle.energy', 7, 10), ...rows('battle.<b>', 0, 9), ...rows('battle.constructor', 0, 3), null])).toEqual([
       { name: 'Sự sống', questions: 3, accuracy: 0 },
       { name: 'Cộng số âm', questions: 4, accuracy: 25 },
     ]);
