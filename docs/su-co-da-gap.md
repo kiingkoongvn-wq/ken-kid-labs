@@ -162,3 +162,12 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   chỉ có một lần gửi mỗi lúc.
 - **Chặn bằng:** hàng đợi bỏ đúng những mục đã gửi; SAV-13 có test hai hàng đợi cùng khóa gửi chồng nhau và một mục thêm vào giữa chừng.
   Dữ liệu dùng chung giữa nhiều tab thì xóa theo mục, không theo số lượng hay vị trí.
+
+## BH-20: Dùng lại kho câu của trò khác nhưng lựa chọn sai cũng đúng
+
+- **Chuyện gì:** review thấy câu tiếng Anh của Brain Battle có hai đáp án đúng, như "gases that trap heat" có cả "greenhouse gases" và
+  "water vapor" (chưa lên trang thật). Vài câu ví dụ tách khỏi bài thì cụt nghĩa ("This is evaporation.").
+- **Nguyên nhân gốc:** kho câu gốc đúng trong bài đọc của nó. Khi ghép thành trắc nghiệm, từ khác cùng chủ đề thành lựa chọn sai mà chưa ai
+  đọc từng cặp. Cùng loại với BH-14.
+- **Chặn bằng:** bảng `NEAR`, `SKIP` trong `lib/game/language.ts`, BTL-26 kiểm các cặp đó qua 200 trận mỗi mức. Thêm từ mới vào Memory Match hay
+  bảng từ STEM Reading thì `content-checker` đọc lại các cặp mới.

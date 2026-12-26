@@ -6,8 +6,9 @@ import { shuffle } from './science.ts';
 import { MONSTERS, QUESTIONS, stripWord, wordsOf } from './spelling.ts';
 
 type Level = 1 | 2 | 3;
-export type LanguageQuestion = { subject: 'english' | 'vietnamese'; skill: string; prompt: string; choices: string[]; answer: number; why: string[] };
-type Item = { prompt: string; right: string; wrong: string[]; why: string[] };
+export type LanguageQuestion = { subject: 'english' | 'vietnamese'; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string };
+// fix: cách viết đúng, khi đáp án là một từ viết sai.
+type Item = { prompt: string; right: string; wrong: string[]; why: string[]; fix?: string };
 type Group = { skill: string; items: Item[] };
 
 // ---------- Tiếng Anh ----------
@@ -18,29 +19,52 @@ const NEAR = [
   ['Tree', 'Maple', 'Bamboo', 'Cherry blossom', 'Apple'],
   ['Moon', 'Satellite'],
   ['Sun', 'Star'],
+  ['Satellite', 'Rocket', 'Telescope'],
+  ['Meteor', 'Comet'],
+  ['Fog', 'Cloud'],
+  ['Tongue', 'Nose'],
+  ['Lungs', 'Nose'],
   ['Snow', 'Hail'],
   ['Tornado', 'Typhoon', 'Wind'],
   ['nerves', 'neurons'],
-  ['emissions', 'greenhouse gases'],
+  ['neurons', 'memory cells', 'memories'],
+  ['lungs', 'diaphragm'],
+  ['emissions', 'greenhouse gases', 'water vapor', 'atmosphere'],
   ['water vapor', 'evaporation'],
+  ['water vapor', 'condensation'],
+  ['fossil fuels', 'non-renewable'],
+  ['habitats', 'marshes'],
+  ['bleaching', 'fades'],
+  ['algae', 'polyp'],
   ['producers', 'algae'],
   ['multiply', 'exponential growth', 'double'],
+  ['pattern', 'multiples', 'factors'],
   ['divisors', 'factor'],
+  ['bends', 'bounces'],
+  ['rusts', 'rusted'],
+  ['shadow', 'eclipse'],
+  ['axis', 'orbit'],
+  ['packets', 'byte', 'bit'],
+  ['sensor', 'sensors', 'microphone', 'antenna'],
+  ['router', 'routers', 'antenna', 'satellites'],
 ];
+// Từ có nghĩa chỉ hiểu được trong bài đọc, hay đề gần như nói ra đáp án.
+const SKIP = ['place', 'thin', 'curiosity', 'target', 'massive', 'keystone', 'slingshot', 'sieve'];
+const LONGEST_EXAMPLE = 140;
 const stem = (w: string) => w.toLowerCase().replace(/s$/, '');
 const clash = (a: Word, b: Word) => stem(a.word) === stem(b.word) || a.meaning === b.meaning || NEAR.some((g) => g.includes(a.word) && g.includes(b.word));
 
-// Câu trong bài đọc có dùng từ đó, làm ví dụ.
+// Câu trong bài đọc có dùng từ đó, làm ví dụ. Câu mở đầu bằng This, It… thì cụt nghĩa khi đứng riêng nên không lấy.
 function example(text: string[], word: string): string[] {
   const has = new RegExp(`\\b${word}\\b`, 'i');
-  const found = text.flatMap((p) => p.split(/(?<=[.!?])\s+/)).find((s) => has.test(s));
+  const found = text.flatMap((p) => p.split(/(?<=[.!?])\s+/)).find((s) => has.test(s) && s.length <= LONGEST_EXAMPLE && !/^(This|That|These|Those|They|It|Its|Their)\b/.test(s));
   return found ? [`Example: ${found}`] : [];
 }
 
 const wordGroup = (name: string, words: Word[], ask: (meaning: string) => string): Group => ({
   skill: `en_${name}`,
   items: words
-    .filter((w, i) => words.findIndex((x) => x.word === w.word && x.meaning === w.meaning) === i)
+    .filter((w, i) => !SKIP.includes(w.word) && words.findIndex((x) => x.word === w.word && x.meaning === w.meaning) === i)
     .map((w) => ({ prompt: ask(w.meaning), right: w.word, wrong: words.filter((x) => !clash(x, w)).map((x) => x.word), why: w.why })),
 });
 
@@ -68,7 +92,7 @@ function spellingItems(monster: string): Item[] {
     if (q.type === 'pick') return [{ prompt: q.text, right: q.answer, wrong: q.options.filter((o) => o !== q.answer), why: [q.why] }];
     if (q.type === 'find') {
       const others = wordsOf(q).map(stripWord).filter((w) => w && w !== q.wrong);
-      return [{ prompt: `Từ nào viết sai? “${q.text}”`, right: q.wrong, wrong: others, why: [`Viết đúng: ${q.answer}`, q.why] }];
+      return [{ prompt: `Từ nào viết sai? “${q.text}”`, right: q.wrong, wrong: others, why: [q.why], fix: q.answer }];
     }
     if (q.type === 'fill') {
       // "r_ ràng" với "õ / ỏ" thành "___ ràng" với "rõ / rỏ", để lựa chọn là cả tiếng.
@@ -77,7 +101,7 @@ function spellingItems(monster: string): Item[] {
       return [{ prompt: q.text.replace(gap, '___'), right: q.full, wrong: q.options.filter((o) => o !== q.answer).map((o) => word.replace('_', o)), why: [q.why] }];
     }
     return [];
-  });
+  }).filter((q) => q.fix !== undefined || !q.prompt.toLowerCase().split(/[\s.,!?;:"]+/).includes(q.right.toLowerCase()));
 }
 
 const chapters = ([from, to]: [number, number]): Group[] => MONSTERS.filter((m) => m.chapter >= from && m.chapter <= to).map((m) => ({ skill: viSkill(m.id), items: spellingItems(m.id) }));
@@ -92,7 +116,7 @@ export function languageQuestion(subject: 'english' | 'vietnamese', level: Level
   // Bỏ từ trùng, kể cả chỉ khác chữ hoa, rồi lấy nhiều nhất ba lựa chọn sai.
   const wrong = item.wrong.filter((w, i) => w.toLowerCase() !== item.right.toLowerCase() && item.wrong.findIndex((x) => stem(x) === stem(w)) === i);
   const choices = shuffle(r, [item.right, ...shuffle(r, wrong).slice(0, 3)]);
-  return { subject, skill, prompt: item.prompt, choices, answer: choices.indexOf(item.right), why: item.why };
+  return { subject, skill, prompt: item.prompt, choices, answer: choices.indexOf(item.right), why: item.why, ...(item.fix === undefined ? {} : { fix: item.fix }) };
 }
 
 // Tên hiện cho bố mẹ ở phần "hay sai trong trận" (SAV-16).

@@ -57,8 +57,9 @@ export function battleWeakSpots(rows: unknown): WeakSpot[] {
   const by = new Map<string, { n: number; ok: number }>();
   for (const { skill, correct } of list(rows)) {
     if (typeof skill !== 'string' || !skill.startsWith('battle.') || typeof correct !== 'boolean') continue;
-    const name = NAMES[skill.slice(7)];
-    if (!name) continue;
+    const key = skill.slice(7);
+    if (!Object.hasOwn(NAMES, key)) continue;
+    const name = NAMES[key];
     const c = by.get(name) ?? { n: 0, ok: 0 };
     by.set(name, { n: c.n + 1, ok: c.ok + (correct ? 1 : 0) });
   }

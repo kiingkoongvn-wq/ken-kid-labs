@@ -25,8 +25,9 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
   3: { accuracy: 0.8, from: 0.35, to: 0.7, damage: 13 },
 };
 
+// fix: cách viết đúng khi đáp án là một từ viết sai (BTL-27).
 // skill: dạng toán, chủ đề khoa học, chủ đề từ vựng hay chương chính tả, để biết bé hay sai phần nào (SAV-13).
-export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[] };
+export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string };
 export type Battle = {
   level: Level;
   questions: BattleQuestion[];

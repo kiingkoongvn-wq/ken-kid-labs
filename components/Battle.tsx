@@ -51,6 +51,8 @@ const SUBJECT_INFO: Record<Subject, { name: string; ja: string }> = { math: { na
 const PICK_ORDER: Subject[] = ['math', 'science', 'english', 'vietnamese', 'mix'];
 // Đề, lựa chọn và giải thích của môn Tiếng Việt cần lang để đọc màn hình đọc đúng giọng (BTL-29).
 const langOf = (q: BattleQuestion) => (q.subject === 'vietnamese' ? 'vi' : undefined);
+// Đáp án để đọc lại; câu tìm từ viết sai hiện "từ sai → từ đúng" (BTL-27).
+const solved = (q: BattleQuestion) => (q.fix ? `${q.choices[q.answer]} → ${q.fix}` : q.choices[q.answer]);
 const LEVEL_INFO: Record<Level, { name: string; ja: string }> = { 1: { name: 'Easy', ja: '初級' }, 2: { name: 'Medium', ja: '中級' }, 3: { name: 'Hard', ja: '上級' } };
 const LEVELS: Level[] = [1, 2, 3];
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
@@ -321,7 +323,7 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
       <p aria-hidden="true" className="font-extrabold text-lilac">
         {label}
       </p>
-      <div className={`grid gap-2 ${items.length === 5 ? 'grid-cols-2 *:last:col-span-2 sm:grid-cols-5 sm:*:last:col-span-1' : 'grid-cols-3'}`}>
+      <div className={`grid gap-2 ${items.length === 5 ? 'grid-cols-2 *:last:col-span-2 md:grid-cols-5 md:*:last:col-span-1' : 'grid-cols-3'}`}>
         {items.map((x) => (
           <button
             key={x.id}
@@ -657,7 +659,7 @@ function FightScreen({
           {explain && (
             <>
               <p className="font-extrabold text-sun">
-                {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: <span lang={langOf(q)}>{q.choices[q.answer]}</span>
+                {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: <span lang={langOf(q)}>{solved(q)}</span>
               </p>
               {q.why.map((w) => (
                 <p key={w} lang={langOf(q)}>
@@ -733,7 +735,7 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
               {missed.map((q) => (
                 <li key={q.prompt} lang={langOf(q)} className="py-3">
                   <p className="font-extrabold">{q.prompt}</p>
-                  <p className="font-extrabold text-mint">{q.choices[q.answer]}</p>
+                  <p className="font-extrabold text-mint">{solved(q)}</p>
                   {q.why.map((w) => (
                     <p key={w} className="text-lilac">
                       {w}
