@@ -31,7 +31,7 @@ Math Dojo và Memory Match đã tự đổi tầng (chỉ lưu trên máy). Scie
 | MHA-08 | Chỉ `matter` có tầng 5 (`content/science-5.json`, ít nhất 15 câu, `id` bắt đầu `e_`, đúng ràng buộc của SCI-01 đến SCI-03, câu không trùng các tầng khác, đáp án trải đều các vị trí). `buildStation('matter', 5, seed)` trả 10 câu; chủ đề khác ở tầng 5 ném lỗi. | unit |
 | MHA-09 | Nút "Master" (達人・上級) của Vật chất chỉ hiện khi `top` là 5 hoặc bé đã có sao tầng 5; `/science?topic=matter&tier=5` khi chưa mở thì về màn chọn. | e2e |
 | MHA-10 | Sao tầng 5 lưu ở phần tử thứ năm của `stars`; bản ghi 3 hay 4 sao đọc như trước (EXP-09), chưa chơi tầng 5 thì bản ghi vẫn 4 sao. | unit |
-| MHA-11 | (Sửa 12/2026, BTL-28: thêm migration 0012.) (Sửa 12/2026, SAV-01: sau 0010 có 0011.) `POST /api/attempts` nhận `tier` 1–5 (6 trở lên bị 400); migration `0010_tier_five.sql` nới `kid_attempts_tier_check` thành 1–5, không đụng gì khác; bảng kỹ năng ở `/admin` tính và hiện được "Tầng 5 (Chuyên gia)". | unit |
+| MHA-11 | (Sửa 12/2026, MAP-11: thêm migration 0013.) (Sửa 12/2026, BTL-28: thêm migration 0012.) (Sửa 12/2026, SAV-01: sau 0010 có 0011.) `POST /api/attempts` nhận `tier` 1–5 (6 trở lên bị 400); migration `0010_tier_five.sql` nới `kid_attempts_tier_check` thành 1–5, không đụng gì khác; bảng kỹ năng ở `/admin` tính và hiện được "Tầng 5 (Chuyên gia)". | unit |
 
 ## Toán: số âm và căn bậc hai tầng 2–4
 

@@ -11,6 +11,7 @@ import { THEMES, loadTier, type Theme, type TierState } from './memory.ts';
 import { TEMPLATES, tierRange, type Template } from './templates.ts';
 import { WINDOW, type Mark } from './tier.ts';
 import { loadRecord, saveRecord, type BattleRecord } from './battle.ts';
+import { cleanStars, loadMap, saveMap } from './adventure.ts';
 import { addDays } from './schedule.ts';
 
 export type Counts = { wins: number; losses: number; draws: number };
@@ -26,6 +27,7 @@ export type Save = {
   memory: Record<Theme, TierState>;
   math: { learned: Template[]; warmup: string | null; marks: Record<Template, MathMark> };
   battle: { devices: Record<string, Counts>; streak: number; best: number };
+  map: { stars: number[] }; // sao từng chặng của bản đồ (MAP-10)
   warmup: number | null; // kỷ lục 百ます, mili giây
 };
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
@@ -87,6 +89,7 @@ export function cleanSave(raw: unknown): Save {
       marks: fromKeys(TEMPLATES, (t) => cleanMark(obj(math.marks)[t], t)),
     },
     battle: { devices: cleanDevices(battle.devices), streak: count(battle.streak), best: count(battle.best) },
+    map: { stars: cleanStars(obj(r.map).stars) },
     warmup: count(r.warmup, MAX_WARMUP) || null,
   };
 }
@@ -150,6 +153,7 @@ export function mergeSave(server: Save, local: Save, base: Save | null = null): 
       streak: pick(server.battle.streak, local.battle.streak, b.battle.streak, (_, l) => l),
       best: Math.max(server.battle.best, local.battle.best),
     },
+    map: { stars: server.map.stars.map((s, i) => Math.max(s, local.map.stars[i])) },
     warmup: times.length ? Math.min(...times) : null,
   };
 }
@@ -227,6 +231,7 @@ export function readLocal(storage: Storage, id: string): LocalSave {
     memory: readJson(storage, memoryKey(id)),
     math: { learned: math.learned, warmup: math.warmup, marks: fromKeys(TEMPLATES, (t) => ({ tier: obj(math.tiers)[t], history: obj(math.history)[t] })) },
     battle: { devices: { [meta.device]: meta.own }, streak: record.streak, best: record.best },
+    map: loadMap(storage, id),
     warmup: loadWarmup(storage, id),
   });
   return { save, base: meta.base, meta };
@@ -254,6 +259,7 @@ export function writeLocal(storage: Storage, id: string, before: LocalSave, merg
     write(storage, mathKey(id), { learned, tiers, history, ...(warmup ? { warmup } : {}) });
   }
   if (merged.warmup !== null && old.warmup !== merged.warmup) saveWarmup(storage, id, merged.warmup);
+  if (!same(old.map, merged.map)) saveMap(storage, id, { ...loadMap(storage, id), stars: merged.map.stars });
   const total = battleTotals(merged);
   if (!same(loadRecord(storage, id), total)) saveRecord(storage, id, total);
   const seen = { wins: total.wins, losses: total.losses, draws: total.draws };

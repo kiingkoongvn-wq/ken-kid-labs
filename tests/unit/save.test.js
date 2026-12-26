@@ -190,7 +190,7 @@ describe('/api/save', () => {
     expect(f.mock.calls[0][1].method).toBe('POST');
     expect(JSON.parse(f.mock.calls[0][1].body)).toEqual([{ profile_id: KID_ID, data: cleanSave({ warmup: 9000 }), rev: 1 }]);
     f = mockFetch(() => jsonRes([{ rev: 5 }]));
-    res = await put({ id: KID_ID, rev: 4, save: {} });
+    res = await put({ id: KID_ID, rev: 4, save: { map: {} } }); // Sửa 12/2026 (MAP-10): thiếu map là trang cũ, có test riêng
     expect(await res.json()).toEqual({ id: KID_ID, rev: 5 });
     expect(f.mock.calls[0][0]).toContain(`kid_progress?profile_id=eq.${KID_ID}&rev=eq.4&`);
     expect(f.mock.calls[0][1].method).toBe('PATCH');
@@ -268,7 +268,7 @@ describe('/api/battles, /api/attempts, /api/history', () => {
     expect(url).toContain('/kid_battles?on_conflict=id');
     expect(init.headers.Prefer).toContain('ignore-duplicates');
     const rows = JSON.parse(init.body);
-    expect(rows[0]).toEqual({ ...battle(), profile_id: KID_ID });
+    expect(rows[0]).toEqual({ ...battle(), profile_id: KID_ID, stage: null }); // Sửa 12/2026: MAP-11
     for (const r of rows.slice(1)) expect(Math.abs(Date.parse(r.played_at) - Date.now())).toBeLessThan(60000);
     f.mockClear();
     for (const bad of [{ id: 'x' }, { level: 4 }, { hp: 101 }, { foe: '<b>' }, { result: 'win' }, { correct: 10 }, { played_at: 'hôm qua' }, { rounds: ROUNDS + 1 }]) expect((await post([battle(bad)])).status, JSON.stringify(bad)).toBe(400);

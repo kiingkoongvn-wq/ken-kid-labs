@@ -565,7 +565,7 @@ describe('admin: biểu đồ từng bé', () => {
     const empty = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
     expect(empty).not.toContain('data-testid="stats-questions"');
     expect(empty).not.toContain('data-testid="stats-accuracy"');
-    expect(f.mock.calls.length).toBe(5); // Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
+    expect(f.mock.calls.length).toBe(6); // Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle; (MAP-15): một cho bản đồ
   });
 
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
@@ -618,7 +618,7 @@ describe('admin: biểu đồ từng bé', () => {
       expect(call[0].toLowerCase()).not.toContain(OTHER_ID);
     }
     const tables = f.mock.calls.map((c) => new URL(c[0]).pathname.split('/').pop()).sort();
-    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_attempts', 'kid_battles', 'kid_profiles']); // SKL-03: biểu đồ kỹ năng; Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
+    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_attempts', 'kid_battles', 'kid_profiles', 'kid_progress']); // SKL-03: biểu đồ kỹ năng; Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle; (MAP-15): bản đồ
     const prof = urlOf(f.mock.calls.find((c) => c[0].includes('/kid_profiles')));
     expect(prof.searchParams.get('select')).toBe('id,display_name');
     expect(prof.searchParams.get('id')).toBe(`eq.${KID_ID}`);
@@ -704,7 +704,7 @@ describe('bảo mật và không lộ dữ liệu', () => {
     const pkg = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8'));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     expect(deps.filter((d) => /chart|d3|recharts|victory|plotly|echarts|nivo|visx|uplot|graph/i.test(d))).toEqual([]);
-    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql']); // Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010, SAV-01 thêm 0011, BTL-28 thêm 0012
+    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql', '0013_adventure_map.sql']); // Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010, SAV-01 thêm 0011, BTL-28 thêm 0012, MAP-11 thêm 0013
     const vars = [...readFileSync(ROOT + '.env.example', 'utf8').matchAll(/^([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]).sort();
     expect(vars).toEqual(['ADMIN_PASSWORD', 'FAMILY_CODE', 'SESSION_SECRET', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL']);
     expect(readFileSync(ROOT + 'wrangler.jsonc', 'utf8')).not.toMatch(/STATS|CHART/i);

@@ -32,7 +32,7 @@ export async function handleSaveGet(request: Request, env: Env) {
   }
 }
 
-async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save } | null> {
+async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save; old: boolean } | null> {
   const raw = await readLimited(request, MAX_SAVE);
   if (raw === null) return null;
   try {
@@ -41,7 +41,7 @@ async function readBody(request: Request): Promise<{ id: string; rev: number; sa
     const { id, rev, save } = v;
     if (typeof id !== 'string' || !Number.isInteger(rev) || (rev as number) < 0 || (rev as number) >= MAX_REV) return null;
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
-    return { id, rev: rev as number, save: cleanSave(save) };
+    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) };
   } catch {
     return null;
   }
@@ -66,6 +66,13 @@ export async function handleSavePut(request: Request, env: Env) {
       // Bản đầu tiên: máy khác đã tạo trước thì Supabase trả 409 vì trùng khóa chính.
       await sbJson(cfg, 'kid_progress', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify([{ profile_id: id, data: body.save, rev }]) });
     } else {
+      // Trang mở từ trước khi có bản đồ gửi lên thì không có mục map: giữ sao đang lưu, không ghi đè bằng số 0 (MAP-10).
+      // PATCH bên dưới chỉ ghi khi rev chưa đổi, nên bản vừa đọc chính là bản bị thay.
+      if (body.old) {
+        const now = await readSave(cfg, id);
+        if (now.rev !== body.rev) return conflict();
+        if (now.save) body.save.map = now.save.map;
+      }
       const rows = await sbJson<unknown[]>(cfg, `kid_progress?profile_id=eq.${id}&rev=eq.${body.rev}&select=rev`, {
         method: 'PATCH',
         headers: { Prefer: 'return=representation' },

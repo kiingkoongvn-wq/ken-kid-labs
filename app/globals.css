@@ -1120,3 +1120,21 @@ body {
     display: none;
   }
 }
+
+/* Bản đồ phiêu lưu (specs/ban-do.md, MAP-12): chặng đang tới nhấp nhô nhẹ, sao bật ra ở màn kết quả. */
+.map-now {
+  animation: map-now 1.1s ease-in-out infinite alternate;
+}
+@keyframes map-now {
+  to {
+    transform: translateY(-5px);
+  }
+}
+.map-pop {
+  animation: map-pop 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.4) both;
+}
+@keyframes map-pop {
+  from {
+    transform: scale(0) rotate(-40deg);
+  }
+}

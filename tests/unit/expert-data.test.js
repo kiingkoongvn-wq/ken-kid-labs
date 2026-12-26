@@ -30,7 +30,7 @@ describe('migration 0007', () => {
     expect(existsSync(new URL('0007_expert_tier.sql', MIG))).toBe(true);
     const list = files();
     expect(list.indexOf('0007_expert_tier.sql')).toBe(list.indexOf('0006_reading.sql') + 1);
-    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql']); // ICO-01 thêm 0008; Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010, SAV-01 thêm 0011, BTL-28 thêm 0012
+    expect(list.slice(list.indexOf('0007_expert_tier.sql'))).toEqual(['0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql', '0013_adventure_map.sql']); // ICO-01 thêm 0008; Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010, SAV-01 thêm 0011, BTL-28 thêm 0012, MAP-11 thêm 0013
     expect(statements(read('supabase/migrations/0007_expert_tier.sql'))).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',
       'alter table public.kid_attempts add constraint kid_attempts_tier_check check (tier between 1 and 4)',
@@ -330,7 +330,7 @@ describe('bề mặt dữ liệu cá nhân không đổi', () => {
     const files = readdirSync(new URL('content/', ROOT)).sort();
     // Sửa 12/2026: thêm spelling.json của Quái Vật Tiếng Việt (QVT-01), cũng được quét như các file khác.
     // Sửa tiếp (MHA-08, MHA-19, MHA-22): ba file của mùa 2.
-    expect(files).toEqual(['memory-concepts.json', 'memory.json', 'reading.json', 'science-5.json', 'science.json', 'spelling-2.json', 'spelling.json']);
+    expect(files).toEqual(['memory-concepts.json', 'memory.json', 'reading.json', 'science-5.json', 'science-elementary.json', 'science.json', 'spelling-2.json', 'spelling.json']);
     const bad = /http|www\.|:\/\/|[<>]/i;
     const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : []);
     const sci = JSON.parse(read('content/science.json'));
