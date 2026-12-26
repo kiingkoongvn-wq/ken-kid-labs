@@ -182,7 +182,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** BTL-30 đo khung võ đài ở mọi trạng thái, BTL-31 kiểm mọi câu ở mọi mức. Luật ngẫu nhiên mà bé không nhìn thấy thì không
   được làm phản hồi của trò khác nhau ở cùng một thao tác. Cỡ khung trong trận dùng `svh`, không dùng `dvh`.
 - **Gặp lại 12/2026:** review thấy bố cục mới của Quái Vật và Memory lại tính theo `dvh` (chưa lên trang thật), vì luật chỉ là lời
-  dặn. Giờ GDN-13 đỏ khi khung của bất kỳ game nào dùng `dvh`.
+  dặn. Giờ GDN-13 đỏ khi khung của các game này dùng `dvh` (Brain Battle do BTL-30 giữ).
 
 ## BH-22: Chữ báo chỉ ẩn nhờ animation nên không tự mất khi giảm chuyển động
 

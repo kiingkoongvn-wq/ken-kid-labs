@@ -13,6 +13,6 @@ describe('cỡ khung của game', () => {
 
   it('GDN-13: component game chỉ dùng dvh cho min-h-dvh của cả trang', () => {
     for (const f of readdirSync(new URL('../../components/', import.meta.url)).filter((x) => x.endsWith('.tsx')))
-      expect(read(`components/${f}`).replaceAll('min-h-dvh', ''), f).not.toMatch(/\d+dvh/);
+      expect(read(`components/${f}`).replaceAll('min-h-dvh', ''), f).not.toMatch(/dvh/);
   });
 });
