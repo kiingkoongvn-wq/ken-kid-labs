@@ -236,6 +236,7 @@ describe('BTL-08, BTL-14: thành tích và đồng hồ', () => {
       for (const key of ['name', 'ja']) expect(new Set(all.map((x) => x[key])).size, `${id} ${key}`).toBe(all.length);
       expect([0, 1, 2, 3].map((n) => moveOf(id, false, n)), id).toEqual(a.moves);
       expect(moveOf(id, false, 4), id).toBe(a.moves[0]);
+      if (a.ults.length) expect([0, 1, 2].map((n) => moveOf(id, true, n)), id).toEqual([a.ults[0], a.ults[1], a.ults[0]]);
       for (const u of a.ults) if (u.motion === 'summon') expect(u.end?.length, `${id} ${u.name}`).toBeGreaterThan(0);
     }
     const every = Object.values(ACTORS).flatMap((a) => [...a.moves, ...a.ults]);

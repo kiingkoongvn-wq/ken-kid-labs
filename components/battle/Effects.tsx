@@ -82,7 +82,7 @@ function Power({ element, special }: { element: Element; special: boolean }) {
 // Vòng phép dưới chân: hai vành và ngôi sao sáu cánh, nằm nghiêng.
 export function Circle({ color }: { color: string }) {
   return (
-    <svg viewBox="0 0 200 200" focusable="false" aria-hidden="true" className="btl-circle absolute inset-0 h-full w-full overflow-visible">
+    <svg viewBox="0 0 200 200" focusable="false" aria-hidden="true" data-testid="btl-circle" className="btl-circle absolute inset-0 h-full w-full overflow-visible">
       <g transform="translate(96 190) scale(1.25 .34)">
         <circle r="92" fill={color} fillOpacity=".25" stroke={INK} strokeWidth="11" />
         <g className="btl-spin" fill="none" stroke={color} strokeWidth="7">

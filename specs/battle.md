@@ -60,14 +60,14 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 | BTL-22 | Máy không có WebGL2, mất ngữ cảnh đồ họa giữa trận, hay bé chọn giảm chuyển động: tự chuyển sang bản 2D, trận đấu tiếp tục, không báo lỗi. Máy chậm thì cảnh 3D tự hạ độ nét, kể cả khi mỗi khung hình lâu hơn 0,4 giây; một lần khựng do chuyển tab thì không hạ. | e2e, unit |
 | BTL-23 | Mỗi chiến binh có bốn chiêu thường và hai tuyệt chiêu, mỗi quái vật có bốn chiêu; trong một nhân vật tên chiêu không trùng. Các đòn liên tiếp của một bên dùng lần lượt từng chiêu, tên tiếng Anh kèm tiếng Nhật hiện khi ra đòn. Cả trò có đủ lửa, gió, đất, sét, băng và bùa chú; có vòng phép, bùa bay, lốc xoáy, cột lửa, gai đá, sét đánh. Mọi hiệu ứng vẽ được ở mọi thời điểm của đòn, tự tắt khi đòn xong. | unit, e2e |
 | BTL-24 | Đối thủ do máy điều khiển là quái vật tự thiết kế, chọn theo seed: Drago (rồng lửa), Kongo (khỉ khổng lồ), Raiju (thú sét), Gale (chim bão), Golmo (người băng khổng lồ). Quái vật to hơn chiến binh rõ rệt, có động tác đứng thủ, gồng, ra đòn, trúng đòn, ngã; lúc gồng thì vòng phép sáng dưới chân. Bản 2D cũng là quái vật đó. Bé vẫn chọn một trong bốn chiến binh. Quái vật không máu me, không đáng sợ với trẻ nhỏ. | unit, e2e |
-| BTL-25 | Đỡ được đòn thì chiến binh có khiên cầu ghép từ các ô lục giác phát sáng, đòn của quái vật nổ trên mặt khiên, rồi chiến binh đánh trả. Có ở cả bản 3D và 2D. | e2e |
+| BTL-25 | Đỡ được đòn thì chiến binh có khiên cầu ghép từ các ô lục giác phát sáng, đòn của quái vật nổ trên mặt khiên, rồi khiên tan, chiến binh mới lao sang đánh trả. Có ở cả bản 3D và 2D. | e2e |
 | BTL-16 | Quyền riêng tư: trận đấu không gửi câu trả lời lên máy chủ, không request ra ngoài; chỉ sticker mở được gửi `/api/stickers` như mọi rương. Trang `/parents` nói rõ Brain Battle chỉ lưu số trận thắng, thua, hòa trên máy của bé. | e2e |
 
 ## Quy ước cho test
 
 - `/battle?subject=<math|science|mix>&level=<1-3>&fighter=<ren|sora|yuki|tora>&seed=<số nguyên dương>`: bỏ qua màn chọn và đếm ngược. Môn, chiến binh hay mức lạ thì hiện màn chọn như thường; `seed` lạ thì lấy số ngẫu nhiên.
-- Thêm `&view=2d` để dùng bản 2D. Cảnh 3D là `btl-3d` (canvas, có `data-ready="true"` khi đã dựng xong, `data-strike` là số thứ tự đòn đang được vẽ, `data-move` là tên chiêu đó).
-- `data-testid`: `btl-question` (câu hỏi), `btl-choices` (nút đáp án), `btl-hp-me`, `btl-hp-foe` (chữ số máu), `btl-feedback`, `btl-result`, `btl-move` (tên chiêu đang diễn), `btl-shield` (khiên). `btl-foe` có `data-who` là mã quái vật.
+- Thêm `&view=2d` để dùng bản 2D. Cảnh 3D là `btl-3d` (canvas, có `data-ready="true"` khi đã dựng xong, `data-strike` là số thứ tự đòn đang được vẽ, `data-move` là tên chiêu đó, `data-shield` là số thứ tự đòn có khiên đã vẽ, `data-aura` là vòng phép lúc quái vật gồng).
+- `data-testid`: `btl-question` (câu hỏi), `btl-choices` (nút đáp án), `btl-hp-me`, `btl-hp-foe` (chữ số máu), `btl-feedback`, `btl-result`, `btl-move` (tên chiêu đang diễn), `btl-shield` (khiên bản 2D), `btl-foul` (đòn của quái vật nổ trên khiên, bản 2D), `btl-circle` (vòng phép lúc gồng, bản 2D). `btl-foe` có `data-who` là mã quái vật.
 
 ## Bảo mật và dữ liệu cá nhân
 

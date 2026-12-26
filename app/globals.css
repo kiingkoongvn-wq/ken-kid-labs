@@ -856,6 +856,9 @@ body {
 .btl-fx {
   z-index: 2;
 }
+.btl-over {
+  z-index: 3;
+}
 .btl-fx > svg > * {
   transform-box: view-box;
   transform-origin: 100px 100px;
@@ -929,7 +932,7 @@ body {
   }
 }
 .btl-shield {
-  animation: btl-shield 0.8s ease-out both;
+  animation: btl-shield 0.6s ease-out both;
 }
 @keyframes btl-shield {
   from {

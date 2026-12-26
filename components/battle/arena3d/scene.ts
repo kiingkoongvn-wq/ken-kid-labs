@@ -124,7 +124,9 @@ export function createScene(canvas: HTMLCanvasElement) {
       return { paint, fx, t: at, now, dir: by === 'me' ? 1 : -1, a: spot(by), b: spot(by === 'me' ? 'foe' : 'me'), y: (b.hip + b.shoulder[1]) * b.size + 0.12, c: tintOf(who, m), power };
     };
     // Quái vật gồng: vòng phép sáng và khí bốc lên dưới chân.
-    if (st.windup && !(s && t < 1)) {
+    const aura = st.windup && !(s && t < 1);
+    canvas.dataset.aura = `${aura}`;
+    if (aura) {
       const w = { ...cast('foe', 0, ACTORS[st.foe].moves[0]), c: rgb(ACTORS[st.foe].color) };
       circle(w, spot('foe'), 1.45 + Math.sin(now * 9) * 0.06, 1);
       for (let i = 0; i < 14; i++) {
@@ -145,6 +147,7 @@ export function createScene(canvas: HTMLCanvasElement) {
       const foul = cast('foe', at + 0.24, s.foul, 1 - clamp((at - 0.28) / 0.2));
       if (at < 0.48) for (const n of s.foul.spells) SPELLS[n](foul);
       shield({ ...foul, t: at, power: 1 });
+      canvas.dataset.shield = `${s.id}`;
     }
     if (t < 0) return;
     const to = s.by === 'me' ? 1 : -1; // hướng đánh

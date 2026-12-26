@@ -1,4 +1,4 @@
-// BTL-09..13, BTL-15..22 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+// BTL-09..13, BTL-15..25 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
@@ -454,4 +454,43 @@ test('BTL-24: đối thủ là quái vật, năm seed liền nhau ra năm con kh
     await expect(page.getByTestId('btl-me').locator('svg[data-monster]')).toHaveCount(0);
   }
   expect([...seen].sort()).toEqual(['drago', 'gale', 'golmo', 'kongo', 'raiju']);
+});
+
+// Trận level 2, seed 5: quái vật gồng ngay ở câu 1.
+async function untilWindup(page) {
+  await freeze(page);
+  for (let t = 0; t < 30; t++) {
+    if (await page.getByText('Incoming!').isVisible()) return;
+    await page.clock.runFor(500);
+  }
+  await expect(page.getByText('Incoming!')).toBeVisible();
+}
+
+test('BTL-24, BTL-25: bản 2D: gồng có vòng phép; đòn nổ trên khiên khi chiến binh còn đứng thủ, xong mới đánh trả', async ({ page }) => {
+  await open(page, url(2, 5));
+  await untilWindup(page);
+  await expect(page.getByTestId('btl-circle')).toHaveCount(1);
+  await pick(page, true);
+  await expect(page.getByTestId('btl-shield')).toHaveCount(1);
+  await expect(page.getByTestId('btl-foul')).toHaveCount(1);
+  await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'idle');
+  await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'attack');
+  await page.clock.runFor(650);
+  await expect(page.getByTestId('btl-shield')).toHaveCount(0);
+  await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');
+  await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'hurt');
+});
+
+test('BTL-24, BTL-25: cảnh 3D vẽ vòng phép lúc quái vật gồng và khiên lục giác lúc đỡ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 }); // khung nhỏ: máy CI vẽ 3D bằng CPU
+  await open(page, solid(2, 5));
+  const scene = page.getByTestId('btl-3d');
+  await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+  await untilWindup(page);
+  await page.clock.runFor(60);
+  await expect(scene).toHaveAttribute('data-aura', 'true');
+  await expect(scene).not.toHaveAttribute('data-shield', /./);
+  await pick(page, true);
+  await page.clock.runFor(60);
+  await expect(scene).toHaveAttribute('data-shield', '1');
 });

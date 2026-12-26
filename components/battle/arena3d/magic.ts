@@ -39,11 +39,11 @@ export function circle(s: Cast, x: number, r: number, alpha: number, tint = s.c)
   rune(s, ground(x), r, alpha, tint);
   if (alpha > 0) shine(s, x, 0.4, 0, r, alpha * 0.45, tint);
 }
-// Tia sét gấp khúc giữa hai điểm, đổi hình 12 lần mỗi giây để không nhấp nháy gắt.
+// Tia sét gấp khúc giữa hai điểm, đổi hình 8 lần mỗi giây để không nhấp nháy gắt.
 function zap({ paint, fx, now }: Cast, p: [number, number], q: [number, number], z: number, seed: number, wide: number, alpha: number, tint: V3) {
   if (alpha <= 0) return;
   const n = 7;
-  const beat = Math.floor(now * 12) + seed * 31;
+  const beat = Math.floor(now * 8) + seed * 31;
   const [dx, dy] = [q[0] - p[0], q[1] - p[1]];
   const len = Math.hypot(dx, dy) || 1;
   let [x0, y0] = p;
@@ -125,7 +125,7 @@ const bolt = (s: Cast) => {
 // Tia điện bò quanh người vừa trúng.
 const sparks = (s: Cast, until: number, tint: V3) => {
   if (s.t < HIT || s.t > until) return;
-  const beat = Math.floor(s.now * 14);
+  const beat = Math.floor(s.now * 8);
   for (let i = 0; i < 4; i++) {
     const [u, v] = [noise(beat + i * 7), noise(beat * 1.7 + i * 3)];
     const p: [number, number] = [s.b + (u - 0.5) * 1.3, 0.3 + v * 1.4];
