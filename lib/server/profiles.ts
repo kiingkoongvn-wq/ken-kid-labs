@@ -38,7 +38,7 @@ export async function handleFamily(request: Request, env: Env) {
   // Hẹn giờ làm chậm ngay từ đầu, chỉ chờ khi đoán sai.
   const delay = slowDown();
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
-  if (googleLoginReady(env)) return fail(404, 'Hãy đăng nhập bằng Google.');
+  if (googleLoginReady(env)) return fail(403, 'Hãy đăng nhập bằng Google.');
   if (!sessionReady(env) || !supabaseConfig(env)) return fail(503, NOT_READY);
   const body = await readJsonObject(request);
   const code = body?.code;

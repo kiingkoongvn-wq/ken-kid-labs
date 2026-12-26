@@ -753,7 +753,7 @@ describe('đăng nhập rồi mới chơi', () => {
 
   it('GGL-32: có Google thì mã gia đình tắt, cookie mã gia đình và phiên bé cũ hết giá trị', async () => {
     await fakeDb();
-    expect((await family(ENV)).status).toBe(404);
+    expect((await family(ENV)).status).toBe(403);
     const cookie = `kl_family=${await signFamily(ENV)}; kl_kid=${await signKid(ENV, KID_ID)}`;
     const res = await handleProfiles(req('/api/profiles', { cookie }), ENV);
     expect(res.status).toBe(401);
