@@ -9,8 +9,8 @@ export default function CaseBoard({ kase, board, onMark, focus, wrong }: Props) 
   return (
     <div data-testid="case-board" className={`grid gap-3 ${kase.facts.length > 1 ? 'xl:grid-cols-2' : ''}`}>
       {kase.facts.map((f, c) => (
-        <section key={f.key} aria-label={f.title} className="rounded-3xl bg-night-2 p-2">
-          <div className="grid gap-1" style={{ gridTemplateColumns: `3.25rem repeat(${f.values.length}, minmax(0, 1fr))` }}>
+        <section key={f.key} aria-label={f.title} className="case-grid rounded-3xl bg-night-2 p-2">
+          <div className="grid gap-1" style={{ gridTemplateColumns: `3.5rem repeat(${f.values.length}, minmax(0, 1fr))` }}>
             <h3 className="self-center text-sm font-extrabold text-sun">{f.title}</h3>
             {f.values.map((x) => (
               <div key={x.name} aria-hidden="true" className="flex flex-col items-center text-center text-sm font-bold leading-tight">

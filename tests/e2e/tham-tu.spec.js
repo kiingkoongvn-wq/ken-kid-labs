@@ -80,6 +80,7 @@ test('DET-16, DET-17: lục phòng tìm đủ thẻ, đánh dấu bảng, chỉ 
   const k = await caseOf('1-1');
   const api = await open(page, '/logic?case=1-1');
   await expect(spots(page)).toHaveCount(3);
+  await expect(page.getByTestId('case-rule')).toBeInViewport(); // DET-20
   await expect(btn(page, 'Open the case board')).toHaveCount(0);
   for (let i = 0; i < 3; i++) {
     await spots(page).first().click();
@@ -151,7 +152,7 @@ test('DET-09: làm theo Hint tới khi đầy bảng; dấu sai được chỉ r
   const wrong = (k.solution[0][0] + 1) % 3;
   await yes(page, k, 0, 0, wrong);
   await btn(page, 'Hint').click();
-  await expect(message).toContainText(`One mark for ${k.people[0].name}`);
+  await expect(message).toContainText(`A mark for ${k.people[0].name}`);
   await cell(page, k, 0, 0, wrong).click();
   for (let i = 0; i < 40; i++) {
     await btn(page, 'Hint').click();
@@ -170,6 +171,27 @@ test('DET-09: làm theo Hint tới khi đầy bảng; dấu sai được chỉ r
   await accuse(page, k, k.culprit);
   await expect(result(page).getByText('(not yet)')).toHaveCount(0);
   expect((await stored(page)).stars[8]).toBe(3);
+});
+
+test('DET-20: luật "Everyone is different" có ở màn tìm thẻ và màn bảng, còn nguyên khi bấm Hint', async ({ page }) => {
+  const k = await caseOf('4-4');
+  await open(page, '/logic?case=4-4');
+  await expect(page.getByTestId('case-rule')).toHaveText('Everyone is different: no two friends have the same answer.');
+  await search(page, k);
+  await btn(page, 'Hint').click();
+  await expect(page.getByTestId('case-rule')).toBeVisible();
+});
+
+test('DET-13, DET-17: tab khác vừa được 3 sao thì tab này không gửi thêm kết quả, không thêm rương', async ({ page }) => {
+  const { k, api } = await enter(page, '1-1');
+  await page.evaluate(([key, v]) => localStorage.setItem(key, v), [KEY, JSON.stringify({ stars: starsOf({ 0: 3, 5: 2 }) })]);
+  await markCulprit(page, k);
+  await accuse(page, k, k.culprit);
+  await expect(result(page).getByText('(not yet)')).toHaveCount(0);
+  await expect(result(page).getByTestId('chest')).toHaveCount(0);
+  await page.waitForTimeout(400);
+  expect(api.attempts).toHaveLength(0);
+  expect(await stored(page)).toEqual({ stars: starsOf({ 0: 3, 5: 2 }) });
 });
 
 test('DET-17: đủ sao thì báo cấp bậc mới', async ({ page }) => {
@@ -210,10 +232,19 @@ test('DET-18: chơi trọn vụ bằng bàn phím; axe sạch ở sổ tay, lúc
   await btn(page, `It was ${k.people[p].name}!`).focus();
   await page.keyboard.press('Enter');
   await expect(alibi(page).getByTestId('case-card').first()).toBeVisible();
+  await expect(alibi(page)).toBeFocused();
   await a11y(page, 'chỉ nhầm');
   await accuse(page, k, k.culprit);
   await expect(btn(page, 'Next case')).toBeFocused();
   await a11y(page, 'phá án xong');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter'); // Play again
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await accuse(page, k, k.culprit);
+  await expect(btn(page, 'Next case')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Case 4-2');
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 });
 
 for (const [width, height] of [[1280, 800], [844, 390], [390, 844], [360, 640]])
@@ -247,6 +278,7 @@ for (const [width, height] of [[1280, 800], [844, 390], [390, 844], [360, 640]])
       await btn(page, 'Hint').click();
       await expect(page.getByTestId('case-message')).toBeInViewport();
       await expect(page.locator('[data-focus="true"]')).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('section:has([data-focus="true"])').last(), `${id}: thấy cả lưới`).toBeInViewport({ ratio: 0.98 });
       const card = await cards(page).first().boundingBox();
       expect(card.y + card.height, `${id}: thẻ còn trong màn hình`).toBeGreaterThan(0);
       expect(card.y, `${id}: thẻ còn trong màn hình`).toBeLessThan(height);

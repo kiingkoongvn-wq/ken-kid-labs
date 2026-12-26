@@ -83,7 +83,7 @@ export default function CaseHome({ save, progress, onCase, onTier }: Props) {
                   );
                 })}
               </div>
-              <p className="mt-auto font-bold text-lilac">Bonus: a new puzzle every time, who has what?</p>
+              <p className="mt-auto font-bold text-lilac">Bonus: a new “Who has what?” puzzle every time</p>
               <button type="button" disabled={!open} onClick={() => onTier(tier)} className="min-h-12 rounded-2xl border-2 border-lilac px-3 font-extrabold text-white disabled:text-lilac">
                 Tier {tier}
                 {tier === 4 ? ' · Expert' : ''} <span className="text-sm font-bold text-lilac">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>

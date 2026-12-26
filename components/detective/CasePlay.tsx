@@ -11,7 +11,7 @@ import {
 
 type Props = {
   kase: Case;
-  save: CaseSave;
+  latest: () => CaseSave; // bản lưu mới nhất, kể cả sao vừa được ở tab khác
   profileId: string;
   onSolved: (next: CaseSave, attempt: Record<string, unknown> | null) => void;
   onCase: (index: number) => void;
@@ -28,7 +28,7 @@ function ClueCard({ card, lit }: { card: Card; lit?: boolean }) {
   );
 }
 
-export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHome }: Props) {
+export default function CasePlay({ kase, latest, profileId, onSolved, onCase, onHome }: Props) {
   const { people, facts, cards, story } = kase;
   const [found, setFound] = useState<number[]>([]);
   const [searching, setSearching] = useState(true);
@@ -49,7 +49,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
   const all = found.length === cards.length;
 
   useEffect(() => {
-    if (!searching) title.current?.focus({ preventScroll: true }); // nút "Start the board" vừa biến mất
+    title.current?.focus({ preventScroll: true }); // vào vụ, mở bảng: nút vừa bấm đã biến mất, bàn phím đi tiếp từ tên vụ
   }, [searching]);
   useEffect(() => {
     if (!win) return;
@@ -61,10 +61,15 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
     const box = list.current?.parentElement;
     const lit = list.current?.querySelector<HTMLElement>('[data-lit="true"]');
     if (box && lit) box.scrollTop = lit.offsetTop - box.clientHeight / 2 + lit.offsetHeight / 2;
-    if (hint) document.querySelector('[data-focus="true"]')?.scrollIntoView({ block: 'nearest' });
+    if (!hint) return;
+    const at = document.querySelector('[data-focus="true"]');
+    at?.closest('section')?.scrollIntoView({ block: 'nearest' }); // cả lưới, để thấy tên cột
+    at?.scrollIntoView({ block: 'nearest' });
   }, [hint]);
   useEffect(() => {
-    if (alibi !== null) said.current?.scrollIntoView({ block: 'nearest' });
+    if (alibi === null) return;
+    said.current?.focus({ preventScroll: true }); // nút chỉ người vừa bị khóa
+    said.current?.scrollIntoView({ block: 'nearest' });
   }, [alibi]);
 
   const onMark = (at: Cell) => {
@@ -86,6 +91,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
       return;
     }
     const goals = goalsOf(kase, board, cleared.length);
+    const save = latest();
     const old = save.stars[kase.index];
     const next = recordStars(save, kase.index, goals.stars);
     const rank = rankOf(next.stars);
@@ -99,16 +105,19 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
     setWin(null);
     hinted.current = false;
     opened.current = Date.now();
+    title.current?.focus();
   };
 
   const tip = (() => {
     if (!hint) return null;
-    if (hint.kind === 'wrong') return `One mark for ${people[hint.p].name} under “${facts[hint.c].title}” is not right. Read the cards about it again.`;
+    if (hint.kind === 'wrong') return `A mark for ${people[hint.p].name} under “${facts[hint.c].title}” is not right. Read the cards about it again.`;
     if (hint.kind === 'accuse') return `Your board is full! Now find the one who ${story.did}.`;
     const { c, p, v } = hint.cell;
-    const spot = `${people[p].name} and “${facts[c].values[v].name.replace(/^(in|at) the |^an? /, '')}”`;
-    if (hint.kind === 'line') return `Look at ${spot} on the board. All the other squares are ✗, so this one is ✓.`;
-    return `Read the pink card. What does it tell you about ${spot}?`;
+    const thing = facts[c].values[v].name.replace(/^(in|at) the |^an? /, '');
+    const who = people[p].name;
+    if (hint.kind === 'card') return `Read the pink card. What does it tell you about ${who} and “${thing}”?`;
+    if (hint.by === 'row') return `Look at ${who}’s row. The other squares are ✗, so “${thing}” is ✓.`;
+    return `Look down the “${thing}” column. The other squares are ✗, so ${who} is ✓.`;
   })();
   const lit = hint?.kind === 'card' || hint?.kind === 'accuse' ? hint.card : -1;
   const btn = 'min-h-12 min-w-11 rounded-2xl px-4 text-lg font-extrabold disabled:bg-night-3 disabled:text-lilac disabled:shadow-none';
@@ -117,6 +126,12 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
       <span aria-hidden="true">{ok ? '★' : '☆'}</span>
       {text} {ok ? '✓' : '(not yet)'}
     </li>
+  );
+  // Không có luật này thì thẻ không đủ để chỉ ra một người (DET-20).
+  const rule = (
+    <p data-testid="case-rule" className="font-bold leading-tight text-mint">
+      Everyone is different: no two friends have the same answer.
+    </p>
   );
   const last = found.length ? cards[found[found.length - 1]] : null;
   const upcoming = kase.index + 1 < CASE_COUNT ? kase.index + 1 : null;
@@ -134,11 +149,15 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
         Case {kase.id}: {story.title} <span aria-hidden="true">{story.icon}</span>
       </h1>
 
+      <p aria-live="polite" className="sr-only">
+        {win && `Case solved! It was ${people[kase.culprit].name}. ${win.goals.stars} of 3 stars.`}
+      </p>
+
       {searching ? (
         <Split>
           <Left>
             <p className="font-bold text-lilac">
-              Suspects:{' '}
+              Who could it be?{' '}
               {people.map((p) => (
                 <span key={p.name} className="mr-3 inline-block text-white">
                   <span aria-hidden="true">{p.icon} </span>
@@ -146,6 +165,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
                 </span>
               ))}
             </p>
+            {rule}
             <section aria-labelledby="case-room" className="case-room rounded-3xl p-3">
               <h2 id="case-room" className="mb-2 font-extrabold text-night">
                 Tap things in the room to find clues: {found.length} of {cards.length}
@@ -176,7 +196,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
                   <ClueCard card={last} />
                 </ul>
               ) : (
-                <p className="text-lg font-bold">Someone in this room did it. Can you find out who?</p>
+                <p className="text-lg font-bold">One of these friends did it. Can you find out who?</p>
               )}
             </div>
             {all && (
@@ -200,23 +220,25 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
               <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${((i * 5) % 12) / 10}s`, background: ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff'][i % 4] }} />
             ))}
           </div>
-          <div aria-live="polite" className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <span aria-hidden="true" className="robot-dance text-6xl short:text-4xl">{people[kase.culprit].icon}</span>
             <div>
               <h2 className="text-2xl font-extrabold short:text-xl">Case solved! It was {people[kase.culprit].name}.</h2>
               <p className="text-lg font-bold text-sun">“{story.end}”</p>
             </div>
           </div>
-          <ul>
-            {goal(true, 'Solve the case')}
-            {goal(win.goals.first, 'Be right the first time')}
-            {goal(win.goals.board, `Mark ${people[kase.culprit].name} right on the board`)}
-          </ul>
-          {win.rank && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">New rank: {win.rank}!</p>}
+          <div className="flex flex-col gap-3 short:flex-row short:items-center short:justify-between">
+            <ul>
+              {goal(true, 'Solve the case')}
+              {goal(win.goals.first, 'Be right the first time')}
+              {goal(win.goals.board, `Put every ✓ for ${people[kase.culprit].name} on the board`)}
+            </ul>
+            {win.rank && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">New rank: {win.rank}!</p>}
+          </div>
           <Chest show={win.chest} keyId={`case:${kase.id}`} profileId={profileId} />
           <div className="flex flex-wrap gap-2">
             <button ref={go} type="button" onClick={() => (upcoming !== null ? onCase(upcoming) : onHome())} className={`${btn} flex-1 bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
-              {upcoming !== null ? 'Next case' : 'All cases done!'}
+              {upcoming !== null ? 'Next case' : 'Back to the case book'}
             </button>
             <button type="button" onClick={again} className={`${btn} border-2 border-sky text-sky`}>
               Play again
@@ -247,8 +269,9 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
             </div>
           </Left>
           <Right>
+            {rule}
             <CaseBoard kase={kase} board={board} onMark={onMark} focus={hint && 'cell' in hint ? hint.cell : null} wrong={hint?.kind === 'wrong' ? hint : null} />
-            <section aria-labelledby="case-who" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-3">
+            <section aria-labelledby="case-who" data-focus={hint?.kind === 'accuse'} className="flex scroll-mb-2 flex-col gap-2 rounded-3xl bg-night-2 p-3">
               <h2 id="case-who" className="text-xl font-extrabold text-sun">Who {story.did}?</h2>
               <div className={`grid gap-2 ${people.length === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
                 {people.map((p, i) => {
@@ -276,7 +299,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
               <button type="button" disabled={chosen === null} onClick={accuse} className={`${btn} bg-pink text-night shadow-[0_4px_0_#c2457a]`}>
                 {chosen === null ? 'Choose someone' : `It was ${people[chosen].name}!`}
               </button>
-              <div aria-live="polite" ref={said} data-testid="case-alibi">
+              <div aria-live="polite" ref={said} tabIndex={-1} data-testid="case-alibi" className="scroll-my-2 rounded-2xl outline-none">
                 {alibi !== null && (
                   <div className="flex flex-col gap-2 rounded-2xl bg-night-3 p-3">
                     <p className="text-lg font-extrabold">
@@ -293,7 +316,7 @@ export default function CasePlay({ kase, save, profileId, onSolved, onCase, onHo
                 )}
               </div>
               <p className="font-bold text-lilac">
-                <span aria-hidden="true">★ </span>Extra star: mark every ✓ for them on the board first.
+                <span aria-hidden="true">★ </span>Extra star: before you choose, put every ✓ for that friend on the board.
               </p>
             </section>
           </Right>

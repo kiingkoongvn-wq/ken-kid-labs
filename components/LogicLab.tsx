@@ -70,7 +70,7 @@ export default function LogicLab() {
 
   // Sao ghi vào máy rồi gửi lên máy chủ ngay (DET-10, DET-11). Tab khác có thể vừa ghi thêm sao: gộp trước khi ghi.
   const keepCases = (next: CaseSave) => {
-    if (!me || next === cases) return;
+    if (!me) return;
     const all = keepBest(next, loadCases(window.localStorage, me.id));
     setCases(all);
     saveCases(window.localStorage, me.id, all);
@@ -153,7 +153,7 @@ export default function LogicLab() {
       <CasePlay
         key={kase.id}
         kase={kase}
-        save={cases}
+        latest={() => keepBest(cases, loadCases(window.localStorage, me.id))}
         profileId={me.id}
         onSolved={(next, attempt) => {
           keepCases(next);

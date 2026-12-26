@@ -269,3 +269,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** test truy cập và bố cục chỉ đo lúc màn vừa mở; gợi ý viết tay mà không đi thử từng bước theo lời giải.
 - **Chặn bằng:** RBT-20 đo khung lệnh và khối đang chạy ở mọi cỡ màn hình sau khi ghép khối, RBT-19 chạy axe cả lúc robot đang đi.
   Màn có nhiều trạng thái (đang chạy, thắng, thua) thì soi từng trạng thái; gợi ý thì làm theo đúng từng chữ trước khi giao.
+
+## BH-35: Luật chơi chỉ nằm trong spec, bé không được biết
+
+- **Chuyện gì:** Logic Lab thám tử dựa vào luật "mỗi bạn một thứ khác nhau" nhưng màn hình không nói. Bé không biết luật thì 11 vụ có
+  nhiều đáp án. Bàn phím cũng mất chỗ đứng sau khi chỉ nhầm. Các lần soát trước khi mở pull request bắt được.
+- **Nguyên nhân gốc:** test chứng minh lời giải bằng luật có sẵn trong đầu người viết; test bàn phím tự đặt focus nên không thấy focus rơi.
+- **Chặn bằng:** DET-20 (luật luôn hiện ở cả hai màn) và DET-18 (kiểm focus đang ở đâu sau mỗi lần nút vừa bấm biến mất).
+  Game suy luận mới thì liệt kê mọi luật bộ giải dùng và kiểm từng luật có trên màn hình.

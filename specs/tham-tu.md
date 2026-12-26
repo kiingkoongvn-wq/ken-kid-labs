@@ -42,7 +42,7 @@ chứng minh mình không làm, nên bé biết mình sai ở đâu.
 | DET-06 | Chạm một ô trên bảng: trống → ✗ → ✓ → trống. Mỗi hàng và mỗi cột chỉ có một ✓; các ô còn trống cùng hàng, cùng cột với ✓ tự hiện ✗, bỏ ✓ thì tự mất. | unit, e2e |
 | DET-07 | Chỉ được chỉ ra người làm sau khi tìm đủ thẻ. Chỉ nhầm thì người đó đưa ra ít thẻ nhất đủ chứng minh mình không làm, và không bị chỉ lại nữa. | unit, e2e |
 | DET-08 | Ba sao, ba mục tiêu: tìm ra người làm; đúng ngay lần đầu; hàng của người làm trên bảng đã đánh ✓ đúng ở mọi dữ kiện. Vụ nào cũng phá được, không có thua. | unit, e2e |
-| DET-09 | Hint chỉ một việc: nếu có dấu sai thì chỉ hàng có dấu sai; nếu không thì chỉ thẻ (hoặc hàng, cột) cho bước tiếp theo. Làm theo Hint mãi thì đầy bảng. Dùng Hint không mất sao. | unit, e2e |
+| DET-09 | Hint chỉ một việc: nếu có dấu sai thì chỉ hàng có dấu sai; nếu không thì chỉ thẻ cho bước tiếp theo, hoặc nói đúng hàng hay cột chỉ còn một ô. Làm theo Hint mãi thì đầy bảng. Dùng Hint không mất sao. | unit, e2e |
 
 ### Tiến độ và dữ liệu
 
@@ -60,8 +60,9 @@ chứng minh mình không làm, nên bé biết mình sai ở đâu.
 | DET-14 | `/logic` là sổ tay vụ án: 4 tập, mỗi tập 8 vụ kèm sao, vụ đã phá hiện hình món đồ, cấp bậc, tổng sao và vụ nên phá tiếp. Mọi vụ bấm được. Bốn nút "Tier …" của câu đố cũ thành phần thưởng của từng tập. | e2e |
 | DET-15 | `/logic?case=<mã vụ>` vào thẳng vụ đó; mã sai thì hiện sổ tay. `/logic?tier=…` vẫn là câu đố cũ. | e2e |
 | DET-16 | Bé chạm đồ vật trong phòng để lật từng thẻ. Tìm đủ thẻ thì căn phòng nhường chỗ cho bảng. | e2e |
-| DET-17 | Phá án xong thì hiện lời nhận lỗi, 3 mục tiêu, cấp bậc mới (nếu có), nút vụ kế, chơi lại và về sổ tay. Lần đầu được 3 sao ở một vụ thì có rương sticker. | e2e |
-| DET-18 | Chơi được trọn vụ bằng bàn phím. Kết quả nằm trong vùng `aria-live`; ô trên bảng đọc được người, giá trị và dấu; phá án xong nút vụ kế nhận focus. axe không có lỗi serious/critical ở sổ tay, lúc tìm thẻ, lúc điền bảng, lúc chỉ nhầm và lúc xong. | e2e |
+| DET-17 | Phá án xong thì hiện lời nhận lỗi, 3 mục tiêu, cấp bậc mới (nếu có), nút vụ kế, chơi lại và về sổ tay. Lần đầu được 3 sao ở một vụ thì có rương sticker; tab khác đã được 3 sao thì thôi. | e2e |
+| DET-18 | Chơi được trọn vụ bằng bàn phím. Kết quả nằm trong vùng `aria-live`; ô trên bảng đọc được người, giá trị và dấu; phá án xong nút vụ kế nhận focus; vào vụ, mở bảng, chơi lại thì tên vụ nhận focus, chỉ nhầm thì lời của người đó nhận focus. axe không có lỗi serious/critical ở sổ tay, lúc tìm thẻ, lúc điền bảng, lúc chỉ nhầm và lúc xong. | e2e |
+| DET-20 | Màn tìm thẻ và màn bảng luôn ghi luật “Everyone is different: no two friends have the same answer.” Thiếu luật này thì thẻ không đủ để chỉ ra một người (Lỗi đã gặp: soát nội dung thấy 11 vụ có nhiều đáp án nếu bé không biết luật). | e2e |
 | DET-19 | Ở 1280 × 800, 844 × 390, 390 × 844 và 360 × 640: không cuộn ngang, nút cao rộng ít nhất 44 px, thẻ manh mối luôn thấy được khi đang điền bảng, và không che ô đang điền. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân

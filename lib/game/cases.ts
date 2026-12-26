@@ -23,7 +23,7 @@ export const FACTS = {
   place: { title: 'Where?', yes: 'was', no: 'was not', values: [v('in the kitchen', '🍳'), v('in the garden', '🌳'), v('in the library', '📚'), v('in the bathroom', '🛁'), v('at the beach', '🏖️'), v('at the zoo', '🦓')] },
   drink: { title: 'Drink?', yes: 'drank', no: 'did not drink', values: [v('milk', '🥛'), v('juice', '🧃'), v('tea', '🍵'), v('soda', '🥤'), v('coconut water', '🥥', 'coconut')] },
   wear: { title: 'Wore?', yes: 'wore', no: 'did not wear', values: [v('a hat', '🎩'), v('a scarf', '🧣'), v('glasses', '👓'), v('gloves', '🧤'), v('a crown', '👑')] },
-  hold: { title: 'Had?', yes: 'had', no: 'did not have', values: [v('an umbrella', '☂️'), v('a bag', '🎒'), v('a camera', '📷'), v('a flashlight', '🔦', 'light'), v('a trumpet', '🎺')] },
+  hold: { title: 'Had?', yes: 'had', no: 'did not have', values: [v('an umbrella', '☂️'), v('a bag', '🎒'), v('a camera', '📷'), v('a candle', '🕯️'), v('a trumpet', '🎺')] },
 } as const;
 export type FactKey = keyof typeof FACTS;
 const KEYS = Object.keys(FACTS) as FactKey[];
@@ -234,7 +234,7 @@ export function proofFor(k: Case, p: number): number[] {
 }
 
 // ---------- gợi ý (DET-09) ----------
-export type Hint = { kind: 'wrong'; c: number; p: number } | { kind: 'card'; card: number; cell: Cell; yes: boolean } | { kind: 'line'; cell: Cell; yes: boolean } | { kind: 'accuse'; card: number };
+export type Hint = { kind: 'wrong'; c: number; p: number } | { kind: 'card'; card: number; cell: Cell; yes: boolean } | { kind: 'line'; cell: Cell; yes: boolean; by: 'row' | 'column' } | { kind: 'accuse'; card: number };
 export function hintFor(k: Case, b: Board): Hint {
   for (const [c, grid] of b.entries()) {
     for (const [p, row] of grid.entries()) {
@@ -244,7 +244,10 @@ export function hintFor(k: Case, b: Board): Hint {
   for (const { card, yes, ...cell } of deduce(k.people.length, k.facts.length, k.cards).steps) {
     if (markAt(b, cell) === (yes ? 'yes' : 'no')) continue;
     // Loại bằng ✗ mà ô đó đã là ✓ thì không thể xảy ra: dấu sai đã báo ở trên.
-    return card === null ? { kind: 'line', cell, yes } : { kind: 'card', card, cell, yes };
+    if (card !== null) return { kind: 'card', card, cell, yes };
+    // Hàng của người đó hay cột của giá trị đó chỉ còn một ô: nói đúng chỗ bé cần nhìn.
+    const row = k.people.every((_, x) => x === cell.v || markAt(b, { ...cell, v: x }) === 'no');
+    return { kind: 'line', cell, yes, by: row ? 'row' : 'column' };
   }
   return { kind: 'accuse', card: k.cards.findIndex((x) => x.kind === 'did') };
 }

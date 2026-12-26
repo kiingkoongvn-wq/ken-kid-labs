@@ -73,6 +73,10 @@ describe('Thám tử phá án', () => {
       for (let h = hintFor(k, b); h.kind !== 'accuse'; h = hintFor(k, b)) {
         expect(['card', 'line'], k.id).toContain(h.kind);
         const { c, p, v } = h.cell;
+        if (h.kind === 'line') {
+          const others = k.people.map((_, i) => i).filter((i) => i !== (h.by === 'row' ? v : p));
+          for (const i of others) expect(markAt(b, h.by === 'row' ? { c, p, v: i } : { c, p: i, v }), `${k.id}: ${h.by} chỉ còn một ô`).toBe('no');
+        }
         expect(h.yes, `${k.id}: gợi ý đúng`).toBe(k.solution[c][p] === v);
         b = mark(b, c, p, v, h.yes ? 'yes' : 'no');
         expect(++steps, k.id).toBeLessThan(60);
@@ -88,7 +92,7 @@ describe('Thám tử phá án', () => {
       expect(k.cards.length, k.id).toBeGreaterThanOrEqual(RANGE[k.book][0]);
       expect(k.cards.length, k.id).toBeLessThanOrEqual(RANGE[k.book][1]);
       expect(k.cards.some((c) => c.kind === 'cross'), k.id).toBe(k.book > 1);
-      if (k.book < 4) for (const cl of k.cards) expect(worlds(k, k.cards.filter((x) => x !== cl)).length, `${k.id}: bỏ "${cl.text}"`).toBeGreaterThan(1);
+      for (const cl of k.cards) expect(worlds(k, k.cards.filter((x) => x !== cl)).length, `${k.id}: bỏ "${cl.text}"`).toBeGreaterThan(1);
     }
   }, 30000);
 
@@ -146,7 +150,7 @@ describe('Thám tử phá án', () => {
         expect(ids.length, `${k.id} ${x.name}`).toBeGreaterThanOrEqual(2);
         expect(ids.length, `${k.id} ${x.name}`).toBeLessThanOrEqual(k.book < 3 ? 3 : 4);
         expect(worlds(k, ids.map((i) => k.cards[i])).some((w) => w.who === p), `${k.id} ${x.name}`).toBe(false);
-        if (k.book < 4) for (const i of ids) expect(worlds(k, ids.filter((j) => j !== i).map((j) => k.cards[j])).some((w) => w.who === p), `${k.id} ${x.name}: thẻ thừa`).toBe(true);
+        for (const i of ids) expect(worlds(k, ids.filter((j) => j !== i).map((j) => k.cards[j])).some((w) => w.who === p), `${k.id} ${x.name}: thẻ thừa`).toBe(true);
       });
     }
   }, 30000);
