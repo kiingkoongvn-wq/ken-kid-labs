@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right } from './GameShell.tsx';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
@@ -108,7 +109,7 @@ export default function MathDojo() {
         </a>
       </Shell>
     );
-  if (state === 'warmup') return <Shell><Warmup
+  if (state === 'warmup') return <Shell wide><Warmup
             seed={seed}
             profileId={me?.id ?? ''}
             onDone={() => {
@@ -133,8 +134,7 @@ export default function MathDojo() {
 
   const item = items[index];
   return (
-    <Shell>
-      <Progress index={index} total={items.length} />
+    <Shell wide top={<Progress index={index} total={items.length} />}>
       {item.type === 'example' ? (
         <Example key={index} item={item} onNext={() => setIndex(index + 1)} />
       ) : (
@@ -171,20 +171,10 @@ export default function MathDojo() {
   );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
-  );
-}
 
 function Progress({ index, total }: { index: number; total: number }) {
   return (
-    <div className="h-3 overflow-hidden rounded-full bg-night-2" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}>
+    <div className="h-3 flex-1 overflow-hidden rounded-full bg-night-2" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={index}>
       <div className="h-full rounded-full bg-mint" style={{ width: `${(index / Math.max(1, total)) * 100}%` }} />
     </div>
   );
@@ -206,9 +196,12 @@ function Heading({ template, tier, label }: { template: Template; tier: Tier; la
 function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
   const p = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   return (
-    <section className="flex flex-col gap-4">
+    <Split>
+      <Left>
       <Heading template={item.template} tier={item.tier} label={<><span className="ja">例題</span> Worked example</>} />
-      <p className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>{p.prompt}</p>
+      <p className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>{p.prompt}</p>
+      </Left>
+      <Right>
       <ol className="flex flex-col gap-2 rounded-2xl bg-night-2 p-4 text-xl">
         {p.steps.map((s, i) => (
           <li key={i} className="tabular-nums">
@@ -221,10 +214,11 @@ function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
           Step 1: move terms (<span className="ja">移項</span>) to get □x = □. Step 2: divide to find x.
         </p>
       )}
-      <button type="button" onClick={onNext} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+      <button type="button" onClick={onNext} className="h-14 rounded-full low:h-12 short:h-11 bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
         Got it
       </button>
-    </section>
+      </Right>
+    </Split>
   );
 }
 
@@ -355,15 +349,18 @@ function ProblemView({
   const who = companionFor('math');
   const mood = feedback ? (feedback.correct ? 'correct' : 'wrong') : 'start';
   return (
-    <section className="flex flex-col gap-3">
+    <Split>
+      <Left>
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
       <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} skip={{ used: skip.used, canSkip: step === 1, onSkip: skip.onSkip }} />
       {boostSlot}
-      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
+      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
         {p.prompt}
       </p>
+      </Left>
+      <Right>
 
-      <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl font-extrabold">
+      <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl short:p-2 font-extrabold">
         {isLin && (
           <>
             <span className="w-full text-base font-bold text-lilac">
@@ -436,19 +433,21 @@ function ProblemView({
         </div>
       )}
 
-      <Keypad onKey={key} fraction={!isRoot} decimal={p.template === 'neg.mix'} />
+      {/* Đã kiểm tra thì bàn phím nhường chỗ cho lời giải thích và nút Next (GDN-05). */}
+      {!feedback && <Keypad onKey={key} fraction={!isRoot} decimal={p.template === 'neg.mix'} />}
 
       {feedback && chestSlot}
       {feedback ? (
-        <button type="button" onClick={next} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button type="button" onClick={next} className="h-14 rounded-full low:h-12 short:h-11 bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next
         </button>
       ) : (
-        <button type="button" onClick={check} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+        <button type="button" onClick={check} className="h-14 rounded-full low:h-12 short:h-11 bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Check this step
         </button>
       )}
       {finished && <span className="sr-only">Problem finished.</span>}
-    </section>
+      </Right>
+    </Split>
   );
 }

@@ -31,8 +31,8 @@ Mỗi game cần bố cục riêng cho điện thoại dọc, điện thoại ng
 | GDN-04 | Trên 390 × 844, một câu Math hai ô và một câu Science nằm trọn trong màn hình, kể cả nút gửi; nút Skip và Hint cùng một hàng. | e2e |
 | GDN-05 | Khi đã kiểm tra một bước Math thì bàn phím số ẩn đi, nút Next nằm trong màn hình ở mọi cỡ; sang bước sau bàn phím hiện lại. | e2e |
 | GDN-06 | Trong Logic Lab, khi cuộn tới người cuối cùng thì khung manh mối vẫn nằm trên màn hình, không che nút đang chọn; manh mối dài thì khung tự cuộn, dùng được bằng bàn phím. | e2e |
-| GDN-07 | Trong Code Quest, sau khi Check trên 1280 × 800, 844 × 390 và 390 × 844, khi bấm Step thì ô có robot vẫn nằm trong màn hình cùng nút Step. | e2e |
-| GDN-08 | Trong Reading ở màn rộng, khi cuộn tới cuối đoạn văn thì câu hỏi và các lựa chọn vẫn nằm trên màn hình. | e2e |
+| GDN-07 | Trong Code Quest, sau khi Check trên 1280 × 800, 844 × 390 và 390 × 844, nút Next nằm trong màn hình; khi bấm Step thì ô có robot vẫn nằm trong màn hình cùng nút Step. | e2e |
+| GDN-08 | Trong Reading ở màn rộng, khi cuộn tới cuối đoạn văn thì câu hỏi và các lựa chọn vẫn nằm trên màn hình; trả lời xong thì nút Next cũng vậy. | e2e |
 | GDN-09 | Trên 1280 × 800, màn chọn của Science, Reading, Logic, Code có ít nhất 2 cột, Memory ít nhất 3 cột, Sổ sticker ít nhất 5 cột, và không phải cuộn. | e2e |
 | GDN-10 | Trong Quái Vật Tiếng Việt trên 1280 × 800 và 844 × 390, cảnh đánh nhau và câu hỏi cùng các lựa chọn nằm trọn trong màn hình. | e2e |
 | GDN-11 | Ở mọi cỡ đo, màn chọn và màn chơi của các game này không cuộn ngang; mọi nút và liên kết về sảnh cao rộng ít nhất 44 px; axe không có lỗi serious/critical. | e2e |

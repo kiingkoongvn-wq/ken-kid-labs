@@ -5,6 +5,7 @@
 // dạng Ghép chữ / Ghép câu (QVT-30); rương sticker khi chuỗi đúng đạt 5, 10, … (QVT-23).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
+import { Split, Left, Right } from './GameShell.tsx';
 import Chest from './Chest.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -112,13 +113,14 @@ function StartScreen({ onPlay, initial }: { onPlay: (name: string, scarf: string
     <main className="qvt relative min-h-dvh overflow-hidden bg-[#DCEBFF]">
       <div aria-hidden="true" className="qvt-burst absolute left-1/2 top-40 h-[640px] w-[640px] -translate-x-1/2 rounded-full" />
       <div aria-hidden="true" className="absolute -bottom-40 left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-[50%] bg-[#7CC46A]" />
-      <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4 px-5 pb-8 pt-8">
-        <a href="/" className="self-start font-extrabold text-[#4027B8] underline">
+      <div className="relative mx-auto flex max-w-xl flex-col items-center gap-4 px-5 pb-8 pt-3 wide:grid wide:max-w-5xl wide:grid-cols-2 wide:gap-x-8">
+        <a href="/" className="inline-flex min-h-11 items-center self-start font-extrabold text-[#4027B8] underline wide:col-span-2 short:-mb-4">
           ← Kids Lab
         </a>
-        <h1 className="text-center text-5xl font-extrabold leading-[1.05] text-[#4027B8] [text-shadow:0_4px_0_#141A33]">Quái Vật Tiếng Việt</h1>
+        <div className="flex w-full flex-col items-center gap-4 short:gap-1">
+        <h1 className="text-center text-5xl font-extrabold leading-[1.05] short:text-3xl text-[#4027B8] [text-shadow:0_4px_0_#141A33]">Quái Vật Tiếng Việt</h1>
         <p className="text-center text-lg font-bold">Viết đúng chữ, hạ gục quái vật!</p>
-        <div className="relative flex h-60 w-full items-end justify-center">
+        <div className="relative flex h-60 w-full items-end justify-center short:h-48 short:[&>svg]:h-44 short:[&>svg]:w-auto">
           <span className="qvt-idle absolute left-0 top-0">
             <MaLang size={96} label="Ma Lang Thang bay lơ lửng" />
           </span>
@@ -127,8 +129,9 @@ function StartScreen({ onPlay, initial }: { onPlay: (name: string, scarf: string
           </span>
           <Hero size={230} scarf={scarf} />
         </div>
+        </div>
         <form
-          className="w-full rounded-3xl border-[3px] border-[#141A33] bg-white p-5 shadow-[0_6px_0_#141A33]"
+          className="w-full rounded-3xl border-[3px] border-[#141A33] bg-white p-5 short:p-3 shadow-[0_6px_0_#141A33]"
           onSubmit={(e) => {
             e.preventDefault();
             onPlay(name, scarf);
@@ -188,11 +191,11 @@ function StoryScreen({ name, scarf, onDone }: { name: string; scarf: string; onD
   const s = STORY[i];
   return (
     <main className="qvt min-h-dvh bg-[#FFF3D6]">
-      <div className="mx-auto flex max-w-xl flex-col gap-5 px-5 py-8">
-        <p className="text-lg font-extrabold text-[#7A2E0E]">
+      <div className="mx-auto flex max-w-xl flex-col gap-5 px-5 py-8 short:grid short:max-w-4xl short:grid-cols-2 short:gap-x-5 short:gap-y-2 short:py-3">
+        <p className="text-lg font-extrabold text-[#7A2E0E] short:col-span-2">
           Khung {i + 1}/{STORY.length}
         </p>
-        <div className="flex h-56 items-center justify-center rounded-3xl border-[3px] border-[#141A33] bg-white">
+        <div className="flex h-56 items-center short:row-span-3 short:h-64 justify-center rounded-3xl border-[3px] border-[#141A33] bg-white">
           {i === 0 && <Sparrow size={170} />}
           {i === 1 && <PhuThuy size={190} />}
           {i === 2 && <Hero size={200} scarf={scarf} />}
@@ -218,10 +221,10 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
   const next = nexts[0] ?? nexts[1];
   return (
     <main className="qvt min-h-dvh bg-[#C2E5A8]">
-      <header className="sticky top-0 z-10 border-b-[3px] border-[#141A33] bg-[#F4FBEF]/95 px-4 py-3">
+      <header className="sticky short:static top-0 z-10 border-b-[3px] border-[#141A33] bg-[#F4FBEF]/95 px-4 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
           <div>
-            <a href="/" className="text-sm font-extrabold text-[#4027B8] underline">
+            <a href="/" className="inline-flex min-h-11 items-center text-sm font-extrabold text-[#4027B8] underline">
               ← Kids Lab
             </a>
             <h1 className="text-3xl font-extrabold text-[#24561A]">Vương quốc Chữ Việt</h1>
@@ -564,8 +567,9 @@ function BattleScreen({
   const sparrow = feedback ? feedback.line : m.taunt;
   return (
     <main className="qvt min-h-dvh bg-[#FFD8BF]">
-      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-3 pb-6 pt-3">
-        <div className="flex items-center justify-between gap-2">
+      <div className="mx-auto flex max-w-5xl flex-col gap-2 px-3 pb-6 pt-3 wide:max-w-6xl short:pt-1 short:pb-2">
+        <div className="flex flex-col gap-2 wide:flex-row wide:flex-wrap wide:items-center wide:justify-between short:gap-1">
+        <div className="flex items-center justify-between gap-2 wide:gap-4">
           <button type="button" onClick={onMap} className="min-h-12 rounded-2xl border-2 border-[#141A33] bg-white px-3 font-extrabold text-[#4027B8]">
             ← Bản đồ
           </button>
@@ -577,14 +581,17 @@ function BattleScreen({
           <Hearts n={battle.hearts} />
           <HpBar m={m} hp={battle.hp} max={battle.maxHp} />
         </div>
+        </div>
 
-        <div className="relative h-[300px] overflow-hidden rounded-3xl border-[3px] border-[#141A33] bg-[#FFD8BF] min-[600px]:h-[260px]">
+        <Split>
+        <Left>
+        <div data-testid="qvt-scene" className="qvt-scene relative h-[300px] overflow-hidden rounded-3xl border-[3px] border-[#141A33] bg-[#FFD8BF] min-[600px]:h-[260px] low:h-[230px]">
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[38%] bg-[#C9805A]" />
           <div aria-hidden="true" className="qvt-burst absolute -right-10 -top-10 h-[300px] w-[300px] rounded-full" />
-          <div className={`absolute right-2 top-2 min-[600px]:right-[22%] ${monsterAnim}`} key={`m${fx}`}>
+          <div className={`qvt-foe absolute right-2 top-2 min-[600px]:right-[22%] wide:right-3 ${monsterAnim}`} key={`m${fx}`}>
             <Art id={m.id} size={170} />
           </div>
-          <div className={`absolute bottom-2 left-2 min-[600px]:left-[22%] ${heroAnim}`} key={`h${fx}`}>
+          <div className={`qvt-hero absolute bottom-2 left-2 min-[600px]:left-[22%] wide:left-3 ${heroAnim}`} key={`h${fx}`}>
             <Hero size={150} scarf={hero.scarf} label={`Dũng sĩ ${hero.name}`} />
             {feedback && !ok && !feedback.outcome.shieldUsed && (
               <span aria-hidden="true" className="absolute left-12 top-10 rotate-[-12deg] rounded bg-[#FFF3A8] px-1 text-sm font-extrabold shadow">
@@ -614,6 +621,8 @@ function BattleScreen({
         <p className="rounded-2xl border-[3px] border-[#141A33] bg-white px-3 py-2 font-bold">
           <b>Sẻ Dấu:</b> {sparrow}
         </p>
+        </Left>
+        <Right>
 
         <section data-testid="qvt-question" data-qid={qid} className="rounded-3xl border-[3px] border-[#141A33] bg-white p-4 shadow-[0_6px_0_#141A33]">
           <QuestionView key={`${qid}:${battle.turn}`} q={q} options={options} disabled={!!feedback} removed={feedback ? null : battle.removed} feedback={feedback} onPick={onPick} />
@@ -668,6 +677,8 @@ function BattleScreen({
             )}
           </div>
         )}
+        </Right>
+        </Split>
       </div>
     </main>
   );

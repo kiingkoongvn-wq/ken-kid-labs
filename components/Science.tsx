@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right } from './GameShell.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -214,11 +215,12 @@ export default function Science() {
 
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell>
+      <Shell wide>
         <h1 className="text-3xl font-extrabold">
           Science Quiz <span className="ja block text-lg text-sun">理科クイズ</span>
         </h1>
         <p className="text-lilac">Pick a topic and any level you like. Get more right to earn more stars.</p>
+        <div className="grid gap-3 wide:grid-cols-2">
         {TOPICS.map((t) => {
           const p = progress?.[t] ?? { unlocked: 1 as SciTier, stars: [0, 0, 0, 0] };
           return (
@@ -254,6 +256,7 @@ export default function Science() {
             </section>
           );
         })}
+        </div>
       </Shell>
     );
 
@@ -299,11 +302,12 @@ export default function Science() {
   const who = companionFor('science');
   const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
-    <Shell>
+    <Shell wide top={<p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>}>
+      <Split>
+      <Left>
       <h1 className="text-2xl font-extrabold">
         {info.name} <span className="text-base font-bold text-lilac">· {TIER_NAME[play.tier]}</span>
       </h1>
-      <p className="font-bold text-lilac">{cur.retry ? `Try again: question ${cur.number} of ${cur.of}` : `Question ${cur.number} of ${cur.of}`}</p>
       <HelpCompanion helps={helps} game="science" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skip(play.state) }); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
 
@@ -330,9 +334,11 @@ export default function Science() {
       <p data-testid="science-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
         {q.question}
       </p>
+      </Left>
+      <Right>
       <ScienceChoices choices={q.choices} answer={q.answer} picked={fb ? fb.pick : null} gone={gone} onPick={onPick} />
 
-      <div aria-live="polite" className="min-h-12">
+      <div aria-live="polite">
         {fb && (
           <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
             <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
@@ -347,6 +353,8 @@ export default function Science() {
           Next
         </button>
       )}
+      </Right>
+      </Split>
     </Shell>
   );
 }
@@ -355,15 +363,4 @@ function synth(): SpeechSynthesis | undefined {
   if (typeof window === 'undefined') return undefined;
   const s = (window as { speechSynthesis?: SpeechSynthesis }).speechSynthesis;
   return s && typeof s.speak === 'function' ? s : undefined;
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
-  );
 }

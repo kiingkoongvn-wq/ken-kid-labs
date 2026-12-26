@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right } from './GameShell.tsx';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
 import Companion from './Companion.tsx';
@@ -192,15 +193,26 @@ export default function Daily() {
   const who = companionFor('daily');
   const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
-    <Shell>
-      <p className="font-bold text-lilac">Question {q.n} of 5</p>
+    <Shell wide top={<p className="font-bold text-lilac">Question {q.n} of 5</p>}>
+      <Split>
+      <Left>
       <Companion character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index)} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       {q.type === 'science' ? (
+        <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
+          {q.question}
+        </p>
+      ) : (
         <>
-          <p data-testid="daily-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">
-            {q.question}
+          <p className="text-lg font-bold text-lilac">{q.type === 'logic' ? 'What number comes next?' : 'Work it out:'}</p>
+          <p data-testid="daily-question" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${(q.type === 'math' ? q.prompt.length : 20) > 24 ? 'text-xl' : 'text-3xl'}`}>
+            {q.type === 'logic' ? `${q.seq.join(', ')}, ?` : q.prompt}
           </p>
+        </>
+      )}
+      </Left>
+      <Right>
+      {q.type === 'science' ? (
           <ScienceChoices
             choices={q.choices}
             answer={q.answer}
@@ -210,13 +222,8 @@ export default function Daily() {
               record5(String(i), i === q.answer, undefined, q.explanation, i);
             }}
           />
-        </>
       ) : (
         <>
-          <p className="text-lg font-bold text-lilac">{q.type === 'logic' ? 'What number comes next?' : 'Work it out:'}</p>
-          <p data-testid="daily-question" className={`rounded-2xl bg-white p-4 text-center font-extrabold text-night tabular-nums ${(q.type === 'math' ? q.prompt.length : 20) > 24 ? 'text-xl' : 'text-3xl'}`}>
-            {q.type === 'logic' ? `${q.seq.join(', ')}, ?` : q.prompt}
-          </p>
           <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl font-extrabold">
             <span>=</span>
             <AnswerInput label="Answer" value={typed} active={!fb} onSelect={() => {}} width="w-32" />
@@ -228,7 +235,7 @@ export default function Daily() {
               type="button"
               disabled={!/^-?\d+$/.test(typed)}
               onClick={submit}
-              className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-50"
+              className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-50 low:h-12 short:h-11"
             >
               Submit
             </button>
@@ -236,7 +243,7 @@ export default function Daily() {
         </>
       )}
 
-      <div aria-live="polite" className="min-h-12">
+      <div aria-live="polite">
         {fb && (
           <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
             <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
@@ -252,6 +259,8 @@ export default function Daily() {
           {index >= 4 ? 'Finish' : 'Next'}
         </button>
       )}
+      </Right>
+      </Split>
     </Shell>
   );
 }
@@ -340,16 +349,5 @@ function ResultCard({ record }: { record: DailyRecord }) {
       <p className="text-lilac">Best: {plural(record.best, 'day')} </p>
       <p className="mt-1 text-lg font-extrabold text-sun">Come back tomorrow</p>
     </section>
-  );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
   );
 }

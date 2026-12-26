@@ -84,7 +84,7 @@ for (const view of [PHONE, TABLET])
       expect((await box(right(page))).y, game).toBeGreaterThanOrEqual((await box(left(page))).bottom);
     }
     await play(page, 'logic', view);
-    expect((await box(right(page))).y, 'logic').toBeGreaterThanOrEqual((await box(page.getByTestId('logic-clues'))).bottom);
+    expect((await box(right(page))).y, 'logic').toBeGreaterThanOrEqual((await box(page.getByRole('region', { name: 'Clues' }))).bottom);
   });
 
 const QUESTION = {
@@ -148,6 +148,7 @@ for (const view of [PC, TURNED, PHONE])
     const grid = page.getByTestId('code-grid');
     await grid.getByRole('button', { name: /^Row \d, column \d$/ }).first().click();
     await btn(page, 'Check').click();
+    await onScreen(page, btn(page, 'Next'), 'nút Next');
     const step = btn(page, 'Step');
     for (let i = 0; i < 3; i++) {
       await step.click();
@@ -162,6 +163,8 @@ for (const view of [PC, TURNED])
     await page.getByTestId('reading-passage').locator('p').last().scrollIntoViewIfNeeded();
     await onScreen(page, page.getByTestId('reading-question'), 'câu hỏi');
     await allOnScreen(page, page.getByTestId('reading-choices').getByRole('button'), 'lựa chọn');
+    await page.getByTestId('reading-choices').getByRole('button').first().click();
+    await onScreen(page, page.getByRole('button', { name: 'Next', exact: true }), 'nút Next');
   });
 
 test('GDN-09: màn chọn và Sổ sticker trên máy tính xếp nhiều cột, không phải cuộn', async ({ page }) => {

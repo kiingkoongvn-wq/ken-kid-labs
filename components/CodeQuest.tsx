@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
@@ -60,6 +61,7 @@ export default function CodeQuest() {
   const [step, setStep] = useState(0);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [round, setRound] = useState(0);
 
   const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
@@ -157,12 +159,12 @@ export default function CodeQuest() {
 
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell>
+      <Shell wide>
         <h1 className="text-3xl font-extrabold">
           Code Quest <span className="ja block text-lg text-sun">プログラミング</span>
         </h1>
         <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Pick any tier you like. Get more right to earn more stars.</p>
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 wide:grid-cols-2">
           {TIERS.map((tier) => {
             const open = isTierOpen(tier, progress?.unlocked ?? 1);
             return (
@@ -227,11 +229,17 @@ export default function CodeQuest() {
   const who = companionFor('code');
   const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
   return (
-    <Shell>
+    <Shell
+      wide
+      top={
+        <p className="font-bold text-lilac">
+          Question {q.number} of {q.of}
+        </p>
+      }
+    >
+      <Split>
+      <Left>
       <h1 className="text-2xl font-extrabold">Code Quest</h1>
-      <p className="font-bold text-lilac">
-        Question {q.number} of {q.of}
-      </p>
       <HelpCompanion helps={helps} game="code" character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} skip={{ used: !!play.state.skipped, canSkip: canSkip(play.state), onSkip: () => { setPlay({ ...play, state: skipQuestion(play.state) }); setPicked(null); setStep(0); shownAt.current = Date.now(); } }} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
       {play.tier === 2 && (
@@ -250,11 +258,13 @@ export default function CodeQuest() {
         </p>
       )}
       <p className="text-xl font-extrabold">Where does the robot end up?</p>
-      <pre data-testid="code-program" className="whitespace-pre-wrap rounded-2xl bg-white p-4 font-mono text-lg font-bold text-night">
+      <pre data-testid="code-program" className="whitespace-pre-wrap rounded-2xl bg-white p-4 font-mono text-base leading-snug font-bold sm:text-lg text-night">
         {lines.join('\n')}
       </pre>
+      </Left>
+      <Right sticky>
 
-      <div data-testid="code-grid" className="mx-auto grid w-full max-w-md gap-0.5" style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}>
+      <div ref={gridRef} data-testid="code-grid" className="mx-auto grid w-full max-w-md gap-0.5 short:max-w-80" style={{ gridTemplateColumns: `repeat(${puzzle.size}, minmax(0, 1fr))` }}>
         {Array.from({ length: puzzle.size * puzzle.size }, (_, i) => {
           const x = i % puzzle.size;
           const y = Math.floor(i / puzzle.size);
@@ -289,19 +299,7 @@ export default function CodeQuest() {
         })}
       </div>
 
-      {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
-      <Chest show={!!fb?.ok && earnsChest('code', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
-      {!fb ? (
-        <button type="button" disabled={!picked} onClick={onCheck} className={`${btn} bg-mint text-night shadow-[0_4px_0_#1f9e7a] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none`}>
-          Check
-        </button>
-      ) : (
-        <button ref={nextRef} type="button" onClick={onNext} className={`${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
-          {isDone(play.state) ? 'Finish' : 'Next'}
-        </button>
-      )}
-
-      <div aria-live="polite" className="min-h-12">
+      <div aria-live="polite">
         {fb && (
           <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
             <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
@@ -310,23 +308,27 @@ export default function CodeQuest() {
         )}
       </div>
 
-      {fb && (
-        <section data-testid="code-steps" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
-          <h2 className="text-lg font-extrabold text-sun">Walkthrough</h2>
-          <p className="font-bold">{walk[0]}</p>
-          <ol className="ml-6 flex list-decimal flex-col gap-1 font-mono text-base font-bold">
-            {walk.slice(1, -1).map((l, i) => (
-              <li key={i}>{l.replace(/^\d+\. /, '')}</li>
-            ))}
-          </ol>
-          <p className="font-bold">{walk[walk.length - 1]}</p>
-        </section>
+      {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
+      <Chest show={!!fb?.ok && earnsChest('code', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
+      {!fb ? (
+        <button type="button" disabled={!picked} onClick={onCheck} className={`${btn} bg-mint text-night shadow-[0_4px_0_#1f9e7a] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none`}>
+          Check
+        </button>
+      ) : (
+        // key: nút mới chứ không phải nút Check đổi chữ, nên khi nhận focus thì trình duyệt cuộn tới nó.
+        <button key="next" ref={nextRef} type="button" onClick={onNext} className={`${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
+          {isDone(play.state) ? 'Finish' : 'Next'}
+        </button>
       )}
-
+      </Right>
       {fb && (
+      <Below>
         <section data-testid="code-trace" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
           <h2 className="text-lg font-extrabold text-sun">Trace</h2>
-          <button type="button" disabled={step >= run.steps} onClick={() => setStep((k) => Math.min(run.steps, k + 1))} className={`${btn} self-start border-2 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
+          <button type="button" disabled={step >= run.steps} onClick={() => {
+              setStep((k) => Math.min(run.steps, k + 1));
+              gridRef.current?.scrollIntoView({ block: 'nearest' }); // luôn thấy robot đi (GDN-07)
+            }} className={`${btn} self-start border-2 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
             Step
           </button>
           <div aria-live="polite" className="flex flex-col gap-2">
@@ -338,18 +340,20 @@ export default function CodeQuest() {
             <p>Robot is at {where(robot)}.</p>
           </div>
         </section>
-      )}
-    </Shell>
-  );
-}
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
+        <section data-testid="code-steps" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
+          <h2 className="text-lg font-extrabold text-sun">Walkthrough</h2>
+          <p className="font-bold">{walk[0]}</p>
+          <ol className="ml-6 flex list-decimal flex-col gap-1 font-mono text-base font-bold">
+            {walk.slice(1, -1).map((l, i) => (
+              <li key={i}>{l.replace(/^\d+\. /, '')}</li>
+            ))}
+          </ol>
+          <p className="font-bold">{walk[walk.length - 1]}</p>
+        </section>
+      </Below>
+      )}
+      </Split>
+    </Shell>
   );
 }

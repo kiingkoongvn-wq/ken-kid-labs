@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right } from './GameShell.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -195,11 +196,12 @@ export default function Reading() {
 
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell>
+      <Shell wide>
         <h1 className="text-3xl font-extrabold">
           STEM Reading <span className="ja block text-lg text-sun">科学の読解</span>
         </h1>
         <p className="text-lilac">Pick a topic and any level you like. Get more right to earn more stars.</p>
+        <div className="grid gap-3 wide:grid-cols-2">
         {TOPICS.map((t) => {
           const p = progress?.topics[t] ?? { unlocked: 1 as Level, stars: [0, 0, 0] };
           return (
@@ -230,6 +232,7 @@ export default function Reading() {
             </section>
           );
         })}
+        </div>
       </Shell>
     );
 
@@ -276,15 +279,27 @@ export default function Reading() {
   // Nhân vật: câu start khi chưa trả lời, correct/wrong sau khi trả lời (CMP-09..11).
   const who = companionFor('reading');
   const mood = fb ? (fb.ok ? 'correct' : 'wrong') : 'start';
+  // Đang đọc: bảng từ ở cột phải cùng nút Start; đang trả lời: nằm dưới đoạn văn, cột phải dành cho câu hỏi.
+  const words = passage.glossary.length > 0 && (
+    <section className="rounded-2xl bg-night-2 p-4">
+      <h2 className="text-xl font-extrabold text-sun">Words</h2>
+      <ul data-testid="reading-words" className="mt-1 list-disc pl-6 text-lg">
+        {passage.glossary.map((g) => (
+          <li key={g.word}>{`${g.word}: ${g.meaning}`}</li>
+        ))}
+      </ul>
+    </section>
+  );
   return (
-    <Shell>
+    <Shell wide top={quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}>
+      <Split>
+      <Left>
       <h1 className="text-2xl font-extrabold">
         {info.name} <span className="text-base font-bold text-lilac">
           <span aria-hidden="true">· </span>
           <span>{LEVEL_NAME[play.level]}</span>
         </span>
       </h1>
-      {quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}
       <HelpCompanion helps={helps} game={quiz ? 'reading' : null} character={who} stage={boost.stage} expression={fb ? (fb.ok ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, play.state.pos)} answered={!!fb} questionKey={`${round}:${play.state.pos}`} />
       <BoostBurst boost={boost.boost} streak={boost.streak} character={who} />
 
@@ -317,18 +332,12 @@ export default function Reading() {
               </div>
             ))}
           </div>
-          {passage.glossary.length > 0 && (
-            <section className="rounded-2xl bg-night-2 p-4">
-              <h2 className="text-xl font-extrabold text-sun">Words</h2>
-              <ul data-testid="reading-words" className="mt-1 list-disc pl-6 text-lg">
-                {passage.glossary.map((g) => (
-                  <li key={g.word}>{`${g.word}: ${g.meaning}`}</li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {quiz && words}
         </>
       )}
+      </Left>
+      <Right sticky>
+      {!quiz && words}
 
       {!quiz && (
         <button type="button" onClick={startQuestions} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
@@ -342,7 +351,7 @@ export default function Reading() {
             {q.question}
           </p>
           <ScienceChoices testId="reading-choices" choices={q.choices} answer={q.answer} picked={fb ? fb.pick : null} onPick={onPick} />
-          <div aria-live="polite" className="min-h-12">
+          <div aria-live="polite">
             {fb && (
               <div className={`rounded-2xl p-3 text-lg font-bold ${fb.ok ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
                 <p>{fb.ok ? 'Correct ✓' : 'Not quite ✗'}</p>
@@ -359,6 +368,8 @@ export default function Reading() {
           )}
         </>
       )}
+      </Right>
+      </Split>
     </Shell>
   );
 }
@@ -367,15 +378,4 @@ function synth(): SpeechSynthesis | undefined {
   if (typeof window === 'undefined') return undefined;
   const s = (window as { speechSynthesis?: SpeechSynthesis }).speechSynthesis;
   return s && typeof s.speak === 'function' ? s : undefined;
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
-  );
 }
