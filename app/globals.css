@@ -269,7 +269,7 @@ body {
 }
 @media (max-height: 700px) {
   .btl-arena {
-    height: clamp(140px, 24svh, 420px);
+    height: clamp(112px, 18svh, 420px);
   }
 }
 /* Trong trận trang đứng yên, vừa khít màn hình; câu hay lời giải thích dài thì chỉ .btl-panel cuộn (BTL-30). */

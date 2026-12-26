@@ -575,6 +575,37 @@ test('BTL-10, BTL-29: màn 360: năm môn đọc được trọn tên, chọn Vi
   await expect(page.getByRole('button', { name: /Fight!/ })).toContainText('Vietnamese · Easy');
 });
 
+test('BTL-30: màn 360×640: đọc giải thích đang cuộn, bấm Next thì câu mới mở ra từ đầu; đáp án vừa bảng', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, url(3, 5));
+  const panel = page.locator('.btl-panel');
+  let scrolled = 0;
+  for (let i = 0; i < 6; i++) {
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    expect(await panel.evaluate((p) => p.scrollTop), `câu ${i}`).toBe(0);
+    await expect(page.getByRole('timer')).toBeInViewport({ ratio: 1 });
+    const box = await choices(page).last().boundingBox();
+    expect(box.y + box.height, `câu ${i}`).toBeLessThanOrEqual(640);
+    await pick(page, false);
+    await page.clock.runFor(2500);
+    scrolled += await panel.evaluate((p) => { p.scrollTop = 999; return p.scrollTop; });
+    await page.getByRole('button', { name: /^(Next|See result)$/ }).click();
+    if (await page.getByTestId('btl-result').isVisible()) break;
+  }
+  expect(scrolled, 'phải có câu cuộn được thì phép thử mới có nghĩa').toBeGreaterThan(0);
+});
+
+test('BTL-30: đếm ngược và lúc hỏi cùng một khung võ đài', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, '/battle?view=2d');
+  await page.getByRole('button', { name: 'Fight!' }).click();
+  await expect(page.getByTestId('btl-count')).toBeVisible();
+  const box = await page.locator('.btl-arena').boundingBox();
+  await page.clock.runFor(3500);
+  await expect(page.getByTestId('btl-question')).toBeVisible();
+  expect(await page.locator('.btl-arena').boundingBox()).toEqual(box);
+});
+
 // BTL-30: đo khung võ đài ở mọi trạng thái của trận.
 for (const [name, width, height, subject, level] of [['điện thoại', 390, 844, 'science', 3], ['điện thoại nhỏ', 360, 640, 'english', 3], ['điện thoại, tiếng Việt', 390, 664, 'vietnamese', 1], ['xoay ngang', 844, 390, 'science', 2]]) {
   test(`BTL-30: ${name} ${width}×${height}: võ đài không đổi cỡ, trang không cuộn, Next luôn thấy`, async ({ page }) => {

@@ -1,7 +1,7 @@
 'use client';
 // Brain Battle (specs/battle.md, BTL-09..25): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
 // Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Xong trận thì gửi trận và từng câu qua hàng đợi (SAV-13).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
@@ -366,7 +366,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
           </p>
         )}
       </div>
-      <p className="text-lg">Answer fast to hit hard. Monster charging? Answer right to block!</p>
+      <p className="text-lg">Answer fast to hit hard. Wrong answer? The monster hits you! Monster charging? Answer right to block!</p>
       <div role="group" aria-label="Fighter" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FIGHTER_IDS.map((n) => {
           const f = FIGHTERS[n];
@@ -571,6 +571,11 @@ function FightScreen({
   const reveal = battle.phase === 'reveal';
   const last = reveal ? battle.answers.at(-1) : undefined;
   const nextRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  // Câu mới mở ra từ đầu, dù bé vừa cuộn xuống đọc giải thích (BTL-30).
+  useLayoutEffect(() => {
+    if (panelRef.current) panelRef.current.scrollTop = 0;
+  }, [battle.round]);
   const waiting = reveal && !last?.correct;
   // Bị đánh thì xem hết đòn rồi bảng giải thích mới mở ra, để bảng không che cảnh (BTL-20).
   const [read, setRead] = useState(-1);
@@ -612,7 +617,7 @@ function FightScreen({
       <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} />
       </div>
 
-      <div className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
+      <div ref={panelRef} className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
       {count === null && (
         <>
           <div className="flex items-center gap-2">
