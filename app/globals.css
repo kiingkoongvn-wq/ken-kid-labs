@@ -135,6 +135,11 @@ body {
     height: 47%; /* thấp hơn dòng chữ Nhật để dòng đó dùng cả bề ngang */
   }
 }
+@media (max-width: 380px) {
+  .hub-art {
+    height: 40%;
+  }
+}
 .hub-daily > .hub-art {
   height: 78%;
 }

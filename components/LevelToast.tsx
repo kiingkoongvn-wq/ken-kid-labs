@@ -40,10 +40,10 @@ export default function LevelToast({ profileId }: { profileId: string }) {
   };
 
   return (
-    <div role="status" lang="vi" className="flex flex-col gap-2 empty:hidden">
+    <div role="status" lang="vi" className="flex flex-col gap-2 empty:hidden wide:flex-row">
       {notices.map((n) => (
-        <div key={n.key} data-testid="level-toast" className="flex items-center gap-2 rounded-3xl border-2 border-sun bg-night-2 p-2 pl-4">
-          <a href={n.href} onClick={() => done(n)} className="flex min-h-12 flex-1 items-center gap-3 text-lg font-extrabold text-sun">
+        <div key={n.key} data-testid="level-toast" className="flex items-center gap-2 rounded-3xl border-2 wide:min-w-0 wide:flex-1 wide:p-1 wide:pl-3 border-sun bg-night-2 p-2 pl-4">
+          <a href={n.href} onClick={() => done(n)} className="flex min-h-12 flex-1 items-center gap-3 text-lg font-extrabold text-sun wide:gap-2 wide:text-base wide:leading-5">
             <span aria-hidden="true" className="text-2xl">
               🔓
             </span>

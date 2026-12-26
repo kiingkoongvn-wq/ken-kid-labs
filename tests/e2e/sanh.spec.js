@@ -9,7 +9,7 @@ const TABLET = { width: 820, height: 1180 };
 const PHONE = { width: 390, height: 844 };
 const SMALL = { width: 360, height: 640 };
 const TURNED = { width: 844, height: 390 };
-const ALL = [PC, LAPTOP, TABLET, PHONE, SMALL, TURNED];
+const ALL = [PC, LAPTOP, TABLET, PHONE, SMALL, TURNED, { width: 320, height: 568 }, { width: 667, height: 375 }];
 const label = (v) => `${v.width}×${v.height}`;
 const LONG = { ...KEN, name: 'W'.repeat(20) };
 
@@ -18,9 +18,9 @@ const SHELF = ['/history', '/progress', '/stickers'];
 const link = (page, href) => page.locator(`main a[href="${href}"]`);
 const btn = (page, name) => page.getByRole('button', { name, exact: true });
 
-async function hub(page, view, { long = false } = {}) {
+async function hub(page, view, { long = false, levels = null } = {}) {
   await page.setViewportSize(view);
-  await mockApi(page, { loggedIn: true });
+  await mockApi(page, { loggedIn: true, levels });
   if (long) await page.route('**/api/me', (r) => r.fulfill({ json: LONG }));
   await page.goto('/');
   await expect(page.getByText('2 to review today')).toBeVisible();
@@ -59,6 +59,17 @@ for (const view of [PC, LAPTOP, TURNED])
     expect((await overflow(page)).y).toBeLessThanOrEqual(0);
   });
 
+for (const view of [PC, LAPTOP])
+  test(`HUB-15: trên ${label(view)} có 3 thông báo mở khóa vẫn thấy đủ 9 game`, async ({ page }) => {
+    const l = { level: 3, top: 3 };
+    await hub(page, view, { levels: { life: l, matter: l, earth_space: l } });
+    const toasts = page.getByTestId('level-toast');
+    await expect(toasts).toHaveCount(3);
+    expect(new Set(await Promise.all((await toasts.all()).map(async (t) => (await box(t)).y))).size, 'cùng một hàng').toBe(1);
+    for (const h of [...GAMES, ...SHELF]) await onScreen(page, link(page, h), h);
+    await check(page, 'sảnh có thông báo');
+  });
+
 test('HUB-16: điện thoại dọc có Daily rộng cả hàng ở đầu, 8 game còn lại 2 cột, thấy đủ không cuộn', async ({ page }) => {
   await hub(page, PHONE);
   const [daily, ...rest] = await boxes(page, GAMES);
@@ -67,6 +78,7 @@ test('HUB-16: điện thoại dọc có Daily rộng cả hàng ở đầu, 8 ga
   expect(daily.width).toBeGreaterThan(rest[0].width * 2);
   expect(daily.bottom).toBeLessThanOrEqual(Math.min(...rest.map((b) => b.y)));
   for (const h of GAMES) await onScreen(page, link(page, h), h);
+  expect((await overflow(page)).y).toBeLessThanOrEqual(0);
 });
 
 test('HUB-16: máy tính bảng không phải cuộn; điện thoại nhỏ không quá 1,5 màn hình', async ({ page }) => {
@@ -91,7 +103,8 @@ async function check(page, what) {
       const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
       const bad = [];
       for (let n = texts.nextNode(); n; n = texts.nextNode()) {
-        if (n.parentElement.closest('.sr-only, svg')) continue;
+        if (n.parentElement.closest('.sr-only, svg') || !n.parentElement.getClientRects().length) continue;
+        if (parseFloat(getComputedStyle(n.parentElement).fontSize) < 14) bad.push(`chữ nhỏ: ${n.data}`);
         const range = document.createRange();
         range.selectNodeContents(n);
         for (const t of range.getClientRects()) {
@@ -113,8 +126,13 @@ for (const view of ALL)
     test.setTimeout(60_000);
     await hub(page, view);
     await check(page, 'sảnh');
-    // Có huy hiệu Daily và tên dài nhất.
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [`kl_daily_${KEN.id}`, JSON.stringify({ lastDate: day(0), streak: 4, best: 6, correct: 5, stars: 3 })]);
+    // Có huy hiệu Daily (chuỗi ngày, rồi đã chơi hôm nay kèm tên dài nhất).
+    const played = (off) => page.evaluate(([k, v]) => localStorage.setItem(k, v), [`kl_daily_${KEN.id}`, JSON.stringify({ lastDate: day(off), streak: 125, best: 125, correct: 5, stars: 3 })]);
+    await played(-1);
+    await hub(page, view);
+    await expect(link(page, '/daily')).toContainText('🔥 125');
+    await check(page, 'sảnh, có chuỗi ngày');
+    await played(0);
     await hub(page, view, { long: true });
     await expect(link(page, '/daily')).toContainText('Done today ✓');
     await check(page, 'sảnh, tên dài, đã chơi Daily');
@@ -123,6 +141,13 @@ for (const view of ALL)
     await page.goto('/');
     await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible();
     await check(page, 'đăng nhập');
+    await page.unrouteAll();
+    await mockApi(page);
+    await page.goto('/');
+    await page.getByLabel('Family code').fill('sai');
+    await btn(page, 'Continue').click();
+    await expect(page.getByText('That code is not right. Ask Mom or Dad.')).toBeVisible();
+    await check(page, 'mã gia đình sai');
     await page.unrouteAll();
     await mockApi(page, { google: 'in', profiles: [LONG, AYA] });
     await page.goto('/');

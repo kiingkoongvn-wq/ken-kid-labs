@@ -92,7 +92,7 @@ function FamilyCode({ google, familyCode, onDone }: { google: boolean; familyCod
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   return (
-    <div className="my-auto grid items-center gap-10 py-4 wide:grid-cols-2 wide:gap-16 short:gap-8 short:py-0">
+    <div className="my-auto grid grid-cols-1 items-center gap-10 py-4 wide:grid-cols-2 wide:gap-16 short:gap-8 short:py-0">
       <form
         className="flex w-full max-w-md mx-auto flex-col gap-4 wide:mx-0 short:gap-3"
         onSubmit={async (e) => {
@@ -132,7 +132,7 @@ function FamilyCode({ google, familyCode, onDone }: { google: boolean; familyCod
           maxLength={100}
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          className="h-14 rounded-2xl border-4 border-lilac bg-white px-4 text-xl text-night"
+          className="h-14 min-w-0 rounded-2xl border-4 border-lilac bg-white px-4 text-xl text-night"
         />
         {error && (
           <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-white">
@@ -227,7 +227,7 @@ function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onD
         </button>
         <h1 className="text-3xl font-extrabold [overflow-wrap:anywhere]">Hi {who.name}, enter your PIN</h1>
         <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
-          <span role="img" aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest">
+          <span role="img" aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest short:gap-1 short:text-2xl">
             {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
               <span key={i} aria-hidden="true" className={i < pin.length ? 'text-sun' : 'text-night-3'}>
                 ●
@@ -281,7 +281,7 @@ const GAMES: Card[] = [
   { href: '/code', art: 'code', title: 'Code Quest', sub: 'プログラミング', text: 'Guess where the robot stops', color: '#ff7a6b', edge: '#c9473a' },
   { href: '/reading', art: 'reading', title: 'STEM Reading', sub: '科学の読解', text: 'Short science stories with 4 questions', color: '#ff5fa2', edge: '#c2457a' },
   // QVT-20: game chính tả tiếng Việt, chữ trên thẻ bằng tiếng Việt.
-  { href: '/quai-vat', art: 'spelling', title: 'Quái Vật Tiếng Việt', sub: 'Game chính tả', text: 'Cầm Bút Thần, chọn chữ viết đúng', color: '#ff8a3d', edge: '#c2541a', lang: 'vi' },
+  { href: '/quai-vat', art: 'spelling', title: 'Quái Vật Tiếng Việt', sub: 'Chính tả', text: 'Cầm Bút Thần, chọn chữ viết đúng', color: '#ff8a3d', edge: '#c2541a', lang: 'vi' },
 ];
 const SHELF: { href: string; art: ArtName; title: string; sub: string }[] = [
   { href: '/history', art: 'history', title: 'My History', sub: 'あそんだ記録' },
@@ -292,7 +292,7 @@ const SHELF: { href: string; art: ArtName; title: string; sub: string }[] = [
 function Brand() {
   return (
     <p className="text-lg font-extrabold tracking-wide whitespace-nowrap text-sun">
-      Kids Lab <span className="ja text-sm text-lilac max-sm:hidden">あたまの体そう</span>
+      Kids Lab <span className="ja text-sm text-lilac max-sm:hidden short:max-[800px]:hidden">あたまの体そう</span>
     </p>
   );
 }
@@ -305,13 +305,13 @@ function GameCard({ card, badge }: { card: Card; badge?: Badge }) {
       href={card.href}
       lang={card.lang}
       style={{ background: card.color, boxShadow: `0 5px 0 ${card.edge}` }}
-      className={`relative flex flex-col rounded-3xl p-3 text-night transition-transform active:translate-y-1 sm:p-4 low:p-3 short:rounded-2xl short:p-2.5 ${daily ? 'hub-daily col-span-2 min-h-24 wide:col-span-1 wide:min-h-28 low:min-h-20 short:min-h-20' : 'min-h-28 low:min-h-24 short:min-h-20'}`}
+      className={`relative flex flex-col rounded-3xl p-3 text-night transition-transform active:translate-y-1 sm:p-4 low:p-3 short:rounded-2xl short:p-2.5 ${daily ? 'hub-daily col-span-2 min-h-24 wide:col-span-1 wide:min-h-28 low:min-h-20 short:min-h-20' : 'min-h-28 low:min-h-24 short:min-h-20 max-[340px]:min-h-36!'}`}
     >
-      <span className="block text-xl leading-6 font-extrabold sm:text-3xl sm:leading-8 low:text-xl low:leading-6 wide:low:text-2xl short:text-lg short:leading-5">{card.title}</span>
-      <span className={`${card.lang ? 'hub-text' : 'ja'} block text-sm leading-5 font-bold sm:text-lg sm:leading-7 low:text-sm low:leading-5 short:text-xs short:leading-4`}>{card.sub}</span>
+      <span className="block text-xl leading-6 font-extrabold sm:text-3xl sm:leading-8 low:text-xl low:leading-6 wide:low:text-2xl short:text-lg short:leading-5 max-[340px]:text-lg max-[340px]:leading-5">{card.title}</span>
+      <span className={`${card.lang ? 'hub-text' : 'ja'} block text-sm leading-5 font-bold sm:text-lg sm:leading-7 low:text-sm low:leading-5 short:text-sm short:leading-5`}>{card.sub}</span>
       <span className="hub-text hidden leading-5 text-balance font-bold sm:block short:hidden wide:low:text-sm">{card.text}</span>
       {badge && (
-        <span className="mt-auto self-start rounded-full bg-night px-3 py-0.5 font-extrabold text-sun short:px-2 short:text-xs">
+        <span className="mt-auto self-start rounded-full bg-night px-3 py-0.5 font-extrabold text-sun short:px-2 short:py-0 short:text-sm">
           {badge.kind === 'done' ? (
             'Done today ✓'
           ) : (
@@ -331,14 +331,14 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
   const [badge, setBadge] = useState<Badge>(null);
   useEffect(() => setBadge(dailyBadge(me.id)), [me.id]);
   return (
-    <section className="flex flex-1 flex-col gap-4 low:gap-3 short:gap-2">
+    <section className="flex flex-1 flex-col gap-3 wide:gap-4 low:gap-3 short:gap-2">
       <header className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 wide:gap-x-6 wide:grid-cols-[auto_1fr_auto]">
         <Brand />
-        <div className="flex items-center gap-3 wide:order-last">
-          <a href="/parents" className="grid min-h-11 place-items-center px-1 font-bold text-lilac underline">
+        <div className="flex items-center gap-3 max-[340px]:gap-1 wide:order-last">
+          <a href="/parents" className="grid min-h-11 place-items-center px-1 font-bold whitespace-nowrap text-lilac underline max-[340px]:text-sm">
             For parents
           </a>
-          <button type="button" onClick={onSwitch} className="h-11 rounded-full border-2 border-lilac px-3 font-bold text-lilac sm:px-4">
+          <button type="button" onClick={onSwitch} className="h-11 rounded-full border-2 border-lilac px-3 font-bold whitespace-nowrap text-lilac max-[340px]:px-2 max-[340px]:text-sm sm:px-4">
             Switch player
           </button>
         </div>
@@ -355,7 +355,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
 
       <LevelToast profileId={me.id} />
 
-      <nav aria-label="Games" className="grid flex-1 wide:max-h-[44rem] auto-rows-fr grid-cols-2 gap-x-3 gap-y-4 grid-rows-[auto] wide:grid-cols-3 wide:grid-rows-none wide:gap-x-4 low:gap-y-3 short:gap-x-3 short:gap-y-2.5">
+      <nav aria-label="Games" className="grid flex-1 wide:max-h-[44rem] auto-rows-fr grid-cols-2 gap-x-3 gap-y-3.5 grid-rows-[auto] wide:grid-cols-3 wide:grid-rows-none wide:gap-x-4 low:gap-y-3 short:gap-x-3 short:gap-y-2.5">
         {GAMES.map((g) => (
           <GameCard key={g.href} card={g} badge={g.href === '/daily' ? badge : null} />
         ))}
