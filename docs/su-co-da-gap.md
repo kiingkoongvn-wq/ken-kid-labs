@@ -255,3 +255,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** bật đăng nhập Google xong, người dùng gặp "Lỗi 401: invalid_client" trên trang thật.
 - **Nguyên nhân gốc:** Secret giữ nguyên dấu xuống dòng khi dán; code đưa thẳng vào URL. Sau khi cài chỉ kiểm trang chuyển hướng (303), không đọc giá trị `client_id` trong đó.
 - **Chặn bằng:** GGL-31 bỏ ký tự thừa. Cài Secret xong thì đọc lại giá trị công khai nó sinh ra, không chỉ nhìn mã trạng thái.
+
+## BH-33: Tên tự đặt dài làm tràn màn hình điện thoại
+
+- **Chuyện gì:** tên nhân vật 20 ký tự liền làm rương sticker và khung "joins you!" tràn ngang ở 360 px (soát giao diện thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
+- **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.

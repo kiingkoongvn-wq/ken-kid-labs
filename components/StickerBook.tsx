@@ -5,6 +5,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { CompanionArt } from './Companion.tsx';
+import CompanionName from './CompanionName.tsx';
 import { CATALOG, aheadOf, loadStickers, mergeCollections, saveStickers, type Collection } from '@/lib/game/stickers.ts';
 
 type View = 'loading' | 'signin' | 'ready';
@@ -62,7 +63,7 @@ export default function StickerBook() {
                   {n ? (
                     <>
                       <CompanionArt character={c.character} stage={c.stage} expression="happy" className="h-16 w-16" />
-                      <p className="text-base font-extrabold [overflow-wrap:anywhere]">{c.name}</p>
+                      <p className="text-base font-extrabold [overflow-wrap:anywhere]"><CompanionName character={c.character} stage={c.stage} /></p>
                       <p className="text-sm font-bold">{c.rarity === 'rare' ? 'Rare ✨' : 'Common'}</p>
                       {n > 1 && <p className="text-base font-extrabold">{`×${n}`}</p>}
                     </>

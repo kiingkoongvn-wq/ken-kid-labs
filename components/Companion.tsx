@@ -3,7 +3,7 @@
 'use client';
 import { EXPRESSIONS, isName, isStage, type Expression, type Name, type Stage } from '@/lib/game/companions.ts';
 import { safeIcon } from '@/lib/game/companion-icons.ts';
-import { useCompanionIcons } from './useCompanionIcons.ts';
+import { useCompanionIcons, useCompanionName } from './useCompanionIcons.ts';
 
 const INK = '#24143a';
 
@@ -166,12 +166,13 @@ export default function Companion({ character, expression, line, stage, icon, on
   const name: Name = isName(character) ? character : 'Pip';
   const st: Stage = isStage(stage) ? stage : 1;
   const mood: Expression = (EXPRESSIONS as readonly string[]).includes(expression as string) ? (expression as Expression) : 'happy';
+  const label = useCompanionName(name, st);
   const art = <CompanionArt character={name} stage={st} expression={mood} icon={icon} />;
   return (
     <div data-testid="companion" data-companion={name.toLowerCase()} data-expression={mood} data-stage={st} className="flex max-h-28 items-center gap-3 overflow-hidden">
       {/* Chạm nhân vật nghe cổ vũ (HLP-04): chỉ có nút khi game truyền onTap. */}
       {typeof onTap === 'function' ? (
-        <button type="button" onClick={onTap} aria-label={`Tap ${name} for a cheer`} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-sun">
+        <button type="button" onClick={onTap} aria-label={`Tap ${label} for a cheer`} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl focus-visible:outline-2 focus-visible:outline-sun">
           {art}
         </button>
       ) : (

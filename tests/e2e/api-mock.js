@@ -7,7 +7,7 @@ export const AYA = { id: '99999999-8888-4777-8666-555555555555', name: 'Aya', gr
 export const TINY_PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 // icons: dữ liệu GET /api/companion-icons (mặc định chưa có icon); iconsStatus: mã trả về của danh sách.
-export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [] }, iconsStatus = 200, spelling = null, stickers = {}, levels = null, save = undefined, history = null, google = false, setup = false, profiles = [KEN, AYA] } = {}) {
+export async function mockApi(page, { loggedIn = false, skipPin = false, icons = { icons: [], names: [] }, iconsStatus = 200, spelling = null, stickers = {}, levels = null, save = undefined, history = null, google = false, setup = false, profiles = [KEN, AYA] } = {}) {
   // Sửa 12/2026 (STK-16, QVT-26): sticker và tiến độ Quái Vật trên máy chủ giả; spelling: bản GET ban đầu, stickers: bộ sưu tập ban đầu.
   const state = { loggedIn, family: loggedIn, attempts: [], logout: 0, logins: [], iconLists: 0, iconImages: [], spelling, spellingPuts: [], stickers: { ...stickers }, stickerPosts: [] };
   // Thêm 12/2026 (SAV-xx): save: bản tiến độ trên máy chủ giả (null là chưa có). Không truyền thì /api/save trả 404 như máy chủ đang lỗi,

@@ -3,7 +3,8 @@
 // Hình trang trí aria-hidden; chữ nằm trong vùng aria-live; tắt hoạt ảnh khi giảm chuyển động (globals.css).
 import { useEffect, useRef, useState } from 'react';
 import { initialBoost, nextBoost, type Boost } from '@/lib/game/boost.ts';
-import { stageFor, stageName, type Name, type Stage } from '@/lib/game/companions.ts';
+import CompanionName from './CompanionName.tsx';
+import { stageFor, type Name, type Stage } from '@/lib/game/companions.ts';
 
 // key: mã duy nhất của câu vừa trả lời (đổi khi sang câu mới); ok: null khi chưa trả lời.
 export function useBoost(key: string, ok: boolean | null, hard: boolean) {
@@ -31,7 +32,7 @@ const STYLE: Record<Boost['kind'], { bg: string; ray: string; icon: string }> = 
 };
 const SPARKS = Array.from({ length: 10 }, (_, i) => ({ angle: i * 36, color: ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff', '#b388ff'][i % 5] }));
 
-// character: nhân vật của game, để báo tiến hóa "<tên cũ> evolved into <tên mới>!" (CMP-35).
+// character: bộ ba nhân vật của game, để báo "<tên nhân vật mới> joins you!" (CMP-35, ICO-17).
 export default function BoostBurst({ boost, streak, character }: { boost: Boost | null; streak: number; character: Name }) {
   return (
     <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-2 empty:hidden">
@@ -42,9 +43,9 @@ export default function BoostBurst({ boost, streak, character }: { boost: Boost 
         </p>
       )}
       {boost?.evolved && (
-        <p key={`evolve-${boost.stage}`} data-testid="evolve" className="boost-pop rounded-3xl bg-grape px-4 py-3 text-xl font-extrabold text-night">
+        <p key={`evolve-${boost.stage}`} data-testid="evolve" className="boost-pop rounded-3xl bg-grape px-4 py-3 text-xl font-extrabold text-night [overflow-wrap:anywhere]">
           <span aria-hidden="true">✨ </span>
-          {`${stageName(character, boost.stage - 1)} evolved into ${stageName(character, boost.stage)}!`}
+          <CompanionName character={character} stage={boost.stage} text={(n) => `${n} joins you!`} />
         </p>
       )}
       {boost && (

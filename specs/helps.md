@@ -39,7 +39,7 @@ cách nghĩ cho câu đang làm (tối đa 3 lần mỗi buổi chơi). Gợi ý
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| HLP-04 | `<Companion>` không có `onTap` thì render giống trước (không có `<button>`, giữ CMP-08); có `onTap` thì hình nhân vật nằm trong một `<button type="button">` có tên truy cập "Tap <Tên nhân vật> for a cheer", hình vẫn `aria-hidden`, nút rộng và cao ít nhất 44 px, bấm gọi `onTap`; dòng thoại giữ `aria-live="polite"`. | unit, e2e |
+| HLP-04 | (Sửa 12/2026, ICO-17: tên là tên của nhân vật đang hiện, theo dạng và tên bố mẹ đặt.) `<Companion>` không có `onTap` thì render giống trước (không có `<button>`, giữ CMP-08); có `onTap` thì hình nhân vật nằm trong một `<button type="button">` có tên truy cập "Tap <Tên nhân vật> for a cheer", hình vẫn `aria-hidden`, nút rộng và cao ít nhất 44 px, bấm gọi `onTap`; dòng thoại giữ `aria-live="polite"`. | unit, e2e |
 
 ### Trong game
 

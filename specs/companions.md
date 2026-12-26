@@ -125,7 +125,7 @@ Công thức: **điểm = `correct` × 10** (`correct` là số câu/cặp/bư�
 | CMP-32 | `stageFor(best)` trả 1 khi chuỗi đúng dài nhất của lượt `best` < 3, 2 khi 3–4, 3 khi ≥ 5; đầu vào lạ (âm, NaN, không phải số) trả 1. `stageName(name, stage)` trả tên theo bảng nhân vật (ví dụ `stageName('Aquo', 2) = 'Rippo'`); stage lạ coi là 1, tên lạ coi là `Pip`. | unit |
 | CMP-33 | `<Companion stage>` có `data-stage` 1–3 (thiếu hay lạ thì 1); 4 nhân vật × 3 dạng × 3 biểu cảm vẽ ra 36 SVG đôi một khác nhau; mọi SVG vẫn đạt CMP-03, CMP-04. | unit |
 | CMP-34 | `nextBoost` trả thêm `evolved: true` (kèm `stage` mới) đúng ở câu làm chuỗi đúng dài nhất của lượt chạm 3 hoặc 5 lần đầu; chuỗi tụt rồi lên lại 3 thì không tiến hóa lại; dạng không bao giờ lùi trong một lượt. | unit |
-| CMP-35 | Trong game (Science, Reading, Code Quest, Daily, Math), khi đúng 3 câu liên tiếp thì nhân vật đổi sang dạng 2 (`data-stage="2"`) và khung `data-testid="evolve"` hiện chữ "<tên cũ> evolved into <tên mới>!" trong vùng `aria-live`; 5 câu thì dạng 3. Sai sau đó thì dạng giữ nguyên. | e2e |
+| CMP-35 | (Sửa 12/2026, ICO-17: mỗi dạng là một nhân vật riêng nên khung ghi "<tên nhân vật mới> joins you!", không còn "evolved into".) Trong game (Science, Reading, Code Quest, Daily, Math), khi đúng 3 câu liên tiếp thì nhân vật đổi sang dạng 2 (`data-stage="2"`) và khung `data-testid="evolve"` hiện chữ "<tên nhân vật mới> joins you!" trong vùng `aria-live`; 5 câu thì dạng 3. Sai sau đó thì dạng giữ nguyên. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 
