@@ -277,7 +277,12 @@ test('EXP-39: một phiên Code tầng 4 gửi đúng 5 kết quả: skill code.
     expect(Object.keys(a.params).sort()).toEqual(['n', 'x', 'y']);
     expect(Number.isInteger(a.time_ms) && a.time_ms >= 0 && a.time_ms <= 3600000).toBe(true);
   });
-  const sent = JSON.stringify(state.attempts);
+  // Sửa 12/2026 (SAV-12): id ngoài cùng chỉ để máy chủ nhận ra đã đổi bé; từng kết quả không chứa mã hồ sơ.
+  for (const b of state.attempts) {
+    expect(Object.keys(b).sort()).toEqual(['attempts', 'id', 'ids']);
+    expect(b.id).toBe(KEN.id);
+  }
+  const sent = JSON.stringify(state.attempts.map((b) => b.attempts));
   expect(sent).not.toMatch(/profile/i);
   expect(sent).not.toContain(KEN.id);
   for (const q of s) for (const line of q.lines.filter((l) => /[a-z]/.test(l))) expect(sent.includes(line.trim()), line).toBe(false);

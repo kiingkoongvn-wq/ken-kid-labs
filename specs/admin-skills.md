@@ -38,7 +38,7 @@ bằng một biểu đồ đa giác (radar) cho 6 kỹ năng: Toán, Trí nhớ,
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| SKL-03 | Trang `GET /admin?kid=<uuid>` (đã đăng nhập admin, hồ sơ có thật) đọc thêm đúng một truy vấn GET tới `kid_attempts` cho biểu đồ kỹ năng: `select=game,tier,correct,created_at` (không `select=*`), lọc `profile_id=eq.<mã đã kiểm UUID, chữ thường>` và `created_at=gte.<00:00 giờ Nhật của ngày đầu cửa sổ 30 ngày, ISO UTC>`, `order=created_at.desc`, `limit=5000`. Không ghi, đổi hay xóa gì. Supabase lỗi thì 502 trang thông báo chung như trước, không lộ nội dung lỗi. | unit |
+| SKL-03 | (Sửa 12/2026, SAV-16: khối Brain Battle đọc thêm `kid_battles` và `kid_attempts` lọc `game=eq.battle`; biểu đồ kỹ năng vẫn đúng một truy vấn.) Trang `GET /admin?kid=<uuid>` (đã đăng nhập admin, hồ sơ có thật) đọc thêm đúng một truy vấn GET tới `kid_attempts` cho biểu đồ kỹ năng: `select=game,tier,correct,created_at` (không `select=*`), lọc `profile_id=eq.<mã đã kiểm UUID, chữ thường>` và `created_at=gte.<00:00 giờ Nhật của ngày đầu cửa sổ 30 ngày, ISO UTC>`, `order=created_at.desc`, `limit=5000`. Không ghi, đổi hay xóa gì. Supabase lỗi thì 502 trang thông báo chung như trước, không lộ nội dung lỗi. | unit |
 
 ### Trang tiến bộ của bé
 

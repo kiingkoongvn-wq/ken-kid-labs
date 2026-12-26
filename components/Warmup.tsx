@@ -1,13 +1,12 @@
 'use client';
-// Khởi động 百ます計算 (MTH-09): cộng số có dấu trên lưới 10×10, tính giờ, kỷ lục lưu trên máy.
+// Khởi động 百ます計算 (MTH-09): cộng số có dấu trên lưới 10×10, tính giờ, kỷ lục riêng từng bé (SAV-18).
 import { useEffect, useRef, useState } from 'react';
 import { makeGrid, gridScore, updateBest } from '@/lib/game/hyakumasu.ts';
+import { loadWarmup, saveWarmup } from '@/lib/game/save.ts';
 import { fmt } from '@/lib/game/templates.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 
-const BEST_KEY = 'kl_hyakumasu_best';
-
-export default function Warmup({ seed, onDone }: { seed: number; onDone: () => void }) {
+export default function Warmup({ seed, profileId, onDone }: { seed: number; profileId: string; onDone: () => void }) {
   const [grid] = useState(() => makeGrid(seed));
   const [answers, setAnswers] = useState<string[][]>(() => Array.from({ length: 10 }, () => Array(10).fill('')));
   const [cell, setCell] = useState(0);
@@ -21,14 +20,8 @@ export default function Warmup({ seed, onDone }: { seed: number; onDone: () => v
   const finish = (final: string[][]) => {
     const timeMs = Date.now() - (started.current ?? Date.now());
     const correct = gridScore(grid, final);
-    let best: number | null = null;
-    try {
-      const prev = Number(localStorage.getItem(BEST_KEY)) || null;
-      best = updateBest(prev, { timeMs, correct });
-      if (best !== null) localStorage.setItem(BEST_KEY, String(best));
-    } catch {
-      best = null;
-    }
+    const best = updateBest(loadWarmup(window.localStorage, profileId), { timeMs, correct });
+    if (best !== null) saveWarmup(window.localStorage, profileId, best);
     setResult({ correct, timeMs, best });
   };
 

@@ -45,6 +45,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
 | [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |
 | [security-pipeline.md](security-pipeline.md) | Review bảo mật bắt buộc: agent, checklist, CI bảo mật | `SCP-xx` |
+| [luu-db.md](luu-db.md) | Lưu mọi tiến độ và lịch sử vào cơ sở dữ liệu, đồng bộ giữa các máy, trang lịch sử | `SAV-xx` |
 | [security-headers.md](security-headers.md) | Header bảo mật | `HDR-xx` |
 | [preflight.md](preflight.md) | Kiểm trước khi mở PR/merge: migration, cấu hình cố định, review bắt buộc, e2e tách phần, e2e cục bộ | `PFL-xx` |
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |

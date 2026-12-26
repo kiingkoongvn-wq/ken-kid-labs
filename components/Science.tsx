@@ -1,9 +1,10 @@
 'use client';
 // Science Quiz (SCI-13..22): chọn chủ đề và tầng → trạm 10 câu (giải thích sau mỗi câu, câu sai hỏi lại một lần) → kết quả.
 // Kết quả vào hàng đợi rồi gửi /api/attempts khi trạm kết thúc. Đọc to bằng speechSynthesis của trình duyệt, chỉ khi bé bấm.
-// Tầng đã mở và sao chỉ lưu trong localStorage.
+// Tầng đã mở và sao lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -85,14 +86,14 @@ export default function Science() {
     return lv;
   }, []);
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   const begin = useCallback((topic: Topic, tier: SciTier, seed: number) => {
     setRound((r) => r + 1);
@@ -105,7 +106,7 @@ export default function Science() {
   useEffect(() => {
     setCanSpeak(!!synth());
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);

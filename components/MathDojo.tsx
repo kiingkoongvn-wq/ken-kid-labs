@@ -1,8 +1,9 @@
 'use client';
 // Math Dojo 中1 (MTH-04..10, MTH-14, MTH-19): khởi động 百ます → 例題 → 類題 từng bước, chẩn đoán lỗi, 類題 làm lại khi sai,
-// kết quả vào hàng đợi trên máy rồi gửi /api/attempts (không kèm mã hồ sơ).
+// kết quả vào hàng đợi trên máy rồi gửi /api/attempts.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
@@ -54,18 +55,18 @@ export default function MathDojo() {
   const [seed, setSeed] = useState(1);
   const [score, setScore] = useState({ right: 0, total: 0 });
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   useEffect(() => {
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) return setState('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);
@@ -109,6 +110,7 @@ export default function MathDojo() {
     );
   if (state === 'warmup') return <Shell><Warmup
             seed={seed}
+            profileId={me?.id ?? ''}
             onDone={() => {
               if (me) saveLocal(me.id, { ...loadLocal(me.id), warmup: tokyoToday() });
               setState('lesson');

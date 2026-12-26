@@ -1,9 +1,10 @@
 'use client';
 // STEM Reading (RDG-16..26): chọn chủ đề và mức → đọc đoạn văn → 4 câu trắc nghiệm → kết quả.
 // Kết quả vào hàng đợi rồi gửi /api/attempts khi bé trả lời câu thứ 4. Đọc to bằng speechSynthesis của trình duyệt, chỉ khi bé bấm.
-// Mức đã mở, sao và đoạn đã đọc chỉ lưu trong localStorage.
+// Mức đã mở, sao và đoạn đã đọc lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -70,14 +71,14 @@ export default function Reading() {
   const nextRef = useRef<HTMLButtonElement>(null);
   const [round, setRound] = useState(0);
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   // Mở một đoạn: `forced` (RDG-18) chỉ có hiệu lực nếu đoạn thuộc đúng (chủ đề, mức).
   const begin = useCallback((topic: Topic, level: Level, seed: number, readIds: string[], forced?: string | null) => {
@@ -94,7 +95,7 @@ export default function Reading() {
   useEffect(() => {
     setCanSpeak(!!synth());
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);

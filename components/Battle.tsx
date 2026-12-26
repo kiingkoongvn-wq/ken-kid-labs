@@ -1,8 +1,9 @@
 'use client';
 // Brain Battle (specs/battle.md, BTL-09..25): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
-// Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Không gửi câu trả lời lên máy chủ (BTL-16).
+// Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Xong trận thì gửi trận và từng câu qua hàng đợi (SAV-13).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
 import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
 import Fighter from './battle/Fighter.tsx';
@@ -24,12 +25,15 @@ import {
   recordBattle,
   saveRecord,
   tick,
+  toAttempts,
+  toBattleRow,
   type Battle as BattleState,
   type BattleRecord,
   type Hit,
   type Level,
   type Subject,
 } from '@/lib/game/battle.ts';
+import { createQueue } from '@/lib/game/queue.ts';
 
 type View = 'loading' | 'signin' | 'pick' | 'count' | 'fight' | 'result';
 type Setup = { fighter: FighterId; subject: Subject; level: Level };
@@ -83,6 +87,19 @@ function sound(kind: 'slash' | 'special' | 'block' | 'hurt' | 'win' | 'count') {
   }
 }
 
+// Hàng đợi trên máy (SAV-13): mất mạng thì giữ lại, lần sau mở Brain Battle hoặc có mạng thì gửi.
+const queues = (id: string) => ({
+  attempts: createQueue<Record<string, unknown>>(window.localStorage, `kl_queue_${id}`, true),
+  battles: createQueue(window.localStorage, `kl_battles_${id}`),
+});
+async function flush(id: string) {
+  const q = queues(id);
+  // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi.
+  const done = (r: { ok: boolean; status: number }) => r.ok || r.status === 400;
+  await q.battles.flush(async (batch) => done(await api.battles(id, batch)));
+  await q.attempts.flush(async (batch) => done(await api.attempts(batch, id)));
+}
+
 const WORD: Record<Element, string> = { steel: 'ザシュッ!', fire: 'ゴォォッ!', wind: 'ビュオッ!', earth: 'ズドン!', thunder: 'バリバリッ!', ice: 'カキン!', seal: 'バシッ!' };
 
 export default function Battle() {
@@ -131,7 +148,7 @@ export default function Battle() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(window.location.search).get('view') === '2d') setSolid(false);
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);
@@ -209,7 +226,21 @@ export default function Battle() {
     const after = recordBattle(loadRecord(window.localStorage, me.id), battle.status);
     saveRecord(window.localStorage, me.id, after);
     setRecord(after);
-  }, [me, battle, match]);
+    const row = toBattleRow(battle, { id: crypto.randomUUID(), subject: setup.subject, fighter: setup.fighter, foe, played_at: new Date().toISOString() });
+    const q = queues(me.id);
+    if (row) q.battles.add([row]);
+    q.attempts.add(toAttempts(battle));
+    void flush(me.id);
+    void pushSave(me.id);
+  }, [me, battle, match, setup, foe]);
+
+  useEffect(() => {
+    if (!me) return;
+    const send = () => void flush(me.id);
+    send();
+    window.addEventListener('online', send);
+    return () => window.removeEventListener('online', send);
+  }, [me]);
 
   // Trả lời đúng thì tự đi tiếp; sai hay hết giờ thì chờ bé đọc giải thích (BTL-12).
   const lastCorrect = battle?.phase === 'reveal' && battle.answers.at(-1)?.correct === true;

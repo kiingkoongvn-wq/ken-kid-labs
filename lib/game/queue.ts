@@ -4,7 +4,8 @@ export const MAX_ITEMS = 200;
 
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void };
 
-export function createQueue<T = unknown>(storage: Storage, key: string) {
+// ids: gắn cho mỗi kết quả một mã ngẫu nhiên (cid) để gửi lại không thành hai dòng (SAV-10); api.attempts tách mã ra khi gửi.
+export function createQueue<T = unknown>(storage: Storage, key: string, ids = false) {
   const load = (): T[] => {
     try {
       const v = JSON.parse(storage.getItem(key) ?? '[]');
@@ -24,7 +25,8 @@ export function createQueue<T = unknown>(storage: Storage, key: string) {
   let sending = false;
   return {
     add(items: T[]) {
-      save([...load(), ...items].slice(-MAX_ITEMS));
+      const tagged = ids ? items.map((x) => ({ cid: crypto.randomUUID(), ...x })) : items;
+      save([...load(), ...tagged].slice(-MAX_ITEMS));
     },
     size: () => load().length,
     peek: (n: number) => load().slice(0, n),
@@ -42,7 +44,15 @@ export function createQueue<T = unknown>(storage: Storage, key: string) {
             ok = false;
           }
           if (!ok) return;
-          save(load().slice(batch.length));
+          // Bỏ đúng những mục vừa gửi, không bỏ theo số lượng: một lần gửi khác (tab khác) có thể đã bỏ chúng rồi (SAV-13, BH-19).
+          const sent = batch.map((x) => JSON.stringify(x));
+          save(
+            load().filter((x) => {
+              const i = sent.indexOf(JSON.stringify(x));
+              if (i >= 0) sent.splice(i, 1);
+              return i < 0;
+            }),
+          );
         }
       } finally {
         sending = false;

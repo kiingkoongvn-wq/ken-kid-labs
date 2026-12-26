@@ -121,7 +121,7 @@ test('BTL-12, BTL-15: sai thì dừng lại giải thích và chờ Next; hết 
 });
 
 for (const level of [1, 2, 3])
-  test(`BTL-13, BTL-16: mức ${level}: thắng thì có một rương, không gửi câu trả lời lên máy chủ`, async ({ page, external }) => {
+  test(`BTL-13, BTL-16: mức ${level}: thắng thì có một rương; chỉ gửi trận, từng câu và sticker (SAV-13)`, async ({ page, external }) => {
     const writes = [];
     page.on('request', (r) => r.method() !== 'GET' && writes.push(`${r.method()} ${new URL(r.url()).pathname} ${r.postData()}`));
     const api = await open(page, url(level));
@@ -133,12 +133,19 @@ for (const level of [1, 2, 3])
     await a11y(page, 'thắng');
     await page.getByRole('button', { name: 'Chest 1' }).click();
     await expect(page.getByTestId('sticker-reveal')).toBeVisible();
-    expect(writes.map((w) => w.split(' ').slice(0, 2).join(' '))).toEqual(['POST /api/stickers']);
-    expect(writes[0]).toMatch(/ \{"add":"[A-Za-z]+-[123]"\}$/);
+    // Sửa 12/2026 (SAV-13): trận đấu và từng câu nay được gửi; không có chữ của câu hỏi hay tên bé.
+    expect(writes.map((w) => w.split(' ').slice(0, 2).join(' ')).sort()).toEqual(['POST /api/attempts', 'POST /api/battles', 'POST /api/stickers']);
+    expect(writes.join('\n')).not.toMatch(/question|choices|explanation|Ken/);
+    expect(writes.find((w) => w.startsWith('POST /api/stickers'))).toMatch(/ \{"add":"[A-Za-z]+-[123]"\}$/);
     const saved = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
     expect(JSON.parse(saved[`kl_battle_${KEN.id}`])).toEqual({ wins: 1, losses: 0, draws: 0, streak: 1, best: 1 });
-    expect(Object.keys(saved).sort()).toEqual([`kl_battle_${KEN.id}`, `kl_stickers_${KEN.id}`]);
-    expect(api.attempts).toEqual([]);
+    expect(Object.keys(saved).filter((k) => !/^kl_(queue|battles)_/.test(k)).sort()).toEqual([`kl_battle_${KEN.id}`, `kl_stickers_${KEN.id}`]);
+    for (const k of [`kl_queue_${KEN.id}`, `kl_battles_${KEN.id}`]) expect(JSON.parse(saved[k] ?? '[]'), 'gửi xong thì hàng đợi rỗng').toEqual([]);
+    expect(api.battles).toHaveLength(1);
+    const row = api.battles[0].battles[0];
+    expect(row).toMatchObject({ level, result: 'won', foe_hp: 0 });
+    expect(api.attempts.flatMap((b) => b.attempts)).toHaveLength(row.rounds);
+    expect(api.attempts.flatMap((b) => b.ids)).toHaveLength(row.rounds);
     expect(external).toEqual([]);
     await page.getByRole('button', { name: 'Fight again' }).click();
     await page.clock.runFor(3500);
@@ -167,10 +174,14 @@ test('BTL-15: giảm chuyển động thì không có hoạt ảnh trong trận'
   expect(running).toBe(0);
 });
 
-test('BTL-16: trang bố mẹ nói rõ Brain Battle chỉ lưu trên máy của bé', async ({ page }) => {
+test('BTL-16, SAV-17: trang bố mẹ nói rõ Brain Battle và tiến độ lưu những gì ở máy chủ', async ({ page }) => {
   await page.goto('/parents');
   const text = (await page.locator('main li').filter({ hasText: 'Brain Battle' }).allInnerTexts()).join('\n');
-  for (const s of ['thắng', 'thua', 'hòa', 'chỉ lưu trên máy của bé', 'không gửi']) expect(text).toContain(s);
+  // Sửa 12/2026 (SAV-13, SAV-17): trận đấu nay được lưu trên máy chủ.
+  for (const s of ['thắng', 'thua', 'hòa', 'không ghi chữ của câu hỏi']) expect(text).toContain(s);
+  const all = await page.locator('main').innerText();
+  for (const s of ['Tiến độ của mọi trò', 'kỷ lục 百ます', 'IP']) expect(all).toContain(s);
+  expect(all).not.toMatch(/chỉ lưu trên máy|chỉ nằm trên máy|không gửi lên máy chủ/);
 });
 
 test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối thủ vung tay là đỡ đòn', async ({ page }) => {

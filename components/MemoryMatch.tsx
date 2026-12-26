@@ -1,8 +1,9 @@
 'use client';
 // Memory Match (MEM-11..18): chọn chủ đề → lật thẻ tìm cặp hình + chữ → điều thú vị → kết quả vào hàng đợi rồi gửi /api/attempts.
-// Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng chỉ lưu trong localStorage.
+// Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -60,14 +61,14 @@ export default function MemoryMatch() {
   // Kết quả ván xong trước khi biết hồ sơ (hiếm): giữ lại, đưa vào hàng đợi khi có hồ sơ.
   const pending = useRef<Attempt[]>([]);
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
-      const r = await api.attempts(batch);
+      const r = await api.attempts(batch, me?.id);
       // 400: dữ liệu hỏng, bỏ để hàng đợi không kẹt mãi; lỗi khác thì giữ lại gửi sau.
       return r.ok || r.status === 400;
     });
-  }, [queue]);
+  }, [queue, me]);
 
   const readTiers = (id: string) => Object.fromEntries(THEMES.map((t) => [t, loadTier(storage(), id, t)]));
 
@@ -91,7 +92,7 @@ export default function MemoryMatch() {
     const override = t === 1 || t === 2 || t === 3;
     if (isTheme(theme) && override) begin(theme, t as MemTier, seed, false);
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) {
         setGame(null);
         return setView('signin');

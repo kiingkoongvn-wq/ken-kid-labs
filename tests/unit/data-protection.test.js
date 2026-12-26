@@ -257,8 +257,8 @@ describe('quyền trong database (supabase/migrations)', () => {
   });
 
   it('PRG-10: khóa ngoại xóa theo hồ sơ; ràng buộc độ dài khớp API', () => {
-    // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4.
-    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(4);
+    // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4; 0011 thêm kid_progress và kid_battles (SAV-01): 4 → 6.
+    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(6);
     for (const c of [
       'check (char_length(display_name) between 1 and 20)',
       'check (grade between 7 and 9)',
@@ -280,13 +280,14 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(sql).not.toMatch(/\b(ip|user_agent|email|birthday)\b\s+(text|inet)/);
   });
 
-  // Sửa 12/2026 (QVT-24): bản cuối là 0009, thêm 'spelling'; 0006 vẫn là bản có reading.
-  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0009) khớp PRG-02 và QVT-27: math, memory, science, daily, logic, code, reading, spelling', () => {
+  // Sửa 12/2026 (QVT-24): 0009 thêm 'spelling'; (SAV-01) bản cuối là 0011, thêm 'battle'; 0006 vẫn là bản có reading.
+  it('PRG-10: ràng buộc game bản cuối (migration sau cùng có nó là 0011) khớp PRG-02, QVT-27 và SAV-13: math, memory, science, daily, logic, code, reading, spelling, battle', () => {
     const withGame = files.filter((f) => /check\s*\(\s*game\s+in\s*\(/i.test(readFileSync(new URL(f, dir), 'utf8')));
     expect(withGame[0]).toBe('0001_init.sql');
-    expect(withGame.at(-1)).toBe('0009_stickers_spelling.sql');
+    expect(withGame.at(-1)).toBe('0011_save_all.sql');
+    expect(readFileSync(new URL('0009_stickers_spelling.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling'))");
     const last = readFileSync(new URL(withGame.at(-1), dir), 'utf8').toLowerCase();
-    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling'))");
+    expect(last).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling', 'battle'))");
     expect(readFileSync(new URL('0006_reading.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'))");
     // Các bản cũ không đổi: 0001 chỉ math, 0003 math và memory, 0004 thêm science và daily, 0005 thêm logic và code.
     expect(readFileSync(new URL('0005_logic_code.sql', dir), 'utf8').toLowerCase()).toContain("check (game in ('math', 'memory', 'science', 'daily', 'logic', 'code'))");

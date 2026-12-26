@@ -519,7 +519,12 @@ test('RDG-24: sau câu thứ 4 đúng 4 kết quả được gửi một lần, 
     expect(Object.keys(a.params).sort()).toEqual(['ok', 'p', 'pick', 'q']);
     expect(Number.isInteger(a.time_ms) && a.time_ms >= 0 && a.time_ms <= 3600000).toBe(true);
   });
-  const sent = JSON.stringify(state.attempts);
+  // Sửa 12/2026 (SAV-12): id ngoài cùng chỉ để máy chủ nhận ra đã đổi bé; từng kết quả không chứa mã hồ sơ.
+  for (const b of state.attempts) {
+    expect(Object.keys(b).sort()).toEqual(['attempts', 'id', 'ids']);
+    expect(b.id).toBe(KEN.id);
+  }
+  const sent = JSON.stringify(state.attempts.map((b) => b.attempts));
   expect(sent).not.toMatch(/profile/i);
   expect(sent).not.toContain(KEN.id);
   expect(sent).not.toContain(KEN.name);

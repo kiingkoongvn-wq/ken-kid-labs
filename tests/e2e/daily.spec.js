@@ -258,7 +258,12 @@ test('DLY-18: kết quả gửi một lần với đúng 5 kết quả, chỉ sa
   expect(list[4].params.n).toBe(5);
   expect(list[4].params.kind).toBeGreaterThanOrEqual(0);
   expect(list[4].params.kind).toBeLessThanOrEqual(4);
-  const sent = JSON.stringify(state.attempts);
+  // Sửa 12/2026 (SAV-12): id ngoài cùng chỉ để máy chủ nhận ra đã đổi bé; từng kết quả không chứa mã hồ sơ.
+  for (const b of state.attempts) {
+    expect(Object.keys(b).sort()).toEqual(['attempts', 'id', 'ids']);
+    expect(b.id).toBe(KEN.id);
+  }
+  const sent = JSON.stringify(state.attempts.map((b) => b.attempts));
   expect(sent).not.toMatch(/profile/i);
   expect(sent).not.toContain(KEN.id);
   for (const p of out.prompts) expect(sent.includes(p), `body không được chứa chữ đề: ${p}`).toBe(false);

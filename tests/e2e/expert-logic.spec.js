@@ -288,7 +288,12 @@ test('EXP-39: câu đố Logic tầng 4 gửi đúng 1 kết quả: template log
   expect(a).toMatchObject({ game: 'logic', skill: 'logic.deduction', template: 'logic.t4', tier: 4, params: { s: 7, checks: 3, hint: 1 }, answer: '3', correct: true, error_code: null, step: null, hint_used: true });
   expect(Object.keys(a.params).sort()).toEqual(['checks', 'hint', 's']);
   expect(Number.isInteger(a.time_ms) && a.time_ms >= 0 && a.time_ms <= 3600000).toBe(true);
-  const sent = JSON.stringify(state.attempts);
+  // Sửa 12/2026 (SAV-12): id ngoài cùng chỉ để máy chủ nhận ra đã đổi bé; từng kết quả không chứa mã hồ sơ.
+  for (const b of state.attempts) {
+    expect(Object.keys(b).sort()).toEqual(['attempts', 'id', 'ids']);
+    expect(b.id).toBe(KEN.id);
+  }
+  const sent = JSON.stringify(state.attempts.map((b) => b.attempts));
   expect(sent).not.toMatch(/profile/i);
   expect(sent).not.toContain(KEN.id);
   for (const name of pz.people) expect(sent.includes(name), name).toBe(false);

@@ -1,7 +1,7 @@
 # Spec: Brain Battle, game đối kháng với máy
 
 - **Mã tiền tố:** `BTL`
-- **Trạng thái:** đợt 1 đã lên trang thật; đợt 2 (26/12/2026): đối thủ là quái vật, nhiều chiêu nguyên tố, khiên lục giác. Kết quả vẫn lưu trên máy của bé
+- **Trạng thái:** đợt 1 đã lên trang thật; đợt 2 (26/12/2026): đối thủ là quái vật, nhiều chiêu nguyên tố, khiên lục giác. Kết quả lưu ở máy chủ từ [luu-db.md](luu-db.md)
 - **File liên quan:** `lib/game/battle.ts` (logic thuần), `components/Battle.tsx`, `components/battle/cast.ts` (nhân vật và chiêu), `components/battle/Fighter.tsx`, `components/battle/Monster.tsx`,
   `components/battle/Stage.tsx`, `components/battle/Effects.tsx` (bản 2D),
   `components/battle/View3D.tsx`, `components/battle/arena3d/` (bản 3D), `app/battle/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`, `app/globals.css`
@@ -16,8 +16,6 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 ## Ngoài phạm vi
 
 - Đấu với người khác, qua mạng hay chung máy (chủ dự án chọn chỉ đấu với máy); bảng xếp hạng.
-- Gửi kết quả lên Supabase: cần thêm game mới vào ràng buộc của bảng kết quả (migration), làm ở đợt sau. Vì vậy trận đấu
-  **chưa** hiện trong My Progress và biểu đồ ở `/admin`.
 - Câu hỏi mới: dùng ngân hàng Science tầng 1–3 và sáu mẫu số âm của Math Dojo.
 
 ## Luật (đợt 1)
@@ -39,7 +37,7 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 | BTL-05 | Trả lời sai: bé không ra đòn; nếu máy định đúng và chưa chém thì chém ngay. Hết giờ mà chưa trả lời thì lỡ lượt. | unit |
 | BTL-06 | Máu một bên về 0 thì trận kết thúc (`won` / `lost`), máu không âm. Hết 15 câu: ai nhiều máu hơn thì thắng, bằng nhau là hòa (`draw`). Sau khi kết thúc hay sau khi đã trả lời, bấm thêm không đổi gì. | unit |
 | BTL-07 | Công bằng ở mọi mức: bé đúng 80% số câu, trả lời ở giữa thời gian thì thắng ít nhất 80% số trận ở mức Easy và hơn nửa số trận ở mức Hard; bé sai hết thì không thắng trận nào. | unit |
-| BTL-08 | Thành tích lưu ở `localStorage` khóa `kl_battle_<mã hồ sơ>`, chỉ gồm `wins`, `losses`, `draws`, `streak`, `best` là số nguyên 0–9999; thắng thì `streak` tăng, thua thì về 0, hòa giữ nguyên. Dữ liệu hỏng thì coi là 0; bộ nhớ lỗi thì không ném lỗi; hai bé riêng nhau. | unit |
+| BTL-08 | (Sửa 12/2026, SAV-06: bản trên máy là tổng từ mọi máy, đồng bộ với máy chủ.) Thành tích lưu ở `localStorage` khóa `kl_battle_<mã hồ sơ>`, chỉ gồm `wins`, `losses`, `draws`, `streak`, `best` là số nguyên 0–9999; thắng thì `streak` tăng, thua thì về 0, hòa giữ nguyên. Dữ liệu hỏng thì coi là 0; bộ nhớ lỗi thì không ném lỗi; hai bé riêng nhau. | unit |
 
 ### Giao diện (`/battle`)
 
@@ -61,7 +59,7 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 | BTL-23 | Mỗi chiến binh có bốn chiêu thường và hai tuyệt chiêu, mỗi quái vật có bốn chiêu; trong một nhân vật tên chiêu không trùng. Các đòn liên tiếp của một bên dùng lần lượt từng chiêu, tên tiếng Anh kèm tiếng Nhật hiện khi ra đòn. Cả trò có đủ lửa, gió, đất, sét, băng và bùa chú; có vòng phép, bùa bay, lốc xoáy, cột lửa, gai đá, sét đánh. Mọi hiệu ứng vẽ được ở mọi thời điểm của đòn, tự tắt khi đòn xong. | unit, e2e |
 | BTL-24 | Đối thủ do máy điều khiển là quái vật tự thiết kế, chọn theo seed: Drago (rồng lửa), Kongo (khỉ khổng lồ), Raiju (thú sét), Gale (chim bão), Golmo (người băng khổng lồ). Quái vật to hơn chiến binh rõ rệt, có động tác đứng thủ, gồng, ra đòn, trúng đòn, ngã; lúc gồng thì vòng phép sáng dưới chân. Bản 2D cũng là quái vật đó. Bé vẫn chọn một trong bốn chiến binh. Quái vật không máu me, không đáng sợ với trẻ nhỏ. | unit, e2e |
 | BTL-25 | Đỡ được đòn thì chiến binh có khiên cầu ghép từ các ô lục giác phát sáng, đòn của quái vật nổ trên mặt khiên, rồi khiên tan, chiến binh mới lao sang đánh trả. Có ở cả bản 3D và 2D. | e2e |
-| BTL-16 | Quyền riêng tư: trận đấu không gửi câu trả lời lên máy chủ, không request ra ngoài; chỉ sticker mở được gửi `/api/stickers` như mọi rương. Trang `/parents` nói rõ Brain Battle chỉ lưu số trận thắng, thua, hòa trên máy của bé. | e2e |
+| BTL-16 | (Sửa 12/2026, SAV-13: trận đấu nay được gửi lên máy chủ.) Quyền riêng tư: không request ra ngoài; xong trận chỉ gửi `/api/battles`, `/api/attempts`, `/api/save` và sticker mở được, không có chữ của câu hỏi hay tên bé. Trang `/parents` nói rõ Brain Battle ghi gì. | e2e |
 
 ## Quy ước cho test
 
@@ -71,8 +69,8 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 
 ## Bảo mật và dữ liệu cá nhân
 
-Không route handler, migration, biến môi trường hay thư viện mới. `localStorage` chỉ có năm số đếm, không tên, không câu trả lời.
+Không biến môi trường hay thư viện mới. Dữ liệu gửi lên máy chủ: xem SAV-09, SAV-13. `localStorage` không có tên bé hay chữ của câu hỏi.
 
 ## Câu hỏi còn mở
 
-- Có ghi kết quả trận đấu lên máy chủ để bố mẹ xem không (cần migration).
+Không có.
