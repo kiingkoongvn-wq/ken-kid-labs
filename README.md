@@ -26,6 +26,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    thì `/api/battles` trả 502 cho cả lô có trận của hai môn này, kể cả trận môn cũ gửi cùng lô, và các trận nằm chờ trên máy của bé.
    Bản đồ của Brain Battle: chạy thêm `supabase/migrations/0013_adventure_map.sql` **trước** khi deploy bản này; chưa chạy thì
    `/api/battles` và `/history` trả 502 (cột `stage` chưa có), các trận nằm chờ trên máy của bé.
+   Đăng nhập Google: chạy thêm `supabase/migrations/0014_homes.sql` **trước** khi deploy bản này; chưa chạy thì danh sách hồ sơ và đăng nhập
+   của bé trả 502 (cột `home` chưa có).
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -35,7 +37,14 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    - `FAMILY_CODE`: mã gia đình bé nhập một lần trên mỗi máy, ít nhất 8 ký tự.
    - `SKIP_PIN` (tùy chọn, chỉ để thử nghiệm): đặt `1` thì chọn hồ sơ là vào luôn, không hỏi PIN; mã gia đình vẫn cần.
      Xóa biến này trước khi các bé dùng thật: PIN bật lại và các phiên đã vào không cần PIN hết hiệu lực (PRF-16..20).
-4. Vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
+   - Đăng nhập Google cho bố mẹ (tùy chọn, `specs/dang-nhap-google.md`); thiếu một trong ba thì chỉ dùng mã gia đình:
+     - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: tạo ở Google Cloud > Google Auth Platform > Clients, loại Web application, Authorized redirect
+       URI là `https://<trang>/api/session/google/callback`.
+     - `GOOGLE_HOMES`: ai được vào nhà nào, mỗi dòng (hoặc cách nhau bằng `;`) một nhà: số nhà, dấu `:`, các email. Ví dụ `1: me@gmail.com, bo@gmail.com`.
+       Nhà 1 là nhà của mã gia đình và các hồ sơ cũ. Bỏ email khỏi danh sách là máy đó hết vào được, dữ liệu của bé vẫn còn. Số của nhà đã bỏ
+       thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ và đặt lại mã PIN bố mẹ của nhà cũ ở `/admin`.
+       Đã có nhà 2 trở lên thì không lùi về bản trước 0014: bản cũ không lọc theo nhà nên mã gia đình thấy các bé của mọi nhà.
+4. Nhà đăng nhập Google tự thêm con ở `/bo-me` (đặt mã PIN bố mẹ 6 số ở lần đầu; quên thì đặt lại ở `/admin`). Hoặc vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
 
 ## Dữ liệu của bé
 
@@ -44,6 +53,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu
   trong trận. Migration 0013 thêm số chặng của bản đồ vào từng trận; số sao từng chặng, vật phẩm và đồ đang đeo nằm trong tiến độ (`specs/ban-do.md`). `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
+- Đăng nhập Google chỉ hỏi email để đối chiếu với `GOOGLE_HOMES`, không lưu email hay mã tài khoản Google. Bảng `kid_homes` chỉ có số nhà và mã PIN
+  bố mẹ đã băm.
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
 - Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, tiến độ, trận đấu, lịch ôn, sticker (`on delete cascade`). Bản sao trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.

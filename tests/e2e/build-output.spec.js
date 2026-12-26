@@ -14,7 +14,7 @@ test('SEC-04: file gửi xuống trình duyệt không chứa khóa bí mật ha
   test.skip(testInfo.project.name !== 'desktop', 'chỉ cần chạy một lần');
   const files = browserFiles();
   expect(files.filter((f) => f.endsWith('.html')).length).toBeGreaterThan(0);
-  const bad = [/SUPABASE_SECRET_KEY/, /ADMIN_PASSWORD/, /SESSION_SECRET/, /FAMILY_CODE/, /service_role/, /sb_secret_/, /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/];
+  const bad = [/SUPABASE_SECRET_KEY/, /ADMIN_PASSWORD/, /SESSION_SECRET/, /FAMILY_CODE/, /GOOGLE_(CLIENT|HOMES)/, /service_role/, /sb_secret_/, /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}/];
   const hits = files.flatMap((f) => bad.filter((re) => re.test(readFileSync(f, 'utf8'))).map((re) => `${f}: ${re}`));
   expect(hits).toEqual([]);
 });

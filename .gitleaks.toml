@@ -17,3 +17,16 @@ id = "kids-env-secret"
 description = "Biến bí mật của Kids Lab có giá trị"
 regex = '''(?m)^[ \t]*(?:SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE)[ \t]*=[ \t]*[^\s#]{8,}'''
 keywords = ["SUPABASE_SECRET_KEY", "ADMIN_PASSWORD", "SESSION_SECRET", "FAMILY_CODE"]
+
+# Đăng nhập Google (GGL-18). GOOGLE_HOMES chứa email thật của các nhà, bắt đầu bằng "1: ..." nên cần luật riêng.
+[[rules]]
+id = "google-client-secret"
+description = "Khóa bí mật Google (GOCSPX-...)"
+regex = '''GOCSPX-[A-Za-z0-9_-]{20,}'''
+keywords = ["GOCSPX-"]
+
+[[rules]]
+id = "kids-google-env"
+description = "Biến đăng nhập Google của Kids Lab có giá trị"
+regex = '''(?m)^[ \t]*(?:GOOGLE_CLIENT_SECRET|GOOGLE_HOMES)[ \t]*=[ \t]*[^\s#].{7,}'''
+keywords = ["GOOGLE_CLIENT_SECRET", "GOOGLE_HOMES"]

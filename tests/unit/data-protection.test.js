@@ -15,9 +15,10 @@ const tracked = () =>
 const SECRET_PATTERNS = [
   /sb_secret_[A-Za-z0-9_-]{20,}/,
   /eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}/,
-  /^[ \t]*(SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE)[ \t]*=[ \t]*\S+/m,
+  /GOCSPX-[A-Za-z0-9_-]{20,}/, // khóa bí mật của Google (GGL-18)
+  /^[ \t]*(SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE|GOOGLE_CLIENT_SECRET|GOOGLE_HOMES)[ \t]*=[ \t]*\S+/m,
 ];
-const SECRET_NAMES = /SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE|service_role/;
+const SECRET_NAMES = /SUPABASE_SECRET_KEY|ADMIN_PASSWORD|SESSION_SECRET|FAMILY_CODE|GOOGLE_(CLIENT|HOMES)|service_role/;
 
 describe('không lộ khóa bí mật', () => {
   it('SEC-01: mẫu quét bắt dòng biến bí mật có giá trị, không bắt khóa giả hay biến trống', () => {
@@ -25,6 +26,7 @@ describe('không lộ khóa bí mật', () => {
     expect(hit('SESSION_SECRET=' + 'x9Q7zW4kL2p')).toBe(true);
     expect(hit('FAMILY_CODE=' + 'x9Q7zW4kL2p')).toBe(true);
     expect(hit('sb_' + 'secret_' + 'A1b2C3d4E5f6G7h8I9j0K1l2')).toBe(true);
+    expect(hit('GOCSPX' + '-A1b2C3d4E5f6G7h8I9j0K1l2')).toBe(true);
     expect(hit('sb_secret_fake')).toBe(false);
     expect(hit('SESSION_SECRET=\nFAMILY_CODE=')).toBe(false);
   });

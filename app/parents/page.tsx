@@ -76,16 +76,23 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">Không ghi</h2>
         <p>
-          Kids Lab không ghi IP, không ghi thông tin trình duyệt hay thiết bị, không email, không ngày sinh, không ảnh. Không có quảng cáo, không
+          Kids Lab không ghi IP, không ghi thông tin trình duyệt hay thiết bị, không lưu email, không ngày sinh, không ảnh. Không có quảng cáo, không
           gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé.
+        </p>
+        <p className="mt-2">
+          Khi bố mẹ đăng nhập bằng Google, Kids Lab chỉ hỏi địa chỉ email để xem có trong danh sách các nhà được vào hay không, rồi bỏ đi. Tên, ảnh, mã
+          tài khoản Google và email không được lưu vào cơ sở dữ liệu.
         </p>
       </section>
 
       <section>
         <h2 className="text-xl font-extrabold text-sun">Giữ bao lâu và cách xóa</h2>
         <p>
-          Kết quả được giữ tới khi bố mẹ xóa hồ sơ. Vào <a href="/admin" className="underline">trang quản lý</a>, đăng nhập bằng mật khẩu quản
-          trị, bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng đổi PIN và mở
+          Kết quả được giữ tới khi bố mẹ xóa hồ sơ. Vào{' '}
+          <a href="/bo-me" className="underline">
+            trang bố mẹ
+          </a>{' '}
+          (đăng nhập Google và mã PIN bố mẹ) hoặc <a href="/admin" className="underline">trang quản lý</a> (mật khẩu quản trị), bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng đổi PIN và mở
           khóa khi bé nhập sai PIN 5 lần.
         </p>
         <p className="mt-2">
@@ -97,8 +104,12 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">An toàn</h2>
         <p>
-          Bé cần mã gia đình (nhập một lần trên mỗi máy) và PIN của mình. Sai PIN 5 lần thì hồ sơ khóa 15 phút. Dữ liệu nằm trong một cơ sở dữ
+          Mỗi máy cần bố mẹ đăng nhập Google hoặc nhập mã gia đình một lần, và mỗi bé có PIN riêng. Sai PIN 5 lần thì hồ sơ khóa 15 phút. Dữ liệu nằm trong một cơ sở dữ
           liệu riêng, chỉ máy chủ của Kids Lab đọc được.
+        </p>
+        <p className="mt-2">
+          Mỗi nhà chỉ xem và sửa được hồ sơ các con của nhà mình; người quản lý Kids Lab xem được mọi nhà. Trang bố mẹ có mã PIN riêng 6 chữ số để các con
+          không tự vào. Quên mã đó thì nhờ người quản lý đặt lại.
         </p>
       </section>
     </main>

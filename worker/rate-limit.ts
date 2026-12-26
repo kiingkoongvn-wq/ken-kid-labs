@@ -3,7 +3,9 @@
 type Limiter = { limit: (opts: { key: string }) => Promise<{ success: boolean }> };
 export type LimiterEnv = { LOGIN_LIMITER?: Limiter };
 
-const LOGIN_PATHS = new Set(['/api/session/family', '/api/session/login', '/admin']);
+const LOGIN_PATHS = new Set(['/api/session/family', '/api/session/login', '/admin', '/bo-me']);
+// Lượt quay về từ Google là GET (GGL-15).
+const LOGIN_GETS = new Set(['/api/session/google/callback']);
 const HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '60' };
 
 const reply = (status: number, error: string) => new Response(JSON.stringify({ ok: false, error }), { status, headers: HEADERS });
@@ -25,9 +27,9 @@ export function routePath(url: string): string {
 
 // Trả Response 429/503 khi phải chặn, null khi được đi tiếp.
 export async function rateLimit(request: Request, env: LimiterEnv): Promise<Response | null> {
-  if (request.method !== 'POST') return null;
-  const path = routePath(request.url);
-  if (!LOGIN_PATHS.has(path)) return null;
+  // HEAD tới cùng handler với GET.
+  const paths = request.method === 'POST' ? LOGIN_PATHS : request.method === 'GET' || request.method === 'HEAD' ? LOGIN_GETS : null;
+  if (!paths?.has(routePath(request.url))) return null;
   const limiter = env.LOGIN_LIMITER;
   if (!limiter) {
     console.warn('[rate-limit] Thiếu binding LOGIN_LIMITER');

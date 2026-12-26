@@ -176,7 +176,9 @@ describe('hook nhắc bài học', () => {
     const r = chayHook('session', JSON.stringify({ hook_event_name: 'SessionStart' }));
     expect(r.status).toBe(0);
     const ctx = JSON.parse(r.stdout).hookSpecificOutput.additionalContext;
-    for (const b of baiHoc(read('docs/su-co-da-gap.md'))) expect(ctx).toContain(b.tieuDe);
+    const all = baiHoc(read('docs/su-co-da-gap.md'));
+    for (const b of all.slice(-28)) expect(ctx).toContain(b.tieuDe); // Sửa 12/2026 (BHC-08): sổ quá 28 bài thì in 28 bài mới nhất
+    if (all.length > 28) expect(ctx).toContain(`${all.length - 28} bài cũ hơn`);
     expect(ctx.split('\n').length).toBeLessThanOrEqual(30);
   });
 

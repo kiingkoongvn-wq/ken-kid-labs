@@ -8,7 +8,7 @@ const limiter = (success) => ({ limit: vi.fn(async () => ({ success })) });
 
 describe('giới hạn số lần', () => {
   it('PRF-14: các đường đăng nhập dùng LOGIN_LIMITER theo IP; vượt thì 429', async () => {
-    for (const path of ['/api/session/family', '/api/session/login', '/admin']) {
+    for (const path of ['/api/session/family', '/api/session/login', '/admin', '/bo-me']) {
       const LOGIN_LIMITER = limiter(false);
       const res = await rateLimit(post(path), { LOGIN_LIMITER });
       expect(res?.status, path).toBe(429);

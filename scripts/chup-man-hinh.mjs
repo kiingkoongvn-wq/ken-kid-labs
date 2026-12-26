@@ -31,7 +31,7 @@ function checkPath(p) {
   }
   if (/\\|\.\./.test(plain) || HIDDEN.test(plain) || plain.startsWith('//')) throw new Error(`Đường dẫn "${p}" không hợp lệ.`);
   const { pathname } = new URL(plain, 'http://x');
-  if (/^\/+(admin|api)(\/|$)/i.test(pathname)) throw new Error(`Không chụp "${p}": trang admin và API có thể đọc dữ liệu thật.`);
+  if (/^\/+(admin|bo-me|api)(\/|$)/i.test(pathname)) throw new Error(`Không chụp "${p}": trang admin và API có thể đọc dữ liệu thật.`);
 }
 
 export function parseArgs(argv) {
