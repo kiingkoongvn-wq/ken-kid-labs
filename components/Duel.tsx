@@ -229,8 +229,8 @@ export default function Duel() {
           <button type="button" onClick={leave} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night">Back to waiting room</button>
           {!state.left_early && q?.answer !== undefined && (
             <div className="flex flex-col gap-1 text-left">
-              <p className="font-bold">Last question: {q.prompt}</p>
-              <p className="font-extrabold">Answer: {q.choices[q.answer]}{q.fix && ` → ${q.fix}`}</p>
+              <p className="font-bold">Last question: <span lang={q.subject === 'vietnamese' ? 'vi' : undefined}>{q.prompt}</span></p>
+              <p className="font-extrabold">Answer: <span lang={q.subject === 'vietnamese' ? 'vi' : undefined}>{q.choices[q.answer]}{q.fix && ` → ${q.fix}`}</span></p>
               <Why q={q} />
             </div>
           )}

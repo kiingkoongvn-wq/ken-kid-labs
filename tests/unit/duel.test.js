@@ -218,6 +218,7 @@ describe('API đấu 2 người', () => {
     const sql = readFileSync(new URL('../../supabase/migrations/0017_duel.sql', import.meta.url), 'utf8');
     expect(sql.match(/enable row level security/g)).toHaveLength(2);
     expect(sql).toMatch(/revoke all on table public\.duel_rooms, public\.duel_answers from anon, authenticated/);
+    expect(sql).toMatch(/create unique index duel_rooms_one_waiting on public\.duel_rooms \(profile_id\) where guest_id is null and winner is null/);
     expect(sql).not.toMatch(/create policy|to anon|to authenticated/);
     expect(sql.match(/references public\.kid_profiles \(id\) on delete cascade/g)).toHaveLength(3);
     expect(sql.match(/execute function public\.kid_write_cap\(\)/g)).toHaveLength(2);
