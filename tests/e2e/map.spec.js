@@ -146,6 +146,25 @@ test('MAP-13, MAP-16: thua thì chưa mở, thắng đủ sao thì lưu ngay và
   expect(external).toEqual([]);
 });
 
+test('MAP-13: đánh lại chặng đã qua mà thua thì vẫn giữ sao cũ và đi tiếp được', async ({ page }) => {
+  const path = '/battle/map?stage=1&fighter=ren&seed=11&view=2d';
+  await open(page, { path, map: { 1: 3 } });
+  await learn(page, path);
+  await expect(page.getByTestId('map-stars')).toHaveAttribute('data-stars', '0');
+  await expect(page.getByText('You still have your 3 stars here, and the road is open.')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Next stage/ })).toBeVisible();
+  expect((await read(page)).stars[0]).toBe(3);
+});
+
+test('MAP-12: bấm một chặng thì bảng chặng và nút Fight! vào tầm nhìn, cả màn thấp', async ({ page }) => {
+  await open(page, { map: { 1: 3 } });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await node(page, 1).click();
+  await page.clock.runFor(1000);
+  await expect(page.getByTestId('map-panel').getByRole('heading', { name: 'Stage 1' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /^Fight!/ })).toBeInViewport({ ratio: 1 });
+});
+
 test('MAP-13: K.O. xong đóng trang ngay thì sao vẫn được lưu', async ({ page }) => {
   const path = '/battle/map?stage=1&fighter=ren&seed=11&view=2d';
   await open(page, { path });

@@ -58,7 +58,7 @@ const RULES = [
   [/^x \+ (\d+) = (\d+)\. What is x\? \(文字と式\)$/, (a, b) => b - a],
   [/^x × (\d+) = (\d+)\. What is x\? \(文字と式\)$/, (a, b) => b / a],
   [/^x × (\d+) \+ (\d+) = (\d+)\. What is x\? \(文字と式\)$/, (a, b, c) => (c - b) / a],
-  [/^How many ways can (\d+) (?:people|books|flags|cards) be put in a line\? \(場合の数\)$/, fact],
+  [/^How many ways can (\d+) (?:people|different (?:books|flags|cards)) be put in a line\? \(場合の数\)$/, fact],
   [/^How many ways can you pick 2 (?:people|colors|fruits|cards) from (\d+)\? \(場合の数\)$/, (n) => (n * (n - 1)) / 2],
 ];
 function solve(prompt) {
@@ -104,6 +104,21 @@ describe('MAP-08: Toán 小4–小6', () => {
       }
       expect(at).toEqual(new Set([0, 1, 2, 3]));
     });
+  it('MAP-08: không đoán được đáp án chỉ vì là số lớn nhất hay nhỏ nhất', () => {
+    const easy = [];
+    for (const s of [4, 5, 6].flatMap((g) => MATH_SKILLS[g]))
+      for (const level of [1, 2, 3]) {
+        let [low, high] = [0, 0];
+        for (let seed = 1; seed <= 400; seed++) {
+          const q = elementaryMath(s, level, rng(seed * 7 + level));
+          const values = q.choices.map(value);
+          low += values[q.answer] === Math.min(...values);
+          high += values[q.answer] === Math.max(...values);
+        }
+        if (Math.max(low, high) > 400 * 0.65) easy.push(`${s} mức ${level}: ${low} ${high}`);
+      }
+    expect(easy).toEqual([]);
+  });
   it('MAP-08: phân số và tỉ số ở đáp án là dạng tối giản', () => {
     for (const s of ['g5_fraction', 'g6_fraction', 'g6_ratio'])
       for (let seed = 1; seed <= 200; seed++) {
