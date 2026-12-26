@@ -74,12 +74,17 @@ export const ball = (x: number, y = x, z = x, seg = 18): Soup =>
     return { p: [d[0] * x, d[1] * y, d[2] * z], n: norm([d[0] / x, d[1] / y, d[2] / z]) };
   }, seg, Math.max(4, Math.round(seg * 0.6)));
 // Hộp bo góc: mặt cầu bán kính r kéo giãn ra tám góc.
-export const box = (w: number, h: number, d: number, r = 0.03, seg = 8): Soup =>
-  grid((u, v) => {
+export function box(w: number, h: number, d: number, r = 0.03, seg = 8): Soup {
+  const out = grid((u, v) => {
     const n = dir(u, v, Math.PI / seg);
     const s = (k: number, half: number) => (n[k] < 0 ? -1 : 1) * Math.max(0, half - r) + n[k] * r;
     return { p: [s(0, w / 2), s(1, h / 2), s(2, d / 2)], n };
   }, seg, 5);
+  // Lưới cầu kéo giãn để hở ô giữa mặt trên và mặt dưới.
+  const [x, z] = [Math.max(0, w / 2 - r), Math.max(0, d / 2 - r)];
+  for (const k of [-1, 1]) out.push(...quad([-x, (k * h) / 2, -z], [x, (k * h) / 2, -z], [x, (k * h) / 2, z], [-x, (k * h) / 2, z], [0, k, 0]));
+  return out;
+}
 // Khối tròn xoay từ biên dạng [bán kính, độ cao], từ dưới lên.
 export function lathe(profile: [number, number][], seg = 16, turnBy = 0): Soup {
   const out: Soup = [];

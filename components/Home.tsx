@@ -254,7 +254,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
       <a href="/battle" className="block rounded-3xl bg-[#ff6b81] p-5 text-night shadow-[0_6px_0_#b3324a]">
         <span className="block text-3xl font-extrabold">Brain Battle</span>
         <span className="ja block text-lg font-bold">対戦</span>
-        <span className="mt-1 block font-bold">Pick a fighter, answer fast and knock out your rival</span>
+        <span className="mt-1 block font-bold">Pick a fighter, answer fast and knock out the monster</span>
       </a>
 
       {/* Liên kết thường (không next/link), giống thẻ Math Dojo (HUB-04). */}

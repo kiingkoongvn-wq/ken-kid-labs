@@ -1,18 +1,19 @@
 // Mẫu 3D tự dựng từ khối cơ bản: bốn chiến binh (quay mặt về +z, cao khoảng 2) và cảnh đền mùa thu.
-import type { FighterId } from '../Fighter.tsx';
+import type { FighterId } from '../cast.ts';
 import { Geo, ball, box, chain, lathe, move, patch, quad, rod, rotX, rotY, rotZ, rough, size, strip, type M4, type Mesh, type Painter, type Soup, type V3 } from './gl.ts';
 
 const P = Math.PI;
-export type Joint = 'torso' | 'head' | 'cloth' | 'armR' | 'foreR' | 'armL' | 'foreL' | 'legR' | 'legL' | 'weapon';
-export type Model = Record<Joint, Mesh> & { eyes: Mesh; shut: Mesh; glad: Mesh };
-// Chỗ gắn khớp so với khớp cha.
-export const NECK: V3 = [0, 0.5, 0];
-export const HIP = 0.5;
-export const SHOULDER: V3 = [0.27, 0.4, 0.02];
-export const ELBOW: V3 = [0, -0.2, 0];
-export const WRIST: V3 = [0, -0.24, 0];
-export const LEG: V3 = [0.14, 0.02, 0];
-export const TAIL: Record<FighterId, V3> = { ren: [0, 0.72, -0.46], sora: [0, 0.02, -0.24], yuki: [0, 0.62, -0.42], tora: [0, -0.42, -0.24] };
+export type Joint = 'torso' | 'head' | 'cloth' | 'armR' | 'foreR' | 'armL' | 'foreL' | 'legR' | 'legL' | 'weapon' | 'wingR' | 'wingL';
+export type Model = Record<Exclude<Joint, 'weapon' | 'wingR' | 'wingL'>, Mesh> & { eyes: Mesh; shut: Mesh; glad: Mesh; weapon?: Mesh; wingR?: Mesh; wingL?: Mesh };
+// Chỗ gắn khớp so với khớp cha. Quái vật có bộ số riêng (monsters.ts).
+export type Bones = { neck: V3; hip: number; shoulder: V3; elbow: V3; wrist: V3; leg: V3; tail: V3; tailOn: 'head' | 'torso'; wing?: V3; size: number; flat: number }; // flat: hạ người bao nhiêu khi nằm
+const HUMAN: Omit<Bones, 'tail' | 'tailOn'> = { neck: [0, 0.5, 0], hip: 0.5, shoulder: [0.27, 0.4, 0.02], elbow: [0, -0.2, 0], wrist: [0, -0.24, 0], leg: [0.14, 0.02, 0], size: 1, flat: 0.32 };
+export const BONES: Record<FighterId, Bones> = {
+  ren: { ...HUMAN, tail: [0, 0.72, -0.46], tailOn: 'head' },
+  sora: { ...HUMAN, tail: [0, 0.47, -0.24], tailOn: 'torso' },
+  yuki: { ...HUMAN, tail: [0, 0.62, -0.42], tailOn: 'head' },
+  tora: { ...HUMAN, tail: [0, 0.03, -0.24], tailOn: 'torso' },
+};
 
 const LOOK = {
   ren: { skin: '#f6c9a0', sleeve: '#d8392f', glove: '#3a2b3f', leg: '#3a2b3f', foot: '#e8dcc4' },
@@ -20,9 +21,9 @@ const LOOK = {
   yuki: { skin: '#fbdcc6', sleeve: '#cfeeff', glove: '#2b5f8c', leg: '#2b5f8c', foot: '#f4f7ff' },
   tora: { skin: '#e9a06c', sleeve: '#e9a06c', glove: '#8e2f8f', leg: '#4a3324', foot: '#2d2018' },
 };
-const ring = (r: number, thick: number, h: number) => lathe([[r - thick, -h], [r, -h * 0.6], [r, h * 0.6], [r - thick, h]], 22);
-const spike = (r: number, h: number, seg = 7) => lathe([[r, 0], [r * 0.62, h * 0.5], [0, h]], seg);
-const SIDE = rotY(-P / 2); // mặt phẳng XY của strip nằm dọc theo hướng nhìn
+export const ring = (r: number, thick: number, h: number) => lathe([[r - thick, -h], [r, -h * 0.6], [r, h * 0.6], [r - thick, h]], 22);
+export const spike = (r: number, h: number, seg = 7) => lathe([[r, 0], [r * 0.62, h * 0.5], [0, h]], seg);
+export const SIDE = rotY(-P / 2); // mặt phẳng XY của strip nằm dọc theo hướng nhìn
 
 function torso(who: FighterId): Geo {
   const g = new Geo();
@@ -145,27 +146,20 @@ function weapon(who: FighterId): Geo {
   return g;
 }
 
-const cache = new WeakMap<Painter, Map<FighterId, Model>>();
-export function model(p: Painter, who: FighterId): Model {
-  const mine = cache.get(p) ?? new Map<FighterId, Model>();
-  cache.set(p, mine);
-  const old = mine.get(who);
-  if (old) return old;
+export function human(p: Painter, who: FighterId): Model {
   const k = LOOK[who];
   const wide = who === 'yuki' ? 0.15 : 0.1;
   const upper = () => new Geo().add(lathe([[0, -0.22], [0.085, -0.2], [0.095, 0], [0, 0.08]], 10), k.sleeve);
   const fore = () =>
     new Geo().add(lathe([[0, -0.2], [wide, -0.2], [0.085, 0.02], [0, 0.05]], 10), who === 'tora' ? k.skin : k.sleeve).add(ring(wide + 0.015, 0.05, 0.035), k.glove, move(0, -0.17, 0)).add(ball(0.095, 0.09, 0.095, 10), who === 'sora' ? '#2a2350' : k.skin, move(0, -0.25, 0));
   const leg = () => new Geo().add(lathe([[0, -0.44], [0.1, -0.44], [0.135, -0.1], [0, 0.04]], 10), k.leg).add(box(0.21, 0.13, 0.33, 0.06), k.foot, move(0, -0.445, 0.05));
-  const m = Object.fromEntries(
+  return Object.fromEntries(
     Object.entries({
       torso: torso(who), head: head(who), cloth: cloth(who), weapon: weapon(who),
       armR: upper(), armL: upper(), foreR: fore(), foreL: fore(), legR: leg(), legL: leg(),
       eyes: eyes(who, 'open'), shut: eyes(who, 'shut'), glad: eyes(who, 'glad'),
     }).map(([n, g]) => [n, p.mesh(g)]),
-  ) as Model;
-  mine.set(who, m);
-  return m;
+  ) as unknown as Model;
 }
 
 // ---------- cảnh ----------
@@ -310,7 +304,7 @@ function build() {
 }
 
 // ---------- hiệu ứng ----------
-export type Props = Record<'arc' | 'star' | 'ring' | 'puff' | 'log' | 'shuriken' | 'flame' | 'core' | 'ice' | 'bolt' | 'petal' | 'moon' | 'spark' | 'light' | 'pool' | 'halo' | 'crack' | 'wall' | 'beam', Mesh>;
+export type Props = Record<'arc' | 'star' | 'ring' | 'puff' | 'shuriken' | 'flame' | 'core' | 'ice' | 'petal' | 'moon' | 'spark' | 'light' | 'pool' | 'halo' | 'crack' | 'wall' | 'beam' | 'rune' | 'runeIn' | 'bar' | 'gust' | 'spike' | 'rock' | 'dart' | 'card' | 'feather' | 'hex' | 'hexFill', Mesh>;
 export function props(p: Painter): Props {
   const crescent = (r: number, w: number, from: number, to: number) => {
     const a: [number, number][] = [];
@@ -335,7 +329,6 @@ export function props(p: Painter): Props {
   };
   const w = '#ffffff';
   const one = (s: Soup, c = w, ink = true) => p.mesh(new Geo().add(s, c, undefined, ink));
-  const wood = new Geo().add(rod(0.3, 0.28, 1.25, 12), '#b27a45').add(rod(0.22, 0.22, 0.02, 12), '#f0cf9a', move(0, 1.25, 0)).add(rod(0.09, 0.07, 0.4, 8), '#b27a45', chain(move(0.2, 0.7, 0.1), rotZ(-1)));
   const crystal = new Geo().add(lathe([[0.16, 0], [0.2, 0.7], [0, 1.15]], 5), '#c8f0ff').add(lathe([[0.1, 0], [0.12, 0.4], [0, 0.7]], 5), '#8fd8ff', chain(move(0.2, 0, 0.05), rotZ(-0.4))).add(lathe([[0.1, 0], [0.11, 0.35], [0, 0.6]], 5), '#e8fbff', chain(move(-0.2, 0, 0.08), rotZ(0.45)));
   const star4 = new Geo().add(spokes(4, 0.36, 0.13, 0.05), '#e3ebf6').add(rod(0.06, 0.06, 0.06, 8), '#1d1626', chain(move(0, 0, -0.03), rotX(P / 2)));
   // Đĩa sáng: trắng ở giữa, đen ở mép; vẽ kiểu cộng sáng nên mép tan vào nền.
@@ -370,7 +363,74 @@ export function props(p: Painter): Props {
   const halo = new Geo();
   for (let i = 0; i < 24; i++) halo.add(strip([[0.92, 0.035], [i % 2 ? 1.25 : 1.5, 0]], [[0.92, -0.035], [i % 2 ? 1.25 : 1.5, -0.001]], 0.01), w, rotZ((i / 24) * P * 2), false);
   halo.add(crescent(0.9, 0.09, 0, P), w, undefined, false).add(crescent(0.9, 0.09, P, P * 2), w, undefined, false);
+  // Vòng phép: hai vành, chữ vạch quanh vành, sao sáu cánh và chấm tròn; phần trong quay ngược chiều phần ngoài.
+  const band = (r: number, w: number): Soup => {
+    const out: Soup = [];
+    for (let i = 0; i < 48; i++) {
+      const [a0, a1] = [(i / 48) * P * 2, ((i + 1) / 48) * P * 2];
+      const at = (a: number, q: number): V3 => [Math.cos(a) * q, Math.sin(a) * q, 0];
+      out.push(...quad(at(a0, r - w), at(a0, r), at(a1, r), at(a1, r - w), [0, 0, 1]));
+    }
+    return out;
+  };
+  const stroke = (x0: number, y0: number, x1: number, y1: number, w: number): Soup => {
+    const l = Math.hypot(x1 - x0, y1 - y0) || 1;
+    const [nx, ny] = [(-(y1 - y0) / l) * w, ((x1 - x0) / l) * w];
+    return quad([x0 - nx, y0 - ny, 0], [x0 + nx, y0 + ny, 0], [x1 + nx, y1 + ny, 0], [x1 - nx, y1 - ny, 0], [0, 0, 1]);
+  };
+  const rune = new Geo().add(band(1, 0.035), w, undefined, false).add(band(0.76, 0.02), w, undefined, false);
+  for (let i = 0; i < 16; i++) {
+    const m = chain(rotZ((i / 16) * P * 2), move(0.87, 0, 0));
+    rune.add(stroke(-0.06, -0.04, 0.06, -0.04, 0.012), w, m, false).add(stroke(-0.05 + (i % 3) * 0.03, -0.05, 0.05, 0.06, 0.012), w, m, false);
+    if (i % 2) rune.add(stroke(-0.06, 0.05, 0.04, 0.05, 0.012), w, m, false);
+  }
+  const runeIn = new Geo().add(band(0.3, 0.02), w, undefined, false).add(band(0.09, 0.05), w, undefined, false);
+  for (let i = 0; i < 6; i++) {
+    const [a, b] = [(i / 6) * P * 2, ((i + 2) / 6) * P * 2];
+    runeIn.add(stroke(Math.cos(a) * 0.73, Math.sin(a) * 0.73, Math.cos(b) * 0.73, Math.sin(b) * 0.73, 0.014), w, undefined, false);
+    runeIn.add(band(0.085, 0.02), w, move(Math.cos(a) * 0.52, Math.sin(a) * 0.52, 0), false);
+  }
+  // Bùa giấy: viền đỏ, mặt trời và tia chớp (hình vẽ, không phải chữ).
+  const card = new Geo().add(box(0.3, 0.6, 0.02, 0.01), '#fff6dc', undefined, false);
+  for (const [x0, y0, x1, y1, q] of [[-0.12, 0.27, 0.12, 0.27, 0.012], [-0.12, -0.27, 0.12, -0.27, 0.012], [-0.12, -0.27, -0.12, 0.27, 0.012], [0.12, -0.27, 0.12, 0.27, 0.012], [0, 0.23, 0, 0.17, 0.014], [0, 0.03, 0, -0.03, 0.014], [-0.08, 0.1, -0.05, 0.1, 0.014], [0.05, 0.1, 0.08, 0.1, 0.014], [0.05, -0.05, -0.04, -0.11, 0.017], [-0.04, -0.11, 0.05, -0.14, 0.017], [0.05, -0.14, -0.05, -0.23, 0.017]]) for (const z of [0.013, -0.013]) card.add(stroke(x0, y0, x1, y1, q), '#d2202f', move(0, 0, z), false);
+  for (const z of [0.013, -0.013]) card.add(band(0.05, 0.026), '#d2202f', move(0, 0.1, z), false);
+  // Khiên: lưới lục giác ép lên nửa mặt cầu phía người xem.
+  const hex = new Geo();
+  const hexFill = new Geo();
+  const cell = 0.21;
+  const onBall = (u: number, v: number): V3 => {
+    const d = Math.hypot(u, v);
+    const q = d < 1e-6 ? 0 : Math.sin(Math.min(d, 1.75)) / d;
+    return [u * q, v * q, Math.cos(Math.min(d, 1.75))];
+  };
+  for (let i = -6; i <= 6; i++)
+    for (let j = -7; j <= 7; j++) {
+      const [cx, cy] = [cell * 1.5 * i, cell * Math.sqrt(3) * (j + (i % 2 ? 0.5 : 0))];
+      if (Math.hypot(cx, cy) > 1.62) continue;
+      const corner = (k: number, r: number) => onBall(cx + Math.cos((k / 6) * P * 2) * r, cy + Math.sin((k / 6) * P * 2) * r);
+      for (let k = 0; k < 6; k++) {
+        hex.add(quad(corner(k, cell * 0.98), corner(k + 1, cell * 0.98), corner(k + 1, cell * 0.84), corner(k, cell * 0.84), [0, 0, 1]), w, undefined, false);
+        hexFill.add(quad(corner(k, cell * 0.8), corner(k + 1, cell * 0.8), onBall(cx, cy), onBall(cx, cy), [0, 0, 1]), (i + j) % 3 ? '#8a8a8a' : w, undefined, false);
+      }
+    }
+  const gust: Soup = [];
+  for (let i = 0; i < 16; i++) {
+    const at = (k: number, r: number, y: number): V3 => [Math.cos((k / 16) * 3.6) * r, y, Math.sin((k / 16) * 3.6) * r];
+    const h = (k: number) => 0.1 * Math.sin((k / 16) * P) ** 0.6;
+    gust.push(...quad(at(i, 1, -h(i)), at(i, 1.04, h(i)), at(i + 1, 1.04, h(i + 1)), at(i + 1, 1, -h(i + 1)), [0, 1, 0]));
+  }
   return {
+    rune: p.mesh(rune),
+    runeIn: p.mesh(runeIn),
+    card: p.mesh(card),
+    hex: p.mesh(hex),
+    hexFill: p.mesh(hexFill),
+    gust: one(gust, w, false),
+    bar: one(quad([0, -0.5, 0], [0, 0.5, 0], [1, 0.5, 0], [1, -0.5, 0], [0, 0, 1]), w, false),
+    spike: one(rough(lathe([[0.34, 0], [0.24, 0.55], [0, 1.25]], 6), 0.04, 3), '#a8805a'),
+    rock: one(rough(ball(1, 0.85, 0.9, 8), 0.1, 4), '#9a8f88'),
+    dart: one(lathe([[0, -0.32], [0.09, 0], [0, 0.42]], 5), '#c8f0ff'),
+    feather: one(strip([[-0.02, -0.34], [-0.1, -0.1], [-0.09, 0.15], [0, 0.4]], [[0.02, -0.34], [0.1, -0.1], [0.09, 0.15], [0.005, 0.39]], 0.02)),
     light: disc(false),
     pool: disc(true),
     halo: p.mesh(halo),
@@ -382,12 +442,10 @@ export function props(p: Painter): Props {
     ring: one(lathe([[0.86, 0.05], [1, 0.05]], 32).map((v) => ({ ...v, n: [0, 1, 0] as V3 })), w, false),
     puff: one(ball(0.3, 0.3, 0.3, 14)),
     spark: one(spokes(4, 0.16, 0.05, 0.02), w, false),
-    log: p.mesh(wood),
     shuriken: p.mesh(star4),
     flame: one(lathe([[0, 0], [0.2, 0.1], [0.26, 0.32], [0.14, 0.75], [0, 1.2]], 9), '#ff5a2c'),
     core: one(lathe([[0, 0], [0.12, 0.08], [0.15, 0.2], [0, 0.62]], 8), '#ffd95a', false),
     ice: p.mesh(crystal),
-    bolt: one(strip([[0.1, 6], [-0.35, 3.4], [0.02, 3.45], [-0.4, 1.3], [-0.05, 1.35], [-0.2, 0]], [[0.5, 6], [0.2, 3.7], [0.5, 3.75], [0.1, 1.6], [0.35, 1.62], [-0.18, 0]], 0.06), '#fff3a8', false),
     moon: one(crescent(1.35, 0.5, 0.7, 4.6), '#fff6c9', false),
     petal: one(strip([[-0.07, 0], [0, 0.05], [0.08, 0]], [[-0.07, 0], [0, -0.05], [0.08, 0]], 0.01), w, false),
   };

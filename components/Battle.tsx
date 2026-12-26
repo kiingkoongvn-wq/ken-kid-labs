@@ -1,11 +1,13 @@
 'use client';
-// Brain Battle (specs/battle.md, BTL-09..22): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
+// Brain Battle (specs/battle.md, BTL-09..25): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
 // Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Không gửi câu trả lời lên máy chủ (BTL-16).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
 import Chest from './Chest.tsx';
-import Fighter, { FIGHTERS, FIGHTER_IDS, isFighter, type FighterId } from './battle/Fighter.tsx';
-import { Decoy, Slash } from './battle/Effects.tsx';
+import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
+import Fighter from './battle/Fighter.tsx';
+import Monster from './battle/Monster.tsx';
+import { Circle, Shield, Slash } from './battle/Effects.tsx';
 import Stage from './battle/Stage.tsx';
 import { Arena3D, Portrait3D } from './battle/View3D.tsx';
 import {
@@ -31,12 +33,13 @@ import {
 
 type View = 'loading' | 'signin' | 'pick' | 'count' | 'fight' | 'result';
 type Setup = { fighter: FighterId; subject: Subject; level: Level };
-type Fx = { id: number; by: 'me' | 'foe'; hit: Hit };
+type Fx = { id: number; by: 'me' | 'foe'; hit: Hit; move: Move; foul?: Move }; // foul: chiêu của quái vật vừa bị đỡ
 
 const TICK_MS = 100;
 const COUNT_MS = 800;
 const NEXT_MS = 1500; // đúng thì tự sang câu
 const SPECIAL_MS = 2000; // tuyệt chiêu diễn hai nhịp nên chờ lâu hơn
+const BLOCK_MS = { solid: 300, flat: 600 }; // đỡ xong rồi mới phản công (BTL-25); số của bản 3D là BLOCK trong clips.ts
 const KO_MS = 3200;
 const FX_MS = 1250; // diễn xong một đòn thì hai bên về thế thủ
 const GUARD_MS = 300; // BTL-17: bỏ qua cú bấm đúp "Next" rơi vào đáp án của câu mới
@@ -80,14 +83,14 @@ function sound(kind: 'slash' | 'special' | 'block' | 'hurt' | 'win' | 'count') {
   }
 }
 
-const pickFoe = (me: FighterId, seed: number): FighterId => FIGHTER_IDS.filter((n) => n !== me)[seed % (FIGHTER_IDS.length - 1)];
+const WORD: Record<Element, string> = { steel: 'ザシュッ!', fire: 'ゴォォッ!', wind: 'ビュオッ!', earth: 'ズドン!', thunder: 'バリバリッ!', ice: 'カキン!', seal: 'バシッ!' };
 
 export default function Battle() {
   const [view, setView] = useState<View>('loading');
   const [me, setMe] = useState<Profile | null>(null);
   const [record, setRecord] = useState<BattleRecord | null>(null);
   const [setup, setSetup] = useState<Setup>({ fighter: 'ren', subject: 'mix', level: 1 });
-  const [foe, setFoe] = useState<FighterId>('sora');
+  const [foe, setFoe] = useState<MonsterId>('drago');
   const [battle, setBattle] = useState<BattleState | null>(null);
   const [fx, setFx] = useState<Fx | null>(null);
   const [count, setCount] = useState(3);
@@ -99,6 +102,7 @@ export default function Battle() {
   const live = useRef<BattleState | null>(null); // trận mới nhất, để đồng hồ và nút bấm không dùng bản cũ
   const mutedRef = useRef(false);
   const fxCount = useRef(0); // số thứ tự đòn, không lặp lại để đòn nào cũng được diễn
+  const used = useRef({ me: 0, ult: 0, foe: 0 }); // mỗi bên đã ra bao nhiêu đòn, để lần lượt đổi chiêu (BTL-23)
   const counted = useRef(0); // trận đã ghi thành tích
 
   const play = useCallback((kind: Parameters<typeof sound>[0]) => {
@@ -112,7 +116,8 @@ export default function Battle() {
   const begin = useCallback(
     (s: Setup, seed: number, skipCount = false) => {
       setSetup(s);
-      setFoe(pickFoe(s.fighter, seed));
+      setFoe(pickMonster(seed));
+      used.current = { me: 0, ult: 0, foe: 0 };
       setFx(null);
       setMatch((m) => m + 1);
       update(newBattle({ subject: s.subject, level: s.level, seed }));
@@ -147,10 +152,13 @@ export default function Battle() {
 
   const show = useCallback(
     (by: Fx['by'], hit: Hit) => {
-      setFx({ id: ++fxCount.current, by, hit });
+      const n = used.current;
+      const foul = by === 'me' && hit.blocked ? moveOf(foe, false, n.foe++) : undefined;
+      const move = by === 'foe' ? moveOf(foe, false, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : moveOf(setup.fighter, false, n.me++);
+      setFx({ id: ++fxCount.current, by, hit, move, foul });
       play(by === 'foe' ? 'hurt' : hit.special ? 'special' : hit.blocked ? 'block' : 'slash');
     },
-    [play],
+    [play, foe, setup.fighter],
   );
 
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
@@ -206,12 +214,13 @@ export default function Battle() {
   // Trả lời đúng thì tự đi tiếp; sai hay hết giờ thì chờ bé đọc giải thích (BTL-12).
   const lastCorrect = battle?.phase === 'reveal' && battle.answers.at(-1)?.correct === true;
   const bigHit = fx?.by === 'me' && fx.hit.special;
+  const wait = fx?.hit.blocked ? BLOCK_MS[solid ? 'solid' : 'flat'] : 0;
   const over = battle ? battle.status !== 'play' : false;
   useEffect(() => {
     if (view !== 'fight' || !lastCorrect) return;
-    const t = window.setTimeout(advance, over ? KO_MS : bigHit ? SPECIAL_MS : NEXT_MS);
+    const t = window.setTimeout(advance, wait + (over ? KO_MS : bigHit ? SPECIAL_MS : NEXT_MS));
     return () => window.clearTimeout(t);
-  }, [view, lastCorrect, over, bigHit, advance, battle?.round]);
+  }, [view, lastCorrect, over, bigHit, wait, advance, battle?.round]);
 
   useEffect(() => {
     if (!asking) return;
@@ -295,12 +304,15 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
   );
 }
 
+function Body({ who, face, flip }: { who: ActorId; face: 'ready' | 'hit' | 'glad'; flip?: boolean }) {
+  return isMonster(who) ? <Monster who={who} face={face} flip={flip} className="w-full" /> : <Fighter who={who} face={face} flip={flip} className="w-full" />;
+}
 type Look3D = { solid: boolean; onFlat: () => void };
-function Hero({ who, glad, solid, onFlat }: Look3D & { who: FighterId; glad: boolean }) {
+function Hero({ who, glad, solid, onFlat }: Look3D & { who: ActorId; glad: boolean }) {
   if (solid) return <Portrait3D who={who} glad={glad} onFail={onFlat} className="w-full" />;
   return (
     <div className={glad ? 'btl-cheer' : 'btl-idle'}>
-      <Fighter who={who} face={glad ? 'glad' : 'ready'} className="w-full" />
+      <Body who={who} face={glad ? 'glad' : 'ready'} />
     </div>
   );
 }
@@ -318,7 +330,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
           </p>
         )}
       </div>
-      <p className="text-lg">Answer fast to hit hard. Rival swinging? Answer right to block!</p>
+      <p className="text-lg">Answer fast to hit hard. Monster charging? Answer right to block!</p>
       <div role="group" aria-label="Fighter" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FIGHTER_IDS.map((n) => {
           const f = FIGHTERS[n];
@@ -378,36 +390,54 @@ function Health({ name, hp, side }: { name: string; hp: number; side: 'me' | 'fo
 
 type Pose = 'idle' | 'windup' | 'attack' | 'special' | 'hurt' | 'down';
 
-function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D & { small: boolean; battle: BattleState; setup: Setup; foe: FighterId; fx: Fx | null; count: number | null }) {
+function Guard() {
+  return (
+    <div className="btl-spot btl-spot-me btl-over">
+      <span className="btl-word btl-guard ja btl-outline absolute left-1/2 top-[-6%] whitespace-nowrap text-[length:calc(var(--btl-size)*0.2)] font-extrabold text-sky">防御!</span>
+    </div>
+  );
+}
+
+function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D & { small: boolean; battle: BattleState; setup: Setup; foe: MonsterId; fx: Fx | null; count: number | null }) {
   const [spent, setSpent] = useState(0); // đòn đã diễn xong
   const fxId = fx?.id ?? 0;
   const long = solid && fx?.hit.special === true;
+  const wait = fx?.hit.blocked ? BLOCK_MS[solid ? 'solid' : 'flat'] : 0;
   useEffect(() => {
     if (!fxId) return;
-    const t = window.setTimeout(() => setSpent(fxId), long ? SPECIAL_MS - 100 : FX_MS);
+    const t = window.setTimeout(() => setSpent(fxId), wait + (long ? SPECIAL_MS - 100 : FX_MS));
     return () => window.clearTimeout(t);
-  }, [fxId, long]);
-  const hit = fx && spent !== fx.id ? fx.hit : null;
+  }, [fxId, long, wait]);
+  // Bản 2D diễn cảnh đỡ thành một nhịp riêng: quái vật đánh vào khiên, hết nhịp chiến binh mới lao sang.
+  const [turned, setTurned] = useState(0);
+  const guarding = !solid && fx?.hit.blocked === true && turned !== fxId;
+  useEffect(() => {
+    if (!guarding) return;
+    const t = window.setTimeout(() => setTurned(fxId), BLOCK_MS.flat);
+    return () => window.clearTimeout(t);
+  }, [guarding, fxId]);
+  const hit = fx && spent !== fx.id && !guarding ? fx.hit : null;
   const byMe = fx?.by === 'me';
   const by = byMe ? setup.fighter : foe;
   const down = battle.foeHp <= 0 ? 'foe' : battle.hp <= 0 ? 'me' : null;
   const windup = battle.foeMove === 'windup' && battle.phase === 'ask';
   const swing: Pose = hit?.special ? 'special' : 'attack';
   const mePose: Pose = down === 'me' ? 'down' : !hit ? 'idle' : byMe ? swing : 'hurt';
-  const foePose: Pose = down === 'foe' ? 'down' : windup ? 'windup' : !hit ? 'idle' : byMe ? 'hurt' : 'attack';
-  const info = FIGHTERS[by];
-  const word = hit?.special ? 'ドドーン!' : info.hits[fxId % 2 ? 0 : 1];
-  const one = (who: 'me' | 'foe', id: FighterId, pose: Pose) => (
-    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-pose={pose}>
+  const foePose: Pose = guarding ? 'attack' : down === 'foe' ? 'down' : windup ? 'windup' : !hit ? 'idle' : byMe ? 'hurt' : 'attack';
+  const info = ACTORS[by];
+  const word = hit?.special ? 'ドドーン!' : fx && WORD[fx.move.element];
+  const one = (who: 'me' | 'foe', id: ActorId, pose: Pose) => (
+    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-who={id} data-pose={pose}>
+      {!solid && pose === 'windup' && <Circle color={ACTORS[id].color} />}
       {!solid && (
       <div key={pose === 'attack' || pose === 'special' || pose === 'hurt' ? `${pose}${fxId}` : pose} className={`btl-${pose}`}>
-        <Fighter who={id} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down ? 'glad' : 'ready'} className="w-full" />
+        <Body who={id} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down && !guarding ? 'glad' : 'ready'} />
       </div>
       )}
     </div>
   );
   const state = useMemo(
-    () => ({ me: setup.fighter, foe, windup, down, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked } : null }) as const,
+    () => ({ me: setup.fighter, foe, windup, down, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked, move: fx.move, foul: fx.foul } : null }) as const,
     [setup.fighter, foe, windup, down, fx],
   );
   return (
@@ -421,32 +451,34 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
         )}
         {hit && !solid && <div aria-hidden="true" className="btl-dim absolute inset-0" />}
         {/* Băng tên chiêu nằm sau lưng chiến binh để không che đòn đánh. */}
-        {hit?.special && (
-          <div key={`cut${fxId}`} aria-hidden="true" className={`btl-cutin absolute inset-x-0 flex flex-wrap items-center justify-center gap-x-4 py-1 italic ${solid ? 'btl-cutin-3d' : 'border-y-4 border-white'}`} style={solid ? undefined : { background: info.glow }}>
-            <span className="ja btl-outline text-[clamp(1.4rem,7cqw,3.5rem)] font-extrabold leading-tight text-sun">{info.moveJa}</span>
-            <span className="btl-outline text-[clamp(1.2rem,6cqw,2.8rem)] font-extrabold leading-tight text-white">{info.move}!</span>
+        {hit?.special && fx && (
+          <div key={`cut${fxId}`} data-testid="btl-move" aria-hidden="true" className={`btl-cutin absolute inset-x-0 flex flex-wrap items-center justify-center gap-x-4 py-1 italic ${solid ? 'btl-cutin-3d' : 'border-y-4 border-white'}`} style={solid ? undefined : { background: info.glow }}>
+            <span className="ja btl-outline text-[clamp(1.4rem,7cqw,3.5rem)] font-extrabold leading-tight text-sun">{fx.move.ja}</span>
+            <span className="btl-outline text-[clamp(1.2rem,6cqw,2.8rem)] font-extrabold leading-tight text-white">{fx.move.name}!</span>
           </div>
         )}
-        <div className="btl-cast">
+        <div className={`btl-cast ${guarding ? 'btl-guarding' : ''}`}>
           {one('me', setup.fighter, mePose)}
           {one('foe', foe, foePose)}
-          {hit && (
-            <div key={`fx${fxId}`} aria-hidden="true" style={{ '--btl-c': info.color } as CSSProperties}>
-              {!solid && hit.blocked && (
-                <div className="btl-spot btl-spot-me btl-fx">
-                  <Decoy />
-                </div>
-              )}
+          {guarding && fx?.foul && (
+            <div key={`guard${fxId}`} aria-hidden="true" style={{ '--btl-c': ACTORS[foe].color } as CSSProperties}>
+              <div className="btl-spot btl-spot-me btl-fx btl-foul" data-testid="btl-foul">
+                <Slash element={fx.foul.element} special={false} flip />
+              </div>
+              <div className="btl-spot btl-spot-me btl-fx">
+                <Shield />
+              </div>
+              <Guard />
+            </div>
+          )}
+          {hit && fx && (
+            <div key={`fx${fxId}`} aria-hidden="true" style={{ '--btl-c': info.color, '--btl-late': solid ? `${wait}ms` : '0ms' } as CSSProperties}>
               {!solid && <div className={`btl-spot btl-fx ${byMe ? 'btl-spot-foe' : 'btl-spot-me'}`}>
-                <Slash who={by} special={hit.special} flip={!byMe} />
+                <Slash element={fx.move.element} special={hit.special} flip={!byMe} />
               </div>}
-              {hit.blocked && (
-                <div className="btl-spot btl-spot-me">
-                  <span className="btl-word btl-guard ja btl-outline absolute left-1/2 top-[-6%] whitespace-nowrap text-[length:calc(var(--btl-size)*0.2)] font-extrabold text-sky">防御!</span>
-                </div>
-              )}
+              {solid && hit.blocked && <Guard />}
               <div className={`btl-spot ${byMe ? 'btl-spot-foe' : 'btl-spot-me'}`}>
-                <span className={`btl-damage btl-outline absolute inset-x-0 -top-[14%] text-center text-[length:calc(var(--btl-size)*0.3)] font-extrabold leading-none ${byMe ? 'text-sun' : 'text-[#ff8a94]'}`}>−{byMe ? hit.damage : hit.taken}</span>
+                <span className={`btl-damage btl-outline absolute inset-x-0 top-0 text-center text-[length:calc(var(--btl-size)*0.3)] font-extrabold leading-none ${byMe ? 'text-sun' : 'text-[#ff8a94]'}`}>−{byMe ? hit.damage : hit.taken}</span>
                 <span className="btl-word ja btl-outline absolute bottom-[16%] left-1/2 whitespace-nowrap text-[length:calc(var(--btl-size)*0.17)] font-extrabold text-white">{word}</span>
               </div>
             </div>
@@ -454,12 +486,17 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
         </div>
       </div>
       {windup && <p className="btl-warn btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-[#b3122a] px-4 py-1 text-center font-extrabold text-white">Incoming! Answer now to block!</p>}
-      {battle.streak >= 2 && !windup && !hit && !down && (
+      {hit && fx && !hit.special && !windup && !small && (
+        <p key={`move${fxId}`} data-testid="btl-move" aria-hidden="true" className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full border-2 bg-night px-4 py-1 text-center font-extrabold text-white" style={{ borderColor: info.color }}>
+          {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
+        </p>
+      )}
+      {battle.streak >= 2 && !windup && !hit && !guarding && !down && (
         <p className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-night px-3 py-1 font-extrabold text-sun">
           {battle.streak} combo{battle.streak % SPECIAL_EVERY === SPECIAL_EVERY - 1 && ' · next hit is special!'}
         </p>
       )}
-      {down && <p className="btl-ko btl-ko-late btl-big btl-outline absolute inset-x-0 text-center text-[clamp(4rem,min(24cqw,40cqh),12rem)] font-extrabold italic leading-none text-coral">K.O.!</p>}
+      {down && !guarding && <p className="btl-ko btl-ko-late btl-big btl-outline absolute inset-x-0 text-center text-[clamp(4rem,min(24cqw,40cqh),12rem)] font-extrabold italic leading-none text-coral">K.O.!</p>}
       {count !== null && (
         <p key={count} data-testid="btl-count" role="status" className="btl-ko btl-big btl-outline absolute inset-x-0 text-center text-[clamp(5rem,min(30cqw,50cqh),14rem)] font-extrabold leading-none text-sun">
           {count}
@@ -485,7 +522,7 @@ function FightScreen({
 }: Look3D & {
   battle: BattleState;
   setup: Setup;
-  foe: FighterId;
+  foe: MonsterId;
   playerName: string;
   fx: Fx | null;
   count: number | null;
@@ -534,7 +571,7 @@ function FightScreen({
         <span aria-hidden="true" className="pb-0.5 text-xl font-extrabold italic text-coral">
           VS
         </span>
-        <Health name={FIGHTERS[foe].name} hp={battle.foeHp} side="foe" />
+        <Health name={ACTORS[foe].name} hp={battle.foeHp} side="foe" />
       </div>
       <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} small={explain} />
       </div>
@@ -580,7 +617,7 @@ function FightScreen({
           {last?.correct && (
             <p className="text-center text-xl font-extrabold text-mint">
               {fx?.hit.blocked ? 'Blocked! ' : ''}
-              {fx?.hit.special ? `${FIGHTERS[setup.fighter].move}! ` : ''}Hit! −{fx?.hit.damage ?? 0}
+              {fx?.hit.special ? `${fx.move.name}! ` : ''}Hit! −{fx?.hit.damage ?? 0}
             </p>
           )}
           {explain && (
@@ -608,12 +645,12 @@ function FightScreen({
 // ---------- kết quả ----------
 
 const RESULT = {
-  won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. Your rival wants a rematch!' },
+  won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. The monster wants a rematch!' },
   lost: { title: 'Good try!', ja: 'もう一回', line: 'Every fighter trains. Read these answers, then try again!' },
   draw: { title: "It's a draw!", ja: '引き分け', line: 'You are evenly matched. One more round?' },
 };
 
-function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { battle: BattleState; setup: Setup; foe: FighterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
+function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
   const status = battle.status === 'play' ? 'draw' : battle.status;
   const t = RESULT[status];
   const correct = battle.answers.filter((a) => a.correct).length;
@@ -624,7 +661,7 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
     <Shell>
       <div data-testid="btl-result" className="btl-result flex flex-col gap-4">
         <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${FIGHTERS[hero].glow}, #24143a 75%)` }}>
+        <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${ACTORS[hero].glow}, #24143a 75%)` }}>
           <div className="w-28 shrink-0 sm:w-40">
             <Hero who={hero} glad solid={solid} onFlat={onFlat} />
           </div>

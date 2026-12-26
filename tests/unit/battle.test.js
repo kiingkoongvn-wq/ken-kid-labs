@@ -1,6 +1,9 @@
 // BTL-01..08, BTL-14 (specs/battle.md): logic trận đối kháng với máy.
 import { describe, it, expect } from 'vitest';
 import { CLIPS, FINISH, GUARD, sample } from '../../components/battle/arena3d/clips.ts';
+import { ACTORS, FIGHTERS, FIGHTER_IDS, MONSTERS, MONSTER_IDS, isFighter, moveOf, pickMonster } from '../../components/battle/cast.ts';
+import { SPELLS, shield } from '../../components/battle/arena3d/magic.ts';
+import { SIZE } from '../../components/battle/arena3d/monsters.ts';
 import { pace } from '../../components/battle/arena3d/scene.ts';
 import { SUBJECTS, ROUNDS, MAX_HP, WINDUP_MS, BLOCK_DAMAGE, newBattle, limitMs, tick, answer, next, loadRecord, saveRecord, recordBattle } from '../../lib/game/battle.ts';
 
@@ -224,5 +227,50 @@ describe('BTL-08, BTL-14: thành tích và đồng hồ', () => {
     expect(run(Array(5).fill(700))).toBeLessThan(1);
     expect(run([...Array(20).fill(16), 60000, ...Array(20).fill(16), 5000, ...Array(20).fill(16)])).toBe(1);
     expect(run(Array(2000).fill(100))).toBeGreaterThan(0.3); // không mờ quá
+  });
+  it('BTL-23: mỗi chiến binh bốn chiêu thường, hai tuyệt chiêu; quái vật bốn chiêu; ra lần lượt; đủ các nguyên tố', () => {
+    for (const id of FIGHTER_IDS) expect([FIGHTERS[id].moves.length, FIGHTERS[id].ults.length], id).toEqual([4, 2]);
+    for (const id of MONSTER_IDS) expect(MONSTERS[id].moves.length, id).toBe(4);
+    for (const [id, a] of Object.entries(ACTORS)) {
+      const all = [...a.moves, ...a.ults];
+      for (const key of ['name', 'ja']) expect(new Set(all.map((x) => x[key])).size, `${id} ${key}`).toBe(all.length);
+      expect([0, 1, 2, 3].map((n) => moveOf(id, false, n)), id).toEqual(a.moves);
+      expect(moveOf(id, false, 4), id).toBe(a.moves[0]);
+      if (a.ults.length) expect([0, 1, 2].map((n) => moveOf(id, true, n)), id).toEqual([a.ults[0], a.ults[1], a.ults[0]]);
+      for (const u of a.ults) if (u.motion === 'summon') expect(u.end?.length, `${id} ${u.name}`).toBeGreaterThan(0);
+    }
+    const every = Object.values(ACTORS).flatMap((a) => [...a.moves, ...a.ults]);
+    expect(new Set(every.map((x) => x.element))).toEqual(new Set(['steel', 'fire', 'wind', 'earth', 'thunder', 'ice', 'seal']));
+    const used = new Set(every.flatMap((x) => [...x.spells, ...(x.end ?? [])]));
+    expect([...Object.keys(SPELLS)].filter((k) => !used.has(k))).toEqual([]);
+    for (const k of ['circle', 'seals', 'tornado', 'pillar', 'spikes', 'bolt']) expect(used).toContain(k);
+  });
+  it('BTL-23, BTL-25: hiệu ứng nào cũng vẽ được ở mọi thời điểm, có hình lúc trúng đòn và tắt hẳn khi đòn xong', () => {
+    const fx = new Proxy({}, { get: () => ({}) });
+    const run = (f, t, dir) => {
+      const drawn = [];
+      f({ paint: { draw: (mesh, at, look) => drawn.push([at, look]) }, fx, t, now: 100 + t, dir, a: -dir * 1.4, b: dir * 1.7, y: 1.1, c: [1, 0.5, 0.2], power: 1 });
+      for (const [at, look] of drawn) {
+        expect(at.every(Number.isFinite)).toBe(true);
+        expect(look?.alpha ?? 1).toBeGreaterThanOrEqual(0);
+        expect(look?.alpha ?? 1).toBeLessThanOrEqual(1);
+      }
+      return drawn.length;
+    };
+    for (const [name, f] of [...Object.entries(SPELLS), ['shield', shield]])
+      for (const dir of [1, -1]) {
+        const counts = Array.from({ length: 41 }, (_, i) => run(f, i * 0.05, dir));
+        expect(Math.max(...counts.slice(4, 14)), name).toBeGreaterThan(0);
+        expect(Math.max(...counts), name).toBeLessThan(260); // máy yếu vẫn vẽ kịp
+        expect(counts.at(-1), name).toBe(0);
+      }
+  });
+  it('BTL-24: quái vật chọn theo seed, đủ năm con, to hơn chiến binh; không chọn quái vật làm chiến binh được', () => {
+    expect(new Set(Array.from({ length: 20 }, (_, i) => pickMonster(i + 1)))).toEqual(new Set(MONSTER_IDS));
+    expect(pickMonster(7)).toBe(pickMonster(7));
+    for (const id of MONSTER_IDS) {
+      expect(SIZE[id], id).toBeGreaterThanOrEqual(1.25);
+      expect(isFighter(id), id).toBe(false);
+    }
   });
 });

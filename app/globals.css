@@ -856,6 +856,9 @@ body {
 .btl-fx {
   z-index: 2;
 }
+.btl-over {
+  z-index: 3;
+}
 .btl-fx > svg > * {
   transform-box: view-box;
   transform-origin: 100px 100px;
@@ -909,13 +912,9 @@ body {
     transform: scale(1.7);
   }
 }
-.btl-fx .btl-dust,
-.btl-fx .btl-smoke {
+.btl-fx .btl-dust {
   transform-origin: 100px 180px;
   animation: btl-dust 0.7s 0.5s ease-out both;
-}
-.btl-fx .btl-smoke {
-  animation-delay: 0s;
 }
 @keyframes btl-dust {
   from {
@@ -932,22 +931,59 @@ body {
     transform: translateY(-26px) scale(1.3);
   }
 }
-.btl-fx .btl-log {
-  transform-origin: 100px 188px;
-  animation: btl-log 1.1s 0.1s ease-in both;
+.btl-shield {
+  animation: btl-shield 0.6s ease-out both;
 }
-@keyframes btl-log {
+@keyframes btl-shield {
   from {
     opacity: 0;
+    transform: scale(0.5);
   }
-  10%,
-  75% {
+  14%,
+  85% {
     opacity: 1;
     transform: none;
   }
+  45% {
+    transform: scale(1.08);
+  }
   to {
     opacity: 0;
-    transform: rotate(-70deg);
+    transform: scale(1.3);
+  }
+}
+/* Nhịp đỡ 0,6 giây: quái vật dừng trước khiên, đòn nổ sớm khi khiên còn nguyên. */
+.btl-cast.btl-guarding {
+  --btl-dash: calc(var(--btl-size) * 0.15 + var(--btl-gap) * 2);
+}
+.btl-foul {
+  z-index: 3;
+  translate: 46% 0;
+  scale: 0.75;
+}
+.btl-fx.btl-foul .btl-slash {
+  animation-delay: 0.08s;
+}
+.btl-fx.btl-foul .btl-burst,
+.btl-fx.btl-foul .btl-bolt,
+.btl-fx.btl-foul .btl-ring {
+  animation-duration: 0.4s;
+  animation-delay: 0.16s;
+}
+.btl-fx.btl-foul .btl-dust {
+  animation-duration: 0.4s;
+  animation-delay: 0.18s;
+}
+.btl-fx.btl-foul .btl-rise {
+  animation-duration: 0.46s;
+  animation-delay: 0.12s;
+}
+.btl-spin {
+  animation: btl-spin 6s linear infinite;
+}
+@keyframes btl-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 .btl-fx .btl-rise {
@@ -1004,7 +1040,7 @@ body {
 }
 .btl-damage {
   z-index: 3;
-  animation: btl-damage 1.2s ease-out both;
+  animation: btl-damage 1.2s var(--btl-late, 0s) ease-out both;
 }
 @keyframes btl-damage {
   0%,
@@ -1028,7 +1064,7 @@ body {
 }
 .btl-word {
   transform: translateX(-50%) rotate(-8deg);
-  animation: btl-word 0.8s 0.36s ease-out both;
+  animation: btl-word 0.8s calc(0.36s + var(--btl-late, 0s)) ease-out both;
 }
 .btl-guard {
   animation-delay: 0s;
