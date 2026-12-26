@@ -25,8 +25,12 @@ export type Clip = { len: number; keys: Key[]; loop?: boolean };
 
 const COCK: Partial<Pose> = { armR: -2.9, foreR: -0.6, wrist: 0, twist: 0.5, armL: -1.3 };
 const CHOP: Partial<Pose> = { armR: -0.7, foreR: -0.1, wrist: 1, twist: -0.8, lean: 0.55, armL: 0.7, legR: 0.7, legL: -0.8 };
+const PUSH: Partial<Pose> = { twist: 0, armR: -1.75, outR: 0.05, foreR: -0.05, wrist: 0.9, armL: -1.75, outL: 0.05, foreL: -0.05, legR: 0.55, legL: -0.6 };
+const HIGH: Partial<Pose> = { twist: 0, armR: -2.8, foreR: -0.2, wrist: 0, armL: -2.8, foreL: -0.2 };
+const LOW: Partial<Pose> = { twist: 0, lean: 0.7, head: -0.2, armR: -0.75, foreR: 0, wrist: 0.8, armL: -0.75, foreL: 0, legR: 0.5, legL: -0.6 };
+const SHIELD: Partial<Pose> = { armR: -1.35, outR: -0.5, foreR: -0.9, wrist: 0.2, armL: -1.5, outL: -0.4 };
 
-export const CLIPS: Record<'idle' | 'windup' | 'attack' | 'sweep' | 'special' | 'throw' | 'hurt' | 'crush' | 'down' | 'cheer' | 'block' | 'guard', Clip> = {
+export const CLIPS: Record<'idle' | 'windup' | 'attack' | 'sweep' | 'special' | 'throw' | 'hurt' | 'crush' | 'down' | 'cheer' | 'guard' | 'cast' | 'breath' | 'slam' | 'summon' | 'stagger', Clip> = {
   idle: { len: 1.5, loop: true, keys: [[0, {}], [0.75, { squash: 0.05, armR: -0.48, armL: -0.42, head: 0.06 }], [1.5, {}]] },
   windup: { len: 0.22, loop: true, keys: [[0, { ...COCK, lean: -0.22, legL: -0.7, legR: 0.4, squash: 0.06 }], [0.11, { ...COCK, armR: -2.8, lean: -0.26, legL: -0.7, legR: 0.4, squash: 0.08 }], [0.22, { ...COCK, lean: -0.22, legL: -0.7, legR: 0.4, squash: 0.06 }]] },
   attack: {
@@ -106,25 +110,56 @@ export const CLIPS: Record<'idle' | 'windup' | 'attack' | 'sweep' | 'special' | 
       [0.8, { yaw: 1, squash: 0.12, lean: 0, twist: 0, armR: -2.5, outR: 0.5, foreR: -0.3, wrist: 1.1, armL: 0.1, outL: 0.7, foreL: -1.6, legR: 0, legL: 0 }],
     ],
   },
-  // Đỡ đòn: giơ vũ khí chắn ngang rồi phản công.
+  // Đỡ đòn: giơ vũ khí sau khiên; hết BLOCK giây thì cảnh chuyển sang chiêu phản công.
   guard: {
-    len: 1.2,
+    len: 0.4,
     keys: [
-      [0, { armR: -1.35, outR: -0.5, foreR: -0.9, wrist: 0.2, armL: -1.5, outL: -0.4, lean: -0.1, squash: 0.08 }], [0.08, { dash: -0.05, armR: -1.35, outR: -0.5, foreR: -0.9, wrist: 0.2, armL: -1.5, outL: -0.4, lean: -0.22, squash: 0.12 }],
-      [0.24, { dash: -0.03, armR: -1.35, outR: -0.5, foreR: -0.9, wrist: 0.2, armL: -1.5, outL: -0.4, lean: -0.1, squash: 0.1 }], [0.35, { dash: 0.85, lean: 0.35, ...COCK, legR: -1, legL: 0.9 }], [0.43, { dash: 1.05, ...CHOP }], [0.66, { dash: 1.05, ...CHOP }],
-      [0.88, { dash: 0.45, up: 0.6, legR: -0.7, legL: -0.9 }], [1.06, { squash: 0.14 }], [1.2, {}],
+      [0, { ...SHIELD, lean: -0.1, squash: 0.08 }], [0.08, { ...SHIELD, dash: -0.08, lean: -0.26, squash: 0.14 }], [0.28, { ...SHIELD, dash: -0.04, lean: -0.1, squash: 0.1 }], [0.4, {}],
     ],
   },
-  // Sora đỡ đòn bằng thuật thế thân: biến mất trong khói (cảnh tự ẩn), rơi từ trên xuống rồi chém trả.
-  block: {
-    len: 1.2,
+  // Ra phép: kéo tay về rồi đẩy hai bàn tay về phía đối phương.
+  cast: {
+    len: 0.98,
     keys: [
-      [0, { up: 3.2 }], [0.2, { up: 3.2, ...COCK }], [0.36, { dash: 0.9, up: 1.5, ...COCK, legR: -0.9, legL: -0.4 }], [0.46, { dash: 1.02, squash: 0.15, ...CHOP }], [0.72, { dash: 1.02, ...CHOP }],
-      [0.92, { dash: 0.45, up: 0.6, legR: -0.7, legL: -0.9 }], [1.08, { squash: 0.14 }], [1.2, {}],
+      [0, {}], [0.07, { lean: -0.2, squash: 0.12, twist: 0.6, armR: 0.5, foreR: -1.5, armL: -0.2, foreL: -1.6 }], [0.16, { ...PUSH, dash: 0.06, lean: 0.38 }], [0.42, { ...PUSH, dash: 0.05, lean: 0.3 }], [0.78, { ...PUSH, lean: 0.26 }], [0.98, {}],
+    ],
+  },
+  // Phun hơi hay gầm: ngửa ra lấy hơi rồi rướn tới.
+  breath: {
+    len: 1.02,
+    keys: [
+      [0, {}], [0.15, { lean: -0.4, head: -0.35, squash: -0.04, twist: 0, armR: 0.6, outR: 0.8, armL: 0.6, outL: 0.8 }], [0.24, { dash: 0.08, lean: 0.34, head: 0, twist: 0, armR: 0.9, outR: 0.9, armL: 0.9, outL: 0.9, legR: 0.5, legL: -0.5 }],
+      [0.8, { dash: 0.06, lean: 0.4, head: 0.05, twist: 0, armR: 0.8, outR: 1, armL: 0.8, outL: 1, legR: 0.5, legL: -0.5 }], [1.02, {}],
+    ],
+  },
+  // Nhảy lên đập hai tay xuống đất.
+  slam: {
+    len: 0.98,
+    keys: [
+      [0, {}], [0.07, { squash: 0.22, armR: 0.4, armL: 0.4, twist: 0 }], [0.17, { up: 0.5, lean: -0.2, ...HIGH, legR: -0.9, legL: -0.7 }],
+      [0.27, { dash: 0.1, squash: 0.24, ...LOW }], [0.7, { dash: 0.1, squash: 0.18, ...LOW }], [0.88, { squash: 0.05 }], [0.98, {}],
+    ],
+  },
+  // Tuyệt chiêu gọi phép: lơ lửng trên vòng phép, đẩy phép hai lần.
+  summon: {
+    len: 1.85,
+    keys: [
+      [0, {}], [0.12, { squash: 0.24, armR: 0.4, armL: 0.4, twist: 0 }], [0.26, { up: 0.5, lean: -0.15, ...HIGH, outR: 0.6, outL: 0.6, legR: 0.3, legL: -0.2 }], [0.38, { up: 0.45, ...PUSH, lean: 0.35, legR: 0.7, legL: 0.2 }],
+      [0.6, { up: 0.5, ...PUSH, lean: 0.25, legR: 0.6, legL: 0.2 }], [0.82, { up: 0.95, lean: -0.3, ...HIGH, outR: 0.5, outL: 0.5, legR: -0.5, legL: -0.7 }], [0.96, { dash: 0.06, squash: 0.24, ...LOW }],
+      [1.4, { dash: 0.06, squash: 0.16, ...LOW }], [1.68, { squash: 0.04 }], [1.85, {}],
+    ],
+  },
+  // Quái vật to nặng nên trúng đòn thường chỉ lảo đảo, không văng.
+  stagger: {
+    len: 1.05,
+    keys: [
+      [0, {}], [0.34, { armL: -1.1, lean: -0.05 }], [0.42, { dash: -0.18, up: 0.06, lean: -0.5, head: -0.45, armR: -1.5, outR: 0.7, armL: -1.7, outL: 0.7, legL: -0.7 }], [0.56, { dash: -0.3, lean: -0.3, head: 0.3, squash: 0.12, armR: -0.6, armL: -0.4, legR: 0.6, legL: -0.6 }],
+      [0.74, { dash: -0.24, lean: 0.35, head: 0.35, squash: 0.12, armR: -0.2, armL: -0.1 }], [1.05, {}],
     ],
   },
 };
 
+export const BLOCK = 0.3; // giây: đỡ đòn xong thì mới phản công
 export const FINISH = 0.96; // giây: nhịp kết liễu của tuyệt chiêu
 
 export function sample(c: Clip, t: number): Pose {

@@ -1,7 +1,7 @@
 'use client';
 // Gắn cảnh 3D (arena3d/scene.ts) vào trang. Mã 3D chỉ tải khi vào /battle; không chạy được thì gọi onFail để dùng hình 2D.
 import { useEffect, useRef } from 'react';
-import type { FighterId } from './Fighter.tsx';
+import type { ActorId } from './cast.ts';
 import type { State } from './arena3d/scene.ts';
 
 type Scene = ReturnType<typeof import('./arena3d/scene.ts').createScene>;
@@ -53,7 +53,7 @@ export function Arena3D({ state, onFail }: { state: State; onFail: () => void })
   return <canvas ref={ref} data-testid="btl-3d" aria-hidden="true" className="absolute inset-0 h-full w-full" />;
 }
 
-export function Portrait3D({ who, glad, onFail, className = '' }: { who: FighterId; glad: boolean; onFail: () => void; className?: string }) {
+export function Portrait3D({ who, glad, onFail, className = '' }: { who: ActorId; glad: boolean; onFail: () => void; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current as HTMLCanvasElement;
