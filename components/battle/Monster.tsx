@@ -1,15 +1,11 @@
 // Năm quái vật bản 2D (specs/battle.md, BTL-24), cùng thiết kế với bản 3D. Khung 200×200 và khớp trùng Fighter.tsx
 // (vai 90,124; hông 84,158 và 104,158; cổ 98,108) nên dùng chung CSS .r-*; quay mặt sang phải, phóng to quanh chân.
-import type { ReactNode } from 'react';
-import type { MonsterId } from './cast.ts';
-
-const INK = '#1d1626';
-const line = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
-
-type Look = { fur: string; hand: string; foot: string; iris: string; arm: number; eye: [number, number]; back: ReactNode; torso: ReactNode; head: ReactNode; top?: ReactNode; fist?: ReactNode };
-const claw = <path d="M118 150 l3 13 l5 -11 l5 10 l3 -13" fill="#fff3d6" {...line} strokeWidth="3" />;
+import { BOSS_LOOK, Chest, Horns, INK, Pad, Spikes, claw, line, type Look } from './BossArt.tsx';
+import { ACTORS, isBoss, type MonsterId } from './cast.ts';
+import { PLAIN, scaleOf, type FoeLook } from './looks.ts';
 
 const LOOK: Record<MonsterId, Look> = {
+  ...BOSS_LOOK,
   drago: {
     fur: '#d8402c', hand: '#d8402c', foot: '#9c2432', iris: '#ffb21a', arm: 17, eye: [118, 66], fist: claw,
     back: (
@@ -143,22 +139,34 @@ function Leg({ x, part, k }: { x: number; part: 'front' | 'back'; k: Look }) {
   );
 }
 
-export default function Monster({ who, face = 'ready', flip = false, className = '' }: { who: MonsterId; face?: 'ready' | 'hit' | 'glad'; flip?: boolean; className?: string }) {
+export default function Monster({ who, look = PLAIN, face = 'ready', flip = false, className = '' }: { who: MonsterId; look?: FoeLook; face?: 'ready' | 'hit' | 'glad'; flip?: boolean; className?: string }) {
   const k = LOOK[who];
   const [x, y] = k.eye;
+  const rank = isBoss(who) ? 0 : look.rank; // boss có hình riêng, không mặc giáp của quái vật thường
+  const big = (1.2 * scaleOf(look) * (look.boss ? 1.2 : 1)).toFixed(3);
+  const tone = look.rage ? 'saturate(1.5) hue-rotate(-14deg) brightness(1.08)' : rank === 1 ? 'saturate(.7) brightness(1.22)' : undefined;
+  const color = look.rage ? '#ff5a2c' : ACTORS[who].color;
   return (
     <svg viewBox="0 0 200 200" data-monster={who} aria-hidden="true" focusable="false" className={`btl-rig block overflow-visible ${flip ? '-scale-x-100' : ''} ${className}`}>
-      <g transform="translate(96 192) scale(1.2) translate(-96 -192)">
+      <g transform={`translate(96 192) scale(${big}) translate(-96 -192)`} style={tone ? { filter: tone } : undefined}>
         <ellipse className="r-shadow" cx="96" cy="192" rx="62" ry="9" fill="#0d1a14" opacity=".4" />
+        {look.rank >= 2 && <ellipse cx="96" cy="190" rx={66 + look.rank * 5} ry={10 + look.rank} fill="none" stroke={color} strokeWidth={2 + look.rank / 2} opacity=".8" />}
+        {(look.rank >= 3 || look.rage) && <circle cx="96" cy="104" r={74 + look.rank * 5} fill={color} opacity={look.rage ? 0.4 : 0.1 + look.rank * 0.03} />}
+        {(rank === 5 || look.rage) && <Spikes color={color} />}
         {k.back}
         <Leg part="back" x={82} k={k} />
         <Leg part="front" x={108} k={k} />
         <path d="M112 124 L138 142" stroke={INK} strokeWidth={k.arm + 8} strokeLinecap="round" />
         <path d="M112 124 L138 142" stroke={k.fur} strokeWidth={k.arm} strokeLinecap="round" />
-        <g className="r-body">{k.torso}</g>
+        <g className="r-body">
+          {k.torso}
+          {rank >= 3 && <Chest rank={rank} />}
+        </g>
         <g data-part="head" className="r-head">
           {k.top}
           {k.head}
+          {rank >= 2 && <Horns rank={rank} />}
+          {rank >= 4 && <circle cx={x + 2} cy={y + 5} r="16" fill={color} opacity=".45" />}
           {face === 'ready' ? (
             <g className="r-eyes">
               <circle cx={x} cy={y + 4} r="9" fill="#fffbe8" stroke={INK} strokeWidth="3" />
@@ -175,6 +183,7 @@ export default function Monster({ who, face = 'ready', flip = false, className =
           <path d="M90 124 L117 146" stroke={k.fur} strokeWidth={k.arm} strokeLinecap="round" />
           <circle cx="122" cy="148" r={k.arm * 0.55} fill={k.hand} {...line} />
           {k.fist}
+          {rank >= 3 && <Pad rank={rank} />}
         </g>
       </g>
     </svg>

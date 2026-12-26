@@ -1138,3 +1138,44 @@ body {
     transform: scale(0) rotate(-40deg);
   }
 }
+
+/* Boss đổi dạng (specs/ban-do.md, MAP-22): dòng chữ hiện lên rồi mờ dần. */
+.btl-rage {
+  top: 17%;
+  pointer-events: none;
+  animation: btl-rage 2.4s ease-out both;
+}
+@keyframes btl-rage {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btl-rage,
+  .map-now,
+  .map-pop {
+    animation: none;
+  }
+}
+
+/* Bản 2D: quái vật có cấp thu lại một chút để sừng boss đổi dạng không chạm mép trên (MAP-24). Dấu trừ: quay mặt về phía bé. */
+.btl-spot-foe:not([data-rank='0']) svg {
+  scale: -0.84 0.84;
+  transform-origin: 50% 96%;
+}
+/* Bản 2D trên màn hẹp: quái vật có cấp thu lại và đứng xích vào để cánh, gai không lẹm mép phải (MAP-24). */
+@media (max-width: 639px) {
+  .btl-spot-foe:not([data-rank='0']) svg {
+    scale: -0.8 0.8;
+    translate: -9% 0;
+  }
+}

@@ -9,6 +9,7 @@ import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonste
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
 import { Circle, Shield, Slash } from './battle/Effects.tsx';
+import { PLAIN, foeMove, foeName, lookOf, type FoeLook } from './battle/looks.ts';
 import MapScreen, { ModeTabs, Stars } from './battle/MapScreen.tsx';
 import Stage from './battle/Stage.tsx';
 import { Arena3D, Portrait3D } from './battle/View3D.tsx';
@@ -21,6 +22,7 @@ import {
   loadRecord,
   newBattle,
   next,
+  raging,
   recordBattle,
   saveRecord,
   tick,
@@ -192,12 +194,13 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
   const show = useCallback(
     (by: Fx['by'], hit: Hit) => {
       const n = used.current;
-      const foul = by === 'me' && hit.blocked ? moveOf(foe, false, n.foe++) : undefined;
-      const move = by === 'foe' ? moveOf(foe, false, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : moveOf(setup.fighter, false, n.me++);
+      const look = stage ? lookOf(stage, raging(live.current as BattleState)) : PLAIN;
+      const foul = by === 'me' && hit.blocked ? foeMove(foe, look, n.foe++) : undefined;
+      const move = by === 'foe' ? foeMove(foe, look, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : moveOf(setup.fighter, false, n.me++);
       setFx({ id: ++fxCount.current, by, hit, move, foul });
       play(by === 'foe' ? 'hurt' : hit.special ? 'special' : hit.blocked ? 'block' : 'slash');
     },
-    [play, foe, setup.fighter],
+    [play, foe, setup.fighter, stage],
   );
 
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
@@ -304,7 +307,7 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
     );
   const enterStage = (n: number) => map && begin({ ...setup, subject: 'mix' }, randomSeed(), false, n, extraMs(map, n));
   if (map && me && (view === 'pick' || !battle))
-    return <MapScreen stars={map.stars} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={(fighter) => setSetup({ ...setup, fighter })} onFight={enterStage} hero={(who, glad) => <Hero who={who} glad={glad} solid={solid} onFlat={flatten} />} />;
+    return <MapScreen stars={map.stars} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={(fighter) => setSetup({ ...setup, fighter })} onFight={enterStage} hero={(who, glad, look) => <Hero who={who} glad={glad} look={look} solid={solid} onFlat={flatten} />} />;
   if (view === 'pick' || !battle) return <PickScreen solid={solid} onFlat={flatten} setup={setup} record={record} onChange={setSetup} onFight={() => begin(setup, randomSeed())} />;
   if (view === 'result')
     return (
@@ -370,15 +373,15 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
   );
 }
 
-function Body({ who, face, flip }: { who: ActorId; face: 'ready' | 'hit' | 'glad'; flip?: boolean }) {
-  return isMonster(who) ? <Monster who={who} face={face} flip={flip} className="w-full" /> : <Fighter who={who} face={face} flip={flip} className="w-full" />;
+function Body({ who, face, flip, look }: { who: ActorId; face: 'ready' | 'hit' | 'glad'; flip?: boolean; look?: FoeLook }) {
+  return isMonster(who) ? <Monster who={who} look={look} face={face} flip={flip} className="w-full" /> : <Fighter who={who} face={face} flip={flip} className="w-full" />;
 }
 type Look3D = { solid: boolean; onFlat: () => void };
-function Hero({ who, glad, solid, onFlat }: Look3D & { who: ActorId; glad: boolean }) {
-  if (solid) return <Portrait3D who={who} glad={glad} onFail={onFlat} className="w-full" />;
+function Hero({ who, glad, look, solid, onFlat }: Look3D & { who: ActorId; glad: boolean; look?: FoeLook }) {
+  if (solid) return <Portrait3D who={who} glad={glad} look={look} onFail={onFlat} className="w-full" />;
   return (
     <div className={glad ? 'btl-cheer' : 'btl-idle'}>
-      <Body who={who} face={glad ? 'glad' : 'ready'} />
+      <Body who={who} look={look} face={glad ? 'glad' : 'ready'} />
     </div>
   );
 }
@@ -455,6 +458,21 @@ function Health({ name, hp, max, side }: { name: string; hp: number; max: number
   );
 }
 
+// Hẹn giờ mới gỡ chữ, không trông vào animation: khi giảm chuyển động thì animation không chạy (BH-22).
+function PowerUp() {
+  const [on, setOn] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setOn(false), 2400);
+    return () => clearTimeout(id);
+  }, []);
+  if (!on) return null;
+  return (
+    <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.6rem,8cqw,3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
+      Boss power up!
+    </p>
+  );
+}
+
 type Pose = 'idle' | 'windup' | 'attack' | 'special' | 'hurt' | 'down';
 
 function Guard() {
@@ -465,7 +483,9 @@ function Guard() {
   );
 }
 
-function Arena({ solid, onFlat, battle, setup, foe, fx, count }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; fx: Fx | null; count: number | null }) {
+function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; stage: number; fx: Fx | null; count: number | null }) {
+  const rage = raging(battle);
+  const look = useMemo(() => (stage ? lookOf(stage, rage) : PLAIN), [stage, rage]);
   const [spent, setSpent] = useState(0); // đòn đã diễn xong
   const fxId = fx?.id ?? 0;
   const long = solid && fx?.hit.special === true;
@@ -494,18 +514,18 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count }: Look3D & { batt
   const info = ACTORS[by];
   const word = hit?.special ? 'ドドーン!' : fx && WORD[fx.move.element];
   const one = (who: 'me' | 'foe', id: ActorId, pose: Pose) => (
-    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-who={id} data-pose={pose}>
+    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-who={id} data-pose={pose} {...(who === 'foe' ? { 'data-rank': look.rank, 'data-rage': look.rage } : {})}>
       {!solid && pose === 'windup' && <Circle color={ACTORS[id].color} />}
       {!solid && (
       <div key={pose === 'attack' || pose === 'special' || pose === 'hurt' ? `${pose}${fxId}` : pose} className={`btl-${pose}`}>
-        <Body who={id} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down && !guarding ? 'glad' : 'ready'} />
+        <Body who={id} look={look} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down && !guarding ? 'glad' : 'ready'} />
       </div>
       )}
     </div>
   );
   const state = useMemo(
-    () => ({ me: setup.fighter, foe, windup, down, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked, move: fx.move, foul: fx.foul } : null }) as const,
-    [setup.fighter, foe, windup, down, fx],
+    () => ({ me: setup.fighter, foe, windup, down, look, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked, move: fx.move, foul: fx.foul } : null }) as const,
+    [setup.fighter, foe, windup, down, look, fx],
   );
   return (
     <div className={`btl-arena ${solid ? 'btl-solid' : ''} relative overflow-hidden rounded-2xl border-2 border-white/70`}>
@@ -558,6 +578,7 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count }: Look3D & { batt
           {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
         </p>
       )}
+      {rage && !down && <PowerUp />}
       {battle.streak >= 2 && !windup && !hit && !guarding && !down && (
         <p className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-night px-3 py-1 font-extrabold text-sun">
           {battle.streak} combo{battle.streak % SPECIAL_EVERY === SPECIAL_EVERY - 1 && ' · next hit is special!'}
@@ -646,9 +667,9 @@ function FightScreen({
         <span aria-hidden="true" className="pb-0.5 text-xl font-extrabold italic text-coral">
           VS
         </span>
-        <Health name={ACTORS[foe].name} hp={battle.foeHp} max={battle.rules.foeMax} side="foe" />
+        <Health name={foeName(foe, stage ? lookOf(stage, false) : PLAIN)} hp={battle.foeHp} max={battle.rules.foeMax} side="foe" />
       </div>
-      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} />
+      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} stage={stage} fx={fx} count={count} />
       </div>
 
       <div ref={panelRef} className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
@@ -757,7 +778,7 @@ function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileI
         <div className="flex flex-col gap-4">
         <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${ACTORS[hero].glow}, #24143a 75%)` }}>
           <div className="w-28 shrink-0 sm:w-40">
-            <Hero who={hero} glad solid={solid} onFlat={onFlat} />
+            <Hero who={hero} glad look={status === 'lost' && won ? lookOf(won.n, false) : undefined} solid={solid} onFlat={onFlat} />
           </div>
           <div>
             <p className="font-extrabold">{ko ? 'K.O.!' : `All ${battle.questions.length} rounds done!`}</p>

@@ -40,7 +40,7 @@ export function circle(s: Cast, x: number, r: number, alpha: number, tint = s.c)
   if (alpha > 0) shine(s, x, 0.4, 0, r, alpha * 0.45, tint);
 }
 // Tia sét gấp khúc giữa hai điểm, đổi hình 8 lần mỗi giây để không nhấp nháy gắt.
-function zap({ paint, fx, now }: Cast, p: [number, number], q: [number, number], z: number, seed: number, wide: number, alpha: number, tint: V3) {
+export function zap({ paint, fx, now }: Cast, p: [number, number], q: [number, number], z: number, seed: number, wide: number, alpha: number, tint: V3) {
   if (alpha <= 0) return;
   const n = 7;
   const beat = Math.floor(now * 8) + seed * 31;

@@ -30,7 +30,7 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
 // skill: dạng toán, chủ đề khoa học, chủ đề từ vựng hay chương chính tả, để biết bé hay sai phần nào (SAV-13).
 export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string; ms?: number };
 // Luật riêng của trận: Quick Fight dùng số cố định, bản đồ thay theo chặng (MAP-02, MAP-03).
-export type Rules = { foeMax: number; damage: number; windup: number; extra: number };
+export type Rules = { foeMax: number; damage: number; windup: number; extra: number; rage?: boolean }; // rage: boss đổi dạng khi còn nửa máu (MAP-22)
 export type Battle = {
   level: Level;
   rules: Rules;
@@ -116,7 +116,11 @@ function settle(b: Battle): Battle {
   return b;
 }
 
-const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - b.rules.damage) });
+// Boss còn từ nửa máu trở xuống: vung tay nhanh hơn 20%, đòn mạnh hơn 25% (MAP-22). Máu quái vật không bao giờ hồi nên không quay lại.
+export const raging = (b: Battle) => b.rules.rage === true && b.foeHp * 2 <= b.rules.foeMax;
+const windupOf = (b: Battle) => (raging(b) ? Math.round(b.rules.windup * 0.8) : b.rules.windup);
+const damageOf = (b: Battle) => (raging(b) ? Math.round(b.rules.damage * 1.25) : b.rules.damage);
+const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - damageOf(b)) });
 const log = (b: Battle, picked: number | null, correct: boolean) => ({ answers: [...b.answers, { round: b.round, picked, correct }], times: [...b.times, Math.round(b.elapsed)] });
 
 export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
@@ -125,7 +129,7 @@ export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
   let s: Battle = { ...b, elapsed: Math.min(limitMs(b), b.elapsed + step) };
   const plan = b.foePlan[b.round];
   if (plan.hits && s.foeMove === 'wait' && s.elapsed >= plan.at) s = { ...s, foeMove: 'windup' };
-  if (s.foeMove === 'windup' && s.elapsed >= plan.at + b.rules.windup) s = foeStrikes(s);
+  if (s.foeMove === 'windup' && s.elapsed >= plan.at + windupOf(b)) s = foeStrikes(s);
   // Hết giờ mà máy chưa đánh lần nào thì đánh luôn (BTL-31).
   if (s.elapsed >= limitMs(b) && s.foeMove !== 'done') s = foeStrikes(s);
   // Bị K.O. khi chưa kịp trả lời, hoặc hết giờ: câu này tính là lỡ.

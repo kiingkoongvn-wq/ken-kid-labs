@@ -1,6 +1,6 @@
-# Spec: Brain Battle, bản đồ phiêu lưu (đợt 1)
+# Spec: Brain Battle, bản đồ phiêu lưu (đợt 1 và 2)
 
-Trạng thái: đã duyệt ngày 26/12/2026 · Phiên bản 1 · File liên quan: `lib/game/adventure.ts`, `lib/game/stageBattle.ts`, `lib/game/elementary.ts`, `content/science-elementary.json`, `components/Battle.tsx`, `components/battle/MapScreen.tsx`, `app/battle/map/`, `supabase/migrations/0013_adventure_map.sql`
+Trạng thái: đã duyệt ngày 26/12/2026 · Phiên bản 2 (thêm đợt 2: MAP-18..25) · File liên quan: `lib/game/adventure.ts`, `lib/game/stageBattle.ts`, `lib/game/elementary.ts`, `content/science-elementary.json`, `components/Battle.tsx`, `components/battle/MapScreen.tsx`, `app/battle/map/`, `components/battle/looks.ts`, `components/battle/arena3d/bosses.ts`, `components/battle/arena3d/gear.ts`, `supabase/migrations/0013_adventure_map.sql`
 
 ## Mục đích
 
@@ -27,10 +27,19 @@ Bé đi qua 5 vùng từ 小4 tới 中2. Mỗi vùng có 10 chặng rồi trậ
 | MAP-15 | `/history` ghi rõ trận nào ở bản đồ và tổng số sao. `/admin` cho bố mẹ thấy bé đang ở vùng nào, chặng nào, bao nhiêu sao, và trận nào ở bản đồ. `/parents` nói bản đồ lưu gì. | unit, e2e |
 | MAP-16 | Bé này không đọc hay ghi được bản đồ của bé khác: mã hồ sơ lấy từ cookie. Khóa trên máy chỉ có mã hồ sơ và số, không có tên hay chữ câu hỏi. Không request ra ngoài. | unit, e2e |
 | MAP-17 | Điện thoại 390 × 844 và rộng 360: không cuộn ngang, nút ít nhất 44px, axe không báo lỗi nặng ở bản đồ và màn kết quả. Kho câu hỏi không nằm trong mã tải của sảnh. | e2e, unit |
+| MAP-18 | Quái vật lên cấp theo vùng, năm hình dạng: 小4 quái vật con, nhỏ, màu nhạt; 小5 lớn hơn, có sừng; 小6 thêm giáp vai và ngực; 中1 giáp kín, mắt và vân phát sáng; 中2 khổng lồ, có gai năng lượng sau lưng. Trong một vùng, cùng một con thì chặng sau to hơn chặng trước. Quick Fight giữ hình cũ. Tên hiện theo cấp ("Baby Drago", "Horned Drago", "Iron Drago", "Rune Drago", "Titan Drago"), bảng chặng ghi "Lv." bằng số chặng. | unit, e2e |
+| MAP-19 | Số chiêu theo cấp: 小4 hai chiêu, 小5 ba, từ 小6 bốn, 中2 cứ bốn đòn có một tuyệt chiêu. Quick Fight như BTL-23. | unit |
+| MAP-20 | Hiệu ứng quanh quái vật tăng theo cấp: tia lửa nhỏ; vòng phép dưới chân; hào quang; hai vòng phép, đất nứt và rung màn hình khi ra đòn; sét và lửa cùng lúc, trời đổi màu. Màu trời và đất theo vùng. Máy chậm thì tự bỏ bớt hiệu ứng quanh người, luật không đổi. | unit |
+| MAP-21 | Trận cuối vùng là một trong năm boss thiết kế riêng, có cả bản 3D và 2D: Kaede (楓の大樹), Tengu (大天狗), Setsuga (雪男の王), Narukami (雷将), Ryuo (炎竜王). Boss cao hơn mọi quái vật thường trong vùng của nó, có bốn chiêu và một tuyệt chiêu, không xuất hiện ở Quick Fight. Lịch sử và trang admin ghi đúng tên. | unit, e2e |
+| MAP-22 | Khi boss còn từ nửa máu trở xuống: đổi dạng (to hơn, đổi màu, hào quang mạnh), hiện "Boss power up!" khoảng 2,4 giây rồi tự mất (kể cả khi giảm chuyển động), vung tay nhanh hơn 20% và mỗi đòn mạnh hơn 25%, hay ra tuyệt chiêu. Chỉ đổi một lần và không quay lại. Quái vật thường không đổi dạng. MAP-03 vẫn đúng ở trận boss. | unit, e2e |
+| MAP-23 | Giảm chuyển động hay máy không có WebGL2: bản 2D cũng có đủ năm cấp, năm boss và dạng nửa máu, đứng yên. | e2e |
+| MAP-24 | Mọi cấp và mọi boss nằm gọn trong khung hình ở máy tính và điện thoại, không che chiến binh của bé. Không máu me, không đáng sợ với trẻ nhỏ. | soát ảnh |
+| MAP-25 | Không thêm thư viện, ảnh hay request; mã 3D của boss chỉ tải khi vào Brain Battle. | unit, e2e |
 
 ## Quy ước cho test
 
 - `/battle/map?stage=<1-55>&fighter=<ren|sora|yuki|tora>&seed=<số nguyên dương>`: vào thẳng chặng nếu chặng đã mở. Thêm `&view=2d` để dùng bản 2D.
+- `btl-foe` có `data-rank` (0 là Quick Fight, 1–5 là vùng) và `data-rage` (`true` khi boss đổi dạng); `btl-3d` có `data-look` là cấp đang vẽ, thêm `r` khi đổi dạng.
 - `data-testid`: `map-region-<1-5>`, `map-stage-<1-55>` (có `data-stars`, `data-state` là `done`, `current`, `open` hay `locked`), `map-panel`, `map-stars` (số sao ở màn kết quả).
 
 ## Bảo mật và dữ liệu cá nhân
@@ -39,7 +48,7 @@ Không biến môi trường hay thư viện mới. Dữ liệu mới của bé:
 
 ## Ngoài phạm vi (đợt sau)
 
-Quái vật đổi hình theo cấp và 5 boss riêng (đợt 2); vật phẩm, trang bị, "My Gear" (đợt 3). Ở đợt 1 trận cuối vùng tạm dùng quái vật hiện có; bé qua trận cuối vùng trước đợt 3 vẫn được nhận bù vật phẩm.
+Vật phẩm, trang bị, "My Gear" (đợt 3). Bé qua trận cuối vùng trước đợt 3 vẫn được nhận bù vật phẩm.
 
 ## Câu hỏi còn mở
 

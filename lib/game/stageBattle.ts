@@ -91,7 +91,7 @@ export function newStageBattle({ stage: n, seed, extra = 0 }: { stage: number; s
     seen.add(q.prompt);
     questions.push(q);
   }
-  const rules = { foeMax: stage.foeMax, damage: stage.damage, windup: stage.windup, extra };
+  const rules = { foeMax: stage.foeMax, damage: stage.damage, windup: stage.windup, extra, ...(boss ? { rage: true } : {}) };
   const b = startBattle(stage.level, questions, [], rules);
   // Thêm giờ (MAP-06) là cho bé, nên quái vật ra đòn theo giờ gốc.
   const foePlan = questions.map((_, round) => ({ hits: r.next() < stage.accuracy, at: Math.round((limitMs({ ...b, round }) - extra) * (stage.from + r.next() * (stage.to - stage.from))) }));
