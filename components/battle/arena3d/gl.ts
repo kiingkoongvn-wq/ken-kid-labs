@@ -173,6 +173,11 @@ export class Geo {
     for (const { p, n } of s) this.v.push({ p: at(m, p), n: turn(m, n), c, ink });
     return this;
   }
+  // Ghép một khối nhiều màu đã dựng xong vào đây.
+  join(g: Geo, m: M4) {
+    for (const v of g.v) this.v.push({ ...v, p: at(m, v.p), n: turn(m, v.n) });
+    return this;
+  }
   // Đổi màu từng đỉnh theo vị trí (đĩa sáng nhạt dần ra ngoài).
   shade(f: (p: V3) => number) {
     for (const v of this.v) v.c = v.c.map((x) => x * f(v.p)) as V3;

@@ -41,7 +41,7 @@ async function readBody(request: Request): Promise<{ id: string; rev: number; sa
     const { id, rev, save } = v;
     if (typeof id !== 'string' || !Number.isInteger(rev) || (rev as number) < 0 || (rev as number) >= MAX_REV) return null;
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
-    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) ? 'map' : (save.map as { items?: unknown } | null)?.items === undefined ? 'items' : null };
+    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) ? 'map' : !Array.isArray((save.map as { items?: unknown } | null)?.items) ? 'items' : null };
   } catch {
     return null;
   }

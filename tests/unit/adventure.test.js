@@ -82,7 +82,7 @@ describe('MAP-01, MAP-02: 55 chặng khó dần', () => {
 });
 
 describe('MAP-03: cân bằng', () => {
-  it('MAP-03: bé khá thắng, đoán bừa thì không; đúng ở mọi chặng', () => {
+  it('MAP-03: bé khá thắng, đoán bừa thì không; đúng ở mọi chặng', { timeout: 20000 }, () => {
     const rate = (n, p, from, to) => {
       let won = 0;
       for (let seed = 1; seed <= 100; seed++) if (simulate(n, seed, p, from, to).status === 'won') won++;

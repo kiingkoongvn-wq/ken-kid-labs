@@ -2,7 +2,7 @@
 // Vũ khí nằm trong khớp cổ tay, mũi chĩa về +z; bốn chiến binh cùng khổ người nên dùng chung số đo.
 import type { FighterId } from '../cast.ts';
 import type { ItemId, Worn } from '@/lib/game/gear.ts';
-import { Geo, ball, box, chain, lathe, move, rod, rotX, rotY, rotZ, strip, type M4, type Mesh, type Painter } from './gl.ts';
+import { Geo, ball, box, chain, lathe, move, rod, rotX, rotY, rotZ, size, strip, type M4, type Mesh, type Painter } from './gl.ts';
 import { SIDE, ring, spike } from './models.ts';
 
 const P = Math.PI;
@@ -26,7 +26,8 @@ const DRAW: Record<ItemId, Draw> = {
     g.add(strip([[0.2, 0.07], [0.55, 0.12], [0.95, 0.1], [1.32, 0.01]], [[0.2, -0.07], [0.55, -0.09], [0.95, -0.08], [1.32, 0]], 0.045), '#ffb65c', SIDE);
     g.add(strip([[0.24, 0.02], [0.7, 0.035], [1.16, 0.01]], [[0.24, -0.02], [0.7, -0.015], [1.16, 0]], 0.065), '#e0441f', SIDE);
   },
-  'wind-bow': (g) => {
+  'wind-bow': (hand) => {
+    const g = new Geo();
     // Thân cung cong về trước, dây thẳng đứng, mũi tên đặt sẵn.
     const n = 12;
     const at = (i: number, r: number): [number, number] => {
@@ -42,6 +43,8 @@ const DRAW: Record<ItemId, Draw> = {
     g.add(rod(0.012, 0.012, 1.38, 6), '#ffffff', move(0, -0.69, -0.25), false);
     g.add(ring(0.09, 0.05, 0.06), '#ffcf5a', move(0, 0, 0.2));
     g.add(rod(0.018, 0.018, 0.95, 6), '#c98b4a', chain(move(0, 0, -0.24), FWD)).add(spike(0.06, 0.2, 5), '#7dffd0', chain(move(0, 0, 0.7), FWD));
+    // Cầm nghiêng cho khỏi che mặt.
+    hand.join(g, chain(rotZ(-1.05), size(0.85)));
   },
   'ice-spear': (g) => {
     g.add(rod(0.04, 0.04, 1.75, 8), '#2b5f8c', chain(move(0, 0, -0.8), FWD));

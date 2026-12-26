@@ -13,9 +13,9 @@ export const PER_BOSS = 3;
 export const ITEMS: readonly Item[] = [
   { id: 'maple-sword', name: 'Maple Leaf Sword', ja: '楓の剣', slot: 'weapon', region: 0, attack: 3 },
   { id: 'wood-shield', name: 'Sacred Wood Shield', ja: '神木の盾', slot: 'shield', region: 0, block: 5 },
-  { id: 'travel-coat', name: 'Traveler Coat', ja: '旅の衣', slot: 'clothes', region: 0, hp: 4 },
+  { id: 'travel-coat', name: "Traveler's Coat", ja: '旅の衣', slot: 'clothes', region: 0, hp: 4 },
   { id: 'wind-bow', name: 'Wind Bow', ja: '風の弓', slot: 'weapon', region: 1, attack: 5 },
-  { id: 'feather-hat', name: 'Feather Hat', ja: '羽の帽子', slot: 'hat', region: 1, hp: 3 },
+  { id: 'feather-hat', name: 'Feather Hat', ja: '羽根の帽子', slot: 'hat', region: 1, hp: 3 },
   { id: 'wind-charm', name: 'Wind Charm', ja: '風のお守り', slot: 'charm', region: 1, attack: 2 },
   { id: 'ice-spear', name: 'Ice Spear', ja: '氷の槍', slot: 'weapon', region: 2, attack: 7 },
   { id: 'crystal-shield', name: 'Crystal Shield', ja: '水晶の盾', slot: 'shield', region: 2, block: 10 },

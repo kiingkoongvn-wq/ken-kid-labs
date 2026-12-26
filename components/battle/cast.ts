@@ -104,7 +104,7 @@ export function moveOf(who: ActorId, special: boolean, nth: number): Move {
   const list = special && ults.length ? ults : moves;
   return list[Math.max(0, nth) % list.length];
 }
-// Vũ khí đang đeo đổi nguyên tố, màu và thêm phép cho đòn thường; tuyệt chiêu vẫn là của riêng chiến binh (MAP-30).
+// Vũ khí đang đeo đổi hẳn nguyên tố và màu của chiêu chém thường; chiêu có nguyên tố riêng chỉ thêm phép; tuyệt chiêu giữ nguyên (MAP-30).
 const ARMS: Partial<Record<ItemId, { element: Element; color: string; spell: Spell }>> = {
   'maple-sword': { element: 'wind', color: '#ffa04a', spell: 'feathers' },
   'wind-bow': { element: 'wind', color: '#7dffd0', spell: 'blades' },
@@ -115,7 +115,8 @@ const ARMS: Partial<Record<ItemId, { element: Element; color: string; spell: Spe
 export function armed(move: Move, worn: Worn): Move {
   const arm = worn.weapon && ARMS[worn.weapon];
   if (!arm || move.motion === 'special' || move.motion === 'throw' || move.motion === 'summon') return move;
-  return { ...move, element: arm.element, color: arm.color, spells: [...new Set([...move.spells, arm.spell])] };
+  const spells = [...new Set([...move.spells, arm.spell])];
+  return move.element === 'steel' ? { ...move, element: arm.element, color: arm.color, spells } : { ...move, spells };
 }
 // Quái vật của từng chặng trên bản đồ (specs/ban-do.md): năm quái vật thay phiên, trận cuối vùng là boss.
 export const stageMonster = (region: number, step: number): MonsterId => (step === 11 ? BOSS_IDS[region] : MONSTER_IDS[(region * 2 + step - 1) % MONSTER_IDS.length]);

@@ -358,10 +358,12 @@ export function portrait(to: HTMLCanvasElement, who: ActorId, glad: boolean, los
     const now = ms / 1000;
     for (const c of cards) {
       const q = sample(c.glad ? CLIPS.cheer : CLIPS.idle, now);
-      const vp = mul(lens(0.5, 1, 0.5, 30, 0), lookAt([0, 1.55, 5.5], [0, 1.22, 0]));
+      // Chiến binh giơ vũ khí và đội mũ cao nên máy lùi ra; cầm vũ khí thì xoay nghiêng để thấy cả chiều dài.
+      const far = isMonster(c.who) ? 0 : 1;
+      const vp = mul(lens(0.5, 1, 0.5, 30, 0), lookAt([0, 1.55 + far * 0.3, 5.5 + far * 1.05], [0, 1.22 + far * 0.22, 0]));
       paint.begin(vp, [0, 0, 0], [50, 60], 0);
       const lights: Part[] = [];
-      const parts = rig(model(paint, c.who), c.who, q, chain(move(0, q.up, 0), rotY(0.55 - q.yaw * 0.25), size(isMonster(c.who) ? 0.94 * scaleOf(c.look) * (c.look.boss ? 0.92 : 1) : 1)), c.glad ? 'glad' : now % 3.4 < 0.1 ? 'shut' : 'eyes', now, gear(paint, c.who, c.look.rank, c.worn), lights);
+      const parts = rig(model(paint, c.who), c.who, q, chain(move(0, q.up, 0), rotY((c.worn.weapon && far ? 0.95 : 0.55) - q.yaw * 0.25), size(isMonster(c.who) ? 0.94 * scaleOf(c.look) * (c.look.boss ? 0.92 : 1) : 1)), c.glad ? 'glad' : now % 3.4 < 0.1 ? 'shut' : 'eyes', now, gear(paint, c.who, c.look.rank, c.worn), lights);
       for (const [m, at4] of parts) paint.draw(m, at4, { ink: 0.024, tint: c.look.rank === 1 && !c.look.boss ? PALE : undefined });
       for (const [m, at4] of lights) paint.draw(m, at4, light(rgb(ACTORS[c.who].color), 0.7));
       const g = c.to.getContext('2d');

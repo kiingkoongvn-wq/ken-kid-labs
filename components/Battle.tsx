@@ -821,13 +821,10 @@ function ResultScreen({ won, hero, battle, setup, foe, record, profileId, match,
         {won?.item && <NewItem item={won.item} worn={won.worn} onWear={() => won.onWear((won.item as Item).id)} />}
         {won && region >= 0 && (
           <p className="font-bold text-mint">
-            {won.items[region] === PER_BOSS && !won.item ? 'You already have all 3 treasures of this boss.' : `Treasures of this boss: ${won.items[region]} of ${PER_BOSS}.`}{' '}
-            <a href={`/battle/gear?fighter=${setup.fighter}`} className="inline-flex min-h-11 items-center underline">
-              My Gear
-            </a>
+            {won.items[region] === PER_BOSS && !won.item ? 'You already have all 3 treasures of this boss.' : `Treasures of this boss: ${won.items[region]} of ${PER_BOSS}.`}
           </p>
         )}
-        <Chest show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
+        <Chest still={!!won?.item} show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
         {won ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {won.next && won.best >= NEED && (
@@ -840,6 +837,9 @@ function ResultScreen({ won, hero, battle, setup, foe, record, profileId, match,
             </button>
             <a href="/battle/map" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
               Back to map
+            </a>
+            <a href={`/battle/gear?fighter=${setup.fighter}`} className="flex min-h-12 items-center justify-center text-lg font-extrabold text-sun underline sm:col-span-2">
+              My Gear
             </a>
           </div>
         ) : (

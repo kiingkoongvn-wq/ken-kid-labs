@@ -104,6 +104,9 @@ test('MAP-31: thắng boss thì nhận vật phẩm, chỗ trống đeo luôn; l
   await expect(page.getByTestId('map-item')).toContainText('Maple Leaf Sword');
   await expect(page.getByTestId('map-item')).toContainText('wearing it now');
   await expect(page.getByTestId('btl-result')).toContainText('1 of 3');
+  // Trang không tự cuộn mất tên món (MAP-31).
+  await page.clock.runFor(600);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await a11y(page, 'nhận vật phẩm');
   expect(await read(page)).toMatchObject({ items: [1, 0, 0, 0, 0], worn: { ...BARE, weapon: 'maple-sword' } });
   await expect.poll(() => api.save?.map.items).toEqual([1, 0, 0, 0, 0]);
@@ -119,7 +122,7 @@ test('MAP-31: chỗ đeo đang có món khác thì bé tự chọn; đủ ba mó
   test.slow();
   await open(page, BOSS, { map: { 10: 2, 11: 2 }, items: [2, 3, 3, 0, 0], worn: { ...BARE, clothes: 'snow-cloak' } });
   await winBoss(page);
-  await expect(page.getByTestId('map-item')).toContainText('Traveler Coat');
+  await expect(page.getByTestId('map-item')).toContainText("Traveler's Coat");
   expect((await read(page)).worn.clothes).toBe('snow-cloak');
   await page.getByRole('button', { name: 'Put it on' }).click();
   expect((await read(page)).worn.clothes).toBe('travel-coat');
@@ -145,6 +148,16 @@ test('MAP-30: bản 3D vẽ được trang bị ở My Gear và trong trận, kh
   await expect(hero).toBeVisible();
   const ink = () => hero.evaluate((c) => c.getContext('2d').getImageData(0, 0, 320, 320).data.filter((v, i) => i % 4 === 3 && v > 0).length);
   await expect(async () => { await page.clock.runFor(100); expect(await ink()).toBeGreaterThan(5000); }).toPass();
+  // Lúc ăn mừng (ô đang chọn ở Quick Fight), mũ và vũ khí không chạm mép trên.
+  await page.goto('/battle');
+  const glad = page.getByRole('button', { name: /Ren/ }).locator('canvas');
+  await expect(async () => { await page.clock.runFor(100); expect(await glad.evaluate((c) => c.width)).toBe(320); }).toPass();
+  let top = 0;
+  for (let i = 0; i < 20; i++) {
+    await page.clock.runFor(100);
+    top += await glad.evaluate((c) => c.getContext('2d').getImageData(0, 0, 320, 2).data.filter((v, k) => k % 4 === 3 && v > 0).length);
+  }
+  expect(top).toBe(0);
   await page.goto('/battle/map?stage=34&fighter=tora&seed=5');
   await expect(page.getByTestId('btl-3d')).toHaveAttribute('data-ready', 'true');
   await expect(page.getByTestId('btl-me')).toHaveAttribute('data-gear', /dragon-sword/);

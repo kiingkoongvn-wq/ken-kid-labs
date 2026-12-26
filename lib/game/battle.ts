@@ -125,10 +125,10 @@ function settle(b: Battle): Battle {
 export const raging = (b: Battle) => b.rules.rage === true && b.foeHp * 2 <= b.rules.foeMax;
 const windupOf = (b: Battle) => (raging(b) ? Math.round(b.rules.windup * 0.8) : b.rules.windup);
 const damageOf = (b: Battle) => (raging(b) ? Math.round(b.rules.damage * 1.25) : b.rules.damage);
-// Nhân sức đánh với phần trăm của trang bị; phần lẻ để dành cho đòn sau, nên cả trận vẫn đúng phần trăm dù mỗi đòn nhỏ.
+// Nhân sức đánh với phần trăm của trang bị, chỉ khi bé vừa trả lời đúng (streak còn), để bấm bừa không được lợi; phần lẻ để dành cho đòn sau, nên cả trận vẫn đúng phần trăm dù mỗi đòn nhỏ.
 function geared(b: Battle, base: number, kind: 'hit' | 'hurt'): { amount: number; spare?: Battle['spare'] } {
   const g = b.rules.gear;
-  if (!g) return { amount: base };
+  if (!g || b.streak < 1) return { amount: base };
   const spare = b.spare ?? { hit: 0, hurt: 0 };
   const total = base * (kind === 'hit' ? 100 + g.attack : 100 - g.block) + spare[kind];
   return { amount: Math.floor(total / 100), spare: { ...spare, [kind]: total % 100 } };

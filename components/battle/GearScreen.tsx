@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { ACTORS, BOSS_IDS, FIGHTER_IDS, type ActorId, type FighterId } from './cast.ts';
 import { ItemIcon } from './ItemArt.tsx';
-import { ITEMS, SLOTS, bonusOf, itemOf, ownedCount, owns, type Item, type ItemId, type Slot, type Worn } from '@/lib/game/gear.ts';
+import { ITEMS, PER_BOSS, SLOTS, bonusOf, itemOf, ownedCount, owns, type Item, type ItemId, type Slot, type Worn } from '@/lib/game/gear.ts';
 import { REGIONS } from '@/lib/game/adventure.ts';
 
 const SLOT_NAME: Record<Slot, string> = { weapon: 'Weapon', shield: 'Shield', clothes: 'Clothes', hat: 'Hat', charm: 'Charm' };
@@ -54,9 +54,23 @@ export default function GearScreen({ items, worn, fighter, onFighter, onWear, he
               </button>
             ))}
           </div>
-          <p className="text-lilac">All fighters share your gear. It helps you on the Adventure Map. Stars still come only from right answers.</p>
+          <p className="text-lilac">All fighters share your gear. On the Adventure Map, a right answer turns on Attack (you hit harder) and Block (monsters hurt you less). A wrong answer turns them off.</p>
         </section>
         <div className="flex flex-col gap-4">
+          {/* Điện thoại: chiến binh nằm trên cao, nên ghim một dải nhỏ để bé thấy ngay món vừa đeo. */}
+          <div aria-hidden="true" data-testid="gear-strip" className="sticky top-0 z-10 -mx-4 flex flex-col items-center gap-1 border-b-2 border-night-3 bg-night px-4 py-2 lg:hidden">
+            <div className="flex gap-2">
+              {SLOTS.map((s) => {
+                const id = worn[s];
+                return (
+                  <span key={s} className={`grid h-11 w-11 place-items-center rounded-lg border-2 p-0.5 ${id ? 'border-sun bg-night-3' : 'border-dashed border-night-3'}`}>
+                    {id && <ItemIcon id={id} className="w-full" />}
+                  </span>
+                );
+              })}
+            </div>
+            <span className="font-extrabold text-mint">{bonusText(bonusOf(worn)) || 'No gear on yet'}</span>
+          </div>
           {REGIONS.map((land, r) => (
             <section key={land.id} aria-labelledby={`gear-${land.id}`} className="flex flex-col gap-2">
               <h2 id={`gear-${land.id}`} className="text-xl font-extrabold">
@@ -65,6 +79,7 @@ export default function GearScreen({ items, worn, fighter, onFighter, onWear, he
                   {land.ja} · {land.grade}
                 </span>
               </h2>
+              {items[r] < PER_BOSS && <p className="font-bold text-lilac">Each win over {ACTORS[BOSS_IDS[r]].name}, the boss, gives you the next treasure.</p>}
               <ul className="grid gap-2 sm:grid-cols-3">
                 {ITEMS.filter((x) => x.region === r).map((x) => (
                   <Card key={x.id} item={x} state={worn[x.slot] === x.id ? 'worn' : owns(items, x) ? 'owned' : 'missing'} onWear={() => onWear(x.id)} />
@@ -93,7 +108,7 @@ function Card({ item, state, onWear }: { item: Item; state: 'worn' | 'owned' | '
           {SLOT_NAME[item.slot]} · {bonusText(item)}
         </p>
         {state === 'missing' ? (
-          <p className="mt-auto font-bold">Beat {ACTORS[BOSS_IDS[item.region]].name}, the boss, to win it.</p>
+          <p className="mt-auto font-bold">Beat {ACTORS[BOSS_IDS[item.region]].name} to win it.</p>
         ) : (
           <button type="button" onClick={onWear} aria-label={`${state === 'worn' ? 'Take off' : 'Put on'} ${item.name}`} className={`mt-auto min-h-11 rounded-xl font-extrabold ${state === 'worn' ? 'border-2 border-lilac text-lilac' : 'bg-mint text-night'}`}>
             {state === 'worn' ? 'Take off' : 'Put on'}
@@ -115,7 +130,7 @@ export function NewItem({ item, worn, onWear }: { item: Item; worn: Worn; onWear
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="font-extrabold text-sun">New treasure!</p>
         <h2 className="text-xl font-extrabold leading-tight">
-          {item.name} <span className="ja text-base text-lilac">{item.ja}</span>
+          {item.name} <span className="ja block text-base text-lilac">{item.ja}</span>
         </h2>
         <p className="font-bold text-mint">{bonusText(item)}</p>
         {on ? (

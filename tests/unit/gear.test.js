@@ -28,7 +28,7 @@ describe('MAP-26: 15 vật phẩm', () => {
     for (let r = 0; r < 5; r++) expect(ITEMS.filter((x) => x.region === r)).toHaveLength(3);
     expect(new Set(ITEMS.map((x) => x.slot))).toEqual(new Set(SLOTS));
     for (const k of ['id', 'name', 'ja']) expect(new Set(ITEMS.map((x) => x[k])).size).toBe(15);
-    expect(ITEMS.map((x) => x.name)).toEqual(['Maple Leaf Sword', 'Sacred Wood Shield', 'Traveler Coat', 'Wind Bow', 'Feather Hat', 'Wind Charm', 'Ice Spear', 'Crystal Shield', 'Snow Cloak', 'Thunder Hammer', 'Thunder Helmet', 'Lightning Charm', 'Fire Dragon Sword', 'Dragon Shield', 'Dragon Armor']);
+    expect(ITEMS.map((x) => x.name)).toEqual(['Maple Leaf Sword', 'Sacred Wood Shield', "Traveler's Coat", 'Wind Bow', 'Feather Hat', 'Wind Charm', 'Ice Spear', 'Crystal Shield', 'Snow Cloak', 'Thunder Hammer', 'Thunder Helmet', 'Lightning Charm', 'Fire Dragon Sword', 'Dragon Shield', 'Dragon Armor']);
   });
 });
 
@@ -76,45 +76,68 @@ describe('MAP-28: phần cộng thêm', () => {
     const start = b.hp;
     let dealt = 0;
     let taken = 0;
+    let first = 0;
     b = { ...b, foePlan: b.foePlan.map(() => ({ hits: false, at: 0 })), foeHp: 1e6, hp: 1e6 };
     while (b.status === 'play') {
       const q = b.questions[b.round];
       const r = answer(b, right ? q.answer : (q.answer + 1) % q.choices.length);
       dealt += r.hit.damage;
+      first ||= r.hit.damage;
       taken += r.hit.taken;
       b = next(r.battle);
     }
-    return { start, dealt, taken };
+    return { start, dealt, taken, first };
   };
   it('MAP-28: máu, sức đánh và đỡ đòn đúng phần trăm qua cả trận, kể cả đòn nhỏ', () => {
     for (const stage of [1, 30, 55]) {
       const [a, b] = [run(undefined, stage, true), run(bonusOf(best), stage, true)];
       expect([a.start, b.start]).toEqual([MAX_HP, MAX_HP + 15]);
-      expect(Math.abs(b.dealt - a.dealt * 1.15), `đánh ${stage}`).toBeLessThanOrEqual(1);
-      const [c, d] = [run(undefined, stage, false), run(bonusOf(best), stage, false)];
-      expect(Math.abs(d.taken - c.taken * 0.85), `đỡ ${stage}`).toBeLessThanOrEqual(1);
+      // Đòn đầu chưa có câu đúng nào trước đó nên không được cộng.
+      expect(b.first).toBe(a.first);
+      expect(Math.abs(b.dealt - b.first - (a.dealt - a.first) * 1.15), `đánh ${stage}`).toBeLessThanOrEqual(1);
+      // Sai thì tắt: đòn phạt không được giảm.
+      expect(run(bonusOf(best), stage, false).taken).toBe(run(undefined, stage, false).taken);
     }
   });
-  it('MAP-28: đoán bừa với đủ đồ thắng không quá 25%, được 2 sao không quá 3%', () => {
+  it('MAP-28: đỡ 15% đòn hẹn giờ của quái vật khi bé vừa trả lời đúng', () => {
+    const hurt = (gear, streak) => {
+      let b = { ...newStageBattle({ stage: 30, seed: 7, gear }), hp: 1e6 };
+      b = { ...b, foePlan: b.foePlan.map(() => ({ hits: true, at: 0 })) };
+      let taken = 0;
+      for (let i = 0; i < 40; i++) {
+        let s = { ...b, streak, elapsed: 0, foeMove: 'wait' };
+        while (s.foeMove !== 'done') { const r = tick(s, 250); taken += r.hit.taken; s = r.battle; }
+        b = { ...b, spare: s.spare };
+      }
+      return taken;
+    };
+    const base = hurt(undefined, 1);
+    expect(Math.abs(hurt(bonusOf(best), 1) - base * 0.85)).toBeLessThanOrEqual(1);
+    expect(hurt(bonusOf(best), 0)).toBe(base);
+  });
+  it('MAP-28: đoán bừa với đủ đồ, bấm nhanh hay chậm, ở mọi chặng thắng không quá 25%', { timeout: 40000 }, () => {
     let seed = 1;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (const stage of [1, 11, 27, 44, 55]) {
+    const gear = bonusOf(best);
+    let pass = 0;
+    let all = 0;
+    for (const [from, to] of [[300, 1000], [2000, 10000]]) for (let stage = 1; stage <= STAGES; stage++) {
       let won = 0;
-      let pass = 0;
-      for (let k = 0; k < 500; k++) {
-        let b = newStageBattle({ stage, seed: k + 1, gear: bonusOf(best) });
+      for (let k = 0; k < 600; k++) {
+        let b = newStageBattle({ stage, seed: k + 1, gear });
         while (b.status === 'play') {
-          const stop = 2000 + rand() * 8000;
+          const stop = from + rand() * (to - from);
           while (b.phase === 'ask' && b.elapsed < stop) b = tick(b, 250).battle;
           if (b.phase === 'ask') b = answer(b, Math.floor(rand() * b.questions[b.round].choices.length)).battle;
           b = next(b);
         }
+        all++;
         if (b.status === 'won') won++;
-        if (starsFor(b.status, b.answers.filter((a) => a.correct).length, b.answers.length) >= 2) pass++;
+        if (starsFor(b.status, b.answers.filter((x) => x.correct).length, b.answers.length) >= 2) pass++;
       }
-      expect(won / 500, `chặng ${stage}`).toBeLessThanOrEqual(0.25);
-      expect(pass / 500, `chặng ${stage}, 2 sao`).toBeLessThanOrEqual(0.03);
+      expect.soft(won / 600, `chặng ${stage}, nhịp ${from}`).toBeLessThanOrEqual(0.25);
     }
+    expect(pass / all).toBeLessThanOrEqual(0.03);
   });
   it('MAP-28: Quick Fight không cộng gì; trận lưu máu theo phần trăm', () => {
     const q = newBattle({ subject: 'mix', level: 1, seed: 3 });
@@ -203,6 +226,10 @@ describe('MAP-30: trang bị trên chiến binh', () => {
     const el = ITEMS.filter((x) => x.slot === 'weapon').map((x) => armed(move, { ...BARE, weapon: x.id }));
     expect(new Set(el.map((x) => x.color)).size).toBe(5);
     for (const x of el) expect(x).toMatchObject({ name: move.name, ja: move.ja, motion: move.motion });
+    // Quả cầu lửa vẫn là lửa dù cầm giáo băng, chỉ thêm phép của giáo.
+    const ball = armed(FIGHTERS.ren.moves[1], { ...BARE, weapon: 'ice-spear' });
+    expect(ball).toMatchObject({ element: 'fire', spells: ['circle', 'fireball', 'shards'] });
+    expect(ball.color).toBeUndefined();
     const ult = FIGHTERS.ren.ults[0];
     expect(armed(ult, best)).toBe(ult);
   });

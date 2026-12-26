@@ -160,5 +160,5 @@ export function ItemIcon({ id, missing = false, className = '' }: { id: ItemId; 
 }
 
 // Chỗ của từng loại trên chiến binh 2D.
-const AT: Record<Slot, string> = { weapon: 'translate(103 62)', shield: 'translate(113 106) scale(.62)', clothes: 'translate(43 98) scale(1.04 .8)', hat: 'translate(42 -8) scale(1.18 .88)', charm: 'translate(88 122) scale(.27)' };
-export const WornArt = ({ id, slot }: { id: ItemId | null; slot: Slot }) => (id ? <g data-item={id} transform={id === 'wind-bow' ? 'translate(84 78) scale(1.05)' : AT[slot]}>{ART[id]}</g> : null);
+const AT: Record<Slot, string> = { weapon: 'translate(105 68) scale(.94)', shield: 'translate(113 106) scale(.62)', clothes: 'translate(43 98) scale(1.04 .8)', hat: 'translate(42 -8) scale(1.18 .88)', charm: 'translate(88 122) scale(.27)' };
+export const WornArt = ({ id, slot }: { id: ItemId | null; slot: Slot }) => (id ? <g data-item={id} transform={id === 'wind-bow' ? 'translate(98 98) scale(.8)' : AT[slot]}>{ART[id]}</g> : null);

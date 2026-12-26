@@ -42,8 +42,9 @@ const TEXT = {
   vi: { aria: 'Rương bí mật', pick: 'Chọn một rương!', chest: (i: number) => `Rương ${i}`, got: (n: string) => `Bé nhận được ${n}!`, rare: 'Hiếm ✨', common: 'Thường', fresh: 'Sticker mới!' },
 };
 
+// still: không tự cuộn tới rương, vì phía trên có thứ mới bé cần đọc (vật phẩm của boss, MAP-31).
 // show: bé vừa trả lời đúng một câu khó hoặc đạt mốc chuỗi đúng; keyId đổi khi sang câu mới (rương mới, rương cũ biến mất).
-export default function Chest({ show, keyId, profileId, lang = 'en' }: { show: boolean; keyId: string; profileId: string; lang?: 'en' | 'vi' }) {
+export default function Chest({ show, still = false, keyId, profileId, lang = 'en' }: { show: boolean; still?: boolean; keyId: string; profileId: string; lang?: 'en' | 'vi' }) {
   const t = TEXT[lang];
   const LABEL = (s: Sticker) => (s.rarity === 'rare' ? t.rare : t.common);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -60,7 +61,7 @@ export default function Chest({ show, keyId, profileId, lang = 'en' }: { show: b
   const visible = show && !!profileId;
   // Hiệu ứng động viên phía trên có thể hiện muộn một nhịp và đẩy rương xuống, nên kiểm lại vài lần trong nửa giây đầu.
   useEffect(() => {
-    if (!visible || typeof window === 'undefined') return;
+    if (!visible || still || typeof window === 'undefined') return;
     const fit = () => {
       const el = box.current;
       if (!el) return;
@@ -74,7 +75,7 @@ export default function Chest({ show, keyId, profileId, lang = 'en' }: { show: b
       window.cancelAnimationFrame(raf);
       timers.forEach((t) => window.clearTimeout(t));
     };
-  }, [visible, keyId]);
+  }, [visible, still, keyId]);
 
   if (!visible) return null;
 
