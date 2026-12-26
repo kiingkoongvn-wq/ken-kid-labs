@@ -54,8 +54,8 @@ export type Battle = {
 export type Hit = { damage: number; taken: number; special: boolean; blocked: boolean };
 const NO_HIT: Hit = { damage: 0, taken: 0, special: false, blocked: false };
 
-const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : q.subject === 'science' && level === 3 ? 30000 : 20000);
-export const limitMs = (b: Battle) => (b.questions[b.round].ms ?? limitOf(b.questions[b.round], b.level)) + b.rules.extra;
+export const limitFor = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : q.subject === 'science' && level === 3 ? 30000 : 20000);
+export const limitMs = (b: Battle) => (b.questions[b.round].ms ?? limitFor(b.questions[b.round], b.level)) + b.rules.extra;
 
 // Lựa chọn của bài toán: a, −a, b, −b (b gần a). Bốn số đối xứng quanh 0 nên nhìn lựa chọn không đoán được đáp án (BTL-01).
 export function mathChoices(answer: number, r: Rng): number[] {
@@ -104,7 +104,7 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
     questions.push(q);
   }
   const foe = FOE[level];
-  const foePlan = questions.map((q) => ({ hits: r.next() < foe.accuracy, at: Math.round(limitOf(q, level) * (foe.from + r.next() * (foe.to - foe.from))) }));
+  const foePlan = questions.map((q) => ({ hits: r.next() < foe.accuracy, at: Math.round(limitFor(q, level) * (foe.from + r.next() * (foe.to - foe.from))) }));
   return startBattle(level, questions, foePlan, { foeMax: MAX_HP, damage: foe.damage, windup: WINDUP_MS, extra: 0 });
 }
 
