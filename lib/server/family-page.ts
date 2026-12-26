@@ -73,7 +73,7 @@ async function enter({ request, env }: Ctx): Promise<Room | Response> {
 }
 
 const gradeOptions = (now?: number) => [7, 8, 9].map((g) => `<option value="${g}"${g === now ? ' selected' : ''}>${GRADE_JP[g]} (lớp ${g})</option>`).join('');
-const COLOR_VI: Record<(typeof COLORS)[number], string> = { mint: 'Xanh bạc hà', pink: 'Hồng', sky: 'Xanh da trời', sun: 'Vàng', grape: 'Tím', coral: 'Cam san hô' };
+const COLOR_VI: Record<(typeof COLORS)[number], string> = { mint: 'Bạc hà', pink: 'Hồng', sky: 'Xanh', sun: 'Vàng', grape: 'Tím', coral: 'San hô' };
 
 function kidCard(k: KidRow) {
   const locked = Boolean(k.locked_until && Date.parse(k.locked_until) > Date.now());
@@ -104,7 +104,7 @@ function dashboard(kids: KidRow[]) {
 <div class="actions"><button type="submit">Thêm hồ sơ</button></div>`,
           { cls: 'card add' },
         );
-  const change = `<section class="card" aria-labelledby="pin-h"><h2 id="pin-h">Trang này</h2>
+  const change = `<section class="card" aria-labelledby="pin-h"><h2 id="pin-h">Mã PIN bố mẹ</h2>
 <details class="del edit"><summary>Đổi mã PIN bố mẹ…</summary>${form('change_pin', `${pinInput('old', 'Mã đang dùng', 'current-password')}${pinInput('pin', 'Mã mới 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã mới', 'new-password')}<button type="submit">Đổi mã</button>`)}</details>
 <div class="actions">${LEAVE}</div></section>`;
   return inside(

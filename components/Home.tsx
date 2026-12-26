@@ -1,6 +1,6 @@
 'use client';
 // Trang đầu: mã gia đình → chọn hồ sơ → PIN → sảnh (PRF-15, PRF-19 bỏ bước PIN khi máy chủ báo pinRequired: false, HUB-01, HUB-03, HUB-04, HUB-06..HUB-08, HUB-10, HUB-11).
-// Tên các bé chỉ đến từ API sau khi nhập mã gia đình; trang tĩnh không chứa dữ liệu của bé.
+// GGL-20: có nút Google khi máy chủ báo google: true. Tên các bé chỉ đến từ API sau khi nhập mã gia đình hoặc đăng nhập Google; trang tĩnh không chứa dữ liệu của bé.
 import { useCallback, useEffect, useState } from 'react';
 import { api, profileColor, type Profile } from './api.ts';
 import { Keypad, DeleteButton, useKeyboard, type KeyName } from './Keypad.tsx';
@@ -8,7 +8,7 @@ import LevelToast from './LevelToast.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
 
-type View = { name: 'loading' } | { name: 'code' } | { name: 'pick'; profiles: Profile[]; noPin: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
+type View = { name: 'loading' } | { name: 'code'; google: boolean } | { name: 'pick'; profiles: Profile[]; noPin: boolean; google: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; google: boolean; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
 export default function Home() {
   const [view, setView] = useState<View>({ name: 'loading' });
@@ -25,17 +25,17 @@ export default function Home() {
 
   const toProfiles = useCallback(async () => {
     const r = await api.profiles().catch(() => null);
-    if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[], noPin: r.data!.pinRequired === false });
-    else setView({ name: 'code' });
+    if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[], noPin: r.data!.pinRequired === false, google: r.data!.google === true });
+    else setView({ name: 'code', google: r?.data?.google === true });
   }, []);
 
   // PRF-19: chế độ thử nhanh, chọn hồ sơ là đăng nhập luôn.
   const quickLogin = useCallback(
-    async (profiles: Profile[], who: Profile) => {
+    async (profiles: Profile[], google: boolean, who: Profile) => {
       const r = await api.login(who.id).catch(() => null);
       const me = r?.ok ? await api.me().catch(() => null) : null;
       if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
-      else setView({ name: 'pick', profiles, noPin: true, error: 'Cannot start right now. Try again soon.' });
+      else setView({ name: 'pick', profiles, noPin: true, google, error: 'Cannot start right now. Try again soon.' });
     },
     [toHub],
   );
@@ -54,18 +54,26 @@ export default function Home() {
         Kids Lab <span className="ja text-sm text-lilac">あたまの体そう</span>
       </p>
       {view.name === 'loading' && <p className="text-lilac">Loading…</p>}
-      {view.name === 'code' && <FamilyCode onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin })} />}
+      {view.name === 'code' && <FamilyCode google={view.google} onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin, google: false })} />}
       {view.name === 'pick' && (
         <PickProfile
           profiles={view.profiles}
           error={view.error}
-          onPick={(who) => (view.noPin ? quickLogin(view.profiles, who) : setView({ name: 'pin', profiles: view.profiles, who }))}
+          onPick={(who) => (view.noPin ? quickLogin(view.profiles, view.google, who) : setView({ name: 'pin', profiles: view.profiles, google: view.google, who }))}
+          onLeave={
+            view.google
+              ? async () => {
+                  await api.leave().catch(() => null);
+                  await toProfiles();
+                }
+              : undefined
+          }
         />
       )}
       {view.name === 'pin' && (
         <PinPad
           who={view.who}
-          onBack={() => setView({ name: 'pick', profiles: view.profiles, noPin: false })}
+          onBack={() => setView({ name: 'pick', profiles: view.profiles, noPin: false, google: view.google })}
           onDone={async () => {
             const me = await api.me().catch(() => null);
             if (me?.ok && me.data) await toHub(me.data as unknown as Profile);
@@ -86,7 +94,7 @@ export default function Home() {
   );
 }
 
-function FamilyCode({ onDone }: { onDone: (p: Profile[], noPin: boolean) => void }) {
+function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[], noPin: boolean) => void }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -107,6 +115,16 @@ function FamilyCode({ onDone }: { onDone: (p: Profile[], noPin: boolean) => void
       }}
     >
       <h1 className="text-4xl font-extrabold">Welcome!</h1>
+      {google && (
+        <>
+          <p className="text-lilac">Mom or Dad: sign in once on this device.</p>
+          {/* Liên kết thường: máy chủ chuyển sang trang của Google (GGL-03). */}
+          <a href="/api/session/google" className="grid h-14 place-items-center rounded-full bg-white text-xl font-extrabold text-night shadow-[0_4px_0_rgba(0,0,0,.35)]">
+            Sign in with Google
+          </a>
+          <p className="flex items-center gap-3 text-lilac before:h-px before:flex-1 before:bg-lilac/50 after:h-px after:flex-1 after:bg-lilac/50">or</p>
+        </>
+      )}
       <p className="text-lilac">Enter the family code once on this device.</p>
       <label htmlFor="family-code" className="text-lg font-bold">
         Family code
@@ -132,7 +150,7 @@ function FamilyCode({ onDone }: { onDone: (p: Profile[], noPin: boolean) => void
   );
 }
 
-function PickProfile({ profiles, error, onPick }: { profiles: Profile[]; error?: string; onPick: (p: Profile) => void }) {
+function PickProfile({ profiles, error, onPick, onLeave }: { profiles: Profile[]; error?: string; onPick: (p: Profile) => void; onLeave?: () => void }) {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-4xl font-extrabold">Who is playing?</h1>
@@ -157,6 +175,16 @@ function PickProfile({ profiles, error, onPick }: { profiles: Profile[]; error?:
           </button>
         ))}
       </div>
+      {onLeave && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <a href="/bo-me" className="grid h-12 place-items-center rounded-full border-2 border-lilac px-5 font-bold text-lilac">
+            Parents · Bố mẹ
+          </a>
+          <button type="button" onClick={onLeave} className="h-12 px-2 text-lilac underline">
+            Sign out of Google
+          </button>
+        </div>
+      )}
     </section>
   );
 }

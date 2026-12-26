@@ -681,9 +681,9 @@ describe('admin: biểu đồ từng bé', () => {
     for (const id of [KID_ID, OTHER_ID]) expect(html).toMatch(new RegExp(`<a [^>]*href="/admin\\?kid=${id}"[^>]*>[^<]*Xem tiến bộ`));
     expect(html.match(/Xem tiến bộ/g)).toHaveLength(3);
     expect(html).not.toContain('<script>x</script>');
-    // Mỗi hồ sơ vẫn đúng hai form (đổi PIN, xóa) cộng một form tạo hồ sơ: không thêm form.
-    expect(html.match(/<form\b/g)).toHaveLength(3 * 2 + 1);
-    expect(html.match(/<button\b/g)).toHaveLength(3 * 2 + 1);
+    // Mỗi hồ sơ vẫn đúng hai form (đổi PIN, xóa) cộng form tạo hồ sơ và form đặt lại mã PIN bố mẹ (GGL-17).
+    expect(html.match(/<form\b/g)).toHaveLength(3 * 2 + 2);
+    expect(html.match(/<button\b/g)).toHaveLength(3 * 2 + 2);
     const f = mockFetch(() => new Response(null, { status: 204 }));
     expect((await handleAdminPost({ request: new Request(`${ORIGIN}/admin`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie }, body: new URLSearchParams({ action: 'reset_pin', id: KID_ID, pin: '97531' }).toString() }), env: FAKE_ENV })).status).toBe(303);
     expect((await handleAdminPost({ request: new Request(`${ORIGIN}/admin`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded', Cookie: cookie }, body: new URLSearchParams({ action: 'delete', id: KID_ID }).toString() }), env: FAKE_ENV })).status).toBe(303);
