@@ -80,8 +80,11 @@ export default function Parents() {
           gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé.
         </p>
         <p className="mt-2">
-          Khi bố mẹ đăng nhập bằng Google, Kids Lab chỉ hỏi địa chỉ email để xem có trong danh sách các nhà được vào hay không, rồi bỏ đi. Tên, ảnh, mã
-          tài khoản Google và email không được lưu vào cơ sở dữ liệu.
+          Khi bố mẹ đăng nhập bằng Google, Kids Lab chỉ hỏi địa chỉ email, rồi bỏ đi. Tên, ảnh, mã tài khoản Google và email không được lưu vào cơ sở dữ liệu; chỉ lưu một dấu mã hóa để lần sau nhận ra đúng nhà. Xem thêm{' '}
+          <a href="/privacy" className="underline">
+            trang quyền riêng tư
+          </a>
+          .
         </p>
       </section>
 

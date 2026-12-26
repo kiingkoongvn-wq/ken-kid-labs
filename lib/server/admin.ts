@@ -5,7 +5,7 @@ import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabas
 import { isCrossSite, readLimited, readLimitedBytes, getCookie, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, PIN_RE } from './pin.ts';
-import { FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
+import { AUTO_FROM, FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
 import { loadStats } from './stats.ts';
 import { STAT_GAMES, type Stats } from '../game/stats.ts';
 import { NAMES, STAGE_NAMES } from '../game/companions.ts';
@@ -236,7 +236,7 @@ ${status}
 <div class="actions"><button type="submit">Tạo hồ sơ</button></div></form>`;
   const parentPin = `<form class="card" method="post" action="/admin"><h2>Mã PIN bố mẹ</h2><input type="hidden" name="action" value="reset_parent_pin">
 <p class="muted">Dùng khi một nhà quên mã PIN 6 chữ số của trang Bố mẹ. Đặt mã mới cũng mở khóa trang đó.</p>
-<div class="actions"><label>Nhà số <input name="home" type="number" min="1" max="${MAX_HOME}" value="${FAMILY_HOME}" required></label>
+<div class="actions"><label>Nhà số <input name="home" type="number" min="1" max="32767" value="${FAMILY_HOME}" required></label>
 <label>Mã mới <span class="hint">6 chữ số</span><input name="pin" inputmode="numeric" pattern="[0-9]{6}" size="8" autocomplete="off" required></label><button type="submit">Đặt lại mã</button></div></form>`;
   return page(
     200,
@@ -499,7 +499,7 @@ export async function handleAdminPost({ request, env }: Ctx) {
       const row: Record<string, unknown> = { display_name: fields.name, grade: fields.grade, color: fields.color, pin_hash: await hashPin(fields.pin) };
       if (form.has('home')) {
         const home = parseHome(form.get('home'));
-        if (!home) return bad(BAD_HOME);
+        if (!home || home > MAX_HOME) return bad(BAD_HOME);
         if (home !== FAMILY_HOME) await ensureHome(cfg, home);
         row.home = home;
       }
@@ -511,10 +511,16 @@ export async function handleAdminPost({ request, env }: Ctx) {
       const pin = form.get('pin') || '';
       if (!home) return bad(BAD_HOME);
       if (!PARENT_PIN_RE.test(pin)) return bad('Mã PIN bố mẹ cần đúng 6 chữ số.');
+      const data = { pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null };
+      // Nhà tự tạo chỉ sửa dòng đã có: tạo mới ở đây sẽ chiếm số và làm đăng ký bị báo đầy (GGL-28).
+      if (home >= AUTO_FROM) {
+        const hit = await sbJson<unknown[]>(cfg, `kid_homes?home=eq.${home}&select=home`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(data) });
+        return hit?.length ? redirect() : bad('Chưa có nhà số này.');
+      }
       await sbJson(cfg, 'kid_homes?on_conflict=home', {
         method: 'POST',
         headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ home, pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null }),
+        body: JSON.stringify({ home, ...data }),
       });
       return redirect();
     }
