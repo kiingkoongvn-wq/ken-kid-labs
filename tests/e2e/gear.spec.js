@@ -168,18 +168,21 @@ test('MAP-28, MAP-30: trang bị hiện trong trận bản 2D và cộng máu �
 
 test('MAP-30: bản 3D vẽ được trang bị ở My Gear và trong trận, không lỗi, không request ra ngoài', async ({ page, external, consoleErrors }) => {
   await open(page, '/battle/gear', { items: FULL, worn: BEST });
+  // fastForward chỉ vẽ một khung mỗi bước; runFor vẽ mọi khung ở giữa, máy CI vẽ 3D bằng CPU nên hết giờ (BH-17).
   const hero = page.getByRole('region', { name: 'Your fighter' }).locator('canvas');
   await expect(hero).toBeVisible();
   const ink = () => hero.evaluate((c) => c.getContext('2d').getImageData(0, 0, 320, 320).data.filter((v, i) => i % 4 === 3 && v > 0).length);
-  await expect(async () => { await page.clock.runFor(100); expect(await ink()).toBeGreaterThan(5000); }).toPass();
+  await expect(async () => { await page.clock.fastForward(100); expect(await ink()).toBeGreaterThan(5000); }).toPass();
   // Lúc ăn mừng (ô đang chọn ở Quick Fight), mũ và vũ khí không chạm mép trên.
   await page.goto('/battle');
   const glad = page.getByRole('button', { name: /Ren/ }).locator('canvas');
-  await expect(async () => { await page.clock.runFor(100); expect(await glad.evaluate((c) => c.width)).toBe(320); }).toPass();
+  await expect(async () => { await page.clock.fastForward(100); expect(await glad.evaluate((c) => c.width)).toBe(320); }).toPass();
   let top = 0;
   for (let i = 0; i < 20; i++) {
-    await page.clock.runFor(100);
-    top += await glad.evaluate((c) => c.getContext('2d').getImageData(0, 0, 320, 2).data.filter((v, k) => k % 4 === 3 && v > 0).length);
+    await page.clock.fastForward(100);
+    const [edge, all] = await glad.evaluate((c) => [2, 320].map((h) => c.getContext('2d').getImageData(0, 0, 320, h).data.filter((v, k) => k % 4 === 3 && v > 0).length));
+    expect(all).toBeGreaterThan(5000); // khung trống thì mép trên trống cũng không nói lên gì
+    top += edge;
   }
   expect(top).toBe(0);
   await page.goto('/battle/map?stage=34&fighter=tora&seed=5');

@@ -146,6 +146,8 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   Playwright vẫn tự trôi nên đòn diễn xong trước khi test kịp xem.
 - **Chặn bằng:** BTL-20 tách theo cỡ màn hình, BTL-21 dùng khung nhỏ và dừng hẳn đồng hồ (`freeze`). Test hoạt ảnh nào cần
   bắt đúng một thời điểm thì dừng đồng hồ trước khi bấm.
+- **Gặp lại 12/2026:** MAP-30 xanh trên máy nhưng hết giờ trên CI vì `clock.runFor` vẽ mọi khung ở giữa. Xem cảnh 3D qua nhiều
+  thời điểm thì dùng `clock.fastForward`: mỗi bước chỉ vẽ một khung.
 
 ## BH-18: Bản 2D không theo kịp bản 3D
 
