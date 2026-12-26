@@ -15,7 +15,7 @@ mã gia đình tắt và bé không nhập PIN (GGL-32..35). Chưa cấu hình G
 ## Mục tiêu
 
 Bố mẹ đăng nhập bằng Gmail trên máy của bé thay cho mã gia đình, rồi tự quản lý hồ sơ của nhiều con ở trang "Bố mẹ".
-Mỗi nhà chỉ thấy và chỉ sửa được con của nhà mình. Bé vẫn chọn hồ sơ và nhập PIN như cũ.
+Mỗi nhà chỉ thấy và chỉ sửa được con của nhà mình. Bé chọn hồ sơ là vào chơi, không nhập PIN (Sửa 12/2026, xem GGL-32..35).
 
 ## Danh sách email được vào
 

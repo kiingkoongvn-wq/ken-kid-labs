@@ -455,6 +455,7 @@ describe('trang bố mẹ', () => {
     const row = db.kid_profiles.at(-1);
     expect(row).toMatchObject({ display_name: '<b>Út</b>', grade: 8, color: 'pink', home: 2 });
     expect(row.pin_hash).toMatch(/^pbkdf2-sha256\$/); // GGL-35: PIN tự đặt, không nhận từ form
+    expect(await verifyPin('1357', row.pin_hash)).toBe(false);
     const html = await (await page(cookie)).text();
     expect(html).toContain('&lt;b&gt;Út&lt;/b&gt;');
     expect(html).not.toContain('<b>Út');

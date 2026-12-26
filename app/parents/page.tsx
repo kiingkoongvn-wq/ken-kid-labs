@@ -19,7 +19,7 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">Ghi những gì</h2>
         <ul className="list-disc pl-6">
-          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, và một mã PIN chỉ lưu dạng đã băm.</li>
+          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp và màu. Hồ sơ nào có mã PIN của bé thì mã đó chỉ được lưu dạng đã băm.</li>
           <li>
             Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm, có dùng thẻ gợi ý hay không. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
