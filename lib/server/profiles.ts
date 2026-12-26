@@ -6,6 +6,7 @@ import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPi
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
 import { FAMILY_HOME } from './homes.ts';
+import { logAccess, type Later } from './access-log.ts';
 
 export { signFamily, signKid, readKid, readFamily } from './session.ts';
 
@@ -80,7 +81,7 @@ export async function handleProfiles(request: Request, env: Env) {
 type LoginRow = { id: string; pin_hash: string; failed_attempts: number | null; locked_until: string | null };
 
 // POST /api/session/login { profileId, pin }
-export async function handleLogin(request: Request, env: Env) {
+export async function handleLogin(request: Request, env: Env, later?: Later) {
   const delay = slowDown();
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
   const cfg = supabaseConfig(env);
@@ -101,6 +102,7 @@ export async function handleLogin(request: Request, env: Env) {
     const res = json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), noPin, google?.home)) });
     res.headers.append('Set-Cookie', dropParent());
     if (google) res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, google.home, google.tag)));
+    logAccess(request, cfg, profileId, later);
     return res;
   };
   if (noPin) {
@@ -148,8 +150,8 @@ export async function handleLogout(request: Request) {
   return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', '', { maxAge: 0 }) });
 }
 
-// GET /api/me
-export async function handleMe(request: Request, env: Env) {
+// GET /api/me: trang đầu và mọi game gọi lúc mở, nên đây cũng là chỗ ghi nhật ký truy cập (AUD-01).
+export async function handleMe(request: Request, env: Env, later?: Later) {
   const id = await readKid(request, env);
   const cfg = supabaseConfig(env);
   if (!id || !cfg) return fail(401, 'Chưa đăng nhập.');
@@ -157,6 +159,7 @@ export async function handleMe(request: Request, env: Env) {
     const rows = await sbJson<ProfileRow[]>(cfg, `kid_profiles?id=eq.${id}&select=${PUBLIC_COLS}`);
     // Hồ sơ đã bị xóa: xóa luôn cookie.
     if (!rows?.[0]) return fail(401, 'Chưa đăng nhập.', { 'Set-Cookie': cookie('kl_kid', '', { maxAge: 0 }) });
+    logAccess(request, cfg, id, later);
     return json(200, toPublic(rows[0]));
   } catch {
     return upstream();

@@ -18,6 +18,7 @@ import { ITEMS, ownedCount } from '../game/gear.ts';
 import { readSave } from './save.ts';
 import { loadBattles } from './battles.ts';
 import { loadWeakSpots } from './history.ts';
+import { RETENTION_DAYS, deviceName, loadAccess, type AccessRow } from './access-log.ts';
 import type { BattleItem, WeakSpot } from '../game/history.ts';
 import { SKILL_GAMES, MIN_SKILL_QUESTIONS, type Skills } from '../game/skills.ts';
 
@@ -139,7 +140,7 @@ details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 table{width:100%;border-collapse:collapse;background:#fff}caption{text-align:left;font-weight:700;padding:.6rem .75rem;background:#f8fafc;border-bottom:1px solid var(--line)}
 td,th{text-align:left;padding:.5rem .75rem;border-bottom:1px solid #edf0f5;vertical-align:top}
 thead th{font-size:.875rem;color:var(--soft)}tbody tr:last-child>*{border-bottom:0}
-td{text-align:right}thead th:not(:first-child){text-align:right}
+td{text-align:right}thead th:not(:first-child){text-align:right}.access td,.access thead th{text-align:left!important}.access td{overflow-wrap:anywhere}.access td:last-child{min-width:14rem}
 .chart{display:flex;gap:4px;align-items:flex-end;margin:1rem 0 .5rem;padding-top:.5rem;background:linear-gradient(#e6ebf3 1px,transparent 1px) 0 0/100% 34px}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.72rem;text-align:center;color:var(--soft)}
 .bar{width:100%;max-width:44px;background:var(--blue);border-radius:6px 6px 0 0}.col span{display:block}.col span:first-of-type{font-weight:700;color:var(--ink);margin-top:.2rem}
@@ -244,7 +245,7 @@ ${status}
     `<div class="head"><h1>Hồ sơ các bé</h1>${summary}</div>
 <div class="kids">${cards.join('')}${add}</div>
 <div style="margin-top:1rem">${parentPin}</div>
-<p class="muted privacy">Không ghi IP hay thông tin trình duyệt của bé.</p>`,
+<p class="muted privacy">Kids Lab ghi địa chỉ IP và trình duyệt mỗi khi hồ sơ của bé được mở, giữ ${RETENTION_DAYS} ngày. Xem ở trang tiến bộ của từng bé. Đây là dữ liệu cá nhân: đừng gửi ảnh chụp cho người khác.</p>`,
     {},
     'home',
   );
@@ -337,6 +338,22 @@ function battlesBlock(list: BattleItem[], weak: WeakSpot[], { stars, items }: Pi
     : '';
   return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${map}${hard}
 <div class="scroll"><table><caption>${list.length} trận gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Kết quả</th><th scope="col">Đối thủ</th><th scope="col">Môn</th><th scope="col">Mức</th><th scope="col">Số câu đúng</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
+// Nhật ký truy cập của một bé, chỉ có ở /admin (AUD-08, AUD-09).
+function accessBlock(rows: AccessRow[] | null) {
+  const intro = `<p class="muted">Hồ sơ này được mở từ đâu trong ${RETENTION_DAYS} ngày gần nhất. Mỗi dòng là một máy và một mạng trong một ngày, giờ Nhật. Điện thoại hay đổi IP nên một máy có thể có nhiều dòng.</p>`;
+  const body = !rows
+    ? '<p class="msg" role="alert">Chưa đọc được nhật ký. Thử tải lại trang nhé.</p>'
+    : !rows.length
+      ? '<p class="muted">Chưa có lượt nào.</p>'
+      : `<div class="scroll"><table class="access"><caption>${rows.length} dòng gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Địa chỉ IP</th><th scope="col">Máy và trình duyệt</th></tr></thead><tbody>${rows
+          .map((r) => {
+            const [from, to] = [tokyoTime(r.first_at), tokyoTime(r.last_at)];
+            return `<tr><th scope="row">${esc(from)}${from === to ? '' : `–${esc(to.split(' ').at(-1))}`}</th><td>${esc(r.ip)}</td><td>${esc(deviceName(String(r.user_agent ?? '')))}<small class="hint">${esc(r.user_agent)}</small></td></tr>`;
+          })
+          .join('')}</tbody></table></div>`;
+  return `<section class="panel" data-testid="access-log" aria-labelledby="access-h"><h2 id="access-h">Nhật ký truy cập</h2>${intro}${body}</section>`;
 }
 
 // Biểu đồ tiến bộ của một bé (STA-32, STA-35, SKL-04): HTML/CSS thuần, chiều cao cột là số nguyên do máy chủ tính, kèm bảng chữ.
@@ -434,8 +451,10 @@ export async function progressView(id: string, cfg: SupabaseConfig, at: Place = 
   const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}${home ? `&home=eq.${home}` : ''}&limit=1`);
   const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
   if (!me) return noKid(at);
-  const [stats, skills, battles, weak, saved] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id), readSave(cfg, id)]);
-  return progressPage(at, String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map ?? { stars: [], items: [] }));
+  const admin = at === ADMIN_PLACE;
+  const [stats, skills, battles, weak, saved, access] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id), readSave(cfg, id), admin ? loadAccess(cfg, id) : null]);
+  const more = battlesBlock(battles, weak, saved.save?.map ?? { stars: [], items: [] }) + (admin ? accessBlock(access) : '');
+  return progressPage(at, String(me.display_name ?? ''), stats, skills, more);
 }
 
 export async function handleAdminGet({ request, env }: Ctx) {
