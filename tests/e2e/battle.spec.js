@@ -193,7 +193,7 @@ test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối t
     await pick(page, true);
     if (warned) {
       await expect(fb).toContainText('Blocked!');
-      await expect(page.getByTestId('btl-log')).toHaveCount(1); // BTL-19: khúc gỗ thế thân
+      await expect(page.getByTestId('btl-shield')).toHaveCount(1); // BTL-25: khiên lục giác
       return;
     }
     await page.clock.runFor(2200);
@@ -378,7 +378,7 @@ const colors = async (page) => {
   }, png.toString('base64'));
 };
 
-test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đều được diễn, không tải gì từ ngoài', async ({ page, external }) => {
+test('BTL-21, BTL-23: trận đấu là cảnh 3D, đòn đầu và các đòn sau đều được diễn, không tải gì từ ngoài', async ({ page, external }) => {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const files = [];
@@ -390,6 +390,7 @@ test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đề
   await freeze(page);
   await page.clock.runFor(100);
   expect(await colors(page)).toBeGreaterThan(40);
+  const moves = [];
   for (let i = 1; i <= 2; i++) {
     await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
     await pick(page, true);
@@ -398,8 +399,11 @@ test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đề
     // Chính cảnh 3D báo đòn nào đang được vẽ, không phải giao diện.
     await page.clock.runFor(60);
     await expect(page.getByTestId('btl-3d')).toHaveAttribute('data-strike', String(i));
+    moves.push(await page.getByTestId('btl-3d').getAttribute('data-move'));
+    await expect(page.getByTestId('btl-move')).toContainText(moves.at(-1)); // chữ và hình cùng một chiêu
     await page.clock.fastForward(1600);
   }
+  expect(new Set(moves).size).toBe(2); // BTL-23: đòn sau là chiêu khác
   expect([errors, files, external]).toEqual([[], [], []]);
 });
 
@@ -436,4 +440,18 @@ test('BTL-22: bé chọn giảm chuyển động thì dùng bản 2D ở cả m�
   await page.goto(solid());
   await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
   await expect(page.locator('canvas')).toHaveCount(0);
+});
+
+test('BTL-24: đối thủ là quái vật, năm seed liền nhau ra năm con khác nhau', async ({ page }) => {
+  await open(page, url(1, 1));
+  const seen = new Set();
+  for (let seed = 1; seed <= 5; seed++) {
+    if (seed > 1) await page.goto(url(1, seed));
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    const foe = page.getByTestId('btl-foe');
+    seen.add(await foe.getAttribute('data-who'));
+    await expect(foe.locator('svg[data-monster]')).toHaveCount(1);
+    await expect(page.getByTestId('btl-me').locator('svg[data-monster]')).toHaveCount(0);
+  }
+  expect([...seen].sort()).toEqual(['drago', 'gale', 'golmo', 'kongo', 'raiju']);
 });
