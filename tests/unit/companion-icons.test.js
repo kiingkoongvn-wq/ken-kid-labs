@@ -69,7 +69,7 @@ describe('ICO-05: trang admin icon', () => {
     expect(html).toContain(`<img src="/api/companion-icons/Aquo/2?v=${v}"`);
     expect(html.match(/<img /g)).toHaveLength(1);
     expect(html.match(/Hình mặc định/g)).toHaveLength(11);
-    expect(html.match(/Về mặc định/g)).toHaveLength(1);
+    expect(html.match(/Về hình mặc định/g)).toHaveLength(1);
     expect(html).not.toContain('<script');
     expect(res.headers.get('Content-Security-Policy')).toBe("default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
     expect(res.headers.get('Cache-Control')).toBe('no-store');

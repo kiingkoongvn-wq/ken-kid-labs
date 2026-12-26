@@ -238,3 +238,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** bản đầu mở đăng nhập cho mọi Gmail để người lạ ghi kết quả không giới hạn, đủ làm đầy cơ sở dữ liệu (review thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các đường ghi trước giờ dựa vào việc chỉ người trong nhà vào được; đổi ai được vào mà không xem lại những chỗ dựa vào điều đó.
 - **Chặn bằng:** GGL-29 đếm và chặn ngay trong cơ sở dữ liệu, GGL-25 và GGL-30 lo chỗ trống và xóa dữ liệu. Nới quyền vào thì soát lại mọi đường ghi và mọi trần số lượng.
+
+## BH-31: Tên tự đặt dài làm tràn màn hình điện thoại
+
+- **Chuyện gì:** tên nhân vật 20 ký tự liền làm rương sticker và khung "joins you!" tràn ngang ở 360 px (soát giao diện thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
+- **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.

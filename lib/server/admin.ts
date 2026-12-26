@@ -390,7 +390,7 @@ function placeOf(name: Name, stage: Stage) {
   return streak ? `Vào chơi khi bé đúng ${stage === 2 ? 3 : 5} câu liền ở ${streak}` : 'Có trong rương sticker';
 }
 
-// Trang icon nhân vật (ICO-05, ICO-14): 12 nhân vật, mỗi ô tên đang dùng, form đổi tên, ảnh, form tải và nút Về mặc định.
+// Trang icon nhân vật (ICO-05, ICO-14): 12 nhân vật, mỗi ô tên đang dùng, form đổi tên, ảnh, form tải và nút Về hình mặc định.
 function iconsPage(meta: { name: string; stage: number; v: number }[], names: Record<string, string>) {
   const have = new Map(meta.map((m) => [`${m.name}/${m.stage}`, m.v]));
   const cells = NAMES.flatMap((name) =>
@@ -406,7 +406,7 @@ function iconsPage(meta: { name: string; stage: number; v: number }[], names: Re
 <label>Tên nhân vật <span class="hint">Tên mặc định: ${STAGE_NAMES[name][stage - 1]}</span><input name="label" value="${label}" maxlength="${MAX_LABEL * 2}" autocomplete="off"></label><button type="submit">Lưu tên</button></form>
 <form class="inline" method="post" action="/admin" enctype="multipart/form-data"><input type="hidden" name="action" value="upload_icon">${hidden}
 <label>Ảnh PNG, JPEG hoặc WebP <span class="hint">tối đa 200 KB</span><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label><button type="submit">Tải lên</button></form>
-${v ? `<form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_icon">${hidden}<button class="quiet" type="submit">Về mặc định</button></form>` : ''}</fieldset>`;
+${v ? `<form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_icon">${hidden}<button class="quiet" type="submit">Về hình mặc định</button></form>` : ''}</fieldset>`;
     }),
   );
   return page(

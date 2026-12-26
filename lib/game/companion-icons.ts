@@ -27,8 +27,8 @@ export function iconMap(data: unknown): Record<string, string> {
 }
 
 export const MAX_LABEL = 20;
-// Ký tự điều khiển, ký tự ẩn và ký tự đảo chiều chữ; riêng U+200D được phép vì emoji ghép cần nó.
-const HIDDEN = /[\p{Cc}\p{Cs}\u00ad\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff]/u;
+// Ký tự điều khiển, ký tự ẩn và ký tự đảo chiều chữ; ký tự trông như trống; riêng U+200D và U+FE0F được phép vì emoji cần.
+const HIDDEN = /[\p{Cc}\p{Cs}\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0\u{e0000}-\u{e0fff}]/u;
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 
 // Tên tự đặt (ICO-15): gọn khoảng trắng, NFC, 1–20 ký tự; không hợp lệ thì null.

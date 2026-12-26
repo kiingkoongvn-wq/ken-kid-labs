@@ -57,7 +57,7 @@ describe('ICO-14: trang admin', () => {
 
 describe('ICO-15: đổi tên', () => {
   it('ICO-15: tên hợp lệ thì một upsert và 303 về đúng ô', async () => {
-    for (const [label, want] of [['  Rồng   Bự ', 'Rồng Bự'], ['ピカ 7', 'ピカ 7'], ['🐉 Lửa', '🐉 Lửa'], ['👨‍🚀', '👨‍🚀'], ['Ro\u0302\u0300ng', 'Rồng'], ['🐉'.repeat(20), '🐉'.repeat(20)]]) {
+    for (const [label, want] of [['  Rồng   Bự ', 'Rồng Bự'], ['ピカ 7', 'ピカ 7'], ['🐉 Lửa', '🐉 Lửa'], ['👨‍🚀', '👨‍🚀'], ['❤️', '❤️'], ['Ro\u0302\u0300ng', 'Rồng'], ['🐉'.repeat(20), '🐉'.repeat(20)]]) {
       const f = mockFetch(() => new Response(null, { status: 201 }));
       const res = await rename({ name: 'Fuwa', stage: '2', label });
       expect(res.status, label).toBe(303);
@@ -83,7 +83,7 @@ describe('ICO-15: đổi tên', () => {
   });
   it('ICO-15: tên hay ô sai thì 400, không gọi Supabase', async () => {
     const f = mockFetch();
-    for (const label of ['a'.repeat(21), 'a\u0000b', 'a\nb', '\u202Eabc', 'a\u200Bb', '\u200D', '\u2066x'])
+    for (const label of ['a'.repeat(21), 'a\u0000b', 'a\nb', '\u202Eabc', 'a\u200Bb', '\u200D', '\u2066x', '\u061Cx', '\u180Ex', 'a\u034Fb', '\u3164', '\u115F', '\u2800', 'a\u{E0041}'])
       expect((await rename({ name: 'Pip', stage: '1', label })).status, JSON.stringify(label)).toBe(400);
     for (const slot of [{ name: 'Mochi', stage: '1' }, { name: 'Pip', stage: '4' }, { name: 'Pip' }, { name: 'Pip&x=1', stage: '1' }])
       expect((await rename({ ...slot, label: 'Bo' })).status).toBe(400);
@@ -110,6 +110,12 @@ describe('ICO-16: API trả tên', () => {
     mockFetch((u) => jsonRes(String(u).includes('companion_names') ? names : []));
     const res = await handleIconList(req('/api/companion-icons', { cookie: `kl_family=${await signFamily(FAKE_ENV)}` }), FAKE_ENV);
     expect(await res.json()).toEqual({ icons: [], names: [{ name: 'Aquo', stage: 1, label: 'Bo' }] });
+  });
+  it('ICO-16: bảng tên lỗi thì vẫn trả icon, names rỗng', async () => {
+    mockFetch((u) => (String(u).includes('companion_names') ? new Response('x', { status: 500 }) : jsonRes([{ name: 'Aquo', stage: 1, updated_at: '2026-12-13T08:00:00.000Z' }])));
+    const res = await handleIconList(req('/api/companion-icons', { cookie: `kl_family=${await signFamily(FAKE_ENV)}` }), FAKE_ENV);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ icons: [{ name: 'Aquo', stage: 1, v: Date.parse('2026-12-13T08:00:00.000Z') }], names: [] });
   });
   it('ICO-16: không cookie nhà thì 401, không gọi Supabase', async () => {
     const f = mockFetch();

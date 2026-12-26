@@ -41,7 +41,7 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 export async function handleIconList(request: Request, env: Env) {
   if (!(await readHome(request, env))) return fail(401, 'Cần đăng nhập Google hoặc mã gia đình.');
   try {
-    const [icons, labels] = await Promise.all([listMeta(env), listNames(env)]);
+    const [icons, labels] = await Promise.all([listMeta(env), listNames(env).catch(() => ({}))]);
     const names = Object.entries(labels).map(([slot, label]) => {
       const [name, stage] = slot.split('/');
       return { name, stage: Number(stage), label };

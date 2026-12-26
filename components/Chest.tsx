@@ -115,7 +115,7 @@ export default function Chest({ show, still = false, keyId, profileId, lang = 'e
         {opened && (
           <div data-testid="sticker-reveal" data-rarity={opened.sticker.rarity} className={`chest-reveal flex items-center gap-3 rounded-2xl p-3 ${opened.sticker.rarity === 'rare' ? 'bg-sun text-night' : 'bg-white text-night'}`}>
             <CompanionArt character={opened.sticker.character} stage={opened.sticker.stage} expression="cheer" className="h-20 w-20 shrink-0" />
-            <div className="flex flex-col">
+            <div className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
               <p className="text-xl font-extrabold"><CompanionName character={opened.sticker.character} stage={opened.sticker.stage} text={t.got} /></p>
               <p className="text-lg font-bold"><CompanionName character={opened.sticker.character} stage={opened.sticker.stage} text={(n) => `${n} · ${LABEL(opened.sticker)}`} /></p>
               <p className="text-lg font-extrabold">{opened.isNew ? t.fresh : `×${opened.count}`}</p>

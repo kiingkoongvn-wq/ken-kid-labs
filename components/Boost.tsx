@@ -43,7 +43,7 @@ export default function BoostBurst({ boost, streak, character }: { boost: Boost 
         </p>
       )}
       {boost?.evolved && (
-        <p key={`evolve-${boost.stage}`} data-testid="evolve" className="boost-pop rounded-3xl bg-grape px-4 py-3 text-xl font-extrabold text-night">
+        <p key={`evolve-${boost.stage}`} data-testid="evolve" className="boost-pop rounded-3xl bg-grape px-4 py-3 text-xl font-extrabold text-night [overflow-wrap:anywhere]">
           <span aria-hidden="true">✨ </span>
           <CompanionName character={character} stage={boost.stage} text={(n) => `${n} joins you!`} />
         </p>
