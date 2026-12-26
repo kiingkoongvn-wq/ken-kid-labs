@@ -17,7 +17,7 @@ import { handleAttempts } from '../../lib/server/progress.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { cookieFrom } from '../helpers/fake.js';
 
-const QUICK_HASH = '0bf75dc54255928c'; // trước khi sửa nghĩa của "insulation" là c80dc132385905b3
+const QUICK_HASH = '8fdf6ce9cfcb3105'; // trước khi sửa bốn câu sai (12/2026, xem MAP-14) là c80dc132385905b3
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ALL = Array.from({ length: 55 }, (_, i) => i + 1);
 const store = () => {

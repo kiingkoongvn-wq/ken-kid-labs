@@ -3876,7 +3876,7 @@
           },
           {
             "word": "logarithmic",
-            "meaning": "growing by multiples, not by equal steps"
+            "meaning": "using a scale where each step means multiplying, not adding"
           },
           {
             "word": "pteropods",
@@ -4956,7 +4956,7 @@
           },
           {
             "word": "lowest terms",
-            "meaning": "a fraction that cannot be simplified"
+            "meaning": "the form of a fraction that cannot be simplified any more"
           }
         ],
         "questions": [

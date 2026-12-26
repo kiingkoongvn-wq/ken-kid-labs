@@ -351,6 +351,8 @@ for (const [name, path] of [['bản đồ', '/battle/map?view=2d'], ['Quick Figh
   });
 
 test('MAP-38: Back khi vừa K.O. vẫn tới màn kết quả; bấm Back hay "Back to map" dồn dập không rời trò', async ({ page }) => {
+  // Cố định trận để câu cuối luôn là câu sai (màn K.O. chờ bé bấm "See result").
+  await page.addInitScript(() => { Math.random = () => 0.5; });
   await open(page, { path: '/battle/map?view=2d' });
   const url = page.url();
   const fight = page.getByRole('button', { name: /^Fight!/ });

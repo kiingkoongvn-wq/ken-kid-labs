@@ -221,22 +221,28 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     setView('pick');
   }, []);
   // Về màn chọn từ trong trang thì trả lại mục lịch sử đó, để lần Back sau không bị dư một nhịp.
-  const leave = useCallback(() => (held.current ? window.history.back() : toPick()), [toPick]);
+  const going = useRef(false); // đang chờ popstate, để bấm dồn không lùi hai nhịp
+  const leave = useCallback(() => {
+    if (going.current) return;
+    if (!held.current) return toPick();
+    going.current = true;
+    window.history.back();
+  }, [toPick]);
   const fighting = view === 'count' || view === 'fight';
   useEffect(() => {
     const back = () => {
       if (!held.current) return;
       held.current = false;
-      if (fighting) setLeaving(true);
-      else toPick();
+      going.current = false;
+      if (!fighting) return toPick();
+      if (live.current?.status !== 'play') return hold(); // trận vừa xong: để bé xem kết quả
+      if (leaving) return toPick();
+      hold();
+      setLeaving(true);
     };
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
-  }, [fighting, toPick]);
-  const stay = useCallback(() => {
-    setLeaving(false);
-    hold();
-  }, [hold]);
+  }, [fighting, leaving, hold, toPick]);
 
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
   const asking = view === 'fight' && battle?.phase === 'ask';
@@ -372,7 +378,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     );
   return (
     <>
-    {leaving && <LeaveFight onStay={stay} onLeave={toPick} />}
+    {leaving && !over && <LeaveFight onStay={() => setLeaving(false)} onLeave={leave} />}
     <FightScreen
       solid={solid}
       onFlat={flatten}
@@ -505,7 +511,7 @@ function LeaveFight({ onStay, onLeave }: { onStay: () => void; onLeave: () => vo
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => box.current?.showModal(), []);
   return (
-    <dialog ref={box} aria-labelledby="btl-leave" onCancel={onStay} className="m-auto w-[min(92vw,24rem)] rounded-3xl border-4 border-lilac bg-night-2 p-5 text-center text-white backdrop:bg-black/60">
+    <dialog ref={box} aria-labelledby="btl-leave" onClose={onStay} className="m-auto w-[min(92vw,24rem)] rounded-3xl border-4 border-lilac bg-night-2 p-5 text-center text-white backdrop:bg-black/60">
       <h2 id="btl-leave" className="text-2xl font-extrabold">
         Leave this fight?
       </h2>
@@ -554,7 +560,7 @@ function PowerUp({ busy }: { busy: boolean }) {
   }, [step]);
   if (step !== 'on') return null;
   return (
-    <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.6rem,8cqw,3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
+    <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.2rem,min(8cqw,22cqh),3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
       Boss power up!
     </p>
   );

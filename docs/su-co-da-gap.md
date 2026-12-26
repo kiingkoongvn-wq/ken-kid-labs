@@ -201,6 +201,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** review thấy mũ và vũ khí bị xén mép trên khi chiến binh ăn mừng (chưa lên trang thật).
 - **Nguyên nhân gốc:** ảnh xem trước chỉ chụp tư thế đứng yên; khung tranh 3D có máy quay cố định theo nhân vật không đội mũ.
 - **Chặn bằng:** MAP-30 đo hàng điểm ảnh trên cùng trong nhiều khung hình lúc ăn mừng. Thêm đồ lên nhân vật thì xem đủ các tư thế.
+  Bản 2D cũng từng cắt đầu quái vật ở bảng chặng: MAP-37 đo mọi cấp và năm boss.
 
 ## BH-25: Hai dòng chữ cùng hiện một lúc ở cùng một chỗ
 
@@ -212,4 +213,10 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** đang đấu mà bấm hay vuốt Back thì rời hẳn trang, mất trận (đã lên trang thật).
 - **Nguyên nhân gốc:** bản đồ, trận đấu và kết quả là các màn trong cùng một địa chỉ, trình duyệt không biết. Test chỉ đi bằng nút trong trang.
-- **Chặn bằng:** MAP-38 thử Back giữa trận và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
+- **Chặn bằng:** MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
+
+## BH-27: Vùng sau dễ hơn vùng trước, boss đánh nhẹ hơn quái vật đầu game
+
+- **Chuyện gì:** chơi thử thấy Khoa học 中1 hỏi "rễ cây hút gì", dễ hơn 小6, và boss 中2 mỗi đòn chỉ mất 4 máu (đã lên trang thật).
+- **Nguyên nhân gốc:** ghép hai kho câu có thang mức khác nhau mà không đọc cạnh nhau; sức đánh chia đều theo số câu nên trận dài thì đòn nhỏ.
+- **Chặn bằng:** MAP-07 khóa tầng câu của từng chặng, MAP-35 khóa sức đánh của boss. Ghép kho câu mới thì đọc mẫu ở chỗ nối hai vùng.
