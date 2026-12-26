@@ -48,6 +48,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** Playwright đòi tải Chromium khác phiên bản; bản `.next/` cũ làm test đỏ dù code đúng.
 - **Nguyên nhân gốc:** `npm run test:e2e` chạy trên `.next/` có sẵn và tải trình duyệt theo phiên bản của gói.
   Phải nhớ đặt `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium`, `--trace off` và build lại trước.
+- **Gặp lại 12/2026:** build lại khi server của lần chạy trước (cổng 4321) còn mở thì trang gọi file cũ đã mất và đỏ hàng loạt. Tắt server đó trước khi chạy lại.
 - **Chặn bằng:** `npm run test:e2e:local` tự chọn Chromium, tự build lại khi bản build cũ hơn code, luôn `--trace off`
   (PFL-10).
 

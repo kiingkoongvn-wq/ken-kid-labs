@@ -401,7 +401,7 @@ describe('SAV-16: khối Brain Battle ở trang quản trị', () => {
 
   it('SAV-16: bảng trận gần nhất và dạng hay sai; dòng lạ bị bỏ, không lọt HTML', async () => {
     const html = await page([battle(), battle({ foe: '<img src=x>' })], Array.from({ length: 4 }, () => ({ skill: 'battle.neg.add', correct: false })));
-    for (const s of ['Brain Battle', 'Thắng', 'Drago', 'Toán và Khoa học', '8/9', 'Hay sai trong trận', 'Cộng số âm']) expect(html).toContain(s);
+    for (const s of ['Brain Battle', 'Thắng', 'Drago', 'Toán + Khoa học', '8/9', 'Hay sai trong trận', 'Cộng số âm']) expect(html).toContain(s);
     expect(html).toContain('26/12 12:00');
     expect(html).not.toContain('<img');
     expect(await page([])).toContain('Bé chưa đấu trận nào.');

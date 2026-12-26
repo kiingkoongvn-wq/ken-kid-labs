@@ -14,6 +14,7 @@ export default function Home() {
   const [view, setView] = useState<View>({ name: 'loading' });
 
   const toHub = useCallback(async (me: Profile) => {
+    setView({ name: 'loading' }); // mạng chậm thì bé thấy đang tải, không đứng ở màn PIN trống
     // SAV-11: huy hiệu và thông báo ở sảnh đọc bản trên máy, nên đồng bộ xong mới hiện. Tải riêng để màn đăng nhập nhẹ.
     await import('./saveSync.ts').then((m) => m.syncSave(me.id)).catch(() => {});
     setView({ name: 'hub', me, due: null });

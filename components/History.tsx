@@ -110,12 +110,12 @@ function Battles({ list }: { list: BattleItem[] }) {
   return (
     <Section id="history-battles" title="Last battles">
       {list.length === 0 ? (
-        <p className="text-lg">
-          No battles yet.{' '}
-          <a href="/battle" className="font-bold text-sun underline">
+        <div className="flex flex-col gap-3">
+          <p className="text-lg">No battles yet.</p>
+          <a href="/battle" className="inline-flex h-12 items-center self-start rounded-full bg-sun px-6 text-lg font-extrabold text-night">
             Fight a monster
           </a>
-        </p>
+        </div>
       ) : (
         <ul className="divide-y-2 divide-night rounded-3xl bg-night-2 px-4">
           {list.map((b, i) => (
@@ -126,10 +126,10 @@ function Battles({ list }: { list: BattleItem[] }) {
                 <span className="block text-lilac">
                   {SUBJECT[b.subject]} · {LEVEL[b.level]} · {b.correct} of {b.rounds} right
                 </span>
+                <time dateTime={b.played_at} className="block text-lilac">
+                  {day(b.played_at, true)}
+                </time>
               </span>
-              <time dateTime={b.played_at} className="shrink-0 text-right text-sm text-lilac">
-                {day(b.played_at, true)}
-              </time>
             </li>
           ))}
         </ul>
