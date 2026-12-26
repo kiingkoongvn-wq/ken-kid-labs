@@ -27,6 +27,8 @@ export async function signFamily(env: Env, now = Date.now()) {
 
 // Chế độ thử nhanh (PRF-16..20): chỉ đúng chuỗi "1" mới bật.
 export const skipPin = (env: Env) => env.SKIP_PIN === '1';
+// Có đăng nhập Google thì phải đăng nhập mới chơi: mã gia đình tắt và bé không nhập PIN (GGL-32, GGL-33).
+export const noKidPin = (env: Env) => skipPin(env) || googleLoginReady(env);
 
 // noPin: cookie cấp khi không nhập PIN được ký với nhãn riêng, tắt SKIP_PIN là hết hiệu lực (PRF-20).
 // home: có khi máy đăng nhập bằng Google, để phiên của bé gắn với nhà đó (GGL-07).
@@ -50,7 +52,7 @@ const fresh = (exp: string) => /^\d{1,12}$/.test(exp) && Number(exp) > Date.now(
 export async function readFamily(request: Request, env: Env): Promise<boolean> {
   const secret = secretOf(env);
   const v = getCookie(request, 'kl_family');
-  if (!secret || !v) return false;
+  if (!secret || !v || googleLoginReady(env)) return false;
   const [exp, mac, ...rest] = v.split('.');
   if (rest.length || !mac || !fresh(exp)) return false;
   return safeEqual(mac, await hmac(secret, `family:${exp}`));
@@ -88,7 +90,8 @@ export async function readKid(request: Request, env: Env): Promise<string | null
   const home = parts.length === 4 ? parseHome(parts[2]) : undefined;
   if (!mac || home === null || !UUID_RE.test(id) || !fresh(exp)) return null;
   const signed = async (noPin: boolean) => safeEqual(mac, await hmac(secret, kidMessage(id, exp, noPin, home)));
-  if (!(await signed(false)) && !(skipPin(env) && (await signed(true)))) return null;
+  if (!(await signed(false)) && !(noKidPin(env) && (await signed(true)))) return null;
+  if (!home && googleLoginReady(env)) return null;
   if (home && (await readGoogleHome(request, env))?.home !== home) return null;
   return id.toLowerCase();
 }

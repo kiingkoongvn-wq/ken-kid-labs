@@ -8,7 +8,7 @@ import LevelToast from './LevelToast.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
 
-type View = { name: 'loading' } | { name: 'code'; google: boolean } | { name: 'pick'; profiles: Profile[]; noPin: boolean; google: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; google: boolean; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
+type View = { name: 'loading' } | { name: 'code'; google: boolean; familyCode: boolean } | { name: 'pick'; profiles: Profile[]; noPin: boolean; google: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; google: boolean; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
 export default function Home() {
   const [view, setView] = useState<View>({ name: 'loading' });
@@ -25,8 +25,9 @@ export default function Home() {
 
   const toProfiles = useCallback(async () => {
     const r = await api.profiles().catch(() => null);
+    if (r?.ok && r.data?.setup === true) return window.location.assign('/bo-me'); // GGL-34
     if (r?.ok && Array.isArray(r.data?.profiles)) setView({ name: 'pick', profiles: r.data!.profiles as Profile[], noPin: r.data!.pinRequired === false, google: r.data!.google === true });
-    else setView({ name: 'code', google: r?.data?.google === true });
+    else setView({ name: 'code', google: r?.data?.google === true, familyCode: r?.data?.familyCode !== false });
   }, []);
 
   // PRF-19: chế độ thử nhanh, chọn hồ sơ là đăng nhập luôn.
@@ -54,7 +55,7 @@ export default function Home() {
         Kids Lab <span className="ja text-sm text-lilac">あたまの体そう</span>
       </p>
       {view.name === 'loading' && <p className="text-lilac">Loading…</p>}
-      {view.name === 'code' && <FamilyCode google={view.google} onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin, google: view.google })} />}
+      {view.name === 'code' && <FamilyCode google={view.google} familyCode={view.familyCode} onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin, google: view.google })} />}
       {view.name === 'pick' && (
         <PickProfile
           profiles={view.profiles}
@@ -87,7 +88,7 @@ export default function Home() {
   );
 }
 
-function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[], noPin: boolean) => void }) {
+function FamilyCode({ google, familyCode, onDone }: { google: boolean; familyCode: boolean; onDone: (p: Profile[], noPin: boolean) => void }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -110,14 +111,16 @@ function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[]
       <h1 className="text-4xl font-extrabold">Welcome!</h1>
       {google && (
         <>
-          <p className="text-lilac">Mom or Dad: sign in once on this device.</p>
+          <p className="text-lilac">{familyCode ? 'Mom or Dad: sign in once on this device.' : 'Ask Mom or Dad to sign in to start playing.'}</p>
           {/* Liên kết thường: máy chủ chuyển sang trang của Google (GGL-03). */}
           <a href="/api/session/google" className="grid h-14 place-items-center rounded-full bg-white text-xl font-extrabold text-night shadow-[0_4px_0_rgba(0,0,0,.35)]">
             Sign in with Google
           </a>
-          <p className="flex items-center gap-3 text-lilac before:h-px before:flex-1 before:bg-lilac/50 after:h-px after:flex-1 after:bg-lilac/50">or</p>
+          {familyCode && <p className="flex items-center gap-3 text-lilac before:h-px before:flex-1 before:bg-lilac/50 after:h-px after:flex-1 after:bg-lilac/50">or</p>}
         </>
       )}
+      {familyCode && (
+        <>
       <p className="text-lilac">Enter the family code once on this device.</p>
       <label htmlFor="family-code" className="text-lg font-bold">
         Family code
@@ -139,6 +142,8 @@ function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[]
       <button type="submit" disabled={busy} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-60">
         Continue
       </button>
+        </>
+      )}
       {google && (
         <a href="/privacy" className="self-center py-3 text-lilac underline">
           Privacy · Quyền riêng tư

@@ -42,6 +42,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    - `SKIP_PIN` (tùy chọn, chỉ để thử nghiệm): đặt `1` thì chọn hồ sơ là vào luôn, không hỏi PIN; mã gia đình vẫn cần.
      Xóa biến này trước khi các bé dùng thật: PIN bật lại và các phiên đã vào không cần PIN hết hiệu lực (PRF-16..20).
    - Đăng nhập Google cho bố mẹ (tùy chọn, `specs/dang-nhap-google.md`); thiếu `GOOGLE_CLIENT_ID` hay `GOOGLE_CLIENT_SECRET` thì chỉ dùng mã gia đình.
+     Đã bật Google thì phải đăng nhập mới chơi: mã gia đình tắt, bé chọn hồ sơ là vào, không hỏi PIN. `GOOGLE_HOMES` phải ghi email bố mẹ ở nhà 1 thì mới thấy hồ sơ cũ.
      Gmail nào cũng đăng nhập được và tự có một nhà riêng (số từ 100, tối đa 500 nhà):
      - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: tạo ở Google Cloud > Google Auth Platform > Clients, loại Web application, Authorized redirect
        URI là `https://<trang>/api/session/google/callback`.
