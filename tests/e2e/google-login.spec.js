@@ -37,6 +37,10 @@ test('GGL-20: vào bằng Google thì màn chọn hồ sơ có liên kết Bố 
   for (const b of await page.getByRole('button').all()) expect(await b.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   expect(await noScroll(page)).toBe(true);
   await clean(page);
+  await page.getByRole('button', { name: /W{20}/ }).click();
+  await expect(page.getByRole('heading', { name: /enter your PIN/ })).toBeVisible();
+  expect(await noScroll(page)).toBe(true);
+  await clean(page);
 });
 
 test('GGL-21: /parents nói rõ email không được lưu và ai xem được', async ({ page }) => {

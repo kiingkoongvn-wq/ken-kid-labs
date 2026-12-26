@@ -202,12 +202,12 @@ function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onD
   useKeyboard(key);
   return (
     <section className="flex flex-col gap-4">
-      <button type="button" onClick={onBack} className="self-start text-lilac underline">
+      <button type="button" onClick={onBack} className="min-h-11 self-start text-left text-lilac underline [overflow-wrap:anywhere]">
         ← Not {who.name}?
       </button>
-      <h1 className="text-3xl font-extrabold">Hi {who.name}, enter your PIN</h1>
+      <h1 className="text-3xl font-extrabold [overflow-wrap:anywhere]">Hi {who.name}, enter your PIN</h1>
       <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
-        <span aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest">
+        <span role="img" aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest">
           {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
             <span key={i} aria-hidden="true" className={i < pin.length ? 'text-sun' : 'text-night-3'}>
               ●
