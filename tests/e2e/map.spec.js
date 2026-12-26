@@ -1,0 +1,194 @@
+// MAP-05, MAP-12..17 (specs/ban-do.md): bản đồ phiêu lưu trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+import { readFileSync } from 'node:fs';
+import { test, expect } from './fixtures.js';
+import AxeBuilder from '@axe-core/playwright';
+import { mockApi, KEN } from './api-mock.js';
+
+const KEY = `kl_map_${KEN.id}`;
+const ALL = Array.from({ length: 55 }, (_, i) => i + 1);
+const stars = (over) => ALL.map((n) => over[n] ?? 0);
+const read = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+const node = (page, n) => page.getByTestId(`map-stage-${n}`);
+const choices = (page) => page.getByTestId('btl-choices').getByRole('button');
+
+async function open(page, { path = '/battle/map?view=2d', map = null, ...api } = {}) {
+  await page.clock.install({ time: new Date('2026-12-26T18:00:00+09:00') });
+  const state = await mockApi(page, { loggedIn: true, ...api });
+  if (map) await page.addInitScript(([k, v]) => localStorage.getItem(k) ?? localStorage.setItem(k, v), [KEY, JSON.stringify({ stars: stars(map), losses: {} })]);
+  await page.goto(path);
+  return state;
+}
+async function a11y(page, where) {
+  const r = await new AxeBuilder({ page }).analyze();
+  expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${where}: ${v.id} ${v.nodes[0].target}`)).toEqual([]);
+}
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+// Đáp án: Toán 小4 và Khoa học tra từ kho; cách chung là thử đọc đáp án ở phần giải thích của lần sai trước, nên ở đây đọc thẳng từ trò:
+// cùng seed thì cùng trận, chơi lần một sai hết để lấy đáp án, lần hai trả lời đúng.
+async function learn(page, path) {
+  const known = new Map();
+  await page.goto(path);
+  for (let i = 0; i < 30; i++) {
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    await page.clock.runFor(400);
+    const q = await page.getByTestId('btl-question').innerText();
+    await choices(page).first().click();
+    await expect(page.getByTestId('btl-feedback')).not.toBeEmpty();
+    known.set(q, await page.locator('[data-testid=btl-choices] button').evaluateAll((bs) => bs.findIndex((b) => b.textContent.includes('✓'))));
+    await page.clock.runFor(3500);
+    const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+    if (await next.isVisible()) await next.click();
+    if (await page.getByTestId('btl-result').isVisible()) return known;
+  }
+  throw new Error('trận không kết thúc');
+}
+async function playOut(page, known, wrong = 0) {
+  for (let i = 0; i < 30; i++) {
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    await page.clock.runFor(400);
+    const right = known.get(await page.getByTestId('btl-question').innerText()) ?? 0;
+    const n = await choices(page).count();
+    await choices(page).nth(i < wrong ? (right + 1) % n : right).click();
+    await page.clock.runFor(3500);
+    const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+    if (await next.isVisible()) await next.click();
+    if (await page.getByTestId('btl-result').isVisible()) return;
+  }
+  throw new Error('trận không kết thúc');
+}
+
+test('MAP-12, MAP-17: bản đồ hiện vùng, sao, chặng đang tới và chặng khóa; không cuộn ngang, đủ cỡ nút', async ({ page, external, consoleErrors }) => {
+  await open(page, { map: { 1: 3, 2: 2, 3: 1 }, save: null });
+  await expect(page.getByRole('heading', { level: 1, name: /Adventure Map/ })).toBeVisible();
+  await expect(page.locator('[data-testid^=map-stage-]')).toHaveCount(11);
+  await expect(node(page, 1)).toHaveAttribute('data-stars', '3');
+  await expect(node(page, 1)).toHaveAttribute('data-state', 'done');
+  await expect(node(page, 3)).toHaveAttribute('data-state', 'current');
+  await expect(node(page, 4)).toHaveAttribute('data-state', 'locked');
+  await expect(node(page, 4)).toBeDisabled();
+  await expect(node(page, 1)).toHaveAccessibleName(/Stage 1.*3 of 3 stars/);
+  await expect(node(page, 4)).toHaveAccessibleName(/Stage 4.*locked/i);
+  await expect(node(page, 11)).toHaveAccessibleName(/Boss/);
+  await expect(page.getByTestId('map-region-1')).toContainText('6');
+  const panel = page.getByTestId('map-panel');
+  await expect(panel).toContainText('Stage 3');
+  await expect(panel).toContainText('8 questions');
+  await node(page, 1).click();
+  await expect(panel).toContainText('6 questions');
+  for (const b of await page.getByRole('button').or(page.getByRole('link')).all()) {
+    const box = await b.boundingBox();
+    if (box) expect(Math.min(box.width, box.height), await b.innerText()).toBeGreaterThanOrEqual(44);
+  }
+  await a11y(page, 'bản đồ');
+  for (const width of [360, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), String(width)).toBeLessThanOrEqual(0);
+    // Các điểm không đè lên nhau.
+    const boxes = await Promise.all(ALL.slice(0, 11).map((n) => node(page, n).boundingBox()));
+    boxes.forEach((a, i) => boxes.forEach((b, j) => i < j && expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y, `${width}: ${i + 1} và ${j + 1}`).toBe(true)));
+  }
+  expect([external, consoleErrors]).toEqual([[], []]);
+});
+
+test('MAP-12: năm vùng, năm cảnh; vùng khóa nói cách mở', async ({ page }) => {
+  await open(page);
+  const scenes = new Set();
+  for (let r = 1; r <= 5; r++) {
+    await page.getByTestId(`map-region-${r}`).click();
+    await expect(page.getByTestId('map-scene')).toHaveAttribute('data-region', String(r));
+    scenes.add(await page.getByTestId('map-scene').innerHTML());
+    await a11y(page, `vùng ${r}`);
+  }
+  expect(scenes.size).toBe(5);
+  // KEN học 中1: vùng 中2 còn khóa.
+  await expect(node(page, 45)).toBeDisabled();
+  await expect(page.getByTestId('map-panel')).toContainText('Thunder Peak');
+  await expect(page.getByRole('button', { name: /^Fight!/ })).toHaveCount(0);
+  await page.getByTestId('map-region-4').click();
+  await expect(node(page, 34)).toBeEnabled();
+});
+
+test('MAP-05: mở thẳng chặng còn khóa hay chặng lạ thì hiện bản đồ', async ({ page }) => {
+  await open(page, { path: '/battle/map?stage=2&fighter=ren&seed=5&view=2d' });
+  await expect(node(page, 1)).toBeVisible();
+  for (const stage of ['45', '99', 'x']) {
+    await page.goto(`/battle/map?stage=${stage}&fighter=ren&seed=5&view=2d`);
+    await expect(page.getByRole('heading', { level: 1, name: /Adventure Map/ })).toBeVisible();
+    await expect(page.getByTestId('btl-question')).toHaveCount(0);
+  }
+});
+
+test('MAP-13, MAP-16: thua thì chưa mở, thắng đủ sao thì lưu ngay và sang chặng sau; gửi số chặng', async ({ page, external }) => {
+  const path = '/battle/map?stage=1&fighter=yuki&seed=11&view=2d';
+  const api = await open(page, { path, save: null });
+  await expect(page.getByText('Round 1 of 6')).toBeVisible();
+  const known = await learn(page, path);
+  await expect(page.getByTestId('map-stars')).toHaveAttribute('data-stars', '0');
+  await expect(page.getByTestId('btl-result')).toContainText('2 stars');
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Next stage/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Train these' })).toBeVisible();
+  await a11y(page, 'kết quả thua');
+  await page.goto(path);
+  await playOut(page, known);
+  await expect(page.getByTestId('map-stars')).toHaveAttribute('data-stars', '3');
+  await expect(page.getByRole('link', { name: /Back to map/ })).toHaveAttribute('href', '/battle/map');
+  await a11y(page, 'kết quả thắng');
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  expect((await read(page)).stars[0]).toBe(3);
+  await expect.poll(() => api.battles.flatMap((b) => b.battles).map((b) => [b.stage, b.subject, b.result])).toEqual([[1, 'mix', 'lost'], [1, 'mix', 'won']]);
+  await expect.poll(() => api.save?.map?.stars?.[0]).toBe(3);
+  expect(JSON.stringify(await read(page))).not.toMatch(/Ken/);
+  await page.getByRole('button', { name: /Next stage/ }).click();
+  await page.clock.runFor(3500);
+  await expect(page.getByText('Round 1 of 7')).toBeVisible();
+  expect(external).toEqual([]);
+});
+
+test('MAP-13: K.O. xong đóng trang ngay thì sao vẫn được lưu', async ({ page }) => {
+  const path = '/battle/map?stage=1&fighter=ren&seed=11&view=2d';
+  await open(page, { path });
+  const known = await learn(page, path);
+  await page.goto(path);
+  for (let i = 0; i < 10 && (await page.getByTestId('btl-hp-foe').innerText()) !== 'HP 0'; i++) {
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    await page.clock.runFor(400);
+    await choices(page).nth(known.get(await page.getByTestId('btl-question').innerText()) ?? 0).click();
+    if ((await page.getByTestId('btl-hp-foe').innerText()) === 'HP 0') break;
+    await page.clock.runFor(3500);
+  }
+  await page.goto('/battle/map?view=2d');
+  await expect(node(page, 1)).toHaveAttribute('data-stars', '3');
+  await expect(node(page, 2)).toHaveAttribute('data-state', 'current');
+});
+
+test('MAP-14: hai thẻ Quick Fight và Adventure Map qua lại', async ({ page }) => {
+  await open(page, { path: '/battle?view=2d' });
+  await page.getByRole('link', { name: /Adventure Map/ }).click();
+  await expect(page).toHaveURL(/\/battle\/map$/);
+  await expect(page.getByRole('link', { name: /Adventure Map/ })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: /Quick Fight/ }).click();
+  await expect(page.getByRole('group', { name: 'Subject' })).toBeVisible();
+});
+
+test('MAP-15: lịch sử và trang bố mẹ nói về bản đồ', async ({ page }) => {
+  const battle = { subject: 'mix', level: 1, foe: 'drago', result: 'won', hp: 50, foe_hp: 0, rounds: 7, correct: 6, played_at: '2026-12-26T03:00:00Z', stage: 13 };
+  await open(page, { path: '/history', history: { days: [], battles: [battle, { ...battle, stage: null }], records: { battle: { wins: 2, losses: 0, draws: 0, streak: 2, best: 2 }, stars: 25, best: {}, daily: 0, warmup: null } } });
+  await expect(page.getByText('Map 小5 Stage 2')).toBeVisible();
+  await expect(page.getByText(/^Mix · Easy/)).toBeVisible();
+  await expect(page.getByText('25 stars')).toBeVisible();
+  await page.goto('/parents');
+  await expect(page.getByText(/số sao từng chặng trên bản đồ/)).toBeVisible();
+});
+
+test('MAP-17: kho câu hỏi không nằm trong mã tải của sảnh', async ({ page }) => {
+  const bodies = [];
+  page.on('response', async (r) => r.url().endsWith('.js') && bodies.push(r.text().catch(() => '')));
+  await open(page, { path: '/' });
+  await page.waitForLoadState('networkidle');
+  const js = (await Promise.all(bodies)).join('');
+  const bank = JSON.parse(readFileSync(new URL('../../content/science-elementary.json', import.meta.url), 'utf8'));
+  expect(js.length).toBeGreaterThan(10000);
+  expect(js).not.toContain(bank.e4['1'][0].question);
+});

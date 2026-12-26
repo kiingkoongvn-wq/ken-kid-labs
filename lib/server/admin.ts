@@ -11,6 +11,8 @@ import { NAMES, STAGE_NAMES } from '../game/companions.ts';
 import { sanitizeIcon } from './icon-image.ts';
 import { listMeta, parseSlot } from './icons.ts';
 import { loadSkills } from './skills.ts';
+import { REGIONS, currentStage, stageInfo, totalStars, STAGES } from '../game/adventure.ts';
+import { readSave } from './save.ts';
 import { loadBattles } from './battles.ts';
 import { loadWeakSpots } from './history.ts';
 import type { BattleItem, WeakSpot } from '../game/history.ts';
@@ -295,17 +297,26 @@ const tokyoTime = (iso: string) => {
   const t = new Date(Date.parse(iso) + 9 * 3600000).toISOString();
   return `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 16)}`;
 };
+// Lớp chỉ dùng để biết vùng nào mở sẵn; vùng bé đã có sao thì chắc chắn đã mở, nên không cần đọc lớp của bé.
+const TOP_GRADE = 9;
+// "小5, chặng 2"
+const stageVi = (n: number) => {
+  const s = stageInfo(n);
+  return `${REGIONS[s.region].grade}, ${s.boss ? 'trận cuối vùng' : `chặng ${s.step}`}`;
+};
 const capital = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
 
-function battlesBlock(list: BattleItem[], weak: WeakSpot[]) {
-  if (!list.length) return '<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2><p class="muted">Bé chưa đấu trận nào.</p></section>';
+function battlesBlock(list: BattleItem[], weak: WeakSpot[], stars: number[]) {
+  const sum = totalStars(stars);
+  const map = `<p data-testid="map-progress">${sum ? `Bản đồ: bé đang ở vùng ${stageVi(currentStage(stars, TOP_GRADE))}, được ${sum}/${STAGES * 3} sao.` : 'Bản đồ: bé chưa có sao nào trên bản đồ.'}</p>`;
+  if (!list.length) return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${map}<p class="muted">Bé chưa đấu trận nào.</p></section>`;
   const rows = list
-    .map((b) => `<tr><th scope="row">${esc(tokyoTime(b.played_at))}</th><td>${RESULT_VI[b.result]}</td><td>${esc(capital(b.foe))}</td><td>${SUBJECT_VI[b.subject]}</td><td>${esc(LEVEL_VI[b.level] ?? b.level)}</td><td>${b.correct}/${b.rounds}</td></tr>`)
+    .map((b) => `<tr><th scope="row">${esc(tokyoTime(b.played_at))}</th><td>${RESULT_VI[b.result]}</td><td>${esc(capital(b.foe))}</td><td>${b.stage ? `Bản đồ ${stageVi(b.stage)}` : SUBJECT_VI[b.subject]}</td><td>${esc(LEVEL_VI[b.level] ?? b.level)}</td><td>${b.correct}/${b.rounds}</td></tr>`)
     .join('');
   const hard = weak.length
     ? `<p class="insight weak" data-testid="battles-weak">Hay sai trong trận (30 ngày): ${weak.map((w) => `${esc(w.name)} (đúng ${w.accuracy}% trong ${w.questions} câu)`).join(', ')}</p>`
     : '';
-  return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${hard}
+  return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${map}${hard}
 <div class="scroll"><table><caption>${list.length} trận gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Kết quả</th><th scope="col">Đối thủ</th><th scope="col">Môn</th><th scope="col">Mức</th><th scope="col">Số câu đúng</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -389,8 +400,8 @@ async function progressView(id: string, cfg: SupabaseConfig) {
   const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}&limit=1`);
   const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
   if (!me) return page(404, `<div class="panel"><h1>Không tìm thấy hồ sơ</h1>${BACK}</div>`, {}, 'home');
-  const [stats, skills, battles, weak] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id)]);
-  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak));
+  const [stats, skills, battles, weak, saved] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id), readSave(cfg, id)]);
+  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map.stars ?? []));
 }
 
 export async function handleAdminGet({ request, env }: Ctx) {

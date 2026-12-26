@@ -59,11 +59,11 @@ export default function Parents() {
           </li>
           <li>
             Mỗi trận Brain Battle (đấu với quái vật bằng câu hỏi Toán, Khoa học, Tiếng Anh và Tiếng Việt): giờ chơi, môn, mức, chiến binh, quái vật, thắng, thua hay hòa, máu hai
-            bên, số câu đúng và chuỗi đúng dài nhất. Mỗi câu trong trận ghi dạng câu, lựa chọn của bé, đúng hay sai và thời gian; không ghi chữ của câu hỏi.
+            bên, số câu đúng, chặng nào trên bản đồ và chuỗi đúng dài nhất. Mỗi câu trong trận ghi dạng câu, lựa chọn của bé, đúng hay sai và thời gian; không ghi chữ của câu hỏi.
           </li>
           <li>
-            Tiến độ của mọi trò: tầng đã mở, số sao, kỷ lục, chuỗi ngày Daily Challenge, đoạn đã đọc, dạng toán đã học, kỷ lục 百ます và số trận thắng, thua,
-            hòa. Nhờ vậy bé đổi máy vẫn chơi tiếp được. Máy của bé giữ một bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên chỉ dùng để cộng số trận từ
+            Tiến độ của mọi trò: tầng đã mở, số sao, kỷ lục, chuỗi ngày Daily Challenge, đoạn đã đọc, dạng toán đã học, kỷ lục 百ます, số trận thắng, thua,
+            hòa và số sao từng chặng trên bản đồ của Brain Battle. Nhờ vậy bé đổi máy vẫn chơi tiếp được. Máy của bé giữ một bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên chỉ dùng để cộng số trận từ
             nhiều máy, không lấy từ thông tin nào của máy.
           </li>
           <li>

@@ -72,4 +72,7 @@ export function moveOf(who: ActorId, special: boolean, nth: number): Move {
   const list = special && ults.length ? ults : moves;
   return list[Math.max(0, nth) % list.length];
 }
+// Quái vật của từng chặng trên bản đồ (specs/ban-do.md); đợt 1 trận cuối vùng tạm dùng quái vật hiện có.
+const LAST: MonsterId[] = ['kongo', 'gale', 'golmo', 'raiju', 'drago'];
+export const stageMonster = (region: number, step: number): MonsterId => (step === 11 ? LAST[region] : MONSTER_IDS[(region * 2 + step - 1) % MONSTER_IDS.length]);
 export const pickMonster = (seed: number): MonsterId => MONSTER_IDS[seed % MONSTER_IDS.length];

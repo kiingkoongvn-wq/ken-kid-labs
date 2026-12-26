@@ -565,7 +565,7 @@ describe('admin: biểu đồ từng bé', () => {
     const empty = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
     expect(empty).not.toContain('data-testid="stats-questions"');
     expect(empty).not.toContain('data-testid="stats-accuracy"');
-    expect(f.mock.calls.length).toBe(5); // Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
+    expect(f.mock.calls.length).toBe(6); // Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle; (MAP-15): một cho bản đồ
   });
 
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
@@ -618,7 +618,7 @@ describe('admin: biểu đồ từng bé', () => {
       expect(call[0].toLowerCase()).not.toContain(OTHER_ID);
     }
     const tables = f.mock.calls.map((c) => new URL(c[0]).pathname.split('/').pop()).sort();
-    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_attempts', 'kid_battles', 'kid_profiles']); // SKL-03: biểu đồ kỹ năng; Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
+    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_attempts', 'kid_battles', 'kid_profiles', 'kid_progress']); // SKL-03: biểu đồ kỹ năng; Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle; (MAP-15): bản đồ
     const prof = urlOf(f.mock.calls.find((c) => c[0].includes('/kid_profiles')));
     expect(prof.searchParams.get('select')).toBe('id,display_name');
     expect(prof.searchParams.get('id')).toBe(`eq.${KID_ID}`);

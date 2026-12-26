@@ -5,15 +5,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { api, type Profile } from './api.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
-import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
+import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
 import { Circle, Shield, Slash } from './battle/Effects.tsx';
+import MapScreen, { ModeTabs, Stars } from './battle/MapScreen.tsx';
 import Stage from './battle/Stage.tsx';
 import { Arena3D, Portrait3D } from './battle/View3D.tsx';
 import {
   MAX_HP,
-  ROUNDS,
   SPECIAL_EVERY,
   answer,
   isSubject,
@@ -33,6 +33,8 @@ import {
   type Level,
   type Subject,
 } from '@/lib/game/battle.ts';
+import { NEED, REGIONS, STAGES, extraMs, isOpen, loadMap, recordStage, saveMap, stageInfo, starsFor, type MapProgress } from '@/lib/game/adventure.ts';
+import { newStageBattle } from '@/lib/game/stageBattle.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 
 type View = 'loading' | 'signin' | 'pick' | 'count' | 'fight' | 'result';
@@ -107,7 +109,8 @@ async function flush(id: string) {
 
 const WORD: Record<Element, string> = { steel: 'ザシュッ!', fire: 'ゴォォッ!', wind: 'ビュオッ!', earth: 'ズドン!', thunder: 'バリバリッ!', ice: 'カキン!', seal: 'バシッ!' };
 
-export default function Battle() {
+// adventure: /battle/map (specs/ban-do.md). Cùng một trận đấu, chỉ khác màn chọn, luật của chặng và màn kết quả.
+export default function Battle({ adventure = false }: { adventure?: boolean }) {
   const [view, setView] = useState<View>('loading');
   const [me, setMe] = useState<Profile | null>(null);
   const [record, setRecord] = useState<BattleRecord | null>(null);
@@ -118,6 +121,9 @@ export default function Battle() {
   const [count, setCount] = useState(3);
   const [muted, setMuted] = useState(false);
   const [match, setMatch] = useState(0);
+  const [map, setMap] = useState<MapProgress | null>(null);
+  const [stage, setStage] = useState(0); // chặng đang đấu, 0 là Quick Fight
+  const [earned, setEarned] = useState(0);
   // Cảnh 3D là mặc định; máy không có WebGL2 hay bé chọn giảm chuyển động thì dùng hình 2D đứng yên (BTL-22).
   const [solid, setSolid] = useState(true);
   const flatten = useCallback(() => setSolid(false), []);
@@ -136,13 +142,15 @@ export default function Battle() {
   }, []);
 
   const begin = useCallback(
-    (s: Setup, seed: number, skipCount = false) => {
+    (s: Setup, seed: number, skipCount = false, n = 0, extra = 0) => {
       setSetup(s);
-      setFoe(pickMonster(seed));
+      setStage(n);
+      const at = n ? stageInfo(n) : null;
+      setFoe(at ? stageMonster(at.region, at.step) : pickMonster(seed));
       used.current = { me: 0, ult: 0, foe: 0 };
       setFx(null);
       setMatch((m) => m + 1);
-      update(newBattle({ subject: s.subject, level: s.level, seed }));
+      update(n ? newStageBattle({ stage: n, seed, extra }) : newBattle({ subject: s.subject, level: s.level, seed }));
       setCount(3);
       setView(skipCount ? 'fight' : 'count');
       window.scrollTo(0, 0);
@@ -159,11 +167,20 @@ export default function Battle() {
       setMe(profile);
       setRecord(loadRecord(window.localStorage, profile.id));
       const q = new URLSearchParams(window.location.search);
+      if (adventure) {
+        const progress = loadMap(window.localStorage, profile.id);
+        setMap(progress);
+        const [n, fighter, seed] = [Number(q.get('stage')), q.get('fighter'), Number(q.get('seed'))];
+        if (isFighter(fighter)) setSetup((x) => ({ ...x, fighter }));
+        if (isFighter(fighter) && isOpen(progress.stars, n, profile.grade)) begin({ subject: 'mix', level: 1, fighter }, Number.isInteger(seed) && seed > 0 ? seed : randomSeed(), true, n, extraMs(progress, n));
+        else setView('pick');
+        return;
+      }
       const [subject, fighter, level, s] = [q.get('subject'), q.get('fighter'), Number(q.get('level')), Number(q.get('seed'))];
       if (isSubject(subject) && isFighter(fighter) && isLevel(level)) begin({ subject, fighter, level }, Number.isInteger(s) && s > 0 ? s : randomSeed(), true);
       else setView('pick');
     })();
-  }, [begin]);
+  }, [begin, adventure]);
 
   useEffect(() => {
     if (view !== 'count') return;
@@ -231,13 +248,20 @@ export default function Battle() {
     const after = recordBattle(loadRecord(window.localStorage, me.id), battle.status);
     saveRecord(window.localStorage, me.id, after);
     setRecord(after);
-    const row = toBattleRow(battle, { id: crypto.randomUUID(), subject: setup.subject, fighter: setup.fighter, foe, played_at: new Date().toISOString() });
+    if (stage) {
+      const got = starsFor(battle.status, battle.answers.filter((a) => a.correct).length, battle.answers.length);
+      const progress = recordStage(loadMap(window.localStorage, me.id), stage, battle.status, got);
+      saveMap(window.localStorage, me.id, progress);
+      setMap(progress);
+      setEarned(got);
+    }
+    const row = toBattleRow(battle, { stage: stage || undefined, id: crypto.randomUUID(), subject: setup.subject, fighter: setup.fighter, foe, played_at: new Date().toISOString() });
     const q = queues(me.id);
     if (row) q.battles.add([row]);
     q.attempts.add(toAttempts(battle));
     void flush(me.id);
     void pushSave(me.id);
-  }, [me, battle, match, setup, foe]);
+  }, [me, battle, match, setup, foe, stage]);
 
   useEffect(() => {
     if (!me) return;
@@ -278,10 +302,15 @@ export default function Battle() {
         </a>
       </Shell>
     );
+  const enterStage = (n: number) => map && begin({ ...setup, subject: 'mix' }, randomSeed(), false, n, extraMs(map, n));
+  if (map && me && (view === 'pick' || !battle))
+    return <MapScreen stars={map.stars} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={(fighter) => setSetup({ ...setup, fighter })} onFight={enterStage} hero={(who, glad) => <Hero who={who} glad={glad} solid={solid} onFlat={flatten} />} />;
   if (view === 'pick' || !battle) return <PickScreen solid={solid} onFlat={flatten} setup={setup} record={record} onChange={setSetup} onFight={() => begin(setup, randomSeed())} />;
   if (view === 'result')
     return (
-      <ResultScreen solid={solid} onFlat={flatten} battle={battle} setup={setup} foe={foe} record={record} profileId={me?.id ?? ''} match={match} onAgain={() => begin(setup, randomSeed())} onPick={() => setView('pick')} />
+      <ResultScreen
+        won={stage && map && me ? { n: stage, stars: earned, next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
+        solid={solid} onFlat={flatten} battle={battle} setup={setup} foe={foe} record={record} profileId={me?.id ?? ''} match={match} onAgain={() => (stage ? enterStage(stage) : begin(setup, randomSeed()))} onPick={() => setView('pick')} />
     );
   return (
     <FightScreen
@@ -290,6 +319,7 @@ export default function Battle() {
       battle={battle}
       setup={setup}
       foe={foe}
+      stage={stage}
       playerName={me?.name ?? 'You'}
       fx={fx}
       count={view === 'count' ? count : null}
@@ -304,7 +334,7 @@ export default function Battle() {
   );
 }
 
-function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-5 py-5">
       <a href="/" className="flex min-h-11 items-center self-start text-lg font-extrabold text-sun">
@@ -366,6 +396,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
           </p>
         )}
       </div>
+      <ModeTabs now="quick" />
       <p className="text-lg">Answer fast to hit hard. Wrong answer? The monster hits you! Monster charging? Answer right to block!</p>
       <div role="group" aria-label="Fighter" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {FIGHTER_IDS.map((n) => {
@@ -405,8 +436,8 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
 
 // ---------- trận đấu ----------
 
-function Health({ name, hp, side }: { name: string; hp: number; side: 'me' | 'foe' }) {
-  const low = hp <= 30;
+function Health({ name, hp, max, side }: { name: string; hp: number; max: number; side: 'me' | 'foe' }) {
+  const low = hp <= max * 0.3;
   return (
     <div className="min-w-0 flex-1">
       <div className={`flex items-baseline justify-between gap-2 font-extrabold ${side === 'foe' ? 'flex-row-reverse' : ''}`}>
@@ -417,8 +448,8 @@ function Health({ name, hp, side }: { name: string; hp: number; side: 'me' | 'fo
       </div>
       {/* Vệt trắng tụt chậm sau thanh máu để thấy vừa mất bao nhiêu. */}
       <div aria-hidden="true" className={`btl-bar relative h-5 overflow-hidden border-2 border-white bg-[#12081f] ${side === 'foe' ? 'btl-bar-foe' : ''}`}>
-        <span className="btl-hp-ghost absolute inset-0 bg-white" style={{ transform: `scaleX(${hp / MAX_HP})`, transformOrigin: side === 'me' ? 'right' : 'left' }} />
-        <span className={`btl-hp absolute inset-0 ${low ? 'bg-[#ff4d5e]' : 'bg-linear-to-b from-[#ffe26b] to-[#ff9f1c]'}`} style={{ transform: `scaleX(${hp / MAX_HP})`, transformOrigin: side === 'me' ? 'right' : 'left' }} />
+        <span className="btl-hp-ghost absolute inset-0 bg-white" style={{ transform: `scaleX(${hp / max})`, transformOrigin: side === 'me' ? 'right' : 'left' }} />
+        <span className={`btl-hp absolute inset-0 ${low ? 'bg-[#ff4d5e]' : 'bg-linear-to-b from-[#ffe26b] to-[#ff9f1c]'}`} style={{ transform: `scaleX(${hp / max})`, transformOrigin: side === 'me' ? 'right' : 'left' }} />
       </div>
     </div>
   );
@@ -548,6 +579,7 @@ function FightScreen({
   battle,
   setup,
   foe,
+  stage,
   playerName,
   fx,
   count,
@@ -559,6 +591,7 @@ function FightScreen({
   battle: BattleState;
   setup: Setup;
   foe: MonsterId;
+  stage: number;
   playerName: string;
   fx: Fx | null;
   count: number | null;
@@ -597,22 +630,23 @@ function FightScreen({
     <main className="btl-fight mx-auto flex max-w-3xl flex-col gap-2 px-3 py-2">
       <div className="btl-left flex flex-col gap-2">
       <div className="btl-head flex items-center justify-between gap-2">
-        <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
-          ← Kids Lab
+        <a href={stage ? '/battle/map' : '/'} className="flex min-h-11 items-center text-lg font-extrabold text-sun">
+          {stage ? '← Map' : '← Kids Lab'}
         </a>
-        <h1 className="font-extrabold text-lilac">
-          Round {battle.round + 1} of {ROUNDS}
+        <h1 className="text-center font-extrabold leading-tight text-lilac">
+          {stage > 0 && <span className="block text-white">{stageTitle(stage)}</span>}
+          Round {battle.round + 1} of {battle.questions.length}
         </h1>
         <button type="button" aria-pressed={muted} onClick={onMute} className="min-h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac aria-pressed:bg-lilac aria-pressed:text-night">
           Mute
         </button>
       </div>
       <div className="btl-bars flex items-end gap-3">
-        <Health name={playerName} hp={battle.hp} side="me" />
+        <Health name={playerName} hp={battle.hp} max={MAX_HP} side="me" />
         <span aria-hidden="true" className="pb-0.5 text-xl font-extrabold italic text-coral">
           VS
         </span>
-        <Health name={ACTORS[foe].name} hp={battle.foeHp} side="foe" />
+        <Health name={ACTORS[foe].name} hp={battle.foeHp} max={battle.rules.foeMax} side="foe" />
       </div>
       <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} fx={fx} count={count} />
       </div>
@@ -628,7 +662,7 @@ function FightScreen({
               {Math.ceil((limitMs(battle) - battle.elapsed) / 1000)}
             </span>
           </div>
-          <p data-testid="btl-question" lang={langOf(q)} className={`text-center font-extrabold leading-snug ${q.subject === 'math' ? 'text-3xl' : 'text-xl'}`}>
+          <p data-testid="btl-question" lang={langOf(q)} className={`text-center font-extrabold leading-snug ${q.subject === 'math' && q.prompt.length <= 32 ? 'text-3xl' : 'text-xl'}`}>
             {q.prompt}
           </p>
           <div data-testid="btl-choices" className={`grid gap-2 sm:grid-cols-2 ${short ? 'grid-cols-2' : ''}`}>
@@ -687,13 +721,29 @@ function FightScreen({
 
 // ---------- kết quả ----------
 
+const stageTitle = (n: number) => {
+  const s = stageInfo(n);
+  return `${REGIONS[s.region].grade} ${s.boss ? 'Boss' : `Stage ${s.step}`}`;
+};
+type StageResult = { n: number; stars: number; next: (() => void) | null };
+
 const RESULT = {
   won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. The monster wants a rematch!' },
   lost: { title: 'Good try!', ja: 'もう一回', line: 'Every fighter trains. Read these answers, then try again!' },
   draw: { title: "It's a draw!", ja: '引き分け', line: 'You are evenly matched. One more round?' },
 };
 
-function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
+// Nói cho bé biết vì sao được hay chưa được đi tiếp (MAP-04, MAP-05).
+function stageLine({ n, stars, next }: StageResult, status: 'won' | 'lost' | 'draw') {
+  const s = stageInfo(n);
+  if (stars >= NEED) {
+    if (s.boss) return next ? `${REGIONS[s.region].name} is clear! ${REGIONS[s.region + 1].name} is open.` : 'You cleared the last land. You are a champion!';
+    return stars === 3 ? 'Perfect stage! The next monster is a little faster.' : 'Stage clear! Get 90% right for 3 stars.';
+  }
+  return `${status === 'won' ? 'You won, but the road is still closed.' : 'So close!'} You need 2 stars to go on: win with 70% right or more.`;
+}
+
+function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { won: StageResult | null; battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
   const status = battle.status === 'play' ? 'draw' : battle.status;
   const t = RESULT[status];
   const correct = battle.answers.filter((a) => a.correct).length;
@@ -709,12 +759,13 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
             <Hero who={hero} glad solid={solid} onFlat={onFlat} />
           </div>
           <div>
-            <p className="font-extrabold">{ko ? 'K.O.!' : `All ${ROUNDS} rounds done!`}</p>
+            <p className="font-extrabold">{ko ? 'K.O.!' : `All ${battle.questions.length} rounds done!`}</p>
             <h1 className="text-4xl font-extrabold">{t.title}</h1>
             <p className="ja text-xl font-bold">{t.ja}</p>
           </div>
         </div>
-        <p className="text-lg">{t.line}</p>
+        {won && <Stars n={won.stars} title={stageTitle(won.n)} />}
+        <p className="text-lg">{won ? stageLine(won, status) : t.line}</p>
         <p className="text-lg font-extrabold">
           {correct} of {battle.answers.length} correct · Best combo {battle.bestStreak}
           {record && record.streak > 1 && ` · ${record.streak} wins in a row`}
@@ -722,6 +773,21 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
         </div>
         <div className="flex flex-col gap-4">
         <Chest show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
+        {won ? (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {won.next && won.stars >= NEED && (
+              <button type="button" onClick={won.next} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a] sm:col-span-2">
+                Next stage →
+              </button>
+            )}
+            <button type="button" onClick={onAgain} className={won.stars >= NEED ? 'min-h-14 rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac' : 'min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]'}>
+              {won.stars >= NEED ? 'Play again' : 'Try again'}
+            </button>
+            <a href="/battle/map" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
+              Back to map
+            </a>
+          </div>
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           <button type="button" onClick={onAgain} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]">
             Fight again
@@ -730,6 +796,7 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
             Change fighter
           </button>
         </div>
+        )}
         </div>
         {missed.length > 0 && (
           <section aria-labelledby="btl-review">

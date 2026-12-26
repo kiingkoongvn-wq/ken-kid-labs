@@ -24,6 +24,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    lưu mọi kết quả (cột `client_id` chưa có), kết quả nằm chờ trong hàng đợi trên máy của bé; `/history` và trang tiến bộ từng bé ở `/admin` cũng báo lỗi.
    Brain Battle môn Tiếng Anh, Tiếng Việt: chạy thêm `supabase/migrations/0012_battle_subjects.sql` **trước** khi deploy bản này; chưa chạy
    thì `/api/battles` trả 502 cho cả lô có trận của hai môn này, kể cả trận môn cũ gửi cùng lô, và các trận nằm chờ trên máy của bé.
+   Bản đồ của Brain Battle: chạy thêm `supabase/migrations/0013_adventure_map.sql` **trước** khi deploy bản này; chưa chạy thì
+   `/api/battles` và `/history` trả 502 (cột `stage` chưa có), các trận nằm chờ trên máy của bé.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -41,7 +43,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
   lịch ôn từng dạng; sticker đã mở (mã sticker, số lần); tiến độ Quái Vật Tiếng Việt (biệt danh dũng sĩ bé tự đặt, màu khăn,
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu
-  trong trận. `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
+  trong trận. Migration 0013 thêm số chặng của bản đồ vào từng trận; số sao từng chặng nằm trong tiến độ (`specs/ban-do.md`). `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
 - Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, tiến độ, trận đấu, lịch ôn, sticker (`on delete cascade`). Bản sao trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.

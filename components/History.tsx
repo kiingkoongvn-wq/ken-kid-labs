@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api } from './api.ts';
 import { ACTORS, isMonster } from './battle/cast.ts';
+import { REGIONS, stageInfo } from '@/lib/game/adventure.ts';
 import type { BattleItem, DayPlay, History as Data, HistoryGame, Records } from '@/lib/game/history.ts';
 import type { Game } from '@/lib/game/celebration.ts';
 
@@ -21,6 +22,10 @@ const POINTS: Game[] = ['math', 'memory', 'science', 'daily', 'logic', 'code', '
 const RESULT = { won: { text: 'Win', color: 'bg-mint text-night' }, lost: { text: 'Loss', color: 'bg-coral text-night' }, draw: { text: 'Draw', color: 'bg-lilac text-night' } };
 const SUBJECT = { math: 'Math', science: 'Science', english: 'English', vietnamese: 'Vietnamese', mix: 'Mix' };
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
+const stageName = (n: number) => {
+  const s = stageInfo(n);
+  return `Map ${REGIONS[s.region].grade} ${s.boss ? 'Boss' : `Stage ${s.step}`}`;
+};
 const foeName = (id: string) => (isMonster(id) ? ACTORS[id].name : 'Monster');
 const day = (iso: string, time = false) =>
   new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Tokyo', month: 'short', day: 'numeric', ...(time ? { hour: 'numeric', minute: '2-digit' } : {}) }).format(new Date(iso));
@@ -84,6 +89,7 @@ function RecordList({ records: r }: { records: Records }) {
   const b = r.battle;
   const rows: [string, string][] = [
     ...(b.wins + b.losses + b.draws > 0 ? [['Brain Battle', `Wins ${b.wins} · Losses ${b.losses} · Draws ${b.draws} · Best streak ${b.best}`] as [string, string]] : []),
+    ...(r.stars > 0 ? [['Adventure Map', `${r.stars} ${r.stars === 1 ? 'star' : 'stars'}`] as [string, string]] : []),
     ...POINTS.filter((g) => r.best[g] > 0).map((g): [string, string] => [GAME[g], `${r.best[g]} points`]),
     ...(r.daily > 0 ? [['Best daily streak', `${r.daily} ${r.daily === 1 ? 'day' : 'days'}`] as [string, string]] : []),
     ...(r.warmup ? [['百ます warm-up', `${Math.round(r.warmup / 1000)} seconds`] as [string, string]] : []),
@@ -124,7 +130,7 @@ function Battles({ list }: { list: BattleItem[] }) {
               <span className="min-w-0 flex-1">
                 <span className="block text-lg font-extrabold">vs {foeName(b.foe)}</span>
                 <span className="block text-lilac">
-                  {SUBJECT[b.subject]} · {LEVEL[b.level]} · {b.correct} of {b.rounds} right
+                  {b.stage ? stageName(b.stage) : `${SUBJECT[b.subject]} · ${LEVEL[b.level]}`} · {b.correct} of {b.rounds} right
                 </span>
                 <time dateTime={b.played_at} className="block text-lilac">
                   {day(b.played_at, true)}

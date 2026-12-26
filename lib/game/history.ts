@@ -5,13 +5,15 @@ import { battleTotals, type Save } from './save.ts';
 import { LEVEL_TOPICS, MATH_NAMES } from './levels.ts';
 import type { Best } from './celebration.ts';
 import { isSubject, type BattleRecord, type Subject } from './battle.ts';
+import { ELEMENTARY_NAMES } from './elementary.ts';
+import { STAGES, totalStars } from './adventure.ts';
 import { LANGUAGE_NAMES } from './language.ts';
 
 export const HISTORY_GAMES = ['math', 'battle', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling'] as const;
 export type HistoryGame = (typeof HISTORY_GAMES)[number];
 export type DayPlay = { date: string; game: HistoryGame; questions: number; correct: number };
-export type BattleItem = { subject: Subject; level: number; foe: string; result: 'won' | 'lost' | 'draw'; hp: number; foe_hp: number; rounds: number; correct: number; played_at: string };
-export type Records = { battle: BattleRecord; best: Best; daily: number; warmup: number | null };
+export type BattleItem = { subject: Subject; level: number; foe: string; result: 'won' | 'lost' | 'draw'; hp: number; foe_hp: number; rounds: number; correct: number; played_at: string; stage: number | null };
+export type Records = { battle: BattleRecord; stars: number; best: Best; daily: number; warmup: number | null };
 export type History = { days: DayPlay[]; battles: BattleItem[]; records: Records };
 export type WeakSpot = { name: string; questions: number; accuracy: number };
 
@@ -40,19 +42,19 @@ export function playsByDay(rows: unknown, now: Date): DayPlay[] {
 
 export function cleanBattles(rows: unknown): BattleItem[] {
   return list(rows).flatMap((r) => {
-    const { subject, level, foe, result, hp, foe_hp, rounds, correct, played_at } = r;
+    const { subject, level, foe, result, hp, foe_hp, rounds, correct, played_at, stage } = r;
     if (!isSubject(subject)) return [];
     if (result !== 'won' && result !== 'lost' && result !== 'draw') return [];
     if (!isInt(level) || !isInt(hp) || !isInt(foe_hp) || !isInt(rounds) || !isInt(correct)) return [];
     if (typeof foe !== 'string' || !/^[a-z]{1,20}$/.test(foe) || typeof played_at !== 'string' || !Number.isFinite(Date.parse(played_at))) return [];
-    return [{ subject, level, foe, result, hp, foe_hp, rounds, correct, played_at }];
+    return [{ subject, level, foe, result, hp, foe_hp, rounds, correct, played_at, stage: isInt(stage) && stage >= 1 && stage <= STAGES ? stage : null }];
   });
 }
 
-export const recordsOf = (s: Save): Records => ({ battle: battleTotals(s), best: s.best, daily: s.daily?.best ?? 0, warmup: s.warmup });
+export const recordsOf = (s: Save): Records => ({ battle: battleTotals(s), stars: totalStars(s.map.stars), best: s.best, daily: s.daily?.best ?? 0, warmup: s.warmup });
 
 // Dạng câu hay sai trong trận: từ 3 câu trở lên, đúng dưới 70%, yếu nhất trước.
-const NAMES: Record<string, string> = { ...MATH_NAMES, ...Object.fromEntries(LEVEL_TOPICS.map((t) => [t.id, t.name])), ...LANGUAGE_NAMES };
+const NAMES: Record<string, string> = { ...MATH_NAMES, ...Object.fromEntries(LEVEL_TOPICS.map((t) => [t.id, t.name])), ...LANGUAGE_NAMES, ...ELEMENTARY_NAMES };
 export function battleWeakSpots(rows: unknown): WeakSpot[] {
   const by = new Map<string, { n: number; ok: number }>();
   for (const { skill, correct } of list(rows)) {

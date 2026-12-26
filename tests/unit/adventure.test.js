@@ -94,11 +94,12 @@ describe('MAP-03: cân bằng', () => {
   });
   it('MAP-03: trận dài thì quái vật nhiều máu hơn, đòn nhẹ hơn; hết câu so phần trăm', () => {
     expect(stageInfo(10).foeMax).toBeGreaterThan(stageInfo(1).foeMax);
-    const b = newStageBattle({ stage: 10, seed: 1 });
-    expect(b.foeHp).toBe(stageInfo(10).foeMax);
+    const b = newStageBattle({ stage: 9, seed: 1 }); // máu chẵn để có đúng một nửa
+    expect(b.foeHp).toBe(stageInfo(9).foeMax);
     const end = { ...b, round: b.questions.length - 1, foePlan: b.foePlan.map(() => ({ hits: false, at: 9000 })) };
     const bad = (x) => (x.questions[x.round].answer + 1) % x.questions[x.round].choices.length;
-    const at = (hp, percent) => { const s = { ...end, hp, foeHp: Math.round((b.foeHp * percent) / 100) }; return answer(s, bad(s)).battle.status; };
+    // Trả lời sai ở câu cuối nên bé mất thêm một đòn (BTL-31).
+    const at = (hp, percent) => { const s = { ...end, hp: hp + b.rules.damage, foeHp: Math.round((b.foeHp * percent) / 100) }; return answer(s, bad(s)).battle.status; };
     expect(at(60, 50)).toBe('won');
     expect(at(40, 50)).toBe('lost');
     expect(at(50, 50)).toBe('draw');

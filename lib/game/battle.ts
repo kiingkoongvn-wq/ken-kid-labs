@@ -26,10 +26,14 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
 };
 
 // fix: cách viết đúng khi đáp án là một từ viết sai (BTL-27).
+// ms: giờ riêng của câu (bản đồ); không có thì theo môn và mức.
 // skill: dạng toán, chủ đề khoa học, chủ đề từ vựng hay chương chính tả, để biết bé hay sai phần nào (SAV-13).
-export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string };
+export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string; ms?: number };
+// Luật riêng của trận: Quick Fight dùng số cố định, bản đồ thay theo chặng (MAP-02, MAP-03).
+export type Rules = { foeMax: number; damage: number; windup: number; extra: number };
 export type Battle = {
   level: Level;
+  rules: Rules;
   questions: BattleQuestion[];
   foePlan: { hits: boolean; at: number }[]; // máy đúng hay sai ở từng câu và ra đòn lúc nào (ms)
   round: number;
@@ -49,10 +53,10 @@ export type Hit = { damage: number; taken: number; special: boolean; blocked: bo
 const NO_HIT: Hit = { damage: 0, taken: 0, special: false, blocked: false };
 
 const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : q.subject === 'science' && level === 3 ? 30000 : 20000);
-export const limitMs = (b: Battle) => limitOf(b.questions[b.round], b.level);
+export const limitMs = (b: Battle) => (b.questions[b.round].ms ?? limitOf(b.questions[b.round], b.level)) + b.rules.extra;
 
 // Lựa chọn của bài toán: a, −a, b, −b (b gần a). Bốn số đối xứng quanh 0 nên nhìn lựa chọn không đoán được đáp án (BTL-01).
-function mathChoices(answer: number, r: Rng): number[] {
+export function mathChoices(answer: number, r: Rng): number[] {
   const a = Math.abs(answer);
   const near = shuffle(r, [a + 1, a - 1, a + 2, a - 2, a + 10, a - 10].filter((n) => n > 0));
   const [b, c] = near;
@@ -66,6 +70,10 @@ function mathQuestion(n: number, level: Level, r: Rng): BattleQuestion {
   const nums = mathChoices(p.answer, r);
   return { subject: 'math', skill, prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
 }
+
+export const startBattle = (level: Level, questions: BattleQuestion[], foePlan: Battle['foePlan'], rules: Rules): Battle => ({
+  level, rules, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: rules.foeMax, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [], times: [],
+});
 
 export function newBattle({ subject, level, seed }: { subject: Subject; level: Level; seed: number }): Battle {
   const r = rng(seed * 37 + level * 7919 + SUBJECTS.indexOf(subject));
@@ -92,18 +100,23 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
   }
   const foe = FOE[level];
   const foePlan = questions.map((q) => ({ hits: r.next() < foe.accuracy, at: Math.round(limitOf(q, level) * (foe.from + r.next() * (foe.to - foe.from))) }));
-  return { level, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: MAX_HP, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [], times: [] };
+  return startBattle(level, questions, foePlan, { foeMax: MAX_HP, damage: foe.damage, windup: WINDUP_MS, extra: 0 });
 }
 
-// K.O. hoặc hết câu (BTL-06). Đòn K.O. giữa câu thì sang phần giải thích luôn.
+export const foePercent = (b: Battle) => Math.ceil((b.foeHp * 100) / b.rules.foeMax);
+
+// K.O. hoặc hết câu (BTL-06): hết câu thì so phần máu còn lại; Quick Fight hai bên cùng 100 máu nên là so máu. Đòn K.O. giữa câu thì sang phần giải thích luôn.
 function settle(b: Battle): Battle {
   if (b.foeHp <= 0) return { ...b, status: 'won', phase: 'reveal' };
   if (b.hp <= 0) return { ...b, status: 'lost', phase: 'reveal' };
-  if (b.phase === 'reveal' && b.round === ROUNDS - 1) return { ...b, status: b.hp > b.foeHp ? 'won' : b.hp < b.foeHp ? 'lost' : 'draw' };
+  if (b.phase === 'reveal' && b.round === b.questions.length - 1) {
+    const [me, foe] = [b.hp / MAX_HP, b.foeHp / b.rules.foeMax];
+    return { ...b, status: me > foe ? 'won' : me < foe ? 'lost' : 'draw' };
+  }
   return b;
 }
 
-const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - FOE[b.level].damage) });
+const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - b.rules.damage) });
 const log = (b: Battle, picked: number | null, correct: boolean) => ({ answers: [...b.answers, { round: b.round, picked, correct }], times: [...b.times, Math.round(b.elapsed)] });
 
 export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
@@ -112,7 +125,7 @@ export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
   let s: Battle = { ...b, elapsed: Math.min(limitMs(b), b.elapsed + step) };
   const plan = b.foePlan[b.round];
   if (plan.hits && s.foeMove === 'wait' && s.elapsed >= plan.at) s = { ...s, foeMove: 'windup' };
-  if (s.foeMove === 'windup' && s.elapsed >= plan.at + WINDUP_MS) s = foeStrikes(s);
+  if (s.foeMove === 'windup' && s.elapsed >= plan.at + b.rules.windup) s = foeStrikes(s);
   // Hết giờ mà máy chưa đánh lần nào thì đánh luôn (BTL-31).
   if (s.elapsed >= limitMs(b) && s.foeMove !== 'done') s = foeStrikes(s);
   // Bị K.O. khi chưa kịp trả lời, hoặc hết giờ: câu này tính là lỡ.
@@ -199,9 +212,9 @@ export function toAttempts(b: Battle) {
   });
 }
 
-export type BattleRow = { id: string; subject: Subject; level: Level; fighter: string; foe: string; result: 'won' | 'lost' | 'draw'; hp: number; foe_hp: number; rounds: number; correct: number; best_streak: number; played_at: string };
-export function toBattleRow(b: Battle, info: { id: string; subject: Subject; fighter: string; foe: string; played_at: string }): BattleRow | null {
+export type BattleRow = { id: string; subject: Subject; level: Level; fighter: string; foe: string; result: 'won' | 'lost' | 'draw'; hp: number; foe_hp: number; rounds: number; correct: number; best_streak: number; played_at: string; stage?: number };
+export function toBattleRow(b: Battle, info: { id: string; subject: Subject; fighter: string; foe: string; played_at: string; stage?: number }): BattleRow | null {
   if (b.status === 'play') return null;
-  const { id, subject, fighter, foe, played_at } = info;
-  return { id, subject, level: b.level, fighter, foe, result: b.status, hp: b.hp, foe_hp: b.foeHp, rounds: b.answers.length, correct: b.answers.filter((a) => a.correct).length, best_streak: b.bestStreak, played_at };
+  const { id, subject, fighter, foe, played_at, stage } = info;
+  return { id, subject, level: b.level, fighter, foe, result: b.status, hp: b.hp, foe_hp: foePercent(b), rounds: b.answers.length, correct: b.answers.filter((a) => a.correct).length, best_streak: b.bestStreak, played_at, ...(stage ? { stage } : {}) };
 }
