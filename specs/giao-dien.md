@@ -12,7 +12,7 @@ Mỗi game cần bố cục riêng cho điện thoại dọc, điện thoại ng
 
 ## Ngoài phạm vi
 
-- Brain Battle (đã có bố cục riêng, BTL-18, BTL-20, BTL-30), sảnh, trang bố mẹ, trang tiến độ và lịch sử.
+- Brain Battle (đã có bố cục riêng, BTL-18, BTL-20, BTL-30), sảnh (HUB-15..HUB-19 trong `specs/hub.md`), trang bố mẹ, trang tiến độ và lịch sử.
 - Luật chơi, câu hỏi, điểm, sao, dữ liệu gửi lên máy chủ: không đổi.
 
 ## Quy ước

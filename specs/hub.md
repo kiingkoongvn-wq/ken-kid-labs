@@ -2,12 +2,16 @@
 
 - **Mã tiền tố:** `HUB`
 - **Trạng thái:** đã duyệt (giai đoạn 1); HUB-01 sửa và HUB-04, HUB-05 thêm ở giai đoạn 2; HUB-01, HUB-04, HUB-05 sửa và
-  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp); HUB-10..HUB-12 thêm ở giai đoạn 3b (nháp); HUB-13, HUB-14 thêm ở giai đoạn 3c (nháp)
-- **File liên quan:** `app/page.tsx`, `components/Home.tsx`, `app/parents/page.tsx`
+  HUB-06..HUB-09 thêm ở giai đoạn 3a (nháp); HUB-10..HUB-12 thêm ở giai đoạn 3b (nháp); HUB-13, HUB-14 thêm ở giai đoạn 3c (nháp);
+  HUB-15..HUB-19 thêm 12/2026 (bố cục máy tính và điện thoại)
+- **File liên quan:** `app/page.tsx`, `components/Home.tsx`, `components/HubArt.tsx`, `app/parents/page.tsx`, `tests/e2e/sanh.spec.js`
 
 ## Mục tiêu
 
 Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc được hệ thống ghi gì và xóa thế nào.
+
+Lỗi đã gặp (26/12/2026): sảnh xếp 12 thẻ thành một cột hẹp 576 px, máy tính bỏ trống hơn nửa màn hình mà vẫn phải cuộn
+2–3 màn, điện thoại cuộn khoảng 2 màn mới thấy game cuối (HUB-15..HUB-19). "Màn rộng" và cỡ đo theo `specs/giao-dien.md`.
 
 ## Ngoài phạm vi
 
@@ -33,6 +37,11 @@ Bé thấy ngay hôm nay cần ôn gì và vào game; phụ huynh đọc đượ
 | HUB-12 | (Sửa 12/2026, SAV-17: phần tiến độ nay lưu ở máy chủ.) Trang `/parents` nói rõ Logic Lab ghi gì (mỗi câu đố một kết quả: tầng, số lần kiểm tra, có dùng gợi ý hay không, đúng hay đã xem đáp án, thời gian) và Code Quest ghi gì (mỗi câu một kết quả: tầng, ô bé chọn, thứ tự câu, đúng hay sai, thời gian), rằng không ghi chữ bé nhập tự do, và rằng tầng đã mở và số sao được lưu trên máy chủ, đổi máy vẫn chơi tiếp được. | e2e |
 | HUB-13 | Khi đã đăng nhập, thẻ STEM Reading trên sảnh là liên kết `<a href="/reading">` bấm được (cả bằng bàn phím), tên có chữ "STEM Reading"; bấm vào thì tới `/reading`. Sảnh vẫn không có chữ "Coming soon". | e2e |
 | HUB-14 | (Sửa 12/2026, SAV-17: phần tiến độ nay lưu ở máy chủ.) (Sửa ở giai đoạn Expert, xem EXP-41: mức B1, B2 hoặc B3; nhắc tầng Expert.) Trang `/parents` nói rõ STEM Reading ghi gì (mỗi đoạn văn bốn kết quả: chủ đề, mức B1 hoặc B2, loại câu, vị trí đoạn và câu, lựa chọn đã chọn, đúng hay sai, thời gian; không ghi chữ bé nhập, không ghi nội dung đoạn văn), và rằng mức đã mở, số sao và danh sách đoạn đã đọc được lưu trên máy chủ, đổi máy vẫn chơi tiếp được. | e2e |
+| HUB-15 | Trên 1280 × 800 và 1366 × 650, sảnh xếp 9 thẻ game thành lưới 3 cột, dùng ít nhất 75% bề ngang (tối đa 1152 px); lời chào, 9 thẻ game, My History, My Progress, Sticker book, "Switch player" và "For parents" đều nằm trong màn hình, không phải cuộn. Điện thoại xoay ngang 844 × 390 cũng 3 cột và thấy đủ 9 thẻ game. | e2e |
+| HUB-16 | Trên 390 × 844, thẻ Daily Challenge đứng đầu và rộng cả hàng, 8 game còn lại xếp 2 cột, thấy đủ 9 thẻ mà không cuộn; máy tính bảng 820 × 1180 không phải cuộn; 360 × 640 cả trang không quá 1,5 màn hình. | e2e |
+| HUB-17 | Ở mọi cỡ đo, các màn của trang đầu (đăng nhập, chọn hồ sơ, PIN, sảnh) không cuộn ngang, mọi nút và liên kết cao rộng ít nhất 44 px, chữ trong thẻ không bị cắt hay đè lên hình, axe không có lỗi serious/critical; tên dài 20 chữ viết liền cũng vậy. | e2e |
+| HUB-18 | Trên 1280 × 800, 844 × 390 và 390 × 844: nút đăng nhập Google, hai hồ sơ ở màn chọn, bàn phím số và nút Start ở màn PIN nằm trong màn hình, không phải cuộn. | e2e |
+| HUB-19 | Mỗi thẻ game có một hình vẽ riêng; hình ẩn với trình đọc màn hình, không tải ảnh hay tài nguyên nào. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 
