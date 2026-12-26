@@ -9,12 +9,17 @@ import { recordScore, scoreOf, type Result } from '@/lib/game/celebration.ts';
 const COLORS = ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff', '#b388ff', '#ff7a6b'];
 const PIECES = Array.from({ length: 24 }, (_, i) => ({ left: `${(i * 37) % 100}%`, delay: `${((i * 5) % 12) / 10}s`, color: COLORS[i % COLORS.length] }));
 
-export default function Celebration({ game, profileId, result }: { game: string; profileId: string; result: Result }) {
+// reveal: khung hiện giữa trang thì cuộn vừa đủ để thấy trọn, kể cả khi dòng kỷ lục hiện sau một nhịp (GDN-12).
+export default function Celebration({ game, profileId, result, reveal = false }: { game: string; profileId: string; result: Result; reveal?: boolean }) {
   const name = companionFor(game);
   const score = scoreOf(result);
   const stars = Number.isInteger(result.stars) ? Math.min(3, Math.max(0, result.stars)) : 0;
   const [isBest, setIsBest] = useState(false);
   const saved = useRef(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (reveal) box.current?.scrollIntoView({ block: 'nearest' });
+  }, [reveal, isBest]);
 
   // Ghi kỷ lục đúng một lần cho bộ này (component được gắn lại cho mỗi bộ mới).
   useEffect(() => {
@@ -25,7 +30,7 @@ export default function Celebration({ game, profileId, result }: { game: string;
   }, [profileId, game, score]);
 
   return (
-    <section data-testid="celebration" aria-labelledby="celebration-title" className="relative flex flex-col gap-3 rounded-3xl bg-night-3 p-4">
+    <section ref={box} data-testid="celebration" aria-labelledby="celebration-title" className="relative flex scroll-my-2 flex-col gap-3 rounded-3xl bg-night-3 p-4">
       <div aria-hidden="true" className="confetti">
         {PIECES.map((p, i) => (
           <span key={i} style={{ left: p.left, animationDelay: p.delay, background: p.color }} />
