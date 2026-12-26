@@ -38,7 +38,7 @@ describe('BTL-26: Tiếng Anh', () => {
       // Hai agent review tìm ra (BH-20).
       ['Fog', 'Cloud'], ['Tongue', 'Nose'], ['Lungs', 'Nose'], ['bends', 'bounces'], ['rusts', 'rusted'], ['packets', 'byte'], ['packets', 'bit'], ['fossil fuels', 'non-renewable'],
       ['greenhouse gases', 'water vapor'], ['greenhouse gases', 'atmosphere'], ['pattern', 'multiples'], ['factors', 'multiples'], ['habitats', 'marshes'], ['Satellite', 'Rocket'], ['Meteor', 'Comet'],
-      ['shadow', 'eclipse'], ['axis', 'orbit'], ['lungs', 'diaphragm'], ['memories', 'memory cells'], ['condensation', 'water vapor'], ['microphone', 'sensors'], ['router', 'antenna'], ['bleaching', 'fades']];
+      ['shadow', 'eclipse'], ['axis', 'orbit'], ['lungs', 'diaphragm'], ['memories', 'memory cells'], ['condensation', 'water vapor'], ['microphone', 'sensors'], ['router', 'antenna'], ['bleaching', 'fades'], ['destination', 'target']];
     for (const level of LEVELS)
       for (const q of all('english', level).flat())
         for (const pair of pairs)

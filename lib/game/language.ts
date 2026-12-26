@@ -44,6 +44,7 @@ const NEAR = [
   ['rusts', 'rusted'],
   ['shadow', 'eclipse'],
   ['axis', 'orbit'],
+  ['destination', 'target'],
   ['packets', 'byte', 'bit'],
   ['sensor', 'sensors', 'microphone', 'antenna'],
   ['router', 'routers', 'antenna', 'satellites'],
