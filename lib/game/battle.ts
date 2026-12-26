@@ -1,0 +1,168 @@
+// Brain Battle (specs/battle.md, BTL-01..08, BTL-14): logic thuần của trận đối kháng với máy.
+// Không đụng DOM, không đọc giờ: component gọi tick(b, số mili giây đã trôi). Mọi hàm trả trận mới, thao tác bị bỏ qua thì trả đúng trận cũ.
+import { rng, type Rng } from './rng.ts';
+import { fmt, generate, type Template } from './templates.ts';
+import { TOPICS, bankOf, makeQuestion, shuffle } from './science.ts';
+
+export const SUBJECTS = ['math', 'science', 'mix'] as const;
+export type Subject = (typeof SUBJECTS)[number];
+export type Level = 1 | 2 | 3;
+export const isSubject = (s: unknown): s is Subject => typeof s === 'string' && (SUBJECTS as readonly string[]).includes(s);
+
+export const ROUNDS = 15;
+export const MAX_HP = 100;
+export const WINDUP_MS = 1500; // máy vung tay trước khi chém: lúc này trả lời đúng là đỡ được
+export const BLOCK_DAMAGE = 2;
+export const SPECIAL_EVERY = 3;
+const MAX_TICK = 250; // BTL-14
+const MATH: Template[] = ['neg.add', 'neg.sub', 'neg.mul', 'neg.div', 'neg.order', 'neg.pow'];
+const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: number }> = {
+  1: { accuracy: 0.5, from: 0.55, to: 0.8, damage: 9 },
+  2: { accuracy: 0.65, from: 0.45, to: 0.75, damage: 11 },
+  3: { accuracy: 0.8, from: 0.35, to: 0.7, damage: 13 },
+};
+
+export type BattleQuestion = { subject: 'math' | 'science'; prompt: string; choices: string[]; answer: number; why: string[] };
+export type Battle = {
+  level: Level;
+  questions: BattleQuestion[];
+  foePlan: { hits: boolean; at: number }[]; // máy đúng hay sai ở từng câu và ra đòn lúc nào (ms)
+  round: number;
+  elapsed: number;
+  hp: number;
+  foeHp: number;
+  streak: number;
+  bestStreak: number;
+  foeMove: 'wait' | 'windup' | 'done';
+  phase: 'ask' | 'reveal';
+  status: 'play' | 'won' | 'lost' | 'draw';
+  answers: { round: number; picked: number | null; correct: boolean }[];
+};
+// Điều vừa xảy ra, để giao diện diễn: damage là máu đối thủ mất, taken là máu bé mất.
+export type Hit = { damage: number; taken: number; special: boolean; blocked: boolean };
+const NO_HIT: Hit = { damage: 0, taken: 0, special: false, blocked: false };
+
+const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : level === 3 ? 30000 : 20000);
+export const limitMs = (b: Battle) => limitOf(b.questions[b.round], b.level);
+
+// Lựa chọn của bài toán: a, −a, b, −b (b gần a). Bốn số đối xứng quanh 0 nên nhìn lựa chọn không đoán được đáp án (BTL-01).
+function mathChoices(answer: number, r: Rng): number[] {
+  const a = Math.abs(answer);
+  const near = shuffle(r, [a + 1, a - 1, a + 2, a - 2, a + 10, a - 10].filter((n) => n > 0));
+  const [b, c] = near;
+  return shuffle(r, a === 0 ? [0, b, -b, c] : [a, -a, b, -b]);
+}
+
+function mathQuestion(n: number, level: Level, r: Rng): BattleQuestion {
+  const p = generate(MATH[n % MATH.length], level, r.int(1, 2 ** 30));
+  if (p.kind !== 'value') throw new Error('mẫu toán phải có một đáp số');
+  const nums = mathChoices(p.answer, r);
+  return { subject: 'math', prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
+}
+
+export function newBattle({ subject, level, seed }: { subject: Subject; level: Level; seed: number }): Battle {
+  const r = rng(seed * 37 + level * 7919 + SUBJECTS.indexOf(subject));
+  const topicStart = r.int(0, TOPICS.length - 1);
+  const mathStart = r.int(0, MATH.length - 1);
+  const questions: BattleQuestion[] = [];
+  const seen = new Set<string>();
+  for (let n = 0; n < ROUNDS; n++) {
+    const math = subject === 'math' || (subject === 'mix' && n % 2 === 0);
+    let q: BattleQuestion;
+    do {
+      if (math) q = mathQuestion(mathStart + n, level, r);
+      else {
+        const topic = TOPICS[(topicStart + n) % TOPICS.length];
+        const s = makeQuestion(topic, level, r.int(0, bankOf(topic, level).length - 1), r);
+        q = { subject: 'science', prompt: s.question, choices: s.choices, answer: s.answer, why: [s.explanation] };
+      }
+    } while (seen.has(q.prompt));
+    seen.add(q.prompt);
+    questions.push(q);
+  }
+  const foe = FOE[level];
+  const foePlan = questions.map((q) => ({ hits: r.next() < foe.accuracy, at: Math.round(limitOf(q, level) * (foe.from + r.next() * (foe.to - foe.from))) }));
+  return { level, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: MAX_HP, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [] };
+}
+
+// K.O. hoặc hết câu (BTL-06). Đòn K.O. giữa câu thì sang phần giải thích luôn.
+function settle(b: Battle): Battle {
+  if (b.foeHp <= 0) return { ...b, status: 'won', phase: 'reveal' };
+  if (b.hp <= 0) return { ...b, status: 'lost', phase: 'reveal' };
+  if (b.phase === 'reveal' && b.round === ROUNDS - 1) return { ...b, status: b.hp > b.foeHp ? 'won' : b.hp < b.foeHp ? 'lost' : 'draw' };
+  return b;
+}
+
+const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - FOE[b.level].damage) });
+const log = (b: Battle, picked: number | null, correct: boolean) => [...b.answers, { round: b.round, picked, correct }];
+
+export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
+  if (b.status !== 'play' || b.phase !== 'ask') return { battle: b, hit: NO_HIT };
+  const step = Number.isFinite(dt) ? Math.max(0, Math.min(MAX_TICK, dt)) : 0;
+  let s: Battle = { ...b, elapsed: Math.min(limitMs(b), b.elapsed + step) };
+  const plan = b.foePlan[b.round];
+  if (plan.hits && s.foeMove === 'wait' && s.elapsed >= plan.at) s = { ...s, foeMove: 'windup' };
+  if (s.foeMove === 'windup' && s.elapsed >= plan.at + WINDUP_MS) s = foeStrikes(s);
+  // Bị K.O. khi chưa kịp trả lời, hoặc hết giờ: câu này tính là lỡ.
+  if (s.hp <= 0 || s.elapsed >= limitMs(b)) s = { ...s, phase: 'reveal', streak: 0, answers: log(s, null, false) };
+  return { battle: settle(s), hit: { ...NO_HIT, taken: b.hp - s.hp } };
+}
+
+export function answer(b: Battle, picked: number): { battle: Battle; hit: Hit } {
+  const q = b.questions[b.round];
+  if (b.status !== 'play' || b.phase !== 'ask' || !Number.isInteger(picked) || picked < 0 || picked >= q.choices.length) return { battle: b, hit: NO_HIT };
+  const correct = picked === q.answer;
+  const base: Battle = { ...b, phase: 'reveal', answers: log(b, picked, correct) };
+  if (!correct) {
+    const missed = { ...base, streak: 0 };
+    const s = b.foePlan[b.round].hits && b.foeMove !== 'done' ? foeStrikes(missed) : missed;
+    return { battle: settle(s), hit: { ...NO_HIT, taken: b.hp - s.hp } };
+  }
+  const streak = b.streak + 1;
+  const special = streak % SPECIAL_EVERY === 0;
+  const power = 8 + Math.round(8 * (1 - b.elapsed / limitMs(b)));
+  const damage = Math.min(b.foeHp, special ? Math.round(power * 1.5) : power);
+  const blocked = b.foeMove === 'windup';
+  const hp = blocked ? Math.max(1, b.hp - BLOCK_DAMAGE) : b.hp;
+  const s: Battle = { ...base, streak, bestStreak: Math.max(b.bestStreak, streak), foeMove: 'done', hp, foeHp: b.foeHp - damage };
+  return { battle: settle(s), hit: { damage, taken: b.hp - hp, special, blocked } };
+}
+
+export function next(b: Battle): Battle {
+  if (b.status !== 'play' || b.phase !== 'reveal') return b;
+  return { ...b, round: b.round + 1, elapsed: 0, foeMove: 'wait', phase: 'ask' };
+}
+
+// ---------- thành tích trên máy (BTL-08) ----------
+export type BattleRecord = { wins: number; losses: number; draws: number; streak: number; best: number };
+type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
+const FIELDS = ['wins', 'losses', 'draws', 'streak', 'best'] as const;
+const MAX_COUNT = 9999;
+const recordKey = (profileId: string) => `kl_battle_${profileId}`;
+
+export function loadRecord(storage: Storage, profileId: string): BattleRecord {
+  let raw: Record<string, unknown> = {};
+  try {
+    const v: unknown = JSON.parse(storage.getItem(recordKey(profileId)) ?? 'null');
+    if (v && typeof v === 'object') raw = v as Record<string, unknown>;
+  } catch {
+    // Dữ liệu hỏng hoặc bộ nhớ bị chặn: bắt đầu từ 0.
+  }
+  const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= MAX_COUNT ? v : 0);
+  return Object.fromEntries(FIELDS.map((f) => [f, count(raw[f])])) as BattleRecord;
+}
+
+export function saveRecord(storage: Storage, profileId: string, record: BattleRecord): void {
+  try {
+    storage.setItem(recordKey(profileId), JSON.stringify(Object.fromEntries(FIELDS.map((f) => [f, record[f]]))));
+  } catch {
+    // Bộ nhớ đầy hoặc bị chặn: bỏ qua, vẫn chơi được.
+  }
+}
+
+export function recordBattle(r: BattleRecord, status: Battle['status']): BattleRecord {
+  const up = (n: number) => Math.min(MAX_COUNT, n + 1);
+  if (status === 'won') return { ...r, wins: up(r.wins), streak: up(r.streak), best: Math.max(r.best, up(r.streak)) };
+  if (status === 'lost') return { ...r, losses: up(r.losses), streak: 0 };
+  return status === 'draw' ? { ...r, draws: up(r.draws) } : r;
+}

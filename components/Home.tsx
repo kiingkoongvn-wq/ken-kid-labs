@@ -250,6 +250,13 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
         <span className="mt-1 block font-bold">Signed numbers and equations, step by step</span>
       </a>
 
+      {/* BTL-09: đối kháng với máy. */}
+      <a href="/battle" className="block rounded-3xl bg-[#ff6b81] p-5 text-night shadow-[0_6px_0_#b3324a]">
+        <span className="block text-3xl font-extrabold">Brain Battle</span>
+        <span className="ja block text-lg font-bold">対戦</span>
+        <span className="mt-1 block font-bold">Pick a fighter, answer fast and knock out your rival</span>
+      </a>
+
       {/* Liên kết thường (không next/link), giống thẻ Math Dojo (HUB-04). */}
       <a href="/memory" className="block rounded-3xl bg-mint p-5 text-night shadow-[0_6px_0_#1f9e7a]">
         <span className="block text-3xl font-extrabold">Memory Match</span>

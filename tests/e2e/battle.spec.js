@@ -1,0 +1,439 @@
+// BTL-09..13, BTL-15..22 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+import { readFileSync } from 'node:fs';
+import { test, expect } from './fixtures.js';
+import AxeBuilder from '@axe-core/playwright';
+import { mockApi, KEN } from './api-mock.js';
+
+const bank = JSON.parse(readFileSync(new URL('../../content/science.json', import.meta.url), 'utf8'));
+const ITEMS = new Map(Object.values(bank).flatMap((t) => Object.values(t).flat()).map((q) => [q.question, q]));
+// Luật và giao diện giống nhau ở hai bản; test dài chạy bản 2D vì máy CI vẽ 3D bằng CPU. Cảnh 3D có test riêng (BTL-20..22).
+const solid = (level = 1, seed = 5) => `/battle?subject=science&level=${level}&fighter=ren&seed=${seed}`;
+const url = (level, seed) => `${solid(level, seed)}&view=2d`;
+const choices = (page) => page.getByTestId('btl-choices').getByRole('button');
+const hp = async (page, who) => Number((await page.getByTestId(`btl-hp-${who}`).innerText()).match(/\d+/)[0]);
+const item = async (page) => ITEMS.get(await page.getByTestId('btl-question').innerText());
+
+async function open(page, path = url()) {
+  await page.clock.install({ time: new Date('2026-12-26T10:00:00+09:00') });
+  const api = await mockApi(page, { loggedIn: true });
+  await page.goto(path);
+  return api;
+}
+// Dừng đồng hồ của trang: từ đây thời gian chỉ trôi khi test gọi clock.runFor/fastForward.
+async function freeze(page) {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 3000);
+}
+async function pick(page, correct) {
+  await expect(page.getByTestId('btl-question')).toBeVisible();
+  await page.clock.runFor(400); // qua khoảng chống bấm đúp (BTL-17)
+  const q = await item(page);
+  const texts = await choices(page).locator('[data-choice]').allInnerTexts();
+  const i = texts.findIndex((t) => (t === q.choices[q.answer]) === correct);
+  await choices(page).nth(i).click();
+  return q;
+}
+async function a11y(page, where) {
+  const r = await new AxeBuilder({ page }).analyze();
+  expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${where}: ${v.id}`)).toEqual([]);
+}
+const sideways = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+// Đánh tới hết trận; correct: trả lời đúng hay sai mọi câu.
+async function playOut(page, correct) {
+  for (let i = 1; i <= 15; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    await pick(page, correct);
+    if (correct) await page.clock.runFor(3500); // lâu nhất là cảnh K.O.
+    else await page.getByRole('button', { name: /^(Next|See result)$/ }).click();
+    if (await page.getByTestId('btl-result').isVisible()) return i;
+  }
+  await expect(page.getByTestId('btl-result')).toBeVisible();
+  return 15;
+}
+
+test('BTL-09: thẻ Brain Battle trên sảnh tới /battle; chưa đăng nhập thì mời chọn người chơi', async ({ page }) => {
+  await mockApi(page, { loggedIn: true });
+  await page.goto('/');
+  const card = page.getByRole('link', { name: /Brain Battle/ });
+  await expect(card).toHaveAttribute('href', '/battle');
+  await page.unrouteAll();
+  await mockApi(page);
+  await page.goto('/battle');
+  await expect(page.getByText('Please choose your player first.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go to start' })).toHaveAttribute('href', '/');
+});
+
+test('BTL-10, BTL-15: chọn chiến binh, môn, mức rồi đếm ngược vào trận', async ({ page }) => {
+  await open(page, '/battle?view=2d');
+  for (const [group, n] of [['Fighter', 4], ['Subject', 3], ['Level', 3]]) await expect(page.getByRole('group', { name: group }).getByRole('button')).toHaveCount(n);
+  await page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ }).click();
+  await expect(page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('group', { name: 'Level' }).getByRole('button', { name: /Hard/ }).click();
+  await a11y(page, 'chọn');
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+  await page.getByRole('button', { name: 'Fight!' }).click();
+  await expect(page.getByTestId('btl-count')).toHaveText('3');
+  await page.clock.runFor(3500);
+  await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  await expect(page.getByTestId('btl-hp-me')).toContainText('100');
+});
+
+test('BTL-11, BTL-15: đúng thì đối thủ mất máu rồi tự sang câu; nút vừa màn hình', async ({ page }) => {
+  await open(page);
+  await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  const height = page.viewportSize().height;
+  for (const b of await choices(page).all()) {
+    const box = await b.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(48);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+  }
+  await a11y(page, 'trong trận');
+  await pick(page, true);
+  await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
+  expect(await hp(page, 'foe')).toBeLessThan(100);
+  for (let i = 0; i < 12; i++) {
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    await page.clock.runFor(50);
+  }
+  await a11y(page, 'đúng');
+  await page.clock.runFor(2000);
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  // Phím số chọn đáp án.
+  await page.clock.runFor(400);
+  await page.keyboard.press('1');
+  await expect(page.getByTestId('btl-feedback')).not.toBeEmpty();
+});
+
+test('BTL-12, BTL-15: sai thì dừng lại giải thích và chờ Next; hết giờ cũng vậy', async ({ page }) => {
+  await open(page);
+  const q = await pick(page, false);
+  const fb = page.getByTestId('btl-feedback');
+  await expect(fb).toContainText(q.choices[q.answer]);
+  await expect(fb).toContainText(q.explanation);
+  await a11y(page, 'sai');
+  await page.clock.runFor(30000);
+  await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  const q2 = await item(page);
+  await page.clock.runFor(21000);
+  await expect(fb).toContainText("Time's up");
+  await expect(fb).toContainText(q2.explanation);
+});
+
+for (const level of [1, 2, 3])
+  test(`BTL-13, BTL-16: mức ${level}: thắng thì có một rương, không gửi câu trả lời lên máy chủ`, async ({ page, external }) => {
+    const writes = [];
+    page.on('request', (r) => r.method() !== 'GET' && writes.push(`${r.method()} ${new URL(r.url()).pathname} ${r.postData()}`));
+    const api = await open(page, url(level));
+    await playOut(page, true);
+    const result = page.getByTestId('btl-result');
+    await expect(result).toContainText('You win!');
+    await expect(result).toContainText('K.O.!');
+    await expect(page.getByTestId('chest')).toHaveCount(1);
+    await a11y(page, 'thắng');
+    await page.getByRole('button', { name: 'Chest 1' }).click();
+    await expect(page.getByTestId('sticker-reveal')).toBeVisible();
+    expect(writes.map((w) => w.split(' ').slice(0, 2).join(' '))).toEqual(['POST /api/stickers']);
+    expect(writes[0]).toMatch(/ \{"add":"[A-Za-z]+-[123]"\}$/);
+    const saved = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
+    expect(JSON.parse(saved[`kl_battle_${KEN.id}`])).toEqual({ wins: 1, losses: 0, draws: 0, streak: 1, best: 1 });
+    expect(Object.keys(saved).sort()).toEqual([`kl_battle_${KEN.id}`, `kl_stickers_${KEN.id}`]);
+    expect(api.attempts).toEqual([]);
+    expect(external).toEqual([]);
+    await page.getByRole('button', { name: 'Fight again' }).click();
+    await page.clock.runFor(3500);
+    await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  });
+
+test('BTL-13: thua thì có lời động viên, xem lại câu sai, không có rương', async ({ page }) => {
+  await open(page, url(3));
+  const q = await item(page);
+  await playOut(page, false);
+  const result = page.getByTestId('btl-result');
+  await expect(result).toContainText('Good try!');
+  await expect(result).toContainText(q.question);
+  await expect(result).toContainText(q.choices[q.answer]);
+  await expect(page.getByTestId('chest')).toHaveCount(0);
+  await a11y(page, 'thua');
+  await page.getByRole('button', { name: 'Change fighter' }).click();
+  await expect(page.getByRole('button', { name: 'Fight!' })).toBeVisible();
+});
+
+test('BTL-15: giảm chuyển động thì không có hoạt ảnh trong trận', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  await pick(page, true);
+  const running = await page.evaluate(() => document.getAnimations().length);
+  expect(running).toBe(0);
+});
+
+test('BTL-16: trang bố mẹ nói rõ Brain Battle chỉ lưu trên máy của bé', async ({ page }) => {
+  await page.goto('/parents');
+  const text = (await page.locator('main li').filter({ hasText: 'Brain Battle' }).allInnerTexts()).join('\n');
+  for (const s of ['thắng', 'thua', 'hòa', 'chỉ lưu trên máy của bé', 'không gửi']) expect(text).toContain(s);
+});
+
+test('BTL-11: ba câu đúng liền là tuyệt chiêu; trả lời khi đối thủ vung tay là đỡ đòn', async ({ page }) => {
+  await open(page, url(3, 4));
+  const fb = page.getByTestId('btl-feedback');
+  for (let i = 1; i <= 3; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    await pick(page, true);
+    if (i < 3) await page.clock.runFor(1600);
+  }
+  await expect(fb).toContainText('Crimson Slash!');
+  await page.clock.runFor(2200);
+  for (let i = 4; i <= 15; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    let warned = false;
+    for (let t = 0; t < 28 && !warned; t++) {
+      await page.clock.runFor(900);
+      warned = await page.getByText('Incoming!').isVisible();
+    }
+    await pick(page, true);
+    if (warned) {
+      await expect(fb).toContainText('Blocked!');
+      await expect(page.getByTestId('btl-log')).toHaveCount(1); // BTL-19: khúc gỗ thế thân
+      return;
+    }
+    await page.clock.runFor(2200);
+  }
+  throw new Error('không câu nào đối thủ ra đòn');
+});
+
+test('BTL-13: hết 15 câu mà không ai K.O. thì so máu', async ({ page }) => {
+  await open(page, url(1, 2));
+  expect(await playOut(page, false)).toBe(15);
+  await expect(page.getByTestId('btl-result')).toContainText('All 15 rounds done!');
+  await expect(page.getByTestId('btl-result')).toContainText('0 of 15 correct');
+});
+
+test('BTL-17: bấm đáp án ngay khi câu vừa hiện thì không tính; giữ Enter không lướt qua lời giải thích', async ({ page }) => {
+  await open(page);
+  await pick(page, false);
+  const nextBtn = page.getByRole('button', { name: 'Next', exact: true });
+  await expect(nextBtn).toBeFocused();
+  await nextBtn.evaluate((el) => {
+    const e = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    window.__prevented = e.defaultPrevented;
+  });
+  expect(await page.evaluate(() => window.__prevented)).toBe(true);
+  // Bấm Next rồi bấm luôn đáp án đầu trong cùng một nhịp.
+  await page.evaluate(async () => {
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Next').click();
+    await new Promise((r) => requestAnimationFrame(() => r()));
+    document.querySelector('[data-testid="btl-choices"] button').click();
+  });
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  await expect(page.getByTestId('btl-feedback')).toBeEmpty();
+});
+
+test('BTL-18: nút Fight! thấy ngay trên điện thoại; xoay ngang vẫn thấy đủ đáp án', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await open(page, '/battle');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  for (const seed of [1, 2, 3, 4, 5]) {
+    await page.goto(url(3, seed));
+    await expect(page.getByTestId('btl-question')).toBeInViewport({ ratio: 1 });
+    for (const b of await choices(page).all()) await expect(b).toBeInViewport({ ratio: 1 });
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('BTL-19: bốn chiến binh dáng người, tay chân và vũ khí cử động riêng, trúng đòn rồi trở lại thế thủ', async ({ page }) => {
+  await open(page, '/battle?view=2d');
+  const cards = page.getByRole('group', { name: 'Fighter' }).getByRole('button');
+  for (const [i, n] of ['Ren', 'Sora', 'Yuki', 'Tora'].entries()) {
+    await expect(cards.nth(i)).toContainText(n);
+    for (const part of ['head', 'arm', 'leg-front', 'leg-back', 'weapon']) await expect(cards.nth(i).locator(`[data-part="${part}"]`)).toHaveCount(1);
+  }
+  await page.goto(url());
+  const pose = (who) => page.getByTestId(`btl-${who}`).getAttribute('data-pose');
+  expect([await pose('me'), await pose('foe')]).toEqual(['idle', 'idle']);
+  await pick(page, true);
+  await expect.poll(() => pose('me')).toBe('attack');
+  expect(await pose('foe')).toBe('hurt');
+  const moving = await page.evaluate(() => new Set(document.getAnimations().map((a) => a.effect.target?.getAttribute?.('data-part'))).size);
+  expect(moving).toBeGreaterThan(3);
+  await page.clock.runFor(2000);
+  await expect.poll(() => pose('me')).toBe('idle');
+  // Đòn ở câu sau cũng phải diễn, không chỉ đòn đầu.
+  await expect(page.getByText('Round 2 of 15')).toBeVisible();
+  await pick(page, true);
+  await expect.poll(() => pose('me')).toBe('attack');
+});
+
+for (const [width, height] of [[1280, 720], [900, 620], [1920, 1080]])
+  test(`BTL-20: máy tính ${width}×${height}: cảnh phủ kín màn hình, bảng câu hỏi không che mặt chiến binh, nút Next thấy được`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const check = async () => {
+      await expect(page.getByTestId('btl-question')).toBeVisible();
+      const arena = await page.locator('.btl-arena').boundingBox();
+      expect([arena.width, arena.height]).toEqual([width, height]);
+      const panel = await page.locator('.btl-panel').boundingBox();
+      for (const who of ['me', 'foe']) {
+        // Đầu chiếm nửa trên của ô dành cho chiến binh, ở cả bản 3D lẫn 2D.
+        const spot = await page.getByTestId(`btl-${who}`).boundingBox();
+        expect(spot.y).toBeGreaterThan(0);
+        expect(spot.y + spot.height / 2).toBeLessThanOrEqual(panel.y);
+      }
+    };
+    for (const subject of ['math', 'science']) {
+      await open(page, `/battle?subject=${subject}&level=3&fighter=yuki&seed=6&view=2d`);
+      await check();
+      await page.clock.runFor(31000);
+      await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeInViewport({ ratio: 1 });
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+    }
+    await page.goto('/battle?subject=science&level=3&fighter=yuki&seed=6');
+    await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+    await check();
+  });
+
+test('BTL-20: bị đánh thì xem hết đòn rồi mới hiện giải thích; giảm chuyển động thì hiện ngay', async ({ page }) => {
+  // Mức Hard, seed 1..: tìm câu mà đối thủ chém ngay khi bé trả lời sai.
+  const late = async (wait) => {
+    for (let seed = 1; seed <= 12; seed++) {
+      await page.goto(url(3, seed));
+      await expect(page.getByTestId('btl-question')).toBeVisible();
+      await freeze(page);
+      const before = await hp(page, 'me');
+      await pick(page, false);
+      await page.clock.runFor(20);
+      if ((await hp(page, 'me')) === before) continue;
+      const next = page.getByRole('button', { name: 'Next', exact: true });
+      await expect(next).toHaveCount(wait ? 0 : 1);
+      await page.clock.runFor(1000);
+      await expect(next).toHaveCount(1);
+      return;
+    }
+    throw new Error('không câu nào đối thủ ra đòn');
+  };
+  await open(page);
+  await late(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await late(false);
+});
+
+test('BTL-20: bị K.O. thì xem hết cảnh ngã rồi mới hiện giải thích', async ({ page }) => {
+  await open(page, url(3));
+  await expect(page.getByTestId('btl-question')).toBeVisible();
+  await freeze(page);
+  const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+  for (let i = 1; i <= 15; i++) {
+    await pick(page, false);
+    await page.clock.runFor(20);
+    if ((await hp(page, 'me')) === 0) break;
+    await page.clock.runFor(1000);
+    await next.click();
+  }
+  expect(await hp(page, 'me')).toBe(0);
+  await page.clock.runFor(1900);
+  await expect(next).toHaveCount(0);
+  await page.clock.runFor(400);
+  await expect(next).toHaveText('See result');
+});
+
+test('BTL-20: màn 360: chữ dài không tràn khỏi nút đáp án; nút Fight! ghi môn và mức đang chọn', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, '/battle?view=2d');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toContainText('Mix · Easy');
+  // Seed 24 có đáp án "Caterpillar": đáp án ngắn nhưng có từ dài.
+  await page.goto(url(1, 24));
+  expect((await item(page)).choices).toContain('Caterpillar');
+  for (const b of await choices(page).all()) expect(await b.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('BTL-10: tham số lạ trên địa chỉ thì về màn chọn, seed lạ thì vẫn vào trận', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await open(page, '/battle?view=2d&subject=math&level=1&fighter=%3Cscript%3E');
+  await expect(page.getByRole('button', { name: 'Fight!' })).toBeVisible();
+  for (const q of ['subject=math&level=1&fighter=__proto__', 'subject=x&level=1&fighter=ren', 'subject=math&level=9&fighter=ren']) {
+    await page.goto(`/battle?view=2d&${q}`);
+    await expect(page.getByRole('button', { name: 'Fight!' })).toBeVisible();
+  }
+  for (const seed of ['-1', 'abc', '1e308']) {
+    await page.goto(url(1, seed));
+    await expect(page.getByText('Round 1 of 15')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+// Số màu khác nhau trên canvas 3D: cảnh trống chỉ có một màu.
+const colors = async (page) => {
+  const png = await page.getByTestId('btl-3d').screenshot();
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${b64}`;
+    await img.decode();
+    const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+    c.drawImage(img, 0, 0);
+    const d = c.getImageData(0, 0, img.width, img.height).data;
+    const set = new Set();
+    for (let i = 0; i < d.length; i += 404) set.add(((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4));
+    return set.size;
+  }, png.toString('base64'));
+};
+
+test('BTL-21: trận đấu là cảnh 3D, đòn đầu và các đòn sau đều được diễn, không tải gì từ ngoài', async ({ page, external }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const files = [];
+  page.on('request', (r) => /\.(glb|gltf|png|jpe?g|webp|mp3|ogg|wav)(\?|$)/.test(r.url()) && files.push(r.url()));
+  await page.setViewportSize({ width: 390, height: 664 }); // khung nhỏ: máy CI vẽ 3D bằng CPU
+  await open(page, solid());
+  await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(0);
+  await freeze(page);
+  await page.clock.runFor(100);
+  expect(await colors(page)).toBeGreaterThan(40);
+  for (let i = 1; i <= 2; i++) {
+    await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+    await pick(page, true);
+    await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');
+    await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'hurt');
+    // Chính cảnh 3D báo đòn nào đang được vẽ, không phải giao diện.
+    await page.clock.runFor(60);
+    await expect(page.getByTestId('btl-3d')).toHaveAttribute('data-strike', String(i));
+    await page.clock.fastForward(1600);
+  }
+  expect([errors, files, external]).toEqual([[], [], []]);
+});
+
+test('BTL-22: không có WebGL2 thì dùng bản 2D ngay từ màn chọn', async ({ page }) => {
+  await page.addInitScript(() => {
+    const old = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, ...rest) {
+      return kind === 'webgl2' ? null : old.call(this, kind, ...rest);
+    };
+  });
+  await open(page, '/battle');
+  await expect(page.getByRole('group', { name: 'Fighter' }).locator('svg')).toHaveCount(4);
+  await page.goto(solid());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await pick(page, true);
+  await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
+});
+
+test('BTL-22: mất ngữ cảnh đồ họa giữa trận thì chuyển sang 2D và đấu tiếp', async ({ page }) => {
+  await open(page, solid());
+  await expect(page.locator('canvas[data-ready="true"]')).toBeVisible();
+  await page.getByTestId('btl-3d').evaluate((c) => c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await expect(page.getByTestId('btl-3d')).toHaveCount(0);
+  await pick(page, true);
+  await expect(page.getByTestId('btl-feedback')).toContainText('Hit!');
+});
+
+test('BTL-22: bé chọn giảm chuyển động thì dùng bản 2D ở cả màn chọn lẫn trong trận', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, '/battle');
+  await expect(page.getByRole('group', { name: 'Fighter' }).locator('svg')).toHaveCount(4);
+  await expect(page.locator('canvas')).toHaveCount(0);
+  await page.goto(solid());
+  await expect(page.getByTestId('btl-me').locator('svg')).toHaveCount(1);
+  await expect(page.locator('canvas')).toHaveCount(0);
+});
