@@ -43,6 +43,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [ban-do.md](ban-do.md) | Brain Battle, bản đồ phiêu lưu: 55 chặng từ 小4 tới 中2, chấm sao, câu hỏi 小4–小6 | `MAP-xx` |
 | [mua-2.md](mua-2.md) | Mùa 2, đợt 1: tự lên xuống tầng, tầng 5, số âm và căn tầng 2–4, chính tả mùa 2, Câu Trùm | `MHA-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
+| [giao-dien.md](giao-dien.md) | Bố cục điện thoại dọc, xoay ngang và máy tính cho mọi game | `GDN-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |
 | [platform.md](platform.md) | Next.js trên Cloudflare Workers, build và CI | `PLT-xx` |
 | [security-pipeline.md](security-pipeline.md) | Review bảo mật bắt buộc: agent, checklist, CI bảo mật | `SCP-xx` |
