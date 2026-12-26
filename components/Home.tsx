@@ -139,6 +139,11 @@ function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[]
       <button type="submit" disabled={busy} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:opacity-60">
         Continue
       </button>
+      {google && (
+        <a href="/privacy" className="self-center py-3 text-lilac underline">
+          Privacy · Quyền riêng tư
+        </a>
+      )}
     </form>
   );
 }

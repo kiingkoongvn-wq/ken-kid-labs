@@ -28,6 +28,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    `/api/battles` và `/history` trả 502 (cột `stage` chưa có), các trận nằm chờ trên máy của bé.
    Đăng nhập Google: chạy thêm `supabase/migrations/0014_homes.sql` **trước** khi deploy bản này; chưa chạy thì danh sách hồ sơ và đăng nhập
    của bé trả 502 (cột `home` chưa có).
+   Mở đăng nhập cho mọi Gmail: chạy thêm `supabase/migrations/0015_open_signup.sql` **trước** khi deploy. Đổi `SESSION_SECRET` thì các nhà tự
+   tạo mất liên kết với email (bố mẹ đăng nhập lại sẽ được nhà mới).
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
@@ -37,10 +39,13 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    - `FAMILY_CODE`: mã gia đình bé nhập một lần trên mỗi máy, ít nhất 8 ký tự.
    - `SKIP_PIN` (tùy chọn, chỉ để thử nghiệm): đặt `1` thì chọn hồ sơ là vào luôn, không hỏi PIN; mã gia đình vẫn cần.
      Xóa biến này trước khi các bé dùng thật: PIN bật lại và các phiên đã vào không cần PIN hết hiệu lực (PRF-16..20).
-   - Đăng nhập Google cho bố mẹ (tùy chọn, `specs/dang-nhap-google.md`); thiếu một trong ba thì chỉ dùng mã gia đình:
+   - Đăng nhập Google cho bố mẹ (tùy chọn, `specs/dang-nhap-google.md`); thiếu `GOOGLE_CLIENT_ID` hay `GOOGLE_CLIENT_SECRET` thì chỉ dùng mã gia đình.
+     Gmail nào cũng đăng nhập được và tự có một nhà riêng (số từ 100, tối đa 500 nhà):
      - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: tạo ở Google Cloud > Google Auth Platform > Clients, loại Web application, Authorized redirect
        URI là `https://<trang>/api/session/google/callback`.
-     - `GOOGLE_HOMES`: ai được vào nhà nào, mỗi dòng (hoặc cách nhau bằng `;`) một nhà: số nhà, dấu `:`, các email. Ví dụ `1: me@gmail.com, bo@gmail.com`.
+     - `GOOGLE_OPEN` (tùy chọn): đặt `0` thì đóng đăng ký, chỉ email trong `GOOGLE_HOMES` vào được. Đang mở thì bỏ email khỏi danh sách không chặn được người đó
+       (họ đăng nhập lại được và nhận nhà mới, trống). Nhà tự tạo bị giới hạn 1000 dòng ghi mỗi ngày (bảng `kid_usage`) và 300 000 dòng cộng dồn cho tất cả nhà tự tạo. Chạm trần tổng thì dọn các dòng cũ trong `kid_usage` ở Supabase.
+     - `GOOGLE_HOMES` (tùy chọn khi mở đăng ký): email nào vào nhà nào, mỗi dòng (hoặc cách nhau bằng `;`) một nhà: số nhà, dấu `:`, các email. Ví dụ `1: me@gmail.com, bo@gmail.com`.
        Nhà 1 là nhà của mã gia đình và các hồ sơ cũ. Bỏ email khỏi danh sách là máy đó hết vào được, dữ liệu của bé vẫn còn. Số của nhà đã bỏ
        thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ và đặt lại mã PIN bố mẹ của nhà cũ ở `/admin`.
        Đã có nhà 2 trở lên thì không lùi về bản trước 0014: bản cũ không lọc theo nhà nên mã gia đình thấy các bé của mọi nhà.
@@ -53,8 +58,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu
   trong trận. Migration 0013 thêm số chặng của bản đồ vào từng trận; số sao từng chặng, vật phẩm và đồ đang đeo nằm trong tiến độ (`specs/ban-do.md`). `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
-- Đăng nhập Google chỉ hỏi email để đối chiếu với `GOOGLE_HOMES`, không lưu email hay mã tài khoản Google. Bảng `kid_homes` chỉ có số nhà và mã PIN
-  bố mẹ đã băm.
+- Đăng nhập Google chỉ hỏi email để biết vào nhà nào, không lưu email hay mã tài khoản Google. Bảng `kid_homes` chỉ có số nhà, mã PIN bố mẹ đã băm
+  và dấu mã hóa của email (nhà tự tạo). Trang `/privacy` nói điều này bằng tiếng Việt và tiếng Anh.
 - Không ghi: IP, thông tin trình duyệt, email, ngày sinh, ảnh.
 - Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, tiến độ, trận đấu, lịch ôn, sticker (`on delete cascade`). Bản sao trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.

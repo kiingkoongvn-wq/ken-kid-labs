@@ -57,3 +57,16 @@ test('GGL-01, GGL-22: bản build không có Secret: /bo-me và /api/session/goo
     expect(res.headers()['cache-control']).toContain('no-store');
   }
 });
+
+test('GGL-27: /privacy nói rõ ghi gì, ai xem và cách xóa; trang đầu và /parents có liên kết', async ({ page }) => {
+  await page.goto('/privacy');
+  const text = await page.locator('main').innerText();
+  for (const s of ['không lưu email', 'người quản lý', 'Xóa hồ sơ', 'Privacy', 'delete']) expect(text).toContain(s);
+  expect(await noScroll(page)).toBe(true);
+  await clean(page);
+  await page.goto('/parents');
+  await expect(page.locator('a[href="/privacy"]')).toBeVisible();
+  await mockApi(page, { google: 'ready' });
+  await page.goto('/');
+  await expect(page.locator('a[href="/privacy"]')).toBeVisible();
+});

@@ -1,9 +1,9 @@
 // Đăng nhập bằng Google cho bố mẹ (GGL-03..06): OpenID Connect, đổi code trực tiếp từ máy chủ, có state, nonce và PKCE.
-// Chỉ hỏi email để so với GOOGLE_HOMES rồi bỏ; không lưu email, tên, mã tài khoản hay token (GGL-18).
+// Chỉ hỏi email để so với GOOGLE_HOMES hoặc tính dấu chủ nhà rồi bỏ; không lưu email, tên, mã tài khoản hay token (GGL-18).
 import 'server-only';
 import { b64url, fromB64url, hmac, safeEqual } from './crypto.ts';
 import { cookie, dropCookie, getCookie } from './http.ts';
-import { homeTag, normalEmail, parseHomes } from './homes.ts';
+import { homeTag, normalEmail, openSignup, ownerTag, ownHome, parseHomes } from './homes.ts';
 import { googleLoginReady, secretOf, signHome } from './session.ts';
 import { supabaseConfig, sbJson, type Env } from './supabase.ts';
 import { ADMIN_HEADERS, BRAND, ensureHome, shell } from './admin.ts';
@@ -32,6 +32,7 @@ function notice(status: number, title: string, text: string, { retry = true, hea
   res.headers.append('Set-Cookie', dropCookie('kl_google', PATH));
   return res;
 }
+const refused = (text: string) => notice(403, 'Email này chưa được vào', text);
 const notSetUp = () => notice(404, 'Chưa bật đăng nhập Google', 'Trang này chưa được cài đặt đăng nhập Google. Dùng mã gia đình nhé.', { retry: false });
 const expired = () => notice(400, 'Chưa đăng nhập được', 'Lượt đăng nhập đã hủy hoặc quá 10 phút. Bấm đăng nhập lại nhé.');
 const down = () => notice(502, 'Chưa đăng nhập được', 'Tạm thời không kết nối được. Thử lại sau nhé.');
@@ -125,12 +126,23 @@ export async function handleGoogleCallback(request: Request, env: Env) {
   const claims = readClaims(token?.id_token, String(env.GOOGLE_CLIENT_ID), nonce);
   if (!claims) return expired();
   const email = trustedEmail(claims);
-  const home = email ? parseHomes(env).get(email) : undefined;
-  if (!email || !home) return notice(403, 'Email này chưa được vào', 'Email vừa chọn chưa có trong danh sách của Kids Lab. Chọn email khác, hoặc nhờ người quản lý thêm email này.');
+  if (!email) return refused('Google chưa xác nhận được email này. Chọn một địa chỉ Gmail nhé.');
+  const listed = parseHomes(env).get(email);
+  if (!listed && !openSignup(env)) return refused('Email vừa chọn chưa có trong danh sách của Kids Lab. Chọn email khác, hoặc nhờ người quản lý thêm email này.');
 
+  let home: number;
+  let tag: string;
   let first: boolean;
   try {
-    await ensureHome(cfg, home);
+    if (listed) {
+      [home, tag] = [listed, await homeTag(secret, listed, email)];
+      await ensureHome(cfg, home);
+    } else {
+      tag = await ownerTag(secret, email);
+      const own = await ownHome(cfg, tag);
+      if (!own) return refused('Kids Lab đã đủ số nhà đăng ký. Nhờ người quản lý thêm email này.');
+      home = own;
+    }
     const rows = await sbJson<{ pin_hash: string | null }[]>(cfg, `kid_homes?home=eq.${home}&select=pin_hash`);
     first = !rows?.[0]?.pin_hash;
   } catch {
@@ -139,7 +151,7 @@ export async function handleGoogleCallback(request: Request, env: Env) {
   // Trang 200 rồi mới sang trang sau: cookie Strict không đi theo chuỗi chuyển hướng bắt đầu từ Google (GGL-05).
   const to = first ? '/bo-me' : '/';
   const res = notice(200, 'Đã đăng nhập', 'Đang mở Kids Lab…', { retry: false, link: to, head: `<meta http-equiv="refresh" content="0;url=${to}">` });
-  res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, home, await homeTag(secret, home, email))));
+  res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, home, tag)));
   for (const name of ['kl_family', 'kl_kid']) res.headers.append('Set-Cookie', dropCookie(name));
   res.headers.append('Set-Cookie', dropCookie('kl_parent', '/bo-me'));
   return res;

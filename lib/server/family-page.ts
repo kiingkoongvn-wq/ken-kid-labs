@@ -5,7 +5,7 @@ import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabas
 import { cookie, dropCookie, getCookie, isCrossSite, readLimited, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, verifyPin, PIN_RE } from './pin.ts';
-import { googleReady } from './homes.ts';
+import { AUTO_FROM, googleReady } from './homes.ts';
 import { readGoogleHome, secretOf } from './session.ts';
 import { LOCK_MINUTES, MAX_FAILED } from './profiles.ts';
 import { ADMIN_HEADERS, BRAND, COLORS, GRADE_JP, PARENT_PIN_RE, esc, invalidKid, kidParam, progressView, readKidFields, shell, type Place } from './admin.ts';
@@ -91,7 +91,7 @@ ${form('reset_pin', `<label>PIN mới của bé <span class="hint">4–6 chữ s
 ${form('delete', `<label class="sure"><input type="checkbox" name="sure" value="1" required> Tôi muốn xóa hẳn hồ sơ của ${esc(k.display_name)}</label><button class="danger" type="submit">Xóa hồ sơ và kết quả</button>`, { id: k.id })}</details></article>`;
 }
 
-function dashboard(kids: KidRow[]) {
+function dashboard(kids: KidRow[], home: number) {
   const add =
     kids.length >= MAX_KIDS
       ? `<p class="empty">Nhà mình đã có đủ ${MAX_KIDS} hồ sơ.</p>`
@@ -107,10 +107,16 @@ function dashboard(kids: KidRow[]) {
   const change = `<section class="card" aria-labelledby="pin-h"><h2 id="pin-h">Mã PIN bố mẹ</h2>
 <details class="del edit"><summary>Đổi mã PIN bố mẹ…</summary>${form('change_pin', `${pinInput('old', 'Mã đang dùng', 'current-password')}${pinInput('pin', 'Mã mới 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã mới', 'new-password')}<button type="submit">Đổi mã</button>`)}</details>
 <div class="actions">${LEAVE}</div></section>`;
+  // Nhà tự đăng ký tự xóa được mọi dữ liệu của mình (GGL-30).
+  const wipe =
+    home < AUTO_FROM
+      ? ''
+      : `<section class="card" aria-labelledby="wipe-h"><h2 id="wipe-h">Xóa cả nhà</h2><details class="del"><summary>Xóa mọi dữ liệu của nhà mình…</summary><p class="warn">Xóa mọi hồ sơ, mọi kết quả và mã PIN bố mẹ. Không khôi phục được.</p>
+${form('delete_home', `<label class="sure"><input type="checkbox" name="sure" value="1" required> Tôi muốn xóa hẳn cả nhà</label><button class="danger" type="submit">Xóa cả nhà</button>`)}</details></section>`;
   return inside(
     200,
     `<div class="head"><h1>Các con của nhà mình</h1><p class="muted">${kids.length ? `${kids.length} hồ sơ` : 'Chưa có hồ sơ nào. Thêm con đầu tiên ở bên dưới.'}</p></div>
-<div class="kids">${kids.map(kidCard).join('')}${add}${change}</div>
+<div class="kids">${kids.map(kidCard).join('')}${add}${change}${wipe}</div>
 <p class="muted privacy">Chỉ các email của nhà mình và người quản lý Kids Lab xem được trang này. Kids Lab không lưu email. <a href="/parents">Kids Lab ghi những gì</a></p>`,
   );
 }
@@ -130,7 +136,7 @@ export async function handleFamilyPageGet(ctx: Ctx) {
       return kid ? await progressView(kid, room.cfg, PLACE, room.home) : invalidKid(PLACE);
     }
     const kids = await sbJson<KidRow[]>(room.cfg, `kid_profiles?select=${KID_COLS}&home=eq.${room.home}&order=created_at.asc&limit=50`);
-    return dashboard(kids || []);
+    return dashboard(kids || [], room.home);
   } catch {
     return upstream();
   }
@@ -223,6 +229,15 @@ export async function handleFamilyPagePost(ctx: Ctx) {
       const body = { display_name: kid.name, grade: kid.grade, color: kid.color, pin_hash: await hashPin(kid.pin), home };
       await sbJson(cfg, 'kid_profiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(body) });
       return go();
+    }
+
+    if (action === 'delete_home') {
+      if (home < AUTO_FROM) return bad('Thao tác không hợp lệ.');
+      if (f.get('sure') !== '1') return bad('Đánh dấu ô xác nhận trước khi xóa nhé.');
+      // Xóa hồ sơ trước (kết quả xóa theo), rồi tới dòng nhà.
+      await sbJson(cfg, `kid_profiles?home=eq.${home}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      await sbJson(cfg, `kid_homes?home=eq.${home}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      return go('/', [...['kl_home', 'kl_family', 'kl_kid'].map((n) => dropCookie(n)), drop]);
     }
 
     const id = f.get('id') || '';
