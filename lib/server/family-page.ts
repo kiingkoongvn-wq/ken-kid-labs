@@ -35,7 +35,7 @@ const DOOR_FOOT = `<div class="actions"><a class="btn ghost" href="/">Về trang
 const pinInput = (name: string, label: string, auto: string) =>
   `<label>${label} <input type="password" name="${name}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="${auto}" required></label>`;
 const setPinPage = (status = 200, msg = '') =>
-  door(status, 'Đặt mã PIN bố mẹ', msg, `<p>Mã này giữ cho các con không tự vào trang quản lý. Chọn 6 chữ số khác với PIN của các con.</p>${form('set_pin', `${pinInput('pin', 'Mã PIN 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã', 'new-password')}<button type="submit">Lưu mã</button>`)}<div class="actions">${LEAVE}</div>`);
+  door(status, 'Đặt mã PIN bố mẹ', msg, `<p>Mã này giữ cho các con không tự vào trang quản lý. Chọn 6 chữ số mà các con không biết.</p>${form('set_pin', `${pinInput('pin', 'Mã PIN 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã', 'new-password')}<button type="submit">Lưu mã</button>`)}<div class="actions">${LEAVE}</div>`);
 const unlockPage = (status = 401, msg = '') =>
   door(status, 'Trang bố mẹ', msg, `${form('unlock', `${pinInput('pin', 'Mã PIN bố mẹ (6 chữ số)', 'current-password')}<button type="submit">Mở</button>`)}<p class="muted">Quên mã? Nhờ người quản lý Kids Lab đặt lại.</p>${DOOR_FOOT}`);
 
@@ -76,17 +76,14 @@ const gradeOptions = (now?: number) => [7, 8, 9].map((g) => `<option value="${g}
 const COLOR_VI: Record<(typeof COLORS)[number], string> = { mint: 'Bạc hà', pink: 'Hồng', sky: 'Xanh', sun: 'Vàng', grape: 'Tím', coral: 'San hô' };
 
 function kidCard(k: KidRow) {
-  const locked = Boolean(k.locked_until && Date.parse(k.locked_until) > Date.now());
   const color = (COLORS as readonly string[]).includes(k.color) ? k.color : '';
   const id = esc(k.id);
   return `<article class="card kid" aria-labelledby="kid-${id}">
 <div class="kid-head"><span class="seal ${color}" aria-hidden="true">${esc([...String(k.display_name)][0] ?? '?')}</span><div><h2 id="kid-${id}">${esc(k.display_name)}</h2>
 <ul class="tags"><li class="chip">${esc(GRADE_JP[String(k.grade)] ?? '')} (lớp ${esc(k.grade)})</li></ul></div></div>
-${locked ? `<p class="status lock">Đang khóa do nhập sai PIN</p>${form('unlock_kid', '<button type="submit">Mở khóa</button>', { id: k.id, cls: 'inline' })}` : ''}
 <div class="actions"><a class="btn" href="${PATH}?kid=${id}">Xem tiến bộ</a></div>
-<details class="del edit"><summary>Sửa tên, lớp hoặc PIN…</summary>
-${form('edit', `<label>Biệt danh <input name="name" maxlength="20" value="${esc(k.display_name)}" required></label><label>Lớp <select name="grade">${gradeOptions(k.grade)}</select></label><button type="submit">Lưu tên và lớp</button>`, { id: k.id })}
-${form('reset_pin', `<label>PIN mới của bé <span class="hint">4–6 chữ số</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" required></label><button type="submit">Đổi PIN</button>`, { id: k.id })}</details>
+<details class="del edit"><summary>Sửa tên hoặc lớp…</summary>
+${form('edit', `<label>Biệt danh <input name="name" maxlength="20" value="${esc(k.display_name)}" required></label><label>Lớp <select name="grade">${gradeOptions(k.grade)}</select></label><button type="submit">Lưu tên và lớp</button>`, { id: k.id })}</details>
 <details class="del"><summary>Xóa hồ sơ…</summary><p class="warn">Xóa hồ sơ là xóa luôn mọi kết quả học của bé. Không khôi phục được.</p>
 ${form('delete', `<label class="sure"><input type="checkbox" name="sure" value="1" required> Tôi muốn xóa hẳn hồ sơ của ${esc(k.display_name)}</label><button class="danger" type="submit">Xóa hồ sơ và kết quả</button>`, { id: k.id })}</details></article>`;
 }
@@ -100,7 +97,7 @@ function dashboard(kids: KidRow[], home: number) {
           `<h2>Thêm con</h2><div class="fields"><label class="wide">Biệt danh <span class="hint">1–20 ký tự, không cần tên thật</span><input name="name" maxlength="20" required></label>
 <label>Lớp <select name="grade">${gradeOptions()}</select></label>
 <label>Màu <select name="color">${COLORS.map((c) => `<option value="${c}">${COLOR_VI[c]}</option>`).join('')}</select></label>
-<label class="wide">PIN của bé <span class="hint">4–6 chữ số, bé dùng để vào chơi</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" maxlength="6" autocomplete="off" required></label></div>
+</div>
 <div class="actions"><button type="submit">Thêm hồ sơ</button></div>`,
           { cls: 'card add' },
         );
@@ -222,6 +219,8 @@ export async function handleFamilyPagePost(ctx: Ctx) {
       return go(PATH, [await parentCookie(room, pin_hash)]);
     }
     if (action === 'create') {
+      // GGL-35: bé không nhập PIN; cột pin_hash vẫn cần giá trị nên đặt một mã ngẫu nhiên không ai biết.
+      f.set('pin', String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0'));
       const kid = readKidFields(f, true);
       if (typeof kid === 'string') return bad(kid);
       const have = await sbJson<unknown[]>(cfg, `kid_profiles?select=id&home=eq.${home}&limit=${MAX_KIDS}`);

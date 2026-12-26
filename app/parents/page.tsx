@@ -19,7 +19,7 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">Ghi những gì</h2>
         <ul className="list-disc pl-6">
-          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, PIN (PIN chỉ lưu dạng đã băm, không ai đọc lại được).</li>
+          <li>Hồ sơ do bố mẹ tạo: biệt danh, lớp, màu, và một mã PIN chỉ lưu dạng đã băm.</li>
           <li>
             Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm, có dùng thẻ gợi ý hay không. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
@@ -95,8 +95,7 @@ export default function Parents() {
           <a href="/bo-me" className="underline">
             trang bố mẹ
           </a>{' '}
-          (đăng nhập Google và mã PIN bố mẹ) hoặc <a href="/admin" className="underline">trang quản lý</a> (mật khẩu quản trị), bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng đổi PIN và mở
-          khóa khi bé nhập sai PIN 5 lần.
+          (đăng nhập Google và mã PIN bố mẹ) hoặc <a href="/admin" className="underline">trang quản lý</a> (mật khẩu quản trị), bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng sửa được tên và lớp của bé.
         </p>
         <p className="mt-2">
           Xóa hồ sơ cũng xóa tiến độ mọi trò, các trận Brain Battle, tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé
@@ -107,7 +106,7 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">An toàn</h2>
         <p>
-          Mỗi máy cần bố mẹ đăng nhập Google hoặc nhập mã gia đình một lần, và mỗi bé có PIN riêng. Sai PIN 5 lần thì hồ sơ khóa 15 phút. Dữ liệu nằm trong một cơ sở dữ
+          Muốn chơi thì bố mẹ đăng nhập Google một lần trên máy đó, sau đó bé chỉ cần chọn tên mình. Dữ liệu nằm trong một cơ sở dữ
           liệu riêng, chỉ máy chủ của Kids Lab đọc được.
         </p>
         <p className="mt-2">

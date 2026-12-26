@@ -13,7 +13,7 @@ export default function Privacy() {
         <h1 className="text-3xl font-extrabold">Quyền riêng tư</h1>
         <p>Kids Lab là trang luyện toán và trí nhớ cho trẻ, do một gia đình tự làm và quản lý. Không có quảng cáo, không bán hay chia sẻ dữ liệu.</p>
         <p>
-          <strong>Ghi:</strong> biệt danh, lớp, màu, PIN đã băm của bé, mã PIN bố mẹ đã băm, kết quả bài làm, tiến độ các trò chơi, một mã ngẫu nhiên cho mỗi máy và số dòng đã ghi mỗi ngày. Đừng dùng họ tên thật làm biệt danh.
+          <strong>Ghi:</strong> biệt danh, lớp, màu của bé, mã PIN bố mẹ đã băm, kết quả bài làm, tiến độ các trò chơi, một mã ngẫu nhiên cho mỗi máy và số dòng đã ghi mỗi ngày. Đừng dùng họ tên thật làm biệt danh.
         </p>
         <p>
           <strong>Đăng nhập Google:</strong> chỉ hỏi địa chỉ email. Kids Lab không lưu email, tên hay ảnh; chỉ lưu một dấu mã hóa để lần sau nhận ra đúng nhà.
@@ -31,7 +31,7 @@ export default function Privacy() {
       <section lang="en" className="flex flex-col gap-3">
         <h2 className="text-2xl font-extrabold text-sun">Privacy</h2>
         <p>Kids Lab is a small, family-run learning site for children. No ads, and data is never sold or shared.</p>
-        <p>We store a child’s nickname, school year, colour, hashed PIN, answers and game progress. Please do not use real full names.</p>
+        <p>We store a child’s nickname, school year, colour, answers and game progress. Please do not use real full names.</p>
         <p>Google sign-in only asks for your email address. We do not keep it; we keep a keyed fingerprint so you return to the same family. We do not record IP addresses, device details, birthdays or photos.</p>
         <p>Your family and the site manager can see your data. It is stored with Supabase and the site runs on Cloudflare.</p>
         <p>

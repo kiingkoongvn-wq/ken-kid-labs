@@ -2,7 +2,7 @@
 import 'server-only';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, signHome, readHome, readKid, skipPin, googleLoginReady } from './session.ts';
+import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPin, googleLoginReady } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
 import { FAMILY_HOME } from './homes.ts';
@@ -17,7 +17,7 @@ const PUBLIC_COLS = 'id,display_name,grade,color';
 const toPublic = (r: ProfileRow) => ({ id: r.id, name: r.display_name, grade: r.grade, color: r.color });
 
 // Chế độ thử nhanh (PRF-16..20): mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
-const withPinFlag = (env: Env, data: Record<string, unknown>) => (skipPin(env) ? { ...data, pinRequired: false } : data);
+const withPinFlag = (env: Env, data: Record<string, unknown>) => (noKidPin(env) ? { ...data, pinRequired: false } : data);
 
 // GGL-01, GGL-20: chỉ có trường google khi đăng nhập Google dùng được, để trang đầu hiện nút Google hay liên kết Bố mẹ.
 const withGoogle = (env: Env, data: Record<string, unknown>) => (googleLoginReady(env) ? { ...data, google: true } : data);
@@ -38,6 +38,7 @@ export async function handleFamily(request: Request, env: Env) {
   // Hẹn giờ làm chậm ngay từ đầu, chỉ chờ khi đoán sai.
   const delay = slowDown();
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
+  if (googleLoginReady(env)) return fail(404, 'Hãy đăng nhập bằng Google.');
   if (!sessionReady(env) || !supabaseConfig(env)) return fail(503, NOT_READY);
   const body = await readJsonObject(request);
   const code = body?.code;
@@ -61,9 +62,16 @@ export async function handleFamily(request: Request, env: Env) {
 // GET /api/profiles
 export async function handleProfiles(request: Request, env: Env) {
   const where = await readHome(request, env);
-  if (!where) return json(401, withGoogle(env, { ok: false, error: 'Cần đăng nhập Google hoặc mã gia đình.' }));
+  if (!where) return json(401, withGoogle(env, { ok: false, error: 'Cần đăng nhập.', ...(googleLoginReady(env) ? { familyCode: false } : {}) }));
   try {
-    return json(200, withPinFlag(env, withGoogle(env, { profiles: await listProfiles(env, where.home) })));
+    const data: Record<string, unknown> = { profiles: await listProfiles(env, where.home) };
+    // GGL-34: nhà chưa có mã PIN bố mẹ thì trang đầu đưa bố mẹ đi đặt trước.
+    const cfg = supabaseConfig(env);
+    if (where.google && cfg) {
+      const rows = await sbJson<{ pin_hash: string | null }[]>(cfg, `kid_homes?home=eq.${where.home}&select=pin_hash`);
+      if (rows?.[0] && !rows[0].pin_hash) data.setup = true;
+    }
+    return json(200, withPinFlag(env, withGoogle(env, data)));
   } catch {
     return upstream();
   }
@@ -80,7 +88,7 @@ export async function handleLogin(request: Request, env: Env) {
   const body = await readJsonObject(request);
   const id = body?.profileId;
   const pin = body?.pin;
-  const noPin = skipPin(env);
+  const noPin = noKidPin(env);
   if (typeof id !== 'string' || !UUID_RE.test(id)) return fail(400, 'Dữ liệu không hợp lệ.');
   if (!noPin && (typeof pin !== 'string' || !PIN_RE.test(pin))) return fail(400, 'Dữ liệu không hợp lệ.');
   const where = await readHome(request, env);
