@@ -120,6 +120,33 @@ body {
   }
 }
 
+/* Thẻ game ở sảnh (HUB-15..HUB-17): hình nằm góc dưới bên phải, cao theo thẻ; phần chữ dưới tiêu đề chừa chỗ cho hình. */
+.hub-art {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.25rem;
+  height: 52%;
+  max-height: 8rem;
+  aspect-ratio: 80 / 72;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .hub-art {
+    height: 47%; /* thấp hơn dòng chữ Nhật để dòng đó dùng cả bề ngang */
+  }
+}
+.hub-daily > .hub-art {
+  height: 78%;
+}
+@media (min-width: 900px), ((min-width: 640px) and (max-height: 500px)) {
+  .hub-daily > .hub-art {
+    height: 52%;
+  }
+}
+.hub-text {
+  max-width: 58%;
+}
+
 /* Hoa giấy màn chúc mừng (CMP-22, CMP-23): chỉ CSS, chạy một lần ≤ 4 giây, không chặn bấm; tắt khi giảm chuyển động. */
 .confetti {
   position: fixed;
