@@ -150,5 +150,6 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** khiên lục giác bản 3D đúng thứ tự (đỡ rồi mới đánh trả), còn bản 2D vẽ khiên ở chỗ trống vì chiến binh đã lao đi.
 - **Nguyên nhân gốc:** spec ghi "cả bản 3D và 2D" nhưng test chỉ đếm có khiên hay không, không kiểm thứ tự; lúc soi hình chỉ xem kỹ bản 3D.
+- **Lỗi kèm theo:** luật CSS riêng cho nhịp đỡ bị luật chung cùng độ ưu tiên đứng sau ghi đè, nên lửa bị cắt giữa chừng.
 - **Chặn bằng:** hai test BTL-25 riêng cho 2D và 3D, kiểm cả tư thế hai bên trước và sau nhịp đỡ. Tiêu chí ghi "cả hai bản" thì mỗi
   bản một test.
