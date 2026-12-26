@@ -1138,3 +1138,31 @@ body {
     transform: scale(0) rotate(-40deg);
   }
 }
+
+/* Boss đổi dạng (specs/ban-do.md, MAP-22): dòng chữ hiện lên rồi mờ dần. */
+.btl-rage {
+  top: 34%;
+  pointer-events: none;
+  animation: btl-rage 2.4s ease-out both;
+}
+@keyframes btl-rage {
+  0% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+  15%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btl-rage,
+  .map-now,
+  .map-pop {
+    animation: none;
+  }
+}

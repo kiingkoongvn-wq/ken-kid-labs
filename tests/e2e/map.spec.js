@@ -161,7 +161,7 @@ test('MAP-12: bấm một chặng thì bảng chặng và nút Fight! vào tầm
   await page.setViewportSize({ width: 360, height: 640 });
   await node(page, 1).click();
   await page.clock.runFor(1000);
-  await expect(page.getByTestId('map-panel').getByRole('heading', { name: 'Stage 1' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByTestId('map-panel').getByRole('heading', { name: 'Stage 1 Lv. 1' })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole('button', { name: /^Fight!/ })).toBeInViewport({ ratio: 1 });
 });
 

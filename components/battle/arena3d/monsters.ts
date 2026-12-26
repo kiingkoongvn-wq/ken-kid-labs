@@ -1,12 +1,16 @@
 // Mẫu 3D của năm quái vật do máy điều khiển (BTL-24): tự thiết kế, tròn trịa, mặt dữ mà không đáng sợ.
 // Quay mặt về +z như chiến binh, cao khoảng 2 rồi mới phóng to theo SIZE.
-import { isMonster, type ActorId, type MonsterId } from '../cast.ts';
+import { isMonster, type ActorId, type BossId, type MonsterId } from '../cast.ts';
 import { Geo, ball, box, chain, lathe, move, rod, rotX, rotY, rotZ, rough, size, strip, type M4, type Painter, type Soup, type V3 } from './gl.ts';
+import { BOSS_MAKE, BOSS_RIG, BOSS_SIZE } from './bosses.ts';
 import { BONES, SIDE, human, ring, spike, type Bones, type Model } from './models.ts';
+import { claws, limb, tailOf, type Parts } from './parts.ts';
 
 const P = Math.PI;
-export const SIZE: Record<MonsterId, number> = { drago: 1.32, kongo: 1.38, raiju: 1.28, gale: 1.3, golmo: 1.42 };
+type BaseId = Exclude<MonsterId, BossId>;
+export const SIZE: Record<MonsterId, number> = { ...BOSS_SIZE, drago: 1.32, kongo: 1.38, raiju: 1.28, gale: 1.3, golmo: 1.42 };
 const RIG: Record<MonsterId, Bones> = {
+  ...BOSS_RIG,
   drago: { neck: [0, 0.62, 0.1], hip: 0.46, shoulder: [0.34, 0.44, 0.08], elbow: [0, -0.2, 0], wrist: [0, -0.2, 0], leg: [0.24, 0.02, 0], tail: [0, 0, -0.32], tailOn: 'torso', wing: [0.14, 0.46, -0.26], size: SIZE.drago, flat: 0.1 },
   kongo: { neck: [0, 0.56, 0.22], hip: 0.44, shoulder: [0.5, 0.5, 0.05], elbow: [0, -0.32, 0], wrist: [0, -0.34, 0], leg: [0.26, 0, 0], tail: [0, 0, -0.3], tailOn: 'torso', size: SIZE.kongo, flat: 0.08 },
   raiju: { neck: [0, 0.54, 0.1], hip: 0.48, shoulder: [0.32, 0.42, 0.04], elbow: [0, -0.22, 0], wrist: [0, -0.22, 0], leg: [0.2, 0.02, 0], tail: [0, 0.02, -0.26], tailOn: 'torso', size: SIZE.raiju, flat: 0.16 },
@@ -33,19 +37,6 @@ function gaze(kind: 'open' | 'shut' | 'glad', at: V3, turn: number, big: number,
   }
   return g;
 }
-// Đuôi: chuỗi cầu nhỏ dần theo đường cong.
-const tailOf = (g: Geo, color: string, n: number, r0: number, r1: number, at: (k: number) => V3) => {
-  for (let i = 0; i < n; i++) g.add(ball(r0 + (r1 - r0) * (i / (n - 1)), undefined, undefined, 12), color, move(...at(i / (n - 1))));
-  return g;
-};
-const claws = (g: Geo, color: string, at: V3, r: number, tilt: number, long = 0.14) => {
-  for (const k of [-1, 0, 1]) g.add(spike(0.042, long, 6), color, chain(move(at[0] + k * r, at[1], at[2] - Math.abs(k) * 0.02), rotX(tilt), rotZ(k * -0.2)));
-  return g;
-};
-const limb = (r0: number, r1: number, len: number, seg = 12): Soup => lathe([[0, -len - r1 * 0.5], [r1 * 0.8, -len - r1 * 0.2], [r1, -len * 0.75], [r0, -len * 0.1], [r0 * 0.7, r0 * 0.6], [0, r0 * 0.8]], seg);
-
-type Parts = { torso: Geo; head: Geo; cloth: Geo; upper: (s: number) => Geo; fore: (s: number) => Geo; leg: () => Geo; wing?: (s: number) => Geo; eye: [V3, number, number, string, string] };
-
 function drago(): Parts {
   const [red, dark, cream, horn] = ['#d8402c', '#9c2432', '#ffdf9e', '#fff3d6'];
   const torso = new Geo().add(lathe([[0, -0.18], [0.3, -0.16], [0.44, 0.06], [0.4, 0.3], [0.26, 0.54], [0.2, 0.72], [0, 0.74]], 20), red);
@@ -181,7 +172,8 @@ function golmo(): Parts {
   };
 }
 
-const MAKE: Record<MonsterId, () => Parts> = { drago, kongo, raiju, gale, golmo };
+const BASE: Record<BaseId, () => Parts> = { drago, kongo, raiju, gale, golmo };
+const MAKE: Record<MonsterId, () => Parts> = { ...BASE, ...BOSS_MAKE };
 function beast(p: Painter, who: MonsterId): Model {
   const m = MAKE[who]();
   const look = (kind: 'open' | 'shut' | 'glad') => p.mesh(gaze(kind, ...m.eye));

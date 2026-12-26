@@ -2,6 +2,7 @@
 // Luật mở khóa và chấm sao ở lib/game/adventure.ts; ở đây chỉ vẽ.
 import { useRef, useState, type ReactNode } from 'react';
 import { ACTORS, FIGHTER_IDS, stageMonster, type ActorId, type FighterId } from './cast.ts';
+import { foeName, lookOf, type FoeLook } from './looks.ts';
 import MapScene from './MapScene.tsx';
 import { NEED, REGIONS, STAGES, STEPS, currentStage, isOpen, stageInfo } from '@/lib/game/adventure.ts';
 import { stageTopics } from '@/lib/game/stageBattle.ts';
@@ -50,7 +51,7 @@ type Props = {
   fighter: FighterId;
   onFighter: (f: FighterId) => void;
   onFight: (n: number) => void;
-  hero: (who: ActorId, glad: boolean) => ReactNode;
+  hero: (who: ActorId, glad: boolean, look?: FoeLook) => ReactNode;
 };
 
 export default function MapScreen({ stars, extra, grade, fighter, onFighter, onFight, hero }: Props) {
@@ -183,17 +184,22 @@ const Lock = () => (
 
 function Panel({ n, got, extra, fighter, onFighter, onFight, hero }: { n: number; got: number; extra: boolean; fighter: FighterId; onFighter: (f: FighterId) => void; onFight: () => void; hero: Props['hero'] }) {
   const s = stageInfo(n);
-  const foe = ACTORS[stageMonster(s.region, s.step)];
+  const who = stageMonster(s.region, s.step);
+  const foe = ACTORS[who];
+  const look = lookOf(n, false);
+  const name = foeName(who, look);
   return (
     <>
       <div className="flex items-center gap-3">
         <div className="w-28 shrink-0 overflow-hidden rounded-2xl" style={{ background: `linear-gradient(160deg, ${foe.glow}, #24143a 85%)` }}>
-          {hero(stageMonster(s.region, s.step), false)}
+          {hero(who, false, look)}
         </div>
         <div className="min-w-0">
-          <h2 className="text-2xl font-extrabold leading-tight">{s.boss ? 'Boss' : `Stage ${s.step}`}</h2>
+          <h2 className="text-2xl font-extrabold leading-tight">
+            {s.boss ? 'Boss' : `Stage ${s.step}`} <span className="text-lg text-lilac">Lv. {n}</span>
+          </h2>
           <p className="font-extrabold">
-            {foe.name} <span className="ja text-lilac">{foe.ja}</span>
+            {name} <span className="ja text-lilac">{foe.ja}</span>
           </p>
           <p className="font-bold text-sun">{s.questions} questions</p>
           <p className="font-bold text-lilac">Best: {got} of 3 stars</p>
@@ -218,7 +224,7 @@ function Panel({ n, got, extra, fighter, onFighter, onFight, hero }: { n: number
         <button type="button" onClick={onFight} className="min-h-16 w-full rounded-2xl bg-coral text-3xl font-extrabold leading-tight text-night shadow-[0_6px_0_#c9473a] active:translate-y-1">
           Fight!
           <span className="block text-lg leading-tight">
-            <span className="ja">{REGIONS[s.region].grade}</span> {s.boss ? 'Boss' : `Stage ${s.step}`} · {foe.name} · {s.questions} questions
+            <span className="ja">{REGIONS[s.region].grade}</span> {s.boss ? 'Boss' : `Stage ${s.step}`} · {name} · {s.questions} questions
           </span>
         </button>
       </div>

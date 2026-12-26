@@ -127,6 +127,14 @@ describe('MAP-22: boss đổi dạng khi còn nửa máu', () => {
   });
 });
 
+describe('MAP-24: vừa khung hình', () => {
+  // Phần soát bằng mắt nằm ở ảnh trong PR; ở đây chặn việc phóng quá to.
+  it('MAP-24: không quái vật nào to quá 1,7 lần khung mẫu, kể cả boss đổi dạng', () => {
+    for (const who of MONSTER_IDS) expect(SIZE[who] * scaleOf(lookOf(54, false)), who).toBeLessThanOrEqual(1.7);
+    for (const who of BOSS_IDS) expect(SIZE[who] * scaleOf(lookOf(55, true)), who).toBeLessThanOrEqual(1.7);
+  });
+});
+
 describe('MAP-25: tự vẽ, không tải gì', () => {
   it('MAP-25: mã mới không có liên kết, ảnh hay thư viện ngoài', () => {
     for (const f of ['looks.ts', 'arena3d/bosses.ts', 'arena3d/gear.ts', 'arena3d/aura.ts']) {
