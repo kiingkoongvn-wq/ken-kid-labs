@@ -59,9 +59,12 @@ export async function ownHome(cfg: SupabaseConfig, tag: string): Promise<number 
   for (let i = 0; i < 3; i++) {
     const mine = await findOwner(cfg, tag);
     if (mine) return mine;
-    const last = await sbJson<{ home: number }[]>(cfg, `kid_homes?home=gte.${AUTO_FROM}&select=home&order=home.desc&limit=1`);
-    const next = last?.[0] ? last[0].home + 1 : AUTO_FROM;
-    if (next >= AUTO_FROM + MAX_AUTO) return null;
+    const used = (await sbJson<{ home: number }[]>(cfg, `kid_homes?home=gte.${AUTO_FROM}&select=home&order=home.asc&limit=${MAX_AUTO}`)) ?? [];
+    if (used.length >= MAX_AUTO) return null;
+    // Số trống nhỏ nhất: số của nhà đã xóa được dùng lại, nên xóa rồi đăng ký mãi không làm cạn số (GGL-25).
+    const taken = new Set(used.map((r) => r.home));
+    let next = AUTO_FROM;
+    while (taken.has(next)) next++;
     try {
       await sbJson(cfg, 'kid_homes', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ home: next, owner_tag: tag }) });
       return next;

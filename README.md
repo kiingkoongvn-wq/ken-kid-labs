@@ -44,7 +44,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
      - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: tạo ở Google Cloud > Google Auth Platform > Clients, loại Web application, Authorized redirect
        URI là `https://<trang>/api/session/google/callback`.
      - `GOOGLE_OPEN` (tùy chọn): đặt `0` thì đóng đăng ký, chỉ email trong `GOOGLE_HOMES` vào được. Đang mở thì bỏ email khỏi danh sách không chặn được người đó
-       (họ đăng nhập lại được và nhận nhà mới, trống). Nhà tự tạo bị giới hạn 1000 dòng ghi mỗi ngày (bảng `kid_usage`).
+       (họ đăng nhập lại được và nhận nhà mới, trống). Nhà tự tạo bị giới hạn 1000 dòng ghi mỗi ngày (bảng `kid_usage`) và 300 000 dòng cộng dồn cho tất cả nhà tự tạo. Chạm trần tổng thì dọn các dòng cũ trong `kid_usage` ở Supabase.
      - `GOOGLE_HOMES` (tùy chọn khi mở đăng ký): email nào vào nhà nào, mỗi dòng (hoặc cách nhau bằng `;`) một nhà: số nhà, dấu `:`, các email. Ví dụ `1: me@gmail.com, bo@gmail.com`.
        Nhà 1 là nhà của mã gia đình và các hồ sơ cũ. Bỏ email khỏi danh sách là máy đó hết vào được, dữ liệu của bé vẫn còn. Số của nhà đã bỏ
        thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ và đặt lại mã PIN bố mẹ của nhà cũ ở `/admin`.

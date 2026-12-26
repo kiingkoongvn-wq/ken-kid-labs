@@ -54,11 +54,11 @@ viết rõ trong danh sách, nên xóa hay đổi chỗ một dòng không làm 
 | GGL-22 | `/bo-me` và các trang của lượt đăng nhập Google có header như `/admin`: CSP `default-src 'none'`, `no-store`, `noindex`, không cho nhúng; không có JavaScript. | unit |
 | GGL-23 | Khi một email chưa khai đăng nhập lần đầu (đang mở đăng ký) thì tạo một nhà mới số từ 100 trở lên rồi mở `/bo-me` để đặt mã PIN bố mẹ; các lần sau cùng email vào đúng nhà đó. Hai email khác nhau luôn ở hai nhà, không thấy con của nhau, cũng không thấy nhà 1. | unit |
 | GGL-24 | Migration `0015` nới số nhà tới 32767 và thêm cột `kid_homes.owner_tag` (duy nhất): dấu của email tính bằng khóa bí mật, không suy ngược ra email được. Không lưu email, mã tài khoản hay tên; không xóa hay sửa dữ liệu cũ. | unit |
-| GGL-25 | Tối đa 500 nhà tự tạo. Đầy thì email mới nhận 403 kèm lời báo dễ hiểu, không ghi gì; nhà đã có vẫn vào được. | unit |
+| GGL-25 | Tối đa 500 nhà tự tạo đang có; số của nhà đã xóa được dùng lại (nhỏ nhất trước). Đầy thì email mới nhận 403 kèm lời báo dễ hiểu, không ghi gì; nhà đã có vẫn vào được. | unit |
 | GGL-26 | Phiên của nhà tự tạo được kiểm với cơ sở dữ liệu ở mỗi lần gọi: nhà đã bị xóa, đổi chủ, hoặc đã đặt `GOOGLE_OPEN=0` thì hết hiệu lực. | unit |
 | GGL-27 | Trang `/privacy` (công khai, tiếng Việt và tiếng Anh) nói rõ ghi gì, không ghi gì, ai xem được (kể cả người quản lý Kids Lab), và cách xóa; trang đầu và `/parents` có liên kết tới đó. | e2e |
 | GGL-28 | `/admin` đặt lại được mã PIN bố mẹ cho cả nhà tự tạo; thêm hồ sơ từ `/admin` vẫn chỉ vào nhà 1–99. Với số từ 100, chỉ đặt được cho nhà đã có, không tạo nhà mới. | unit |
-| GGL-29 | Nhà tự tạo (từ 100) bị giới hạn lượng ghi ngay trong cơ sở dữ liệu (`kid_usage`, trigger trên `kid_attempts`, `kid_battles`, `kid_reviews`): tối đa 1000 dòng mỗi nhà mỗi ngày và 300 000 dòng cho tất cả nhà tự tạo. Nhà 1–99 không bị giới hạn. | unit, chạy trên Postgres |
+| GGL-29 | Nhà tự tạo (từ 100) bị giới hạn lượng ghi ngay trong cơ sở dữ liệu (`kid_usage`, trigger trên `kid_attempts`, `kid_battles`, `kid_reviews`): tối đa 1000 dòng mỗi nhà mỗi ngày và 300 000 dòng cho tất cả nhà tự tạo. Nhà 1–99 không bị giới hạn. | unit (nội dung SQL); trigger thử tay trên Postgres |
 | GGL-30 | Ở `/bo-me` đã mở khóa, nhà tự tạo có nút "Xóa cả nhà" (phải đánh dấu xác nhận): xóa mọi hồ sơ, kết quả và dòng nhà, rồi đăng xuất. Nhà 1–99 không có nút này và không xóa được. | unit |
 
 ## Bảo mật và dữ liệu cá nhân

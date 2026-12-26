@@ -51,7 +51,7 @@ async function fakeDb({ parentPin = {} } = {}) {
     const method = init.method ?? 'GET';
     if (method === 'GET') {
       const found = db[table].filter(hit);
-      if (u.searchParams.get('order') === 'home.desc') found.sort((a, b) => b.home - a.home);
+      if (u.searchParams.get('order') === 'home.asc') found.sort((a, b) => a.home - b.home);
       return jsonRes(found.slice(0, Number(u.searchParams.get('limit') ?? found.length)));
     }
     const body = init.body ? JSON.parse(init.body) : null;
@@ -638,6 +638,8 @@ describe('mở cho mọi Gmail', () => {
     await addKid(db, a.cookie, 'Con A');
     expect(await (await page(a.cookie)).text()).toContain('delete_home');
     expect((await post({ action: 'delete_home' }, a.cookie)).status).toBe(400);
+    expect((await post({ action: 'delete_home', sure: '1' }, a.home)).status).toBe(401);
+    expect(homesOf(db)).toHaveLength(1);
     const res = await post({ action: 'delete_home', sure: '1' }, a.cookie);
     expect(res.status).toBe(303);
     expect(setCookies(res)).toContain('kl_home=;');
@@ -687,13 +689,20 @@ describe('mở cho mọi Gmail', () => {
   it('GGL-25: đủ 500 nhà tự tạo thì email mới bị từ chối, nhà cũ vẫn vào', async () => {
     const db = await fakeDb();
     const first = await google(db, 'cu@gmail.com');
-    db.kid_homes.push({ home: 599, pin_hash: null, owner_tag: 'x' });
+    for (let h = 101; h < 600; h++) db.kid_homes.push({ home: h, pin_hash: null, owner_tag: `x${h}` });
     const before = db.writes.length;
     const full = await google(db, 'them@gmail.com');
     expect(full.res.status).toBe(403);
     expect(await full.res.text()).not.toContain('them@gmail.com');
     expect(db.writes.length).toBe(before);
     expect((await google(db, 'cu@gmail.com')).home.split('.')[0]).toBe(first.home.split('.')[0]);
+  });
+
+  it('GGL-25: số của nhà đã xóa được dùng lại, trần đếm theo số nhà đang có', async () => {
+    const db = await fakeDb();
+    db.kid_homes.push({ home: 599, pin_hash: null, owner_tag: 'x' });
+    expect((await google(db, 'moi@gmail.com')).home).toMatch(/^kl_home=100\./);
+    expect((await google(db, 'moi2@gmail.com')).home).toMatch(/^kl_home=101\./);
   });
 
   it('GGL-26: nhà tự tạo bị xóa, đổi chủ hoặc đóng đăng ký thì phiên hết hiệu lực', async () => {

@@ -232,3 +232,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** `/bo-me` được thêm vào test trên bản build Cloudflare nhưng worker thử không có biến Google nên trả 404, CI sẽ đỏ (review thấy trước khi mở PR).
 - **Nguyên nhân gốc:** sửa danh sách trong test mà không chạy `npm run cf:build` và `npm run test:cf` trên máy.
 - **Chặn bằng:** `tests/cf/rate-limit.test.js` có đủ biến giả và kiểm cả lượt GET quay về từ Google (GGL-15). Đổi file trong `tests/cf/` thì chạy bộ đó trước khi mở PR.
+
+## BH-30: Mở cho người lạ mà chưa giới hạn lượng ghi
+
+- **Chuyện gì:** bản đầu mở đăng nhập cho mọi Gmail để người lạ ghi kết quả không giới hạn, đủ làm đầy cơ sở dữ liệu (review thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** các đường ghi trước giờ dựa vào việc chỉ người trong nhà vào được; đổi ai được vào mà không xem lại những chỗ dựa vào điều đó.
+- **Chặn bằng:** GGL-29 đếm và chặn ngay trong cơ sở dữ liệu, GGL-25 và GGL-30 lo chỗ trống và xóa dữ liệu. Nới quyền vào thì soát lại mọi đường ghi và mọi trần số lượng.
