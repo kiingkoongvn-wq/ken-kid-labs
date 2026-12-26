@@ -457,12 +457,12 @@ function Arena({ solid, onFlat, battle, setup, foe, fx, count, small }: Look3D &
             <span className="btl-outline text-[clamp(1.2rem,6cqw,2.8rem)] font-extrabold leading-tight text-white">{fx.move.name}!</span>
           </div>
         )}
-        <div className="btl-cast">
+        <div className={`btl-cast ${guarding ? 'btl-guarding' : ''}`}>
           {one('me', setup.fighter, mePose)}
           {one('foe', foe, foePose)}
           {guarding && fx?.foul && (
             <div key={`guard${fxId}`} aria-hidden="true" style={{ '--btl-c': ACTORS[foe].color } as CSSProperties}>
-              <div className="btl-spot btl-spot-me btl-fx" data-testid="btl-foul">
+              <div className="btl-spot btl-spot-me btl-fx btl-foul" data-testid="btl-foul">
                 <Slash element={fx.foul.element} special={false} flip />
               </div>
               <div className="btl-spot btl-spot-me btl-fx">

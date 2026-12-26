@@ -459,9 +459,9 @@ test('BTL-24: đối thủ là quái vật, năm seed liền nhau ra năm con kh
 // Trận level 2, seed 5: quái vật gồng ngay ở câu 1.
 async function untilWindup(page) {
   await freeze(page);
-  for (let t = 0; t < 30; t++) {
+  for (let t = 0; t < 60; t++) {
     if (await page.getByText('Incoming!').isVisible()) return;
-    await page.clock.runFor(500);
+    await page.clock.fastForward(250); // mỗi nhịp game cộng tối đa 250 ms; nhảy cóc để cảnh 3D chỉ vẽ ít khung (BH-17)
   }
   await expect(page.getByText('Incoming!')).toBeVisible();
 }
@@ -475,6 +475,12 @@ test('BTL-24, BTL-25: bản 2D: gồng có vòng phép; đòn nổ trên khiên 
   await expect(page.getByTestId('btl-foul')).toHaveCount(1);
   await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'idle');
   await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'attack');
+  // Lúc đòn nổ rõ nhất thì khiên còn nguyên.
+  const seen = await page.evaluate(() => {
+    for (const a of document.getAnimations()) if (a.effect.getComputedTiming().iterations !== Infinity) [a.pause(), (a.currentTime = 330)];
+    return ['.btl-shield', '.btl-foul .btl-burst'].map((n) => Number(getComputedStyle(document.querySelector(n)).opacity));
+  });
+  expect(Math.min(...seen)).toBeGreaterThan(0.85);
   await page.clock.runFor(650);
   await expect(page.getByTestId('btl-shield')).toHaveCount(0);
   await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');
