@@ -164,7 +164,8 @@ for (const view of [PC, TURNED])
     await onScreen(page, page.getByTestId('reading-question'), 'câu hỏi');
     await allOnScreen(page, page.getByTestId('reading-choices').getByRole('button'), 'lựa chọn');
     await page.getByTestId('reading-choices').getByRole('button').first().click();
-    await onScreen(page, page.getByRole('button', { name: 'Next', exact: true }), 'nút Next');
+    await onScreen(page, btn(page, 'Next'), 'nút Next');
+    expect((await box(btn(page, 'Next'))).height).toBeGreaterThanOrEqual(44);
   });
 
 test('GDN-09: màn chọn và Sổ sticker trên máy tính xếp nhiều cột, không phải cuộn', async ({ page }) => {

@@ -224,7 +224,7 @@ function MapScreen({ progress, onFight, onBook }: { progress: Progress; onFight:
       <header className="sticky short:static top-0 z-10 border-b-[3px] border-[#141A33] bg-[#F4FBEF]/95 px-4 py-3">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
           <div>
-            <a href="/" className="inline-flex min-h-11 items-center text-sm font-extrabold text-[#4027B8] underline">
+            <a href="/" className="-my-3 inline-flex min-h-11 items-center text-sm font-extrabold text-[#4027B8] underline">
               ← Kids Lab
             </a>
             <h1 className="text-3xl font-extrabold text-[#24561A]">Vương quốc Chữ Việt</h1>
@@ -570,7 +570,7 @@ function BattleScreen({
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-3 pb-6 pt-3 wide:max-w-6xl short:pt-1 short:pb-2">
         <div className="flex flex-col gap-2 wide:flex-row wide:flex-wrap wide:items-center wide:justify-between short:gap-1">
         <div className="flex items-center justify-between gap-2 wide:gap-4">
-          <button type="button" onClick={onMap} className="min-h-12 rounded-2xl border-2 border-[#141A33] bg-white px-3 font-extrabold text-[#4027B8]">
+          <button type="button" onClick={onMap} className="min-h-12 shrink-0 whitespace-nowrap rounded-2xl border-2 border-[#141A33] bg-white px-3 font-extrabold text-[#4027B8]">
             ← Bản đồ
           </button>
           <h1 className="text-center text-lg font-extrabold text-[#7A2E0E]">
