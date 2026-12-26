@@ -3,6 +3,7 @@
 import { rng, type Rng } from './rng.ts';
 import { fmt, generate, type Template } from './templates.ts';
 import { languageQuestion } from './language.ts';
+import type { Bonus } from './gear.ts';
 import { TOPICS, bankOf, makeQuestion, shuffle } from './science.ts';
 
 // Môn mới thêm vào cuối: thứ tự này nằm trong seed của trận.
@@ -30,7 +31,7 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
 // skill: dạng toán, chủ đề khoa học, chủ đề từ vựng hay chương chính tả, để biết bé hay sai phần nào (SAV-13).
 export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string; ms?: number };
 // Luật riêng của trận: Quick Fight dùng số cố định, bản đồ thay theo chặng (MAP-02, MAP-03).
-export type Rules = { foeMax: number; damage: number; windup: number; extra: number; rage?: boolean }; // rage: boss đổi dạng khi còn nửa máu (MAP-22)
+export type Rules = { foeMax: number; damage: number; windup: number; extra: number; rage?: boolean; gear?: Bonus }; // rage: boss đổi dạng khi còn nửa máu (MAP-22); gear: phần cộng của trang bị, chỉ ở bản đồ (MAP-28)
 export type Battle = {
   level: Level;
   rules: Rules;
@@ -46,6 +47,7 @@ export type Battle = {
   phase: 'ask' | 'reveal';
   status: 'play' | 'won' | 'lost' | 'draw';
   answers: { round: number; picked: number | null; correct: boolean }[];
+  spare?: { hit: number; hurt: number }; // phần trăm lẻ của trang bị, dồn sang đòn sau (MAP-28)
   times: number[]; // mili giây đã dùng cho từng câu trong answers
 };
 // Điều vừa xảy ra, để giao diện diễn: damage là máu đối thủ mất, taken là máu bé mất.
@@ -71,8 +73,11 @@ function mathQuestion(n: number, level: Level, r: Rng): BattleQuestion {
   return { subject: 'math', skill, prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
 }
 
+// Máu đầy của bé, gồm phần áo và mũ cộng thêm.
+export const maxHp = (b: Pick<Battle, 'rules'>) => MAX_HP + (b.rules.gear?.hp ?? 0);
+
 export const startBattle = (level: Level, questions: BattleQuestion[], foePlan: Battle['foePlan'], rules: Rules): Battle => ({
-  level, rules, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: rules.foeMax, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [], times: [],
+  level, rules, questions, foePlan, round: 0, elapsed: 0, hp: maxHp({ rules }), foeHp: rules.foeMax, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [], times: [],
 });
 
 export function newBattle({ subject, level, seed }: { subject: Subject; level: Level; seed: number }): Battle {
@@ -110,7 +115,7 @@ function settle(b: Battle): Battle {
   if (b.foeHp <= 0) return { ...b, status: 'won', phase: 'reveal' };
   if (b.hp <= 0) return { ...b, status: 'lost', phase: 'reveal' };
   if (b.phase === 'reveal' && b.round === b.questions.length - 1) {
-    const [me, foe] = [b.hp / MAX_HP, b.foeHp / b.rules.foeMax];
+    const [me, foe] = [b.hp / maxHp(b), b.foeHp / b.rules.foeMax];
     return { ...b, status: me > foe ? 'won' : me < foe ? 'lost' : 'draw' };
   }
   return b;
@@ -120,7 +125,18 @@ function settle(b: Battle): Battle {
 export const raging = (b: Battle) => b.rules.rage === true && b.foeHp * 2 <= b.rules.foeMax;
 const windupOf = (b: Battle) => (raging(b) ? Math.round(b.rules.windup * 0.8) : b.rules.windup);
 const damageOf = (b: Battle) => (raging(b) ? Math.round(b.rules.damage * 1.25) : b.rules.damage);
-const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - damageOf(b)) });
+// Nhân sức đánh với phần trăm của trang bị, chỉ khi bé vừa trả lời đúng (streak còn), để bấm bừa không được lợi; phần lẻ để dành cho đòn sau, nên cả trận vẫn đúng phần trăm dù mỗi đòn nhỏ.
+function geared(b: Battle, base: number, kind: 'hit' | 'hurt'): { amount: number; spare?: Battle['spare'] } {
+  const g = b.rules.gear;
+  if (!g || b.streak < 1) return { amount: base };
+  const spare = b.spare ?? { hit: 0, hurt: 0 };
+  const total = base * (kind === 'hit' ? 100 + g.attack : 100 - g.block) + spare[kind];
+  return { amount: Math.floor(total / 100), spare: { ...spare, [kind]: total % 100 } };
+}
+function foeStrikes(b: Battle): Battle {
+  const { amount, spare } = geared(b, damageOf(b), 'hurt');
+  return { ...b, foeMove: 'done', hp: Math.max(0, b.hp - amount), ...(spare && { spare }) };
+}
 const log = (b: Battle, picked: number | null, correct: boolean) => ({ answers: [...b.answers, { round: b.round, picked, correct }], times: [...b.times, Math.round(b.elapsed)] });
 
 export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
@@ -149,10 +165,11 @@ export function answer(b: Battle, picked: number): { battle: Battle; hit: Hit } 
   const streak = b.streak + 1;
   const special = streak % SPECIAL_EVERY === 0;
   const power = 8 + Math.round(8 * (1 - b.elapsed / limitMs(b)));
-  const damage = Math.min(b.foeHp, special ? Math.round(power * 1.5) : power);
+  const { amount, spare } = geared(b, special ? Math.round(power * 1.5) : power, 'hit');
+  const damage = Math.min(b.foeHp, amount);
   const blocked = b.foeMove === 'windup';
   const hp = blocked ? Math.max(1, b.hp - BLOCK_DAMAGE) : b.hp;
-  const s: Battle = { ...base, streak, bestStreak: Math.max(b.bestStreak, streak), foeMove: 'done', hp, foeHp: b.foeHp - damage };
+  const s: Battle = { ...base, streak, bestStreak: Math.max(b.bestStreak, streak), foeMove: 'done', hp, foeHp: b.foeHp - damage, ...(spare && { spare }) };
   return { battle: settle(s), hit: { damage, taken: b.hp - hp, special, blocked } };
 }
 
@@ -220,5 +237,5 @@ export type BattleRow = { id: string; subject: Subject; level: Level; fighter: s
 export function toBattleRow(b: Battle, info: { id: string; subject: Subject; fighter: string; foe: string; played_at: string; stage?: number }): BattleRow | null {
   if (b.status === 'play') return null;
   const { id, subject, fighter, foe, played_at, stage } = info;
-  return { id, subject, level: b.level, fighter, foe, result: b.status, hp: b.hp, foe_hp: foePercent(b), rounds: b.answers.length, correct: b.answers.filter((a) => a.correct).length, best_streak: b.bestStreak, played_at, ...(stage ? { stage } : {}) };
+  return { id, subject, level: b.level, fighter, foe, result: b.status, hp: Math.ceil((b.hp * 100) / maxHp(b)), foe_hp: foePercent(b), rounds: b.answers.length, correct: b.answers.filter((a) => a.correct).length, best_streak: b.bestStreak, played_at, ...(stage ? { stage } : {}) };
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { ActorId } from './cast.ts';
 import { PLAIN, type FoeLook } from './looks.ts';
+import { BARE, type Worn } from '@/lib/game/gear.ts';
 import type { State } from './arena3d/scene.ts';
 
 type Scene = ReturnType<typeof import('./arena3d/scene.ts').createScene>;
@@ -54,22 +55,23 @@ export function Arena3D({ state, onFail }: { state: State; onFail: () => void })
   return <canvas ref={ref} data-testid="btl-3d" aria-hidden="true" className="absolute inset-0 h-full w-full" />;
 }
 
-export function Portrait3D({ who, glad, onFail, look = PLAIN, className = '' }: { who: ActorId; glad: boolean; look?: FoeLook; onFail: () => void; className?: string }) {
+export function Portrait3D({ who, glad, onFail, look = PLAIN, worn = BARE, className = '' }: { who: ActorId; glad: boolean; look?: FoeLook; worn?: Worn; onFail: () => void; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { rank, grow, boss } = look;
+  const { weapon, shield, clothes, hat, charm } = worn;
   useEffect(() => {
     const canvas = ref.current as HTMLCanvasElement;
     let stop: (() => void) | null = null;
     let off = false;
     import('./arena3d/scene.ts')
       .then(({ portrait }) => {
-        if (!off) stop = portrait(canvas, who, glad, onFail, { rank, grow, boss, rage: false });
+        if (!off) stop = portrait(canvas, who, glad, onFail, { rank, grow, boss, rage: false }, { weapon, shield, clothes, hat, charm });
       })
       .catch(() => !off && onFail());
     return () => {
       off = true;
       stop?.();
     };
-  }, [who, glad, onFail, rank, grow, boss]);
+  }, [who, glad, onFail, rank, grow, boss, weapon, shield, clothes, hat, charm]);
   return <canvas ref={ref} aria-hidden="true" className={`aspect-square ${className}`} />;
 }

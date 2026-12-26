@@ -146,6 +146,8 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   Playwright vẫn tự trôi nên đòn diễn xong trước khi test kịp xem.
 - **Chặn bằng:** BTL-20 tách theo cỡ màn hình, BTL-21 dùng khung nhỏ và dừng hẳn đồng hồ (`freeze`). Test hoạt ảnh nào cần
   bắt đúng một thời điểm thì dừng đồng hồ trước khi bấm.
+- **Gặp lại 12/2026:** MAP-30 xanh trên máy nhưng hết giờ trên CI vì `clock.runFor` vẽ mọi khung ở giữa. Xem cảnh 3D qua nhiều
+  thời điểm thì dùng `clock.fastForward`: mỗi bước chỉ vẽ một khung.
 
 ## BH-18: Bản 2D không theo kịp bản 3D
 
@@ -186,3 +188,16 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** chữ biến mất nhờ khung hình cuối của animation, mà giảm chuyển động lại tắt animation. Test chỉ kiểm lúc chữ hiện.
 - **Chặn bằng:** gỡ chữ bằng hẹn giờ; MAP-22 chạy với `reducedMotion: 'reduce'` và kiểm chữ đã mất. Thứ gì phải tự biến mất thì hẹn giờ gỡ
   khỏi trang, animation chỉ để cho đẹp.
+
+## BH-23: Đo cân bằng ở vài chặng và một nhịp chơi rồi kết luận cho mọi chặng
+
+- **Chuyện gì:** review thấy mặc đủ trang bị mà bấm bừa thật nhanh vẫn thắng tới 41% (chưa lên trang thật), dù test "không quá 25%" xanh.
+- **Nguyên nhân gốc:** test chỉ thử năm chặng với nhịp 2–10 giây; bấm nhanh thì đòn mạnh hơn nên được lợi nhất lại không được thử.
+- **Chặn bằng:** phần cộng chỉ chạy sau một câu đúng; MAP-28 chạy đủ 55 chặng ở cả nhịp nhanh và chậm. Luật có lợi cho bé thì thử cách chơi
+  lợi dụng nó nhiều nhất, ở mọi tầng.
+
+## BH-24: Hình cao hơn trước bị cắt ở khung nhỏ dùng chung
+
+- **Chuyện gì:** review thấy mũ và vũ khí bị xén mép trên khi chiến binh ăn mừng (chưa lên trang thật).
+- **Nguyên nhân gốc:** ảnh xem trước chỉ chụp tư thế đứng yên; khung tranh 3D có máy quay cố định theo nhân vật không đội mũ.
+- **Chặn bằng:** MAP-30 đo hàng điểm ảnh trên cùng trong nhiều khung hình lúc ăn mừng. Thêm đồ lên nhân vật thì xem đủ các tư thế.

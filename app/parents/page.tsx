@@ -63,7 +63,7 @@ export default function Parents() {
           </li>
           <li>
             Tiến độ của mọi trò: tầng đã mở, số sao, kỷ lục, chuỗi ngày Daily Challenge, đoạn đã đọc, dạng toán đã học, kỷ lục 百ます, số trận thắng, thua,
-            hòa và số sao từng chặng trên bản đồ của Brain Battle. Nhờ vậy bé đổi máy vẫn chơi tiếp được. Máy của bé giữ một bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên chỉ dùng để cộng số trận từ
+            hòa và số sao từng chặng trên bản đồ của Brain Battle, vật phẩm và đồ đang đeo của chiến binh (vật phẩm chỉ có khi thắng boss, không mua bán, không rút thăm). Nhờ vậy bé đổi máy vẫn chơi tiếp được. Máy của bé giữ một bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên chỉ dùng để cộng số trận từ
             nhiều máy, không lấy từ thông tin nào của máy.
           </li>
           <li>
