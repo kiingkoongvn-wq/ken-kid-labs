@@ -18,7 +18,7 @@ không đoán sai kiểu file, không gửi đường dẫn đầy đủ sang tr
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| HDR-01 | Mọi trang công khai (mọi đường trừ `/admin` và `/api`, cấu hình trong `headers()` của `next.config.ts`) có các header: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` tắt `camera`, `microphone`, `geolocation`. | unit |
+| HDR-01 | (Sửa 12/2026, GGL-22: `/bo-me` tự đặt header chặt như `/admin`.) Mọi trang công khai (mọi đường trừ `/admin` và `/api`, cấu hình trong `headers()` của `next.config.ts`) có các header: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` tắt `camera`, `microphone`, `geolocation`. | unit |
 | HDR-02 | `Content-Security-Policy` của trang công khai có `frame-ancestors 'none'`, `base-uri 'self'`, `object-src 'none'`, `form-action 'self'`, và không có `unsafe-eval`. | unit |
 | HDR-03 | `Strict-Transport-Security` có `max-age` ít nhất 1 năm (31536000). | unit |
 | HDR-05 | Sau khi deploy, `curl -sI https://<trang>/` trả về đủ header ở HDR-01 tới HDR-03 (kiểm lại trên môi trường thật sau lần deploy đầu). | thủ công |

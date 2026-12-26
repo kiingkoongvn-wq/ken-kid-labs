@@ -5,6 +5,7 @@ import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabas
 import { isCrossSite, readLimited, readLimitedBytes, getCookie, slowDown, UUID_RE } from './http.ts';
 import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, PIN_RE } from './pin.ts';
+import { FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
 import { loadStats } from './stats.ts';
 import { STAT_GAMES, type Stats } from '../game/stats.ts';
 import { NAMES, STAGE_NAMES } from '../game/companions.ts';
@@ -40,9 +41,9 @@ export const MAX_ICON_BODY = 300000;
 const ICONS_PATH = '/admin?view=icons';
 
 type Ctx = { request: Request; env: Env };
-type Row = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null };
+type Row = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null; home?: number };
 
-const esc = (s: unknown) =>
+export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const adminPassword = (env: Env) => {
@@ -115,6 +116,8 @@ form.inline{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;ma
 form.inline label{margin:0}
 .pin input{width:7.5rem}
 details.del{margin-top:.25rem;border-top:1px dashed var(--line);padding-top:.25rem}
+details.edit summary{color:var(--blue)!important}details form+form,form+.actions,details+.actions{margin-top:1rem}.kid-head>div{min-width:0}.kid-head h2,h1,.sure{overflow-wrap:anywhere}details.edit input,details.edit select{width:100%}.kid details.edit{margin-top:auto}.kid details.edit+details.del{margin-top:0}
+.sure{display:flex;align-items:center;gap:.6rem;min-height:44px}.sure input{flex:none;width:1.5rem;min-height:1.5rem;height:1.5rem;padding:0}
 details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--red);font-weight:600;width:max-content}
 .warn{background:#fee2e2;border-radius:10px;padding:.6rem .9rem;color:#7f1d1d}
 .msg{padding:.8rem 1rem;border-radius:10px;background:#fffbeb;border:2px solid #f59e0b;color:var(--ink);max-width:40rem}
@@ -157,7 +160,7 @@ td{text-align:right}thead th:not(:first-child){text-align:right}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;
 
 type Nav = 'home' | 'icons' | null;
-const BRAND = '<div class="brand"><span class="mark" aria-hidden="true">KL</span><span>Kids Lab<small>dành cho bố mẹ</small></span></div>';
+export const BRAND = '<div class="brand"><span class="mark" aria-hidden="true">KL</span><span>Kids Lab<small>dành cho bố mẹ</small></span></div>';
 const NAV: [Exclude<Nav, null>, string, string][] = [
   ['home', '/admin', 'Hồ sơ các bé'],
   ['icons', '/admin?view=icons', 'Icon nhân vật'],
@@ -167,8 +170,13 @@ function page(status: number, body: string, extra: Record<string, string> = {}, 
   const header = nav === false
     ? ''
     : `<header class="top"><div class="top-in">${BRAND}<nav aria-label="Quản lý"><ul>${NAV.map(([k, href, label]) => `<li><a href="${href}"${nav === k ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}</ul></nav></div></header>`;
+  return shell(status, header, body, extra);
+}
+
+// Khung HTML chung của /admin và /bo-me: không JavaScript, cùng header chặt (GGL-22).
+export function shell(status: number, header: string, body: string, extra: Record<string, string> = {}, head = '') {
   const html = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>Kids Lab – quản lý hồ sơ</title><style>${CSS}</style></head><body><a class="skip" href="#main">Bỏ qua điều hướng</a>${header}<main id="main">${body}</main></body></html>`;
+<meta name="robots" content="noindex"><title>Kids Lab – quản lý hồ sơ</title>${head}<style>${CSS}</style></head><body><a class="skip" href="#main">Bỏ qua điều hướng</a>${header}<main id="main">${body}</main></body></html>`;
   return new Response(html, { status, headers: { ...ADMIN_HEADERS, ...extra } });
 }
 
@@ -189,7 +197,7 @@ const bad = (msg: string, back = '/admin') =>
 const upstream = (back = '/admin') =>
   page(502, `<div class="panel"><h1>Chưa lưu được</h1><p class="msg" role="alert">Không kết nối được cơ sở dữ liệu. Thử lại sau nhé.</p><p><a class="btn ghost" href="${back}">Quay lại</a></p></div>`, {}, navOf(back));
 
-const GRADE_JP: Record<string, string> = { '7': '中1', '8': '中2', '9': '中3' };
+export const GRADE_JP: Record<string, string> = { '7': '中1', '8': '中2', '9': '中3' };
 
 function dashboard(rows: Row[]) {
   const colorOptions = COLORS.map((c) => `<option value="${c}">${c}</option>`).join('');
@@ -207,7 +215,7 @@ function dashboard(rows: Row[]) {
     const jp = Object.hasOwn(GRADE_JP, String(r.grade)) ? ` (${esc(GRADE_JP[String(r.grade)])})` : '';
     return `<article class="card kid" aria-labelledby="kid-${esc(r.id)}">
 <div class="kid-head"><span class="seal ${color}" aria-hidden="true">${initial}</span><div><h2 id="kid-${esc(r.id)}">${esc(r.display_name)}</h2>
-<ul class="tags"><li class="chip">Lớp ${esc(r.grade)}${jp}</li><li class="chip"><span class="dot ${color}" aria-hidden="true"></span>màu ${esc(r.color)}</li></ul></div></div>
+<ul class="tags"><li class="chip">Nhà ${esc(r.home ?? FAMILY_HOME)}</li><li class="chip">Lớp ${esc(r.grade)}${jp}</li><li class="chip"><span class="dot ${color}" aria-hidden="true"></span>màu ${esc(r.color)}</li></ul></div></div>
 ${status}
 <div class="actions"><a class="btn ghost" href="/admin?kid=${esc(r.id)}">Xem tiến bộ</a>
 <form class="inline pin" method="post" action="/admin"><input type="hidden" name="action" value="reset_pin"><input type="hidden" name="id" value="${esc(r.id)}">
@@ -223,12 +231,18 @@ ${status}
 <div class="fields"><label class="wide">Biệt danh (1–20 ký tự) <input name="name" maxlength="20" required></label>
 <label>Lớp <select name="grade"><option value="7">中1 (lớp 7)</option><option value="8">中2 (lớp 8)</option><option value="9">中3 (lớp 9)</option></select></label>
 <label>Màu <select name="color">${colorOptions}</select></label>
-<label class="wide">PIN <span class="hint">PIN 4–6 chữ số, bé dùng để vào chơi</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" required></label></div>
+<label>PIN <span class="hint">PIN 4–6 chữ số, bé dùng để vào chơi</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" required></label>
+<label>Nhà số <span class="hint">nhà 1 là nhà của mã gia đình</span><input name="home" type="number" min="1" max="${MAX_HOME}" value="${FAMILY_HOME}" required></label></div>
 <div class="actions"><button type="submit">Tạo hồ sơ</button></div></form>`;
+  const parentPin = `<form class="card" method="post" action="/admin"><h2>Mã PIN bố mẹ</h2><input type="hidden" name="action" value="reset_parent_pin">
+<p class="muted">Dùng khi một nhà quên mã PIN 6 chữ số của trang Bố mẹ. Đặt mã mới cũng mở khóa trang đó.</p>
+<div class="actions"><label>Nhà số <input name="home" type="number" min="1" max="${MAX_HOME}" value="${FAMILY_HOME}" required></label>
+<label>Mã mới <span class="hint">6 chữ số</span><input name="pin" inputmode="numeric" pattern="[0-9]{6}" size="8" autocomplete="off" required></label><button type="submit">Đặt lại mã</button></div></form>`;
   return page(
     200,
     `<div class="head"><h1>Hồ sơ các bé</h1>${summary}</div>
 <div class="kids">${cards.join('')}${add}</div>
+<div style="margin-top:1rem">${parentPin}</div>
 <p class="muted privacy">Không ghi IP hay thông tin trình duyệt của bé.</p>`,
     {},
     'home',
@@ -245,10 +259,13 @@ const GAME_VI: Record<(typeof STAT_GAMES)[number], string> = {
   reading: 'STEM Reading',
   battle: 'Brain Battle',
 };
-const BACK = '<p><a class="btn ghost" href="/admin">Quay lại</a></p>';
+// Trang tiến bộ của bé dùng chung cho /admin và /bo-me: khác đường quay lại và khung trang (GGL-13).
+export type Place = { path: string; render: (status: number, body: string) => Response };
+const ADMIN_PLACE: Place = { path: '/admin', render: (status, body) => page(status, body, {}, 'home') };
+const backTo = (at: Place) => `<p><a class="btn ghost" href="${at.path}">Quay lại</a></p>`;
 
 // Biểu đồ tiến bộ của một bé (STA-32, STA-35): HTML/CSS thuần, chiều cao cột là số nguyên do máy chủ tính, kèm bảng chữ.
-const CRUMB = '<p class="crumb"><a href="/admin">← Hồ sơ các bé</a></p>';
+const crumb = (at: Place) => `<p class="crumb"><a href="${at.path}">← Hồ sơ các bé</a></p>`;
 
 // Biểu đồ đa giác kỹ năng (SKL-04, SKL-05): SVG inline, mọi tọa độ là số nguyên do máy chủ tính, kèm bảng chữ và nhận xét.
 const CX = 180;
@@ -322,11 +339,11 @@ function battlesBlock(list: BattleItem[], weak: WeakSpot[], { stars, items }: Pi
 }
 
 // Biểu đồ tiến bộ của một bé (STA-32, STA-35, SKL-04): HTML/CSS thuần, chiều cao cột là số nguyên do máy chủ tính, kèm bảng chữ.
-function progressPage(name: string, s: Stats, k: Skills, battles: string) {
-  const head = `${CRUMB}<div class="head"><h1>Tiến bộ của ${esc(name)}</h1><p class="muted">14 ngày và 30 ngày gần nhất</p></div>`;
+function progressPage(at: Place, name: string, s: Stats, k: Skills, battles: string) {
+  const head = `${crumb(at)}<div class="head"><h1>Tiến bộ của ${esc(name)}</h1><p class="muted">14 ngày và 30 ngày gần nhất</p></div>`;
   const skills = skillsBlock(k);
   if (!s.totalQuestions) {
-    return page(200, `${head}<p class="empty" data-testid="stats-empty">Bé chưa có kết quả nào trong 14 ngày gần nhất. Khi bé chơi, biểu đồ sẽ hiện ở đây.</p>${skills}${battles}`, {}, 'home');
+    return at.render(200, `${head}<p class="empty" data-testid="stats-empty">Bé chưa có kết quả nào trong 14 ngày gần nhất. Khi bé chơi, biểu đồ sẽ hiện ở đây.</p>${skills}${battles}`);
   }
   const maxPoints = Math.max(1, ...s.days.map((d) => d.points));
   const label = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -348,7 +365,7 @@ function progressPage(name: string, s: Stats, k: Skills, battles: string) {
   ).join('');
   const tile = (testid: string, k: string, v: number, unit: string) =>
     `<p class="tile" data-testid="${testid}"><span class="tile-k">${k}</span> <span class="tile-v">${v} <small${unit === '%' ? ' class="pct"' : ''}>${unit}</small></span></p>`;
-  return page(
+  return at.render(
     200,
     `${head}<div class="stats">${tile('stats-streak', 'Chuỗi ngày chơi', s.streak, 'ngày')}${tile('stats-total', 'Tổng điểm 14 ngày gần nhất', s.totalPoints, 'điểm')}${tile('stats-questions', 'Số câu đã làm', s.totalQuestions, 'câu')}${tile('stats-accuracy', 'Tỉ lệ đúng', accuracy, '%')}</div>
 ${skills}
@@ -356,8 +373,6 @@ ${skills}
 <div class="scroll"><table><caption>Kết quả theo ngày, 14 ngày gần nhất</caption><thead><tr><th scope="col">Ngày</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Điểm</th><th scope="col">Số game</th></tr></thead><tbody>${rows}</tbody></table></div></section>
 <section class="panel" aria-labelledby="games-h"><h2 id="games-h">Số câu theo game</h2><ul class="games">${games}</ul></section>
 ${battles}`,
-    {},
-    'home',
   );
 }
 
@@ -390,19 +405,21 @@ ${groups}`,
 }
 
 // GET /admin?kid=<uuid>: biểu đồ tiến bộ của một bé (STA-31..34).
-const invalidKid = () => page(400, `<div class="panel"><h1>Hồ sơ không hợp lệ</h1>${BACK}</div>`, {}, 'home');
+export const invalidKid = (at: Place = ADMIN_PLACE) => at.render(400, `<div class="panel"><h1>Hồ sơ không hợp lệ</h1>${backTo(at)}</div>`);
+const noKid = (at: Place) => at.render(404, `<div class="panel"><h1>Không tìm thấy hồ sơ</h1>${backTo(at)}</div>`);
 // Đúng một giá trị kid và là UUID thì trả dạng chữ thường, ngược lại null.
-const kidParam = (url: URL) => {
+export const kidParam = (url: URL) => {
   const ids = url.searchParams.getAll('kid');
   return ids.length === 1 && UUID_RE.test(ids[0]) ? ids[0].toLowerCase() : null;
 };
 
-async function progressView(id: string, cfg: SupabaseConfig) {
-  const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}&limit=1`);
+// home: chỉ xem được bé của nhà đó (GGL-14); /admin xem được mọi nhà.
+export async function progressView(id: string, cfg: SupabaseConfig, at: Place = ADMIN_PLACE, home?: number) {
+  const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}${home ? `&home=eq.${home}` : ''}&limit=1`);
   const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
-  if (!me) return page(404, `<div class="panel"><h1>Không tìm thấy hồ sơ</h1>${BACK}</div>`, {}, 'home');
+  if (!me) return noKid(at);
   const [stats, skills, battles, weak, saved] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id), readSave(cfg, id)]);
-  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map ?? { stars: [], items: [] }));
+  return progressPage(at, String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map ?? { stars: [], items: [] }));
 }
 
 export async function handleAdminGet({ request, env }: Ctx) {
@@ -419,11 +436,31 @@ export async function handleAdminGet({ request, env }: Ctx) {
   try {
     if (kid) return await progressView(kid, cfg);
     if (!wantsKid && url.searchParams.getAll('view').join() === 'icons') return iconsPage(await listMeta(env));
-    const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until&order=created_at.asc&limit=50');
+    const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until,home&order=home.asc,created_at.asc&limit=200');
     return dashboard(rows || []);
   } catch {
     return upstream(url.searchParams.getAll('view').join() === 'icons' ? ICONS_PATH : '/admin');
   }
+}
+
+const BAD_HOME = `Số nhà cần từ 1 tới ${MAX_HOME}.`;
+export const PARENT_PIN_RE = /^\d{6}$/;
+
+// Nhà phải có dòng trong kid_homes trước khi thêm hồ sơ hay đặt mã PIN bố mẹ; có rồi thì giữ nguyên.
+export const ensureHome = (cfg: SupabaseConfig, home: number) =>
+  sbJson(cfg, 'kid_homes?on_conflict=home', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ home }) });
+
+// Biệt danh, lớp, màu và PIN của bé từ form; sai thì trả câu báo lỗi (PRF-12, GGL-13). full = false: chỉ biệt danh và lớp.
+export function readKidFields(form: URLSearchParams, full: boolean) {
+  const name = (form.get('name') || '').trim();
+  const grade = form.get('grade') || '';
+  const color = form.get('color') || '';
+  const pin = form.get('pin') || '';
+  if (name.length < 1 || [...name].length > 20 || CONTROL.test(name)) return 'Biệt danh cần 1–20 ký tự.';
+  if (!/^[789]$/.test(grade)) return 'Lớp phải là 7, 8 hoặc 9.';
+  if (full && !(COLORS as readonly string[]).includes(color)) return 'Màu không hợp lệ.';
+  if (full && !PIN_RE.test(pin)) return 'PIN cần 4–6 chữ số.';
+  return { name, grade: Number(grade), color, pin };
 }
 
 export async function handleAdminPost({ request, env }: Ctx) {
@@ -457,16 +494,28 @@ export async function handleAdminPost({ request, env }: Ctx) {
   const back = action === 'reset_icon' ? ICONS_PATH : '/admin';
   try {
     if (action === 'create') {
-      const name = (form.get('name') || '').trim();
-      const grade = form.get('grade') || '';
-      const color = form.get('color') || '';
-      const pin = form.get('pin') || '';
-      if (name.length < 1 || [...name].length > 20 || CONTROL.test(name)) return bad('Biệt danh cần 1–20 ký tự.');
-      if (!/^[789]$/.test(grade)) return bad('Lớp phải là 7, 8 hoặc 9.');
-      if (!(COLORS as readonly string[]).includes(color)) return bad('Màu không hợp lệ.');
-      if (!PIN_RE.test(pin)) return bad('PIN cần 4–6 chữ số.');
-      const row = { display_name: name, grade: Number(grade), color, pin_hash: await hashPin(pin) };
+      const fields = readKidFields(form, true);
+      if (typeof fields === 'string') return bad(fields);
+      const row: Record<string, unknown> = { display_name: fields.name, grade: fields.grade, color: fields.color, pin_hash: await hashPin(fields.pin) };
+      if (form.has('home')) {
+        const home = parseHome(form.get('home'));
+        if (!home) return bad(BAD_HOME);
+        if (home !== FAMILY_HOME) await ensureHome(cfg, home);
+        row.home = home;
+      }
       await sbJson(cfg, 'kid_profiles', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      return redirect();
+    }
+    if (action === 'reset_parent_pin') {
+      const home = parseHome(form.get('home'));
+      const pin = form.get('pin') || '';
+      if (!home) return bad(BAD_HOME);
+      if (!PARENT_PIN_RE.test(pin)) return bad('Mã PIN bố mẹ cần đúng 6 chữ số.');
+      await sbJson(cfg, 'kid_homes?on_conflict=home', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ home, pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null }),
+      });
       return redirect();
     }
     if (action === 'reset_icon') {

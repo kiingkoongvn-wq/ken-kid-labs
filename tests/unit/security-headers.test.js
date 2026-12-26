@@ -24,8 +24,8 @@ describe('header bảo mật trang công khai', () => {
   });
 
   it('HDR-01: áp cho trang công khai, không áp cho /admin và /api', () => {
-    for (const p of ['/', '/math', '/parents', '/robots.txt', '/administrator-guide']) expect(matches(p), p).toBe(true);
-    for (const p of ['/admin', '/api/attempts', '/api/session/login']) expect(matches(p), p).toBe(false);
+    for (const p of ['/', '/math', '/parents', '/robots.txt', '/administrator-guide', '/bo-meo']) expect(matches(p), p).toBe(true);
+    for (const p of ['/bo-me', '/admin', '/api/attempts', '/api/session/login']) expect(matches(p), p).toBe(false);
   });
 
   it('HDR-02: CSP chặn nhúng, base, object, form lạ và không có unsafe-eval', async () => {

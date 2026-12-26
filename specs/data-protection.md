@@ -12,12 +12,12 @@ Khóa bí mật Supabase, mật khẩu admin, khóa phiên, mã gia đình và d
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| SEC-01 | Không file nào được git theo dõi chứa khóa thật: `sb_secret_…` dài, JWT `eyJ…` dài, hay dòng `SUPABASE_SECRET_KEY=`/`ADMIN_PASSWORD=`/`SESSION_SECRET=`/`FAMILY_CODE=` có giá trị. Mẫu quét không bắt nhầm khóa giả trong test (`sb_secret_fake`). | unit |
+| SEC-01 | (Sửa 12/2026, GGL-18: thêm `GOOGLE_CLIENT_SECRET`, `GOOGLE_HOMES` và khóa dạng `GOCSPX-…`.) Không file nào được git theo dõi chứa khóa thật: `sb_secret_…` dài, JWT `eyJ…` dài, hay dòng `SUPABASE_SECRET_KEY=`/`ADMIN_PASSWORD=`/`SESSION_SECRET=`/`FAMILY_CODE=` có giá trị. Mẫu quét không bắt nhầm khóa giả trong test (`sb_secret_fake`). | unit |
 | SEC-02 | `.gitignore` chặn `.env`, `.env.*` (trừ `.env.example`) và `.dev.vars`. | unit |
 | SEC-03 | `.env.example` không có giá trị thật nào (mọi biến để trống). | unit |
-| SEC-04 | Phần gửi xuống trình duyệt của bản build (`.next/static/` và các trang HTML dựng sẵn) không chứa `SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE`, `service_role`, `sb_secret_`, hay chuỗi JWT. | e2e |
+| SEC-04 | (Sửa 12/2026, GGL-18: thêm ba biến `GOOGLE_*`.) Phần gửi xuống trình duyệt của bản build (`.next/static/` và các trang HTML dựng sẵn) không chứa `SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE`, `service_role`, `sb_secret_`, hay chuỗi JWT. | e2e |
 | SEC-05 | Trang không gọi tới Supabase hay dịch vụ ngoài nào từ trình duyệt (chỉ gọi `/api/*` của chính Kids Lab). | e2e |
-| SEC-06 | Code giao diện (`app/`, `components/`, `content/`, `lib/` trừ `lib/server/`) không nhắc tới biến môi trường bí mật (`SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE`, `service_role`). | unit |
+| SEC-06 | (Sửa 12/2026, GGL-18: thêm ba biến `GOOGLE_*`.) Code giao diện (`app/`, `components/`, `content/`, `lib/` trừ `lib/server/`) không nhắc tới biến môi trường bí mật (`SUPABASE_SECRET_KEY`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `FAMILY_CODE`, `service_role`). | unit |
 | SEC-07 | Mọi file trong `lib/server/` có `import 'server-only'` (Next.js báo lỗi build nếu code trình duyệt import nhầm), và không file `'use client'` nào import từ `lib/server/`. | unit |
 | SEC-08 | Code máy chủ (kiểm tra admin, gọi Supabase) không bị đóng gói vào `.next/static/`: không có chuỗi `kl_admin`, `pin_hash`, `/rest/v1/`. | e2e |
 | SEC-09 | Không file nào trong `content/` (mọi `*.json`) chứa liên kết hay mã: `http`, `www.`, `://`, `<`, `>`. (Giai đoạn 3a, gồm `content/science.json`.) | unit |

@@ -12,7 +12,7 @@ Bé nhập mã gia đình một lần trên mỗi máy, chọn hồ sơ của m�
 
 ## Ngoài phạm vi
 
-- Không đăng ký tài khoản, không email, không mạng xã hội, không quên mật khẩu qua email.
+- (Sửa 12/2026: bố mẹ có thể đăng nhập bằng Gmail, xem `dang-nhap-google.md`; vẫn không lưu email.) Không đăng ký tài khoản, không email, không mạng xã hội, không quên mật khẩu qua email.
 - Không lưu ngày sinh, ảnh, trường học hay họ tên đầy đủ.
 - Trang phân tích kết quả cho phụ huynh: giai đoạn 2.
 
@@ -21,7 +21,7 @@ Bé nhập mã gia đình một lần trên mỗi máy, chọn hồ sơ của m�
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
 | PRF-01 | Khi gửi `POST /api/session/family` với mã gia đình đúng (`FAMILY_CODE`, so sánh thời gian cố định) thì trả 200, đặt cookie `kl_family` (`HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, hạn 30 ngày) và trả danh sách hồ sơ; sai mã thì trả 401 thông báo chung, không đặt cookie. | unit |
-| PRF-02 | Khi gọi `GET /api/profiles` không có cookie `kl_family` hợp lệ thì trả 401 và không gọi Supabase; có cookie thì trả hồ sơ chỉ gồm `id`, `name`, `grade`, `color` (không có PIN, salt, số lần sai). | unit |
+| PRF-02 | (Sửa 12/2026, GGL-08, GGL-09: chỉ trả hồ sơ của nhà đang đăng nhập; mã gia đình là nhà 1. `kl_home` của Google thay được `kl_family`.) Khi gọi `GET /api/profiles` không có cookie `kl_family` hợp lệ thì trả 401 và không gọi Supabase; có cookie thì trả hồ sơ chỉ gồm `id`, `name`, `grade`, `color` (không có PIN, salt, số lần sai). | unit |
 | PRF-03 | Khi gửi `POST /api/session/login` có cookie gia đình, `profileId` dạng UUID và PIN đúng thì trả 200, đặt cookie `kl_kid` ký HMAC (`HttpOnly`, `Secure`, `SameSite=Strict`, hạn 30 ngày) và đặt lại số lần sai về 0. | unit |
 | PRF-04 | Khi nhập sai PIN thì trả 401 thông báo chung và tăng số lần sai; lần sai thứ 5 khóa hồ sơ 15 phút; trong lúc khóa thì trả 423 kể cả khi PIN đúng. | unit |
 | PRF-05 | Khi cookie `kl_kid` hoặc `kl_family` bị sửa (đổi mã hồ sơ, đổi chữ ký) hoặc đã hết hạn thì API coi như chưa đăng nhập (401). | unit |
@@ -33,7 +33,7 @@ Bé nhập mã gia đình một lần trên mỗi máy, chọn hồ sơ của m�
 | PRF-11 | Trang `/admin` cần đăng nhập bằng `ADMIN_PASSWORD` (ít nhất 12 ký tự, thiếu thì 503); phiên admin là cookie ký HMAC `Path=/admin`; mọi phản hồi có `noindex`, `Cache-Control: no-store`, CSP `default-src 'none'`. Sai mật khẩu thì 401. | unit |
 | PRF-12 | Khi admin tạo hồ sơ với tên 1–20 ký tự (bỏ khoảng trắng hai đầu, không ký tự điều khiển), lớp 7–9, màu trong danh sách cho sẵn, PIN 4–6 chữ số thì Supabase nhận một dòng có PIN đã băm; dữ liệu sai thì trả 400 và không ghi gì. Tên được escape khi hiện trong trang admin. | unit |
 | PRF-13 | Admin đổi PIN (đồng thời mở khóa) và xóa hồ sơ được; xóa hồ sơ xóa luôn kết quả học (khóa ngoại `on delete cascade`). Mọi form admin kiểm CSRF như PRF-08. | unit |
-| PRF-14 | `POST /api/session/family`, `POST /api/session/login` và `POST /admin` bị giới hạn số lần theo IP bằng binding `LOGIN_LIMITER`; vượt giới hạn thì 429. IP chỉ dùng làm khóa đếm, không lưu. | unit |
+| PRF-14 | (Sửa 12/2026, GGL-15: thêm `POST /bo-me` và lượt quay về từ Google.) `POST /api/session/family`, `POST /api/session/login` và `POST /admin` bị giới hạn số lần theo IP bằng binding `LOGIN_LIMITER`; vượt giới hạn thì 429. IP chỉ dùng làm khóa đếm, không lưu. | unit |
 | PRF-21 | Giới hạn của PRF-14 vẫn áp dụng khi đường dẫn viết kiểu khác mà vẫn tới cùng route: mã hóa `%` một hay nhiều lớp, thừa dấu `/`, hoặc qua đường dữ liệu `/_next/data/<BUILD_ID>/….json` mà OpenNext tự viết lại (BUILD_ID là công khai). Đường dẫn mã hóa sai không làm worker lỗi. Lỗi đã gặp: worker so đường dẫn thô, còn OpenNext từ bản aws 4.3.1 giải mã trước khi định tuyến, nên `/%61dmin` tới được trang đăng nhập mà không bị đếm. | unit |
 | PRF-22 | Trên bản build Cloudflare thật (chạy trong workerd), gửi POST sai liên tiếp tới mỗi cách viết đường dẫn ở PRF-21 thì không tới handler (404, 308) hoặc gặp 429; không cách nào thử mãi được. Test này bắt lỗi khi một bản OpenNext mới định tuyến khác đi. | sau cf:build |
 | PRF-15 | Khi mở `/` chưa đăng nhập thì thấy ô nhập mã gia đình; nhập đúng thì thấy các hồ sơ; chọn hồ sơ, nhập PIN thì vào sảnh có tên bé. | e2e |

@@ -1,5 +1,5 @@
 // Header bảo mật cho trang công khai (specs/security-headers.md). Dùng trong headers() của next.config.ts.
-// /admin và /api không dùng bộ này: route handler tự đặt header chặt hơn.
+// /admin, /bo-me và /api không dùng bộ này: route handler tự đặt header chặt hơn.
 export const PUBLIC_SECURITY_HEADERS = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -12,5 +12,5 @@ export const PUBLIC_SECURITY_HEADERS = [
   },
 ];
 
-// Mọi đường trừ /admin và /api (cú pháp path-to-regexp của Next.js).
-export const PUBLIC_SOURCE = '/((?!admin(?:/|$)|api/).*)';
+// Mọi đường trừ /admin, /bo-me và /api (cú pháp path-to-regexp của Next.js).
+export const PUBLIC_SOURCE = '/((?!admin(?:/|$)|bo-me(?:/|$)|api/).*)';
