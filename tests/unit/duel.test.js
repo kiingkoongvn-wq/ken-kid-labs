@@ -45,6 +45,12 @@ describe('luật đấu 2 người', () => {
     expect(s).toMatchObject({ phase: 'over', winner: 'host', hp: { host: 100, guest: 0 } });
     expect(replay(book, [], 15 * (15000 + REVEAL_MS))).toMatchObject({ phase: 'over', round: 14, winner: 'draw' });
   });
+  it('DAU-01, DAU-04: khác mức thì hai bé vẫn chung đồng hồ, lấy câu dài hơn', () => {
+    const b = bookOf('science', 7, 1, 3);
+    const a = [{ round: 0, side: 'host', pick: b.host.questions[0].answer, at: 25000 }];
+    expect(replay(b, a, 25000)).toMatchObject({ phase: 'ask', left: 5000, answered: { host: true } });
+    expect(replay(b, a, 30000).hp.guest).toBeLessThan(100);
+  });
   it('DAU-02: trước giờ bắt đầu là đếm ngược', () => {
     expect(replay(book, [], -1000)).toMatchObject({ phase: 'countdown', left: 1000 });
   });
@@ -148,6 +154,7 @@ describe('API đấu 2 người', () => {
     expect((await handleDuel(req('/api/duel'), ENV)).status).toBe(401);
     expect((await post(KID_ID, create, { Origin: 'https://evil.test' })).status).toBe(403);
     expect((await post(KID_ID, { ...create, fighter: '<b>' })).status).toBe(400);
+    expect((await post(KID_ID, { ...create, fighter: 'nobody' })).status).toBe(400);
   });
   it('DAU-07, DAU-08: bé kia đi quá 30 giây thì mình thắng; kết quả ghi một lần', async () => {
     const { db, room, later } = await match();

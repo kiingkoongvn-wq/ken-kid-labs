@@ -26,7 +26,8 @@ export const bookOf = (subject: Subject, seed: number, host: Level, guest: Level
   host: { level: host, questions: newBattle({ subject, level: host, seed }).questions },
   guest: { level: guest, questions: newBattle({ subject, level: guest, seed }).questions },
 });
-const limit = (book: Book, side: Side, round: number) => limitFor(book[side].questions[round], book[side].level);
+// Hai bé chung một đồng hồ, lấy câu dài hơn: khác mức thì giờ của câu khoa học khác nhau.
+const limit = (book: Book, round: number) => Math.max(...SIDES.map((s) => limitFor(book[s].questions[round], book[s].level)));
 
 export function replay(book: Book, answers: DuelAnswer[], now: number): DuelState {
   const hp = { host: MAX_HP, guest: MAX_HP };
@@ -35,13 +36,13 @@ export function replay(book: Book, answers: DuelAnswer[], now: number): DuelStat
   let start = 0;
   let last: DuelState['last'] = null;
   for (let round = 0; ; round++) {
-    const mine = (side: Side) => answers.find((a) => a.side === side && a.round === round && a.at >= start && a.at <= start + limit(book, side, round) + GRACE_MS);
+    const mine = (side: Side) => answers.find((a) => a.side === side && a.round === round && a.at >= start && a.at <= start + limit(book, round) + GRACE_MS);
     const got = { host: mine('host'), guest: mine('guest') };
-    const end = Math.max(...SIDES.map((s) => got[s]?.at ?? start + limit(book, s, round)));
+    const end = Math.max(...SIDES.map((s) => got[s]?.at ?? start + limit(book, round)));
     if (now < start) return { phase: last ? 'reveal' : 'countdown', round: last ? round - 1 : 0, left: start - now, hp: { ...hp }, answered: none, last, winner: null };
     if (now < end) return { phase: 'ask', round, left: end - now, hp: { ...hp }, answered: { host: Boolean(got.host), guest: Boolean(got.guest) }, last: null, winner: null };
 
-    const used = (s: Side) => Math.min(1, ((got[s] as DuelAnswer).at - start) / limit(book, s, round));
+    const used = (s: Side) => Math.min(1, ((got[s] as DuelAnswer).at - start) / limit(book, round));
     const right = { host: false, guest: false };
     for (const s of SIDES) {
       right[s] = got[s] !== undefined && got[s].pick === book[s].questions[round].answer;
@@ -77,10 +78,12 @@ export function replay(book: Book, answers: DuelAnswer[], now: number): DuelStat
 // ---------- tên hiện cho nhà khác (DAU-10) ----------
 const ADJ = ['Swift', 'Brave', 'Lucky', 'Clever', 'Mighty', 'Bright', 'Silent', 'Happy', 'Wild', 'Calm'];
 const BEAST = ['Tiger', 'Falcon', 'Panda', 'Fox', 'Dolphin', 'Wolf', 'Owl', 'Otter', 'Dragon', 'Koala'];
+// Bỏ vài số dễ bị hiểu theo nghĩa không hay.
+const NUMBERS = Array.from({ length: 90 }, (_, i) => i + 10).filter((n) => n !== 69 && n !== 88);
 export function aliasOf(id: string) {
   let h = 2166136261;
   for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return `${ADJ[h % 10]} ${BEAST[Math.floor(h / 10) % 10]} ${Math.floor(h / 100) % 90 + 10}`;
+  return `${ADJ[h % 10]} ${BEAST[Math.floor(h / 10) % 10]} ${NUMBERS[Math.floor(h / 100) % NUMBERS.length]}`;
 }
 
 // ---------- bảng xếp hạng (DAU-09) ----------

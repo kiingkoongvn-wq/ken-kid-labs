@@ -20,7 +20,7 @@ type State = {
   left: number;
   hp: { host: number; guest: number };
   answered: { you: boolean; foe: boolean };
-  question: { subject: string; prompt: string; choices: string[]; answer?: number; why?: string[] } | null;
+  question: { subject: string; prompt: string; choices: string[]; answer?: number; why?: string[]; fix?: string } | null;
   last: { you: Blow; foe: Blow } | null;
   result: 'won' | 'lost' | 'draw' | null;
   left_early: boolean;
@@ -153,7 +153,7 @@ export default function Duel() {
         <Pills label="Subject" items={SUBJECTS} value={subject} onPick={setSubject} />
         <button type="button" onClick={() => go({ action: 'create', subject, level, fighter })} className="min-h-16 rounded-2xl bg-coral text-2xl font-extrabold text-night">Make a room</button>
         <section aria-labelledby="duel-board" className="flex flex-col gap-2 rounded-2xl border-2 border-night-3 bg-night-2 p-3">
-          <h2 id="duel-board" className="text-xl font-extrabold">Leaderboard <span className="ja text-sun">番付</span></h2>
+          <h2 id="duel-board" className="text-xl font-extrabold">Leaderboard <span className="ja text-sun">順位</span></h2>
           {lobby && <p className="font-bold text-lilac">Your wins: {lobby.wins}</p>}
           <ol className="flex flex-col gap-1">
             {lobby?.board.map((b, i) => (
@@ -210,7 +210,7 @@ export default function Duel() {
       <div className="btl-panel">
       {state.phase === 'over' ? (
         <div className="flex flex-col gap-3 text-center">
-          <h1 aria-live="polite" className="text-4xl font-extrabold text-sun">{state.result === 'won' ? 'You win!' : state.result === 'lost' ? 'You lose' : 'Draw'}</h1>
+          <h1 aria-live="polite" className="text-4xl font-extrabold text-sun">{state.result === 'won' ? 'You win!' : state.result === 'lost' ? 'Good try!' : 'Draw'}</h1>
           {state.left_early && <p>{state.result === 'won' ? 'Your friend left the fight.' : 'You left the fight.'}</p>}
           <button type="button" onClick={leave} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night">Back to waiting room</button>
         </div>
@@ -245,7 +245,12 @@ export default function Duel() {
           <p role="status" className="min-h-6 font-bold">
             {state.phase === 'ask' ? (picked !== null || state.answered.you ? 'Waiting for your friend…' : state.answered.foe ? 'Your friend has answered!' : '') : blow && (blow.you.correct ? 'Correct!' : 'Not this time.')}
           </p>
-          {state.phase === 'reveal' && q.why && <p className="text-lilac">{q.why.join(' ')}</p>}
+          {state.phase === 'reveal' && q.why && (
+            <div lang={q.subject === 'vietnamese' ? 'vi' : undefined} className="text-lilac">
+              {q.fix && q.answer !== undefined && <p className="font-extrabold text-white">{q.choices[q.answer]} → {q.fix}</p>}
+              {q.why.map((w) => <p key={w}>{w}</p>)}
+            </div>
+          )}
         </div>
       ) : (
         <p role="status" className="text-center text-2xl font-extrabold">Get ready: {state.you.name} vs {state.foe.name}</p>

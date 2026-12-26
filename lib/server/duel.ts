@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { supabaseConfig, sbJson, UpstreamError, type Env, type SupabaseConfig } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, UUID_RE } from './http.ts';
 import { readKid } from './session.ts';
+import { FIGHTER_IDS } from '../../components/battle/cast.ts';
 import { SUBJECTS, type Level, type Subject } from '../game/battle.ts';
 import { ABSENT_MS, COUNTDOWN_MS, aliasOf, bookOf, otherSide, replay, winCounts, type DuelAnswer, type Ended, type Side } from '../game/duel.ts';
 
@@ -16,7 +17,8 @@ type Room = {
 };
 type Kid = { id: string; display_name: string; home: number };
 
-const Fighter = z.string().regex(/^[a-z]{1,20}$/);
+// Chỉ nhân vật có thật: giá trị lạ sẽ làm hỏng màn đấu của bé kia.
+const Fighter = z.enum(FIGHTER_IDS as [string, ...string[]]);
 const LevelNo = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const Uuid = z.string().regex(UUID_RE);
 const Body = z.discriminatedUnion('action', [
@@ -105,7 +107,7 @@ async function show(cfg: SupabaseConfig, room: Room, side: Side) {
     hp,
     answered: { you: state.answered[side], foe: state.answered[foe] },
     // DAU-03: đáp án và lời giải chỉ gửi khi câu đã xong.
-    question: phase === 'countdown' ? null : { subject: q.subject, prompt: q.prompt, choices: q.choices, ...(open ? {} : { answer: q.answer, why: q.why }) },
+    question: phase === 'countdown' ? null : { subject: q.subject, prompt: q.prompt, choices: q.choices, ...(open ? {} : { answer: q.answer, why: q.why, ...(q.fix ? { fix: q.fix } : {}) }) },
     last: !open && state.last ? { you: state.last[side], foe: state.last[foe] } : null,
     result: phase !== 'over' ? null : winner === 'draw' ? 'draw' : winner === side ? 'won' : 'lost',
     // Trận dừng vì có người đi: không còn câu nào đang diễn.
