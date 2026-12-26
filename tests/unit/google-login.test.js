@@ -311,12 +311,13 @@ describe('mỗi nhà chỉ thấy con mình', () => {
 
   it('GGL-09: mã gia đình chỉ mở nhà 1; cookie cũ còn dùng; kl_home hỏng không thành nhà 1', async () => {
     await fakeDb();
-    const res = await handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), ENV);
+    const OFF = { ...ENV, GOOGLE_CLIENT_ID: '' }; // Sửa 12/2026 (GGL-32): mã gia đình chỉ còn khi chưa cấu hình Google
+    const res = await handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), OFF);
     expect((await res.json()).profiles.map((p) => p.name)).toEqual(['Bé Một']);
     expect(setCookies(res)).toMatch(/^kl_home=; .*Max-Age=0/m);
     expect(setCookies(res)).toMatch(/^kl_kid=; .*Max-Age=0/m);
-    expect(await names(`kl_family=${await signFamily(ENV)}`)).toEqual(['Bé Một']);
-    expect(await readKid(req('/', { cookie: `kl_kid=${await signKid(ENV, KID_ID)}` }), ENV)).toBe(KID_ID);
+    expect(await names(`kl_family=${await signFamily(OFF)}`, OFF)).toEqual(['Bé Một']);
+    expect(await readKid(req('/', { cookie: `kl_kid=${await signKid(OFF, KID_ID)}` }), OFF)).toBe(KID_ID);
     for (const v of ['1', '1.a.b.c', '1...', 'x']) expect(await names(`kl_home=${v}`)).toBe(401);
   });
 });
@@ -412,7 +413,7 @@ describe('trang bố mẹ', () => {
     const cookie = await parent(db, 'me@gmail.com');
     const gone = /^kl_parent=; .*Path=\/bo-me; Max-Age=0/m;
     expect(setCookies(await login(cookie, KID_ID))).toMatch(gone);
-    expect(setCookies(await handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), ENV))).toMatch(gone);
+    expect(setCookies(await handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), { ...ENV, GOOGLE_CLIENT_ID: '' }))).toMatch(gone);
     expect(setCookies((await google(db, 'me@gmail.com')).res)).toMatch(gone);
   });
 
@@ -453,12 +454,13 @@ describe('trang bố mẹ', () => {
     expect((await post({ action: 'create', name: ' <b>Út</b> ', grade: '8', color: 'pink', pin: '1357', home: '1' }, cookie)).status).toBe(303);
     const row = db.kid_profiles.at(-1);
     expect(row).toMatchObject({ display_name: '<b>Út</b>', grade: 8, color: 'pink', home: 2 });
-    expect(await verifyPin('1357', row.pin_hash)).toBe(true);
+    expect(row.pin_hash).toMatch(/^pbkdf2-sha256\$/); // GGL-35: PIN tự đặt, không nhận từ form
+    expect(await verifyPin('1357', row.pin_hash)).toBe(false);
     const html = await (await page(cookie)).text();
     expect(html).toContain('&lt;b&gt;Út&lt;/b&gt;');
     expect(html).not.toContain('<b>Út');
     const n = db.kid_profiles.length;
-    for (const bad of [{ name: '' }, { name: 'x'.repeat(21) }, { grade: '6' }, { color: 'red' }, { pin: '12' }]) expect((await post({ action: 'create', name: 'Út', grade: '8', color: 'pink', pin: '1357', ...bad }, cookie)).status).toBe(400);
+    for (const bad of [{ name: '' }, { name: 'x'.repeat(21) }, { grade: '6' }, { color: 'red' }]) expect((await post({ action: 'create', name: 'Út', grade: '8', color: 'pink', pin: '1357', ...bad }, cookie)).status).toBe(400);
     expect(db.kid_profiles).toHaveLength(n);
     while (db.kid_profiles.filter((k) => k.home === 2).length < 10) db.kid_profiles.push({ ...row, id: crypto.randomUUID() });
     const full = await post({ action: 'create', name: 'Mười Một', grade: '8', color: 'pink', pin: '1357' }, cookie);
@@ -472,7 +474,6 @@ describe('trang bố mẹ', () => {
     const cookie = await parent(db, 'me@gmail.com');
     const kid = db.kid_profiles[0];
     Object.assign(kid, { failed_attempts: 5, locked_until: new Date(Date.now() + 60000).toISOString() });
-    expect(await (await page(cookie)).text()).toContain('value="unlock_kid"');
     expect((await post({ action: 'unlock_kid', id: KID_ID }, cookie)).status).toBe(303);
     expect(kid).toMatchObject({ failed_attempts: 0, locked_until: null });
     expect((await post({ action: 'edit', id: KID_ID, name: 'Tên Mới', grade: '9' }, cookie)).status).toBe(303);
@@ -744,5 +745,50 @@ describe('Secret dán dính ký tự thừa', () => {
     expect(db.tokenCalls[0].get('client_id')).toBe(ENV.GOOGLE_CLIENT_ID);
     expect(db.tokenCalls[0].get('client_secret')).toBe(ENV.GOOGLE_CLIENT_SECRET);
     expect(res.status).toBe(200);
+  });
+});
+
+describe('đăng nhập rồi mới chơi', () => {
+  const OFF = { ...ENV, GOOGLE_CLIENT_ID: '' }; // chưa cấu hình Google
+  const family = (env) => handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), env);
+
+  it('GGL-32: có Google thì mã gia đình tắt, cookie mã gia đình và phiên bé cũ hết giá trị', async () => {
+    await fakeDb();
+    expect((await family(ENV)).status).toBe(403);
+    const cookie = `kl_family=${await signFamily(ENV)}; kl_kid=${await signKid(ENV, KID_ID)}`;
+    const res = await handleProfiles(req('/api/profiles', { cookie }), ENV);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ google: true, familyCode: false });
+    expect(await readKid(req('/', { cookie }), ENV)).toBeNull();
+    expect((await family(OFF)).status).toBe(200);
+    expect(await readKid(req('/', { cookie }), OFF)).toBe(KID_ID);
+  });
+
+  it('GGL-33: đã đăng nhập Google thì bé vào không cần PIN, không đọc pin_hash', async () => {
+    const db = await fakeDb();
+    const home = await homeCookie(db, 'me@gmail.com');
+    expect(await (await handleProfiles(req('/api/profiles', { cookie: home }), ENV)).json()).toMatchObject({ pinRequired: false });
+    const before = db.writes.length;
+    const res = await handleLogin(req('/api/session/login', { method: 'POST', body: { profileId: KID_ID }, cookie: home }), ENV);
+    expect(res.status).toBe(200);
+    expect(db.writes.length).toBe(before);
+    expect(db.fetch.mock.calls.some(([u]) => String(u).includes('kid_profiles') && String(u).includes('pin_hash'))).toBe(false);
+    expect(await readKid(req('/', { cookie: `${home}; ${cookieFrom(res, 'kl_kid')}` }), ENV)).toBe(KID_ID);
+  });
+
+  it('GGL-34: nhà chưa có mã PIN bố mẹ thì danh sách báo setup', async () => {
+    const list = async (db) => (await handleProfiles(req('/api/profiles', { cookie: await homeCookie(db, 'me@gmail.com') }), ENV)).json();
+    expect((await list(await fakeDb())).setup).toBe(true);
+    expect((await list(await fakeDb({ parentPin: { 1: PIN } }))).setup).toBeUndefined();
+  });
+
+  it('GGL-35: thêm con ở /bo-me không cần PIN; không còn chỗ đặt PIN bé', async () => {
+    fast();
+    const db = await fakeDb({ parentPin: { 1: PIN } });
+    const cookie = await parent(db, 'me@gmail.com');
+    const html = await (await page(cookie)).text();
+    expect(html).not.toMatch(/reset_pin|unlock_kid|name="pin" inputmode="numeric" pattern="\[0-9\]\{4,6\}"/);
+    expect((await post({ action: 'create', name: 'Út', grade: '7', color: 'mint' }, cookie)).status).toBe(303);
+    expect(db.kid_profiles.at(-1).pin_hash).toMatch(/^pbkdf2-sha256\$/);
   });
 });

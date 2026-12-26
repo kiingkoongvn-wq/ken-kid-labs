@@ -13,20 +13,23 @@ test('GGL-01: chưa cấu hình thì trang đầu không có nút Google', async
   await expect(page.getByText(/Google/)).toHaveCount(0);
 });
 
-test('GGL-20: có nút Google phía trên mã gia đình; mã gia đình vẫn dùng được', async ({ page }) => {
+test('GGL-20, GGL-32: đăng nhập Google rồi mới chơi: chỉ có nút Google, không có ô mã gia đình', async ({ page }) => {
   await mockApi(page, { google: 'ready' });
   await page.goto('/');
   const button = page.getByRole('link', { name: 'Sign in with Google' });
   await expect(button).toHaveAttribute('href', '/api/session/google');
-  const code = page.getByLabel('Family code');
-  expect((await button.boundingBox()).y).toBeLessThan((await code.boundingBox()).y);
+  await expect(page.getByLabel('Family code')).toHaveCount(0);
+  await expect(page.getByText('Ask Mom or Dad to sign in')).toBeVisible();
   expect((await button.boundingBox()).height).toBeGreaterThanOrEqual(44);
   expect(await noScroll(page)).toBe(true);
   await clean(page);
-  await code.fill('fake-family-code');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('button', { name: /Ken/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Parents · Bố mẹ' })).toHaveAttribute('href', '/bo-me');
+});
+
+test('GGL-34: nhà chưa đặt mã PIN bố mẹ thì trang đầu chuyển sang /bo-me', async ({ page }) => {
+  await mockApi(page, { google: 'in', setup: true });
+  await page.route('**/bo-me', (r) => r.fulfill({ contentType: 'text/html', body: '<h1>Đặt mã PIN bố mẹ</h1>' }));
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/bo-me$/);
 });
 
 test('GGL-20: vào bằng Google thì màn chọn hồ sơ có liên kết Bố mẹ; tên dài viết liền không làm cuộn ngang', async ({ page }) => {
