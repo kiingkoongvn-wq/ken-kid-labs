@@ -39,7 +39,7 @@ export default function StickerBook() {
 
   const total = CATALOG.filter((c) => have[c.id]).length;
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-5 px-5 py-6">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-5 px-5 py-6 wide:max-w-6xl wide:gap-3 wide:py-4">
       <a href="/" className="inline-flex h-12 items-center self-start rounded-full border-2 border-lilac px-5 font-bold text-lilac">
         ← Back to lobby
       </a>
@@ -49,7 +49,7 @@ export default function StickerBook() {
       {view === 'ready' && (
         <>
           <p className="text-xl font-bold text-sun">{`${total} of ${CATALOG.length} collected`}</p>
-          <ul className="grid grid-cols-3 gap-3">
+          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 wide:grid-cols-6">
             {CATALOG.map((c) => {
               const n = have[c.id];
               return (

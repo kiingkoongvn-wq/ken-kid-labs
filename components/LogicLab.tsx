@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
@@ -124,12 +125,12 @@ export default function LogicLab() {
 
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell>
+      <Shell wide>
         <h1 className="text-3xl font-extrabold">
           Logic Lab <span className="ja block text-lg text-sun">論理パズル</span>
         </h1>
         <p className="text-lilac">Read the clues and work out who has what. Pick any tier you like.</p>
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-3 wide:grid-cols-2">
           {TIERS.map((tier) => {
             const open = isTierOpen(tier, progress?.unlocked ?? 1);
             return (
@@ -160,24 +161,32 @@ export default function LogicLab() {
   const who = companionFor('logic');
   const mood = done?.result.solved ? 'correct' : playing && lc ? 'wrong' : 'start';
   return (
-    <Shell>
+    <Shell wide>
+      <Split className="lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      {/* Điện thoại dọc: `contents` để khung manh mối đứng yên trong suốt lúc bé chọn (GDN-06). */}
+      <Left className="contents wide:flex">
       <h1 className="text-2xl font-extrabold">
         Logic Lab <span className="text-base font-bold text-lilac">· Tier {play.tier}</span>
       </h1>
       <HelpCompanion helps={helps} game={null} character={who} expression={mood === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood, checkCount(state))} answered={mood === 'correct'} questionKey={`${puzzle.seed}:${checkCount(state)}`} />
 
-      <section className="rounded-3xl bg-night-2 p-4">
-        <h2 className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
+      <section
+        aria-labelledby="logic-clues-title"
+        tabIndex={0}
+        className={`overflow-y-auto rounded-3xl bg-night-2 p-4 ${playing ? 'sticky top-2 z-10 max-h-[38svh] overscroll-contain shadow-[0_0_0_8px_var(--color-night)] wide:max-h-[calc(100svh-1rem)]' : ''}`}
+      >
+        <h2 id="logic-clues-title" className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
         <ul data-testid="logic-clues" className="flex list-disc flex-col gap-2 pl-5 text-lg">
           {puzzle.clues.map((c) => (
             <li key={c.text}>{c.text}</li>
           ))}
         </ul>
       </section>
-
+      </Left>
+      <Right>
       <section>
         <h2 className="mb-2 text-xl font-extrabold text-sun">Your answers</h2>
-        <div data-testid="logic-grid" className="flex flex-col gap-3">
+        <div data-testid="logic-grid" className="grid gap-3 lg:grid-cols-2">
           {puzzle.people.map((name, p) => (
             <div key={name} className="rounded-3xl bg-night-2 p-3">
               <h3 className="mb-2 text-lg font-extrabold">{name}</h3>
@@ -190,7 +199,7 @@ export default function LogicLab() {
                         {cat.key}
                         {locked ? ' 🔒' : ''}
                       </p>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className={`grid gap-2 ${cat.values.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                         {cat.values.map((value, v) => {
                           const on = grid[c][p] === v;
                           return (
@@ -200,7 +209,7 @@ export default function LogicLab() {
                               aria-pressed={on}
                               disabled={locked || !playing}
                               onClick={() => update(pick(state, p, c, v))}
-                              className={`min-h-12 rounded-2xl px-2 text-lg font-extrabold [overflow-wrap:anywhere] disabled:opacity-80 ${
+                              className={`min-h-12 scroll-mt-[44svh] rounded-2xl px-1 text-base font-extrabold wide:scroll-mt-4 [overflow-wrap:anywhere] disabled:opacity-80 ${
                                 on ? 'bg-sun text-night underline decoration-4 ring-4 ring-night' : 'bg-white text-night'
                               }`}
                             >
@@ -234,10 +243,10 @@ export default function LogicLab() {
         )}
       </div>
 
-      {done && !playing && <Celebration game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
+      {done && !playing && <Celebration reveal game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
       <Chest show={!!done?.result.solved && !playing && isChestHard('logic', play.tier)} keyId={`${play.tier}:${puzzle.seed}`} profileId={me?.id ?? ''} />
 
-      <div aria-live="polite" className="min-h-12">
+      <div aria-live="polite">
         {playing && lc && (
           <p className="rounded-2xl bg-night-2 p-3 text-lg font-bold">
             Not yet — {lc.correctCells} of {lc.total} correct
@@ -274,17 +283,8 @@ export default function LogicLab() {
           </button>
         </div>
       )}
+      </Right>
+      </Split>
     </Shell>
-  );
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-4 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
   );
 }
