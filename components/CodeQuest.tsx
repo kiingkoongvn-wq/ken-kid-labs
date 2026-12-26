@@ -8,7 +8,7 @@ import { api, type Profile } from './api.ts';
 import { enter, pushSave } from './saveSync.ts';
 import CodeHome from './robot/CodeHome.tsx';
 import StagePlay from './robot/StagePlay.tsx';
-import { cleanRobot, loadRobot, saveRobot, stageById, wear, type RobotSave, type Stage } from '@/lib/game/robot.ts';
+import { cleanRobot, keepBest, loadRobot, saveRobot, stageById, wear, type RobotSave, type Stage } from '@/lib/game/robot.ts';
 import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -77,11 +77,12 @@ export default function CodeQuest() {
     });
   }, [queue, me]);
 
-  // Sao và trang phục ghi vào máy rồi gửi lên máy chủ ngay (RBT-09, RBT-11).
+  // Sao và trang phục ghi vào máy rồi gửi lên máy chủ ngay (RBT-09, RBT-11). Tab khác có thể vừa ghi thêm sao: gộp trước khi ghi.
   const keepRobot = (next: RobotSave) => {
     if (!me || next === saved) return;
-    setSaved(next);
-    saveRobot(window.localStorage, me.id, next);
+    const all = keepBest(next, loadRobot(window.localStorage, me.id));
+    setSaved(all);
+    saveRobot(window.localStorage, me.id, all);
     void pushSave(me.id);
   };
 

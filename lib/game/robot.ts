@@ -232,6 +232,8 @@ export function saveRobot(storage: Storage, profileId: string, s: RobotSave): vo
 }
 
 export const recordStars = (s: RobotSave, index: number, stars: number): RobotSave => (stars > s.stars[index] ? { ...s, stars: s.stars.map((n, i) => (i === index ? stars : n)) } : s);
+// Trang phục của `mine`, sao cao hơn ở từng màn của hai bản.
+export const keepBest = (mine: RobotSave, other: RobotSave): RobotSave => ({ ...mine, stars: mine.stars.map((n, i) => Math.max(n, other.stars[i])) });
 export const wear = (s: RobotSave, skin: number): RobotSave => (canWear(s.stars, skin) ? { ...s, skin } : s);
 
 // Màn nên chơi tiếp: màn đầu tiên chưa có sao; xong hết thì màn đầu tiên chưa đủ 3 sao.

@@ -55,7 +55,7 @@ export default function Program({ draft, active, locked, onCursor, onRepeat }: P
   const block = (nd: Node): ReactNode => {
     if (nd.k === 'repeat') {
       const step = (by: number) => (
-        <button type="button" disabled={locked || nd.n + by < MIN_REPEAT || nd.n + by > MAX_REPEAT} aria-label={by > 0 ? 'More times' : 'Fewer times'} onClick={() => onRepeat(nd.at, nd.n + by)} className="h-11 w-11 shrink-0 rounded-xl bg-night text-2xl font-extrabold text-white disabled:opacity-50">
+        <button type="button" disabled={locked || nd.n + by < MIN_REPEAT || nd.n + by > MAX_REPEAT} aria-label={`${by > 0 ? 'More' : 'Fewer'} times, block ${nth(nd.at)}`} onClick={() => onRepeat(nd.at, nd.n + by)} className="h-11 w-11 shrink-0 rounded-xl bg-night text-2xl font-extrabold text-white disabled:opacity-50">
           {by > 0 ? '+' : '−'}
         </button>
       );

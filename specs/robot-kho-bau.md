@@ -43,11 +43,11 @@ và xem robot chạy tới kho báu. Chạy sai thì sửa rồi chạy lại ng
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| RBT-09 | Sao tốt nhất từng màn và trang phục robot lưu ở `kl_robot_<mã hồ sơ>`, sao chỉ tăng; dữ liệu hỏng về mặc định; bộ nhớ bị chặn vẫn chơi được. | unit |
+| RBT-09 | Sao tốt nhất từng màn và trang phục robot lưu ở `kl_robot_<mã hồ sơ>`, sao chỉ tăng; dữ liệu hỏng về mặc định; bộ nhớ bị chặn vẫn chơi được. Mở hai tab thì sao được ở tab này không xóa sao của tab kia. | unit |
 | RBT-10 | Có 6 trang phục, mở ở 0, 8, 20, 36, 56, 80 sao. Chưa đủ sao thì không mặc được, kể cả khi sửa dữ liệu. | unit |
 | RBT-11 | Sao và trang phục theo bé sang máy khác: gộp lấy sao cao hơn, trang phục lấy bên vừa đổi. Tiến độ Code Quest cũ giữ nguyên. | unit |
 | RBT-12 | Trang mở từ trước bản này gửi bản lưu không có mục `robot` thì máy chủ giữ nguyên mục đang lưu. | unit |
-| RBT-13 | Khi tới rương lần đầu hoặc được nhiều sao hơn trước thì gửi đúng một kết quả: `game` `code`, `skill` theo vùng (`code.basic`, `code.loop`, `code.cond`, `code.expert`), `template` `code.q<vùng>`, `tier` là vùng, `params` chỉ gồm số `{ s, stars, runs, blocks }`, `correct` true, `hint_used`. Chạy chưa tới rương thì không gửi gì, để bé thoải mái thử. Máy chủ nhận mọi kết quả này. | unit |
+| RBT-13 | Khi tới rương lần đầu hoặc được nhiều sao hơn trước thì gửi đúng một kết quả: `game` `code`, `skill` theo vùng (`code.basic`, `code.loop`, `code.cond`, `code.expert`), `template` `code.q<vùng>`, `tier` là vùng, `params` chỉ gồm số `{ s, stars, runs, blocks }`, `correct` true, `hint_used`. Chạy chưa tới rương thì không gửi gì, để bé thoải mái thử. Chơi lại mà không thêm sao thì không gửi. Máy chủ nhận mọi kết quả này. | unit, e2e |
 
 ### Giao diện
 
@@ -58,7 +58,7 @@ và xem robot chạy tới kho báu. Chạy sai thì sửa rồi chạy lại ng
 | RBT-16 | Bé ghép khối bằng chạm hoặc bàn phím rồi bấm Run: robot chạy từng bước, khối đang chạy sáng lên. Tới rương thì hiện 3 mục tiêu đạt hay chưa, nút màn kế, chơi lại và về bản đồ. | e2e |
 | RBT-17 | Chạy xong mà chưa tới rương thì báo robot dừng ở đâu, chương trình còn nguyên để sửa và chạy lại. Có nút Stop khi đang chạy. | e2e |
 | RBT-18 | Sau 2 lần chạy chưa tới thì có nút Hint, bấm thì hiện gợi ý của màn. Dùng gợi ý không mất sao. | e2e |
-| RBT-19 | Bản đồ có mô tả bằng chữ cho trình đọc màn hình (vị trí robot, rương, kim cương), kết quả nằm trong vùng `aria-live`. axe không có lỗi serious/critical ở bản đồ vùng, màn chơi và màn thắng. | e2e |
+| RBT-19 | Bản đồ có mô tả bằng chữ cho trình đọc màn hình (vị trí robot, rương, kim cương), kết quả nằm trong vùng `aria-live`; khi thắng nút màn kế nhận focus. axe không có lỗi serious/critical ở bản đồ vùng, màn chơi và màn thắng. | e2e |
 | RBT-20 | Ở 1280 × 800, 844 × 390, 390 × 844 và 360 × 640: không cuộn ngang, nút cao rộng ít nhất 44 px, và bản đồ cùng nút Run nằm trong màn hình lúc vào màn. | e2e |
 | RBT-21 | Bé chọn trang phục đã mở trên `/code`, robot trong màn chơi mặc đúng bộ đó. Bộ chưa mở ghi số sao cần có. | e2e |
 | RBT-22 | Lần đầu được 3 sao ở một màn (mọi vùng) thì hiện rương sticker; chơi lại màn đã 3 sao thì không. | e2e |

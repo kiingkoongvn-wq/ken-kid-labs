@@ -7,7 +7,7 @@ import { handleSavePut } from '../../lib/server/save.ts';
 import { cleanSave, mergeSave, settleBase, readLocal, writeLocal } from '../../lib/game/save.ts';
 import {
   STAGES, PALETTE, SKINS, MAX_BLOCKS, parseMap, compile, countBlocks, runRobot, goalsOf, addBlock, removeBlock, setRepeat, moveCursor, emptyDraft,
-  cleanRobot, loadRobot, saveRobot, recordStars, wear, nextStage, stageById, toAttempt, totalOf,
+  cleanRobot, loadRobot, saveRobot, recordStars, keepBest, wear, nextStage, stageById, toAttempt, totalOf,
 } from '../../lib/game/robot.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -209,6 +209,8 @@ describe('tiến độ', () => {
     const broken = { getItem: () => { throw new Error('chặn'); }, setItem: () => { throw new Error('chặn'); } };
     expect(loadRobot(broken, KID_ID).skin).toBe(0);
     expect(() => saveRobot(broken, KID_ID, a)).not.toThrow();
+    // Hai tab cùng mở: ghi từ tab này không xóa sao tab kia vừa được.
+    expect(keepBest({ stars: stars({ 1: 3 }), skin: 0 }, { stars: stars({ 0: 3, 1: 1 }), skin: 0 }).stars).toEqual(stars({ 0: 3, 1: 3 }));
     expect(nextStage(stars()).id).toBe('1-1');
     expect(nextStage(stars({ 0: 1 })).id).toBe('1-2');
     expect(nextStage(STAGES.map((_, i) => (i === 4 ? 2 : 3))).id).toBe('1-5');

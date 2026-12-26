@@ -7,7 +7,7 @@ import Board, { place } from './Board.tsx';
 import Program, { ICON } from './Program.tsx';
 import RobotIcon from './RobotArt.tsx';
 import {
-  PALETTE, SKINS, STAGES, addBlock, canWear, countBlocks, emptyDraft, goalsOf, moveCursor, recordStars, removeBlock, runRobot, setRepeat, toAttempt,
+  MAX_BLOCKS, PALETTE, SKINS, STAGES, addBlock, canWear, countBlocks, emptyDraft, goalsOf, moveCursor, recordStars, removeBlock, runRobot, setRepeat, toAttempt,
   type Block, type Draft, type Goals, type RobotSave, type Run, type Stage,
 } from '@/lib/game/robot.ts';
 
@@ -43,6 +43,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   const runs = useRef(0);
   const opened = useRef(Date.now());
   const panel = useRef<HTMLElement>(null);
+  const go = useRef<HTMLButtonElement>(null);
 
   const still = useMemo(() => runRobot([], stage.level), [stage]);
   const shown = run ?? still;
@@ -52,7 +53,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   const ended = !!run && !running;
   const blocks = countBlocks(draft.tokens);
   // Chương trình dài thì chạy nhanh hơn, để bé không phải chờ quá khoảng 10 giây.
-  const pace = run && run.frames.length > 30 ? Math.max(60, Math.round(9000 / run.frames.length)) : 320;
+  const pace = run && run.frames.length > 30 ? Math.max(20, Math.round(9000 / run.frames.length)) : 320;
 
   useEffect(() => {
     if (!run || at >= run.frames.length - 1) return;
@@ -74,7 +75,9 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   }, [run, at]);
 
   useEffect(() => {
-    if (win) panel.current?.scrollIntoView({ block: 'nearest' });
+    if (!win) return;
+    go.current?.focus({ preventScroll: true }); // nút Run vừa biến mất: bàn phím đi tiếp từ đây
+    panel.current?.scrollIntoView({ block: 'nearest' });
   }, [win]);
 
   const reset = () => {
@@ -103,7 +106,9 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
       ? run.capped
         ? 'That program is very long! Make it shorter and run it again.'
         : `The robot stopped at ${place(frame)}. Change your blocks and run again!`
-      : (stage.intro ?? 'Lead the robot to the treasure chest.');
+      : blocks >= MAX_BLOCKS
+        ? `${MAX_BLOCKS} blocks is the most you can use. Try a shorter program.`
+        : (stage.intro ?? 'Lead the robot to the treasure chest.');
   const btn = 'min-h-12 min-w-11 rounded-2xl px-4 text-lg font-extrabold disabled:bg-night-3 disabled:text-lilac disabled:shadow-none';
   const goal = (ok: boolean, text: string) => (
     <li className={`flex items-center gap-2 text-lg font-bold ${ok ? 'text-mint' : 'text-lilac'}`}>
@@ -142,12 +147,12 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
           </div>
           <Board stage={stage} frame={frame} angle={angles[Math.min(at, angles.length - 1)]} ms={running || ended ? Math.round(pace * 0.85) : 0} skin={save.skin} className="max-h-[40svh] wide:max-h-[calc(100svh-11.5rem)]" />
           <p data-testid="robot-message" aria-live="polite" className={`font-bold ${ended && !win && !hint ? 'text-sun' : 'text-white'}`}>
-            {win ? '' : message}
+            {win ? <span className="sr-only">Treasure found! {win.goals.stars} of 3 stars.</span> : message}
           </p>
         </Left>
         <Right sticky>
           {win ? (
-            <section ref={panel} data-testid="robot-result" aria-live="polite" className="relative flex scroll-my-2 flex-col gap-2 rounded-3xl bg-night-2 p-4">
+            <section ref={panel} data-testid="robot-result" className="relative flex scroll-my-2 flex-col gap-2 rounded-3xl bg-night-2 p-4">
               <div aria-hidden="true" className="confetti">
                 {Array.from({ length: 18 }, (_, i) => (
                   <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${((i * 5) % 12) / 10}s`, background: ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff'][i % 4] }} />
@@ -165,7 +170,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
               {win.skin && <p className="rounded-xl bg-mint/20 px-3 py-2 text-lg font-extrabold text-mint">New robot outfit: {win.skin}!</p>}
               <Chest show={win.chest} keyId={`robot:${stage.id}`} profileId={profileId} />
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => (upcoming ? onStage(upcoming) : onHome())} className={`${btn} flex-1 bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
+                <button ref={go} type="button" onClick={() => (upcoming ? onStage(upcoming) : onHome())} className={`${btn} flex-1 bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
                   {upcoming ? 'Next stage' : 'All stages done!'}
                 </button>
                 <button type="button" onClick={again} className={`${btn} border-2 border-sky text-sky`}>

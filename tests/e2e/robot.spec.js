@@ -85,7 +85,7 @@ test('RBT-16: Repeat bằng bàn phím; chèn vào giữa, xóa khối', async (
   await press('Add repeat');
   await press('Add move');
   await press('Add turn left');
-  await press('More times', 3);
+  await press('More times, block 1', 3);
   await expect(btn(page, 'Repeat 5 times, block 1')).toBeVisible();
   await press('Delete block');
   await expect(blocks(page)).toHaveCount(2);
@@ -148,6 +148,8 @@ test('RBT-19: bản đồ có mô tả chữ, kết quả ở aria-live, axe s�
   await add(page, [M, M, M, M]);
   await btn(page, 'Run').click();
   await expect(result(page)).toBeVisible();
+  await expect(message(page)).toHaveText('Treasure found! 3 of 3 stars.');
+  await expect(btn(page, 'Next stage')).toBeFocused();
   await a11y(page, 'màn thắng');
 });
 
@@ -187,8 +189,8 @@ test('RBT-21: mặc trang phục đã mở, trang phục chưa mở ghi số sao
   await expect(board(page).locator('rect[fill="#3ee0b0"]')).toHaveCount(1);
 });
 
-test('RBT-22: lần đầu được 3 sao thì có rương sticker, chơi lại thì không', async ({ page }) => {
-  await open(page, '/code?stage=1-1');
+test('RBT-22: lần đầu được 3 sao thì có rương sticker, chơi lại thì không và không gửi thêm kết quả (RBT-13)', async ({ page }) => {
+  const api = await open(page, '/code?stage=1-1');
   await add(page, [L, R, M, M, M, M]);
   await btn(page, 'Run').click();
   await expect(result(page)).toContainText('(you used 6) (not yet)');
@@ -205,4 +207,5 @@ test('RBT-22: lần đầu được 3 sao thì có rương sticker, chơi lại 
   await btn(page, 'Run').click();
   await expect(result(page)).toBeVisible();
   await expect(page.getByTestId('chest')).toHaveCount(0);
+  expect(api.attempts.flatMap((b) => b.attempts).map((a) => a.params.stars)).toEqual([2, 3]);
 });
