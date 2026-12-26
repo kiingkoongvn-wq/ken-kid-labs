@@ -56,8 +56,8 @@ const properNumerator = (r: Rng, b: number): number => {
 };
 
 // ---------- 小1–小3 ----------
-const sum = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} + ${comma(b)} = ? (${tag})`, ...numbers(r, a + b, [a + b + 10, a + b - 10, a + b + 1, a + b - 1], plain), why: [...why, `${comma(a)} + ${comma(b)} = ${comma(a + b)}`] });
-const minus = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} − ${comma(b)} = ? (${tag})`, ...numbers(r, a - b, [a - b + 10, a - b - 10, a - b + 1, a - b - 1], plain), why: [...why, `${comma(a)} − ${comma(b)} = ${comma(a - b)}`] });
+const sum = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} + ${comma(b)} = ? (${tag})`, ...numbers(r, a + b, [a + b + 10, a + b - 10, a + b + 1, a + b - 1, a + b + 2, a + b - 2], plain), why: [...why, `${comma(a)} + ${comma(b)} = ${comma(a + b)}`] });
+const minus = (r: Rng, a: number, b: number, tag: string, why: string[] = []): Made => ({ prompt: `${comma(a)} − ${comma(b)} = ? (${tag})`, ...numbers(r, a - b, [a - b + 10, a - b - 10, a - b + 1, a - b - 1, a - b + 2, a - b - 2], plain), why: [...why, `${comma(a)} − ${comma(b)} = ${comma(a - b)}`] });
 // Số hai chữ số a và b: hàng đơn vị cộng lại có nhớ (carry) hay không.
 const pair = (r: Rng, carry: boolean): [number, number] => {
   const x = carry ? r.int(2, 9) : r.int(1, 8);
