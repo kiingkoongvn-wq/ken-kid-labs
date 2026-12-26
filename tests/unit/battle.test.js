@@ -120,15 +120,33 @@ describe('BTL-04, BTL-05: đòn của máy', () => {
     expect(low.battle.hp).toBe(1);
     expect(low.battle.status).toBe('play');
   });
-  it('BTL-05: sai thì máy chém ngay nếu máy định đúng; máy định sai thì không ai mất máu', () => {
+  it('BTL-05, BTL-31: sai thì máy luôn chém ngay, kể cả câu máy định bỏ qua hay đã chém trước đó', () => {
     const b = withFoe(true);
     const r = answer(b, wrong(b));
     expect([r.battle.hp, r.battle.foeHp]).toEqual([MAX_HP - 9, MAX_HP]);
     const m = withFoe(false);
     const s = answer(m, wrong(m));
-    expect([s.battle.hp, s.battle.foeHp]).toEqual([MAX_HP, MAX_HP]);
+    expect([s.battle.hp, s.battle.foeHp, s.hit.taken]).toEqual([MAX_HP - 9, MAX_HP, 9]); // Sửa 12/2026: BTL-31
     const once = wait(b, 7000);
-    expect(answer(once, wrong(once)).battle.hp).toBe(MAX_HP - 9);
+    expect(answer(once, wrong(once)).battle.hp).toBe(MAX_HP - 18); // Sửa 12/2026: BTL-31
+  });
+  it('BTL-31: mọi mức, mọi câu: trả lời sai là mất máu; hết giờ bị đánh đúng một lần', () => {
+    for (const level of LEVELS)
+      for (let seed = 1; seed <= 10; seed++) {
+        const start = newBattle({ subject: 'mix', level, seed });
+        for (let round = 0; round < ROUNDS; round++) {
+          const b = { ...start, round };
+          expect(answer(b, wrong(b)).hit.taken, `mức ${level} câu ${round}`).toBeGreaterThan(0);
+          let s = b;
+          let strikes = 0;
+          while (s.phase === 'ask') {
+            const r = tick(s, 100);
+            if (r.hit.taken > 0) strikes++;
+            s = r.battle;
+          }
+          expect(strikes, `mức ${level} câu ${round}`).toBe(1);
+        }
+      }
   });
   it('BTL-05: hết giờ thì lỡ lượt, sang phần giải thích', () => {
     const b = wait(withFoe(false), 15000);
@@ -152,7 +170,8 @@ describe('BTL-06, BTL-07: kết thúc và cân bằng', () => {
       const e = withFoe(false, 5000, { round: ROUNDS - 1, hp, foeHp });
       return answer(e, wrong(e)).battle.status;
     };
-    expect([end(50, 40), end(40, 50), end(50, 50)]).toEqual(['won', 'lost', 'draw']);
+    // Câu cuối trả lời sai nên bé mất thêm 9 máu (BTL-31).
+    expect([end(59, 40), end(49, 50), end(59, 50)]).toEqual(['won', 'lost', 'draw']);
     const once = answer(b, right(b)).battle;
     expect(answer(once, wrong(b)).battle).toBe(once);
     expect(answer(b, 9).battle).toBe(b);

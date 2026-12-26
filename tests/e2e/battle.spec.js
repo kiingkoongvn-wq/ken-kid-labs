@@ -1,4 +1,4 @@
-// BTL-09..13, BTL-15..29 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+// BTL-09..13, BTL-15..31 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
@@ -571,4 +571,57 @@ test('BTL-10, BTL-29: màn 360: năm môn đọc được trọn tên, chọn Vi
   for (const b of await group.all()) expect(await b.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
   await group.nth(3).click();
   await expect(page.getByRole('button', { name: /Fight!/ })).toContainText('Vietnamese · Easy');
+});
+
+// BTL-30: đo khung võ đài ở mọi trạng thái của trận.
+for (const [name, width, height, subject, level] of [['điện thoại', 390, 844, 'science', 3], ['điện thoại nhỏ', 360, 640, 'english', 3], ['điện thoại, tiếng Việt', 390, 664, 'vietnamese', 1], ['xoay ngang', 844, 390, 'science', 2]]) {
+  test(`BTL-30: ${name} ${width}×${height}: võ đài không đổi cỡ, trang không cuộn, Next luôn thấy`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, `/battle?subject=${subject}&level=${level}&fighter=ren&seed=5&view=2d`);
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    const arena = page.locator('.btl-arena');
+    const first = await arena.boundingBox();
+    const steady = async (when) => {
+      expect(await arena.boundingBox(), when).toEqual(first);
+      expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight), when).toBeLessThanOrEqual(0);
+    };
+    for (let i = 0; i < 5; i++) {
+      await page.clock.runFor(400);
+      await steady(`câu ${i}, đang hỏi`);
+      await choices(page).nth(i % (await choices(page).count())).click();
+      for (const ms of [100, 500, 1000]) {
+        await page.clock.runFor(ms);
+        await steady(`câu ${i}, sau ${ms}`);
+      }
+      const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+      if (await next.isVisible()) {
+        const box = await next.boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height).toBeLessThanOrEqual(height);
+        await expect(page.getByTestId('btl-feedback').getByText(/^(Time's up! )?Answer:/)).toBeInViewport();
+        await next.click();
+      } else await page.clock.runFor(3000);
+      if (await page.getByTestId('btl-result').isVisible()) break;
+    }
+  });
+}
+
+test('BTL-30: chạm đúp không phóng to trang, vẫn cho phóng to bằng hai ngón', async ({ page }) => {
+  await open(page);
+  await expect(page.getByTestId('btl-question')).toBeVisible();
+  expect(await page.locator('main').evaluate((m) => getComputedStyle(m).touchAction)).toBe('manipulation');
+  expect(await page.locator('meta[name=viewport]').getAttribute('content')).not.toMatch(/user-scalable|maximum-scale/);
+});
+
+test('BTL-31: câu nào trả lời sai quái vật cũng đánh và bé mất máu', async ({ page }) => {
+  await open(page);
+  let before = 100;
+  for (let i = 1; i <= 6; i++) {
+    await pick(page, false);
+    await expect(page.getByTestId('btl-foe'), `câu ${i}`).toHaveAttribute('data-pose', 'attack');
+    const now = await hp(page, 'me');
+    expect(now, `câu ${i}`).toBeLessThan(before);
+    before = now;
+    await page.getByRole('button', { name: 'Next' }).click();
+  }
 });
