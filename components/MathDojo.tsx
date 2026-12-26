@@ -197,13 +197,26 @@ function Heading({ template, tier, label }: { template: Template; tier: Tier; la
   );
 }
 
+// Thuật ngữ Nhật ở cuối đề tiểu học, ví dụ "(ひき算の筆算)", xuống dòng riêng, chữ nhỏ: phép tính không bị ngắt giữa chừng.
+const splitPrompt = (text: string) => text.match(/^(.+?) (\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\))$/)?.slice(1) ?? [text];
+const promptSize = (text: string) => (splitPrompt(text)[0].length > 30 ? 'text-xl' : 'text-3xl');
+function Prompt({ text }: { text: string }) {
+  const [main, tag] = splitPrompt(text);
+  return (
+    <>
+      {main}
+      {tag && <span className="ja block text-base font-bold"> {tag}</span>}
+    </>
+  );
+}
+
 function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
   const p = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   return (
     <Split>
       <Left>
       <Heading template={item.template} tier={item.tier} label={<><span className="ja">例題</span> Worked example</>} />
-      <p className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>{p.prompt}</p>
+      <p className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night ${promptSize(p.prompt)}`}><Prompt text={p.prompt} /></p>
       </Left>
       <Right>
       <ol className="flex flex-col gap-2 rounded-2xl bg-night-2 p-4 text-xl">
@@ -255,6 +268,19 @@ function ProblemView({
   const isRoot = p.kind === 'root';
   const isChoice = p.kind === 'choice';
   const [picked, setPicked] = useState<number | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // Lời giải làm trang dài ra: nút Next vẫn phải thấy được trên điện thoại (GDN-12).
+  useEffect(() => {
+    if (picked === null) return;
+    // Khung động viên hiện sau một nhịp và đẩy nút xuống, nên kiểm lại vài lần như Chest.tsx.
+    const show = () => nextRef.current?.scrollIntoView({ block: 'nearest' });
+    const frame = requestAnimationFrame(show);
+    const timers = [150, 450].map((ms) => setTimeout(show, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
+  }, [picked]);
   const rootConst = p.kind === 'root' && p.solution.constant !== 0;
   const [step, setStep] = useState<1 | 2>(1);
   const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '', rcoef: '', rad: '', rconst: '' });
@@ -372,14 +398,14 @@ function ProblemView({
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
       <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} skip={{ used: skip.used, canSkip: step === 1, onSkip: skip.onSkip }} />
       {boostSlot}
-      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
-        {p.prompt}
+      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night tabular-nums ${promptSize(p.prompt)}`}>
+        <Prompt text={p.prompt} />
       </p>
       </Left>
       <Right>
 
       {p.kind === 'choice' ? (
-        <ScienceChoices testId="math-choices" choices={p.choices} answer={p.answer} picked={picked} onPick={pick} />
+        <ScienceChoices testId="math-choices" compact={p.choices.every((c) => c.length <= 9)} choices={p.choices} answer={p.answer} picked={picked} onPick={pick} />
       ) : (
         <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl short:p-2 font-extrabold">
           {isLin && (
@@ -447,8 +473,8 @@ function ProblemView({
             </p>
           ) : (
             <>
-              <p>{msg?.en}</p>
-              <p className="ja">{msg?.ja}</p>
+              <p>{isChoice ? 'Not quite. Here is how:' : msg?.en}</p>
+              <p className="ja">{isChoice ? 'とき方を見てみよう' : msg?.ja}</p>
               {feedback.reveal && <p className="mt-1 text-white">Answer: {feedback.reveal}</p>}
               {p.kind === 'choice' && (
                 <div data-testid="math-why" className="mt-1 text-white">
@@ -467,7 +493,7 @@ function ProblemView({
 
       {feedback && chestSlot}
       {feedback ? (
-        <button type="button" onClick={next} className="h-14 rounded-full low:h-12 short:h-11 bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button ref={nextRef} type="button" onClick={next} className="scroll-mb-4 h-14 rounded-full low:h-12 short:h-11 bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next
         </button>
       ) : isChoice ? null : (

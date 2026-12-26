@@ -33,7 +33,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    Đặt tên nhân vật: chạy thêm `supabase/migrations/0016_companion_names.sql` **trước** khi deploy bản này; chưa chạy thì trang icon ở
    `/admin` báo lỗi và game dùng tên mặc định.
    Lớp 1–9 và level từng trò: chạy thêm `supabase/migrations/0017_kid_levels.sql` **trước** khi deploy bản này; chưa chạy thì đăng nhập của bé,
-   `/bo-me` và `/admin` báo lỗi (cột `levels` chưa có).
+   `/bo-me` và `/admin` báo lỗi (cột `levels` chưa có). Lùi về bản trước thì đừng sửa hồ sơ bé lớp 1–6 ở `/bo-me`: form cũ chỉ có lớp 7–9.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):

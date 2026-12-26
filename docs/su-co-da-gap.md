@@ -261,3 +261,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** tên nhân vật 20 ký tự liền làm rương sticker và khung "joins you!" tràn ngang ở 360 px (soát giao diện thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
 - **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.
+
+## BH-34: Nút đi tiếp chỉ được đo ở một trạng thái
+
+- **Chuyện gì:** toán tiểu học trả lời đúng mà có khung động viên thì nút Next tụt khỏi màn hình điện thoại (soát giao diện thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** lặp lại BH-31. Trang chỉ cuộn một lần lúc bé trả lời, còn khung động viên do component cha chèn vào sau một nhịp; test chỉ đo sau câu sai.
+- **Chặn bằng:** LVL-07 đo nút Next sau câu sai, "Comeback!" và chuỗi 3 ở 360×640 và 390×844. Màn chơi mới thì đo cả hai nhánh đúng và sai, có đủ khung động viên.

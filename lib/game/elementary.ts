@@ -1,7 +1,6 @@
 // Toán 小1–小6 cho Math Dojo (specs/level.md, LVL-05), riêng 小4–小6 cả cho bản đồ Brain Battle (specs/ban-do.md, MAP-08): tự sinh số, 4 lựa chọn, đề tiếng Anh kèm thuật ngữ Nhật.
 // Số thập phân luôn tính bằng số nguyên (phần mười, phần trăm) rồi mới đổi ra chữ, để không có sai số.
-import type { Rng } from './rng.ts';
-import { shuffle } from './science.ts';
+import { shuffle, type Rng } from './rng.ts';
 
 export type Grade = 1 | 2 | 3 | 4 | 5 | 6;
 export type ElementarySkill = `g${Grade}_${string}`;
@@ -68,7 +67,11 @@ const pair = (r: Rng, carry: boolean): [number, number] => {
 
 const G1: Record<string, Make> = {
   g1_add: (level, r) => {
-    if (level === 1) return sum(r, r.int(2, 5), r.int(1, 5), 'たし算');
+    if (level === 1) {
+      const a = r.int(2, 5);
+      const b = r.int(1, 5);
+      return sum(r, a, b, 'たし算', [`Start at ${a} and count up ${b}: ${Array.from({ length: b }, (_, i) => a + 1 + i).join(', ')}`]);
+    }
     if (level === 2) {
       const a = r.int(3, 9);
       const b = r.int(11 - a, 9);
@@ -80,7 +83,8 @@ const G1: Record<string, Make> = {
   g1_sub: (level, r) => {
     if (level === 1) {
       const a = r.int(5, 10);
-      return minus(r, a, r.int(1, a - 2), 'ひき算');
+      const b = r.int(1, a - 2);
+      return minus(r, a, b, 'ひき算', [`Start at ${a} and count back ${b}: ${Array.from({ length: b }, (_, i) => a - 1 - i).join(', ')}`]);
     }
     if (level === 2) {
       const a = r.int(11, 17);
@@ -150,26 +154,31 @@ const G2: Record<string, Make> = {
       return { prompt: `${a} cm = ? mm (長さ)`, ...numbers(r, a * 10, [a, a * 100, a * 10 + 10, a + 10], unit('mm'), 10), why: ['1 cm = 10 mm', `${a} cm = ${a * 10} mm`] };
     }
     const a = r.int(2, 9);
+    if (level === 2 && r.next() < 0.5) return { prompt: `${a * 100} cm = ? m (長さ)`, ...numbers(r, a, [a * 10, a * 100, a + 1, a - 1], unit('m')), why: ['100 cm = 1 m', `${a * 100} cm = ${a} m`] };
     if (level === 2) return { prompt: `${a} m = ? cm (長さ)`, ...numbers(r, a * 100, [a * 10, a * 1000, a * 100 + 10, a], unit('cm'), 100), why: ['1 m = 100 cm', `${a} m = ${a * 100} cm`] };
     const b = r.int(2, 9);
     return { prompt: `${a} m ${b} cm = ? cm (長さ)`, ...numbers(r, a * 100 + b, [a * 10 + b, a * 100 + b * 10, a * 1000 + b], unit('cm')), why: [`${a} m = ${a * 100} cm`, `${a * 100} + ${b} = ${a * 100 + b} cm`] };
   },
+  // 小2 chưa nhân được số tròn chục (60 × 4 là bài 小3): chỉ đổi 1–2 giờ, bằng phép cộng.
   g2_time: (level, r) => {
     const mins = unit('minutes');
+    const two = (n: number) => String(n).padStart(2, '0');
+    const h = r.int(1, 11);
     if (level === 1) {
-      const a = r.int(2, 9);
-      return { prompt: `${a} hours = ? minutes (時間)`, ...numbers(r, a * 60, [a * 10, a * 100, a * 60 + 10, a * 60 - 10], mins, 10), why: ['1 hour = 60 minutes', `${a} × 60 = ${a * 60} minutes`] };
-    }
-    if (level === 2) {
-      const h = r.int(1, 11);
       const from = r.int(0, 7) * 5;
       const right = r.int(2, 4) * 5;
-      const two = (n: number) => String(n).padStart(2, '0');
       return { prompt: `How many minutes is it from ${h}:${two(from)} to ${h}:${two(from + right)}? (時間)`, ...numbers(r, right, [right + 5, right - 5, from + right, right + 10], mins, 5), why: ['The hour is the same, so look at the minutes.', `${from + right} − ${from} = ${right} minutes`] };
     }
     const b = r.int(1, 11) * 5;
-    const h = r.int(1, 3);
-    return { prompt: `${h} ${h === 1 ? 'hour' : 'hours'} ${b} minutes = ? minutes (時間)`, ...numbers(r, h * 60 + b, [h * 100 + b, h * 10 + b, h * 60 + b + 10, h * 60 + b - 10], mins, 5), why: [`${h * 60} minutes and ${b} more`, `${h * 60} + ${b} = ${h * 60 + b} minutes`] };
+    if (level === 2) {
+      if (r.next() < 0.5) return { prompt: `${60 + b} minutes = 1 hour ? minutes (時間)`, ...numbers(r, b, [b + 10, b - 10, b + 5, b - 5], mins, 5), why: ['1 hour = 60 minutes', `${60 + b} − 60 = ${b} minutes`] };
+      return { prompt: `1 hour ${b} minutes = ? minutes (時間)`, ...numbers(r, 60 + b, [100 + b, 10 + b, 70 + b, 50 + b], mins, 5), why: ['1 hour = 60 minutes', `60 + ${b} = ${60 + b} minutes`] };
+    }
+    if (r.next() < 0.5) return { prompt: `2 hours ${b} minutes = ? minutes (時間)`, ...numbers(r, 120 + b, [200 + b, 20 + b, 130 + b, 110 + b], mins, 5), why: ['2 hours: 60 + 60 = 120 minutes', `120 + ${b} = ${120 + b} minutes`] };
+    // Qua mốc giờ tròn: đi tới giờ tròn trước rồi đi tiếp.
+    const x = r.int(1, 5) * 5;
+    const y = r.int(1, 5) * 5;
+    return { prompt: `How many minutes is it from ${h}:${60 - x} to ${h + 1}:${two(y)}? (時間)`, ...numbers(r, x + y, [x + y + 5, x + y - 5, x + y + 10, x + y - 10], mins, 5), why: [`From ${h}:${60 - x} to ${h + 1}:00 is ${x} minutes.`, `${x} + ${y} = ${x + y} minutes`] };
   },
   g2_number: (level, r) => {
     const [a, b, c] = shuffle(r, [2, 3, 4, 5, 6, 7, 8, 9]);
@@ -199,7 +208,7 @@ const G3: Record<string, Make> = {
     return {
       prompt: `${a} × ${b} = ? (かけ算の筆算)`,
       ...numbers(r, a * b, [a * b + 10, a * b - 10, a * b + 100, a * (b - 1), a * b - 100], plain, 10),
-      why: [split.length > 1 ? `Split ${level === 3 ? b : a}: ${other} × ${split[1]} = ${comma(other * split[1])}, ${other} × ${split[0]} = ${comma(other * split[0])}` : `${other} × ${split[0]}`, `${a} × ${b} = ${comma(a * b)}`],
+      why: [split.length > 1 ? `Split ${level === 3 ? b : a}: ${other} × ${split[1]} = ${comma(other * split[1])}, ${other} × ${split[0]} = ${comma(other * split[0])}` : `${split[0] / 10} × ${other} = ${comma((split[0] / 10) * other)}, then make it 10 times bigger.`, `${a} × ${b} = ${comma(a * b)}`],
     };
   },
   g3_division: (level, r) => {
@@ -208,7 +217,7 @@ const G3: Record<string, Make> = {
     if (level === 1) return { prompt: `${b * q} ÷ ${b} = ? (わり算)`, ...numbers(r, q, [q + 1, q - 1, b, q + 2, q - 2], plain), why: [`Use the ${b} times table.`, `${b} × ${q} = ${b * q}, so the answer is ${q}`] };
     if (level === 2) {
       const rest = r.int(1, b - 1);
-      return { prompt: `Find the remainder (あまり): ${b * q + rest} ÷ ${b}`, ...numbers(r, rest, [b - rest, q, rest + 1, rest - 1], plain), why: [`${b} × ${q} = ${b * q}`, `${b * q + rest} − ${b * q} = ${rest}`] };
+      return { prompt: `Find the remainder (あまり): ${b * q + rest} ÷ ${b}`, ...numbers(r, rest, [b - rest, q, rest + 1, rest - 1, rest + 2, rest - 2].filter((n) => n < b), plain), why: [`${b} × ${q} = ${b * q}`, `${b * q + rest} − ${b * q} = ${rest}`] };
     }
     const d = r.pick([2, 3, 4]);
     const top = Math.floor(9 / d);
@@ -240,6 +249,7 @@ const G3: Record<string, Make> = {
   },
   g3_units: (level, r) => {
     const a = r.int(2, 9);
+    if (level === 1 && r.next() < 0.5) return { prompt: `${a} km = ? m (長さ)`, ...numbers(r, a * 1000, [a * 100, a * 10, a * 1000 + 100], unit('m'), 1000), why: ['1 km = 1,000 m', `${a} km = ${comma(a * 1000)} m`] };
     if (level === 1) return { prompt: `${a} kg = ? g (重さ)`, ...numbers(r, a * 1000, [a * 100, a * 10, a * 1000 + 100], unit('g'), 1000), why: ['1 kg = 1,000 g', `${a} kg = ${comma(a * 1000)} g`] };
     const b = r.int(1, 9) * (level === 2 ? r.pick([10, 100]) : 100);
     if (level === 2) return { prompt: `${a} km ${b} m = ? m (長さ)`, ...numbers(r, a * 1000 + b, [a * 100 + b, a * 10000 + b, a * 1000 + (b < 100 ? b * 10 : b / 10)], unit('m'), 100), why: [`${a} km = ${comma(a * 1000)} m`, `${comma(a * 1000)} + ${b} = ${comma(a * 1000 + b)} m`] };

@@ -126,7 +126,7 @@ details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .add{border:2px dashed #64748b;background:#fff}
 .add .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}.add .fields label{margin:.4rem 0}.add .fields input,.add .fields select{width:100%}
 .add .wide{grid-column:1/-1}
-.levels{margin:.75rem 0}.levels .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}.levels select{width:100%}.levels label{font-size:.95rem}.kid .levels .fields{grid-template-columns:1fr}
+.levels{margin:.75rem 0}.levels .fields,.add .levels .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0 1rem}.levels select{width:100%}.levels label{font-size:.95rem}
 .empty{border:2px dashed #64748b;background:#fff;border-radius:14px;padding:1.25rem;margin:0}
 .login{max-width:26rem;margin:8vh auto 0}
 .login .brand{margin-bottom:1rem}.login input{width:100%}.login button{width:100%;margin-top:.5rem}
@@ -159,7 +159,7 @@ td{text-align:right}thead th:not(:first-child){text-align:right}
 .preview.has{border-style:solid;border-color:var(--ink);background:#fff}
 .preview img{display:block;border-radius:8px;object-fit:contain}
 @media (max-width:760px){.skills-grid{grid-template-columns:1fr}.slots{grid-template-columns:1fr}}
-@media (max-width:600px){body{background-size:20px 20px}main{padding:1rem .75rem 2.5rem}h1{font-size:1.5rem}.top-in{padding:.4rem .75rem}.panel{padding:1rem;border-radius:14px}.kids{grid-template-columns:1fr}.add .fields,.levels .fields{grid-template-columns:1fr}.actions{flex-direction:column;align-items:stretch}form.inline{display:flex;width:100%}form.inline label{flex:1 1 100%}.pin input{width:100%}input,select,button,.btn{width:100%;justify-content:center}.stats{grid-template-columns:1fr 1fr;gap:.5rem}.tile{padding:.6rem .75rem}.tile-k{font-size:.8rem}.tile-v{font-size:1.5rem}.col span:nth-of-type(n+2){display:none}.col:nth-child(even) span{visibility:hidden}.col{font-size:.68rem}.chart{gap:2px}td,th{padding:.45rem .4rem;font-size:.875rem}caption{padding:.5rem}.games li{grid-template-columns:6.5rem 1fr 3.25rem;gap:.5rem;font-size:.9rem}nav{width:100%}nav ul{width:100%}nav li{flex:1}nav a{width:100%;justify-content:center}}
+@media (max-width:600px){body{background-size:20px 20px}main{padding:1rem .75rem 2.5rem}h1{font-size:1.5rem}.top-in{padding:.4rem .75rem}.panel{padding:1rem;border-radius:14px}.kids{grid-template-columns:1fr}.add .fields,.levels .fields,.add .levels .fields{grid-template-columns:1fr}.actions{flex-direction:column;align-items:stretch}form.inline{display:flex;width:100%}form.inline label{flex:1 1 100%}.pin input{width:100%}input,select,button,.btn{width:100%;justify-content:center}.stats{grid-template-columns:1fr 1fr;gap:.5rem}.tile{padding:.6rem .75rem}.tile-k{font-size:.8rem}.tile-v{font-size:1.5rem}.col span:nth-of-type(n+2){display:none}.col:nth-child(even) span{visibility:hidden}.col{font-size:.68rem}.chart{gap:2px}td,th{padding:.45rem .4rem;font-size:.875rem}caption{padding:.5rem}.games li{grid-template-columns:6.5rem 1fr 3.25rem;gap:.5rem;font-size:.9rem}nav{width:100%}nav ul{width:100%}nav li{flex:1}nav a{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;
 
 type Nav = 'home' | 'icons' | null;
@@ -204,8 +204,8 @@ export { GRADE_JP };
 
 // ---------- ô chọn lớp và level từng trò, dùng chung cho /admin và /bo-me (LVL-02, LVL-03) ----------
 const option = (value: number | string, label: string, on: boolean) => `<option value="${value}"${on ? ' selected' : ''}>${esc(label)}</option>`;
-// now bỏ trống ở form tạo mới: trình duyệt chọn sẵn lớp đầu danh sách.
-export const gradeSelect = (now?: number) => `<label>Lớp <select name="grade">${GRADES.map((g) => option(g, `Lớp ${g} (${GRADE_JP[g]})`, g === now)).join('')}</select></label>`;
+// now bỏ trống ở form tạo mới: bắt bố mẹ chọn, không để sẵn lớp 1 dễ bấm nhầm.
+export const gradeSelect = (now?: number) => `<label>Lớp <select name="grade"${now ? '' : ' required'}>${now ? '' : '<option value="">Chọn lớp</option>'}${GRADES.map((g) => option(g, `Lớp ${g} (${GRADE_JP[g]})`, g === now)).join('')}</select></label>`;
 export function levelFields(raw?: unknown) {
   const now = cleanKidLevels(raw);
   const fields = LEVEL_GAMES.map((g) => `<label>${esc(g.name)} <select name="level_${g.id}">${option('', 'Tự động', false)}${g.options.map(([n, label]) => option(n, label, n === now[g.id])).join('')}</select></label>`).join('');

@@ -20,7 +20,9 @@ export default function Home() {
     await import('./saveSync.ts').then((m) => m.syncSave(me.id)).catch(() => {});
     setView({ name: 'hub', me, due: null });
     const r = await api.reviews().catch(() => null);
-    const due = Array.isArray(r?.data?.due) ? (r!.data!.due as unknown[]).length : 0;
+    const skills = Array.isArray(r?.data?.due) ? (r!.data!.due as { skill: string }[]).map((x) => x.skill) : [];
+    // LVL-06: chỉ đếm bài sẽ gặp trong Math Dojo.
+    const due = skills.length ? (await import('@/lib/game/plan.ts')).dueFor(skills, mathGrade(me)).length : 0;
     setView({ name: 'hub', me, due });
   }, []);
 
@@ -278,7 +280,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
       <a href="/math" className="block rounded-3xl bg-sun p-5 text-night shadow-[0_6px_0_#c99a00]">
         <span className="block text-3xl font-extrabold">Math Dojo</span>
         <span className="ja block text-lg font-bold">{math <= 6 ? '算数' : '数学'}道場・{GRADE_JP[math]}</span>
-        <span className="mt-1 block font-bold">{math <= 6 ? 'Numbers, shapes and word problems, step by step' : 'Signed numbers and equations, step by step'}</span>
+        <span className="mt-1 block font-bold">{math <= 6 ? 'Numbers, shapes and word problems, step by step' : math >= 8 ? 'Letters, functions and roots, step by step' : 'Signed numbers and equations, step by step'}</span>
       </a>
 
       {/* BTL-09: đối kháng với máy. */}

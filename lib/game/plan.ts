@@ -1,7 +1,7 @@
 // Kế hoạch một buổi học (MTH-08): ôn dạng đến hạn trước, rồi một dạng mới theo thứ tự bài học.
 // Mỗi dạng mở đầu bằng 例題 (bài mẫu có lời giải), sau đó là 類題 (bài cùng dạng).
 import { rng } from './rng.ts';
-import { isTemplate, tierRange, type Template, type Tier } from './templates.ts';
+import { generate, isTemplate, tierRange, type Template, type Tier } from './templates.ts';
 import { MATH_SKILLS, type Grade } from './elementary.ts';
 
 // Thứ tự sách giáo khoa 中1: 正負の数 → 文字の式 → 一次方程式 → 比例と反比例 (MTH-17).
@@ -48,6 +48,19 @@ const lessonsOf = (grade: number): Template[] =>
 
 export type PlanItem = { type: 'example' | 'problem'; template: Template; tier: Tier; seed: number; retry?: boolean };
 
+// Dạng tiểu học có ít số để đổi: không để một buổi hỏi lại y nguyên câu đã có, kể cả 例題 (LVL-06). Dạng 中学 giữ nguyên seed.
+function unseen(items: PlanItem[], item: PlanItem): PlanItem {
+  if (gradeOf(item.template) > 6) return item;
+  const prompt = (x: PlanItem) => generate(x.template, x.tier, x.seed).prompt;
+  const used = new Set(items.filter((x) => x.template === item.template).map(prompt));
+  let out = item;
+  for (let i = 0; i < 50 && used.has(prompt(out)); i++) out = { ...out, seed: (out.seed * 48271 + 11) % 2147483647 || 1 };
+  return out;
+}
+
+// Dạng đến hạn mà level cho phép ôn (LVL-06): sảnh đếm và buổi học dùng chung quy tắc này.
+export const dueFor = (due: string[], grade: number | null): string[] => (grade === null ? due : due.filter((t) => isTemplate(t) && gradeOf(t) <= grade));
+
 type PlanInput = { due: string[]; learned: string[]; tiers: Partial<Record<string, Tier>>; seed: number; focus?: Template; grade?: number | null };
 
 // Khởi động 百ます chỉ hiện lần đầu mỗi ngày (MDO-01): false chỉ khi lần cuối đúng bằng hôm nay.
@@ -65,10 +78,10 @@ export function planSession({ due, learned, tiers, seed, focus, grade = null }: 
     const raw = tiers[template];
     const t = (Number.isInteger(raw) && raw! >= min && raw! <= max ? raw : min) as Tier;
     const easy = Math.max(min, t - 1) as Tier;
-    items.push({ type: 'example', template, tier: easy, seed: newSeed() });
+    items.push(unseen(items, { type: 'example', template, tier: easy, seed: newSeed() }));
     for (let i = 0; i < count; i++) {
       const hard = t > min && i >= 2 && i % 2 === 0;
-      items.push({ type: 'problem', template, tier: hard ? t : easy, seed: newSeed() });
+      items.push(unseen(items, { type: 'problem', template, tier: hard ? t : easy, seed: newSeed() }));
     }
   };
   if (focus) {
@@ -79,7 +92,7 @@ export function planSession({ due, learned, tiers, seed, focus, grade = null }: 
   const lessons = grade === null ? LESSON_QUEUE : lessonsOf(grade);
   const next = lessons.find((t) => !learned.includes(t));
   if (next) block(next, NEW_PROBLEMS);
-  const dueList = [...new Set(due.filter(isTemplate))].filter((t) => t !== next && (grade === null || gradeOf(t) <= grade)).slice(0, MAX_DUE);
+  const dueList = [...new Set(dueFor(due, grade).filter(isTemplate))].filter((t) => t !== next).slice(0, MAX_DUE);
   for (const t of dueList) block(t, REVIEW_PROBLEMS);
   // Đã học hết và không có gì đến hạn: luyện lại một dạng ngẫu nhiên.
   const pool = grade === null ? LESSON_ORDER : lessons;
@@ -92,7 +105,7 @@ export function insertRetry(items: PlanItem[], i: number): PlanItem[] {
   const src = items[i];
   const out = items.slice();
   const seed = (src.seed * 48271 + 12345) % 2147483647 || 1;
-  out.splice(Math.min(i + 3, out.length), 0, { type: 'problem', template: src.template, tier: src.tier, seed: seed === src.seed ? seed + 1 : seed, retry: true });
+  out.splice(Math.min(i + 3, out.length), 0, unseen(items, { type: 'problem', template: src.template, tier: src.tier, seed: seed === src.seed ? seed + 1 : seed, retry: true }));
   return out;
 }
 
@@ -102,6 +115,6 @@ export function skipItem(items: PlanItem[], index: number): PlanItem[] {
   if (!src || src.type !== 'problem') return items;
   const seed = (src.seed * 69621 + 7) % 2147483647 || 1;
   const out = items.slice();
-  out[index] = { ...src, seed: seed === src.seed ? seed + 1 : seed };
+  out[index] = unseen(items, { ...src, seed: seed === src.seed ? seed + 1 : seed });
   return out;
 }

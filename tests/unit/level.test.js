@@ -6,13 +6,15 @@ import { FAKE_ENV, ORIGIN, KID_ID, OTHER_ID, mockFetch, jsonRes, req, cookieFrom
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { handleFamilyPageGet, handleFamilyPagePost } from '../../lib/server/family-page.ts';
 import { handleMe, handleProfiles, signFamily, signKid } from '../../lib/server/profiles.ts';
+import { handleAttempts } from '../../lib/server/progress.ts';
+import { handleSavePut } from '../../lib/server/save.ts';
 import { signHome } from '../../lib/server/session.ts';
 import { homeTag } from '../../lib/server/homes.ts';
 import { hashPin } from '../../lib/server/pin.ts';
 import { LEVEL_GAMES, cleanKidLevels, mathGrade, mapGrade } from '../../lib/game/kid-levels.ts';
 import { TEMPLATES, TEMPLATE_INFO, generate, tierRange } from '../../lib/game/templates.ts';
 import { MATH_SKILLS } from '../../lib/game/elementary.ts';
-import { planSession, gradeOf } from '../../lib/game/plan.ts';
+import { planSession, gradeOf, dueFor, insertRetry, skipItem } from '../../lib/game/plan.ts';
 import { STAGES, currentStage, isOpen } from '../../lib/game/adventure.ts';
 
 const get = (path, cookie) => new Request(`${ORIGIN}${path}`, { headers: cookie ? { Cookie: cookie } : {} });
@@ -44,7 +46,8 @@ const NEW = { action: 'create', name: 'Út', grade: '3', color: 'pink', pin: '24
 describe('LVL-01: migration 0017', () => {
   it('LVL-01: chỉ nới lớp và thêm cột levels; không đụng dữ liệu, quyền hay RLS', () => {
     const dir = new URL('../../supabase/migrations/', import.meta.url);
-    expect(readdirSync(dir).sort().at(-1)).toBe('0017_kid_levels.sql');
+    const files = readdirSync(dir).sort();
+    expect(files[files.indexOf('0017_kid_levels.sql') - 1]).toMatch(/^0016_/);
     const sql = readFileSync(new URL('0017_kid_levels.sql', dir), 'utf8').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
     expect(sql).toContain('check (grade between 1 and 9)');
     expect(sql).toMatch(/add column (if not exists )?levels jsonb not null default '{}'::jsonb/);
@@ -61,7 +64,8 @@ describe.each(PAGES)('%s', (_, open) => {
     p.db(() => jsonRes([]));
     const html = await (await p.get({ request: get(p.path, p.cookie), env: p.env })).text();
     const form = html.match(/<form[^>]*>(?:(?!<\/form>).)*name="color".*?<\/form>/s)[0];
-    const grade = form.match(/<select name="grade">.*?<\/select>/s)[0];
+    const grade = form.match(/<select name="grade" required>.*?<\/select>/s)[0];
+    expect(grade).toContain('<option value="">Chọn lớp</option>');
     expect([...grade.matchAll(/value="(\d+)"/g)].map((m) => Number(m[1]))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     for (const g of LEVEL_GAMES) {
       const s = form.match(new RegExp(`<select name="level_${g.id}">.*?</select>`, 's'))[0];
@@ -121,6 +125,21 @@ describe.each(PAGES)('%s', (_, open) => {
     expect(writes(f, 'PATCH')).toEqual([]);
     expect((await p.post({ request: post(p.path, edit, p.cookie), env: p.env })).status).toBe(404);
   });
+  it('LVL-12: form gửi từ trang khác thì 403, không ghi gì', async () => {
+    const p = await open();
+    const f = p.db(() => jsonRes([KID]));
+    const request = post(p.path, { action: 'edit', id: KID_ID, name: 'Ken', grade: '4' }, p.cookie);
+    request.headers.set('Origin', 'https://evil.example');
+    expect((await p.post({ request, env: p.env })).status).toBe(403);
+    expect(writes(f, 'PATCH')).toEqual([]);
+  });
+  it('LVL-03: biệt danh lạ trong form sửa được escape', async () => {
+    const p = await open();
+    p.db(() => jsonRes([{ ...KID, display_name: '"><script>x</script>' }]));
+    const html = await (await p.get({ request: get(p.path, p.cookie), env: p.env })).text();
+    expect(html).not.toContain('<script>x');
+    expect(html).toContain('value="&quot;&gt;&lt;script&gt;x');
+  });
 });
 
 describe('LVL-04: level gửi cho trò chơi', () => {
@@ -140,6 +159,17 @@ describe('LVL-04: level gửi cho trò chơi', () => {
   });
   it('LVL-04: cleanKidLevels bỏ trò lạ và khóa của prototype', () => {
     expect(cleanKidLevels(JSON.parse('{"__proto__":{"math":1},"constructor":1,"daily":1,"code":4,"logic":2.5}'))).toEqual({ code: 4 });
+  });
+  it('LVL-12: bé gửi kèm levels, grade thì không có gì ghi vào hồ sơ', async () => {
+    const f = mockFetch(() => jsonRes([]));
+    const cookie = `kl_kid=${await signKid(FAKE_ENV, KID_ID)}`;
+    const extra = { levels: { math: 1 }, grade: 1 };
+    const send = (path, method, body) => new Request(`${ORIGIN}${path}`, { method, headers: { Origin: ORIGIN, 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body) });
+    await handleAttempts(send('/api/attempts', 'POST', { ...extra, attempts: [{ game: 'math', skill: 'g3_add', template: 'g3_add', tier: 1, params: {}, step: null, answer: '5', correct: true, error_code: null, time_ms: 10, hint_used: false, ...extra }] }), FAKE_ENV);
+    await handleSavePut(send('/api/save', 'PUT', { ...extra, rev: 0, data: extra }), FAKE_ENV);
+    const written = f.mock.calls.filter(([, i]) => i?.method && i.method !== 'GET');
+    expect(written.some(([u]) => u.includes('kid_attempts'))).toBe(true);
+    for (const [url, i] of written) { expect(url).not.toContain('kid_profiles'); expect(String(i.body)).not.toMatch(/"(levels|grade)"/); }
   });
   it('LVL-12: không route nào của bé ghi hồ sơ hay levels', () => {
     const dir = new URL('../../lib/server/', import.meta.url);
@@ -194,6 +224,28 @@ describe('LVL-05, LVL-06: dạng bài và buổi học theo level', () => {
   it('LVL-06: bài ôn của lớp cao hơn level không hiện, bài ôn của lớp thấp hơn vẫn hiện', () => {
     expect(used(plan({ grade: 3, due: ['neg.add', 'g4_area', 'g2_times'] }))).toEqual([MATH_SKILLS[3][0], 'g2_times']);
     expect(used(plan({ grade: 7, due: ['sqrt.basic', 'neg.sub', 'g6_ratio'] }))).toEqual(['neg.add', 'neg.sub', 'g6_ratio']);
+  });
+  it('LVL-06: buổi tiểu học không lặp câu, kể cả 例題, bài làm lại và bài thay khi Skip', () => {
+    const again = [];
+    for (const t of ELEMENTARY)
+      for (const tier of [1, 2, 3])
+        for (let seed = 1; seed <= 25; seed++) {
+          const items = planSession({ due: [], learned: [], tiers: { [t]: tier }, seed, focus: t, grade: Number(t[1]) });
+          for (const xs of [items, insertRetry(items, 1), skipItem(items, 2)]) {
+            const prompts = xs.map((x) => generate(x.template, x.tier, x.seed).prompt);
+            if (new Set(prompts).size < prompts.length) again.push(`${t} ${tier} ${seed}`);
+          }
+        }
+    expect(again).toEqual([]);
+  });
+  it('LVL-06: bài ôn sảnh đếm đúng bằng bài buổi học cho ôn', () => {
+    const due = ['sqrt.basic', 'neg.sub', 'g4_area', 'g2_times'];
+    expect(dueFor(due, 3)).toEqual(['g2_times']);
+    expect(dueFor(due, 7)).toEqual(['neg.sub', 'g4_area', 'g2_times']);
+    expect(dueFor(due, null)).toEqual(due);
+  });
+  it('LVL-05: 時間 của 小2 không cần nhân số tròn chục', () => {
+    for (const tier of [1, 2, 3]) for (let s = 1; s <= 200; s++) { const p = generate('g2_time', tier, s); expect(p.steps.join(' ')).not.toContain('×'); expect(p.prompt).not.toMatch(/[3-9] hours/); }
   });
   it('LVL-06: chưa đặt level: lớp 1–6 theo lớp của bé, lớp 7–9 như trước', () => {
     expect([1, 6, 7, 9].map((grade) => mathGrade({ grade }))).toEqual([1, 6, null, null]);

@@ -2,6 +2,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
 import { mockApi, KEN } from './api-mock.js';
+import { playAll } from './memory-helpers.js';
 
 const kid = (grade, levels) => ({ loggedIn: true, me: { ...KEN, grade, ...(levels ? { levels } : {}) } });
 const choices = (page) => page.getByTestId('math-choices').getByRole('button');
@@ -31,6 +32,7 @@ test('LVL-07: bé lớp 3 vào thẳng bài lớp 3, bấm lựa chọn là ch�
   await choices(page).nth(wrong).click();
   await expect(page.getByRole('status').filter({ hasText: 'Not quite' })).toBeVisible();
   await expect(page.getByTestId('math-why')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
   await expect(choices(page).filter({ hasText: '✓' })).toHaveCount(1);
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   const r = await new AxeBuilder({ page }).analyze();
@@ -69,14 +71,18 @@ test('LVL-08: chưa đặt level thì Reading, Logic, Code không có dấu', as
 });
 
 test('LVL-09: Memory Match chia bài đúng tầng đã đặt, tầng tự động đã lưu không đổi', async ({ page }) => {
-  await mockApi(page, kid(7, { memory: 2 }));
+  await mockApi(page, kid(7, { memory: 1 }));
   const key = `kl_memory_${KEN.id}`;
-  await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ animals: { tier: 3, ones: 0 } })), key);
+  await page.addInitScript((k) => localStorage.setItem(k, JSON.stringify({ planets: { tier: 2, ones: 0 } })), key);
   await page.goto('/memory');
-  for (const name of [/Planets/, /Animals/]) await expect(page.getByRole('button', { name })).toContainText('Tier 2');
-  await page.getByRole('button', { name: /Animals/ }).click();
-  await expect(page.getByText('· Tier 2')).toBeVisible();
-  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).animals.tier, key)).toBe(3);
+  for (const name of [/Planets/, /Animals/]) await expect(page.getByRole('button', { name })).toContainText('Tier 1');
+  await page.getByRole('button', { name: /Planets/ }).click();
+  await expect(page.getByText('· Tier 1')).toBeVisible();
+  // Chơi hết ván rồi chơi lại: vẫn tầng 1, tầng tự động đã lưu vẫn là 2.
+  await playAll(page);
+  await page.getByRole('button', { name: 'Play again' }).click();
+  await expect(page.getByText('· Tier 1')).toBeVisible();
+  expect(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)).planets, key)).toEqual({ tier: 2, ones: 0 });
 });
 
 test('LVL-10: bản đồ mở ở vùng của level đã đặt; bé lớp 1 vẫn chơi được chặng đầu', async ({ page }) => {
@@ -97,3 +103,29 @@ test('LVL-11: thẻ Math Dojo ở sảnh ghi lớp của level toán', async ({ 
     await expect(page.locator('a[href="/math"]')).toContainText(text);
   }
 });
+
+test('LVL-06: sảnh chỉ đếm bài ôn mà level toán cho hiện', async ({ page }) => {
+  for (const [me, text] of [[kid(7), '2 to review today'], [kid(7, { math: 3 }), 'Nothing to review today']]) {
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+    await mockApi(page, me);
+    await page.goto('/');
+    await expect(page.getByText(text)).toBeVisible();
+  }
+});
+
+for (const [width, height] of [[360, 640], [390, 844]])
+  test(`LVL-07: ${width}×${height}: đúng liên tiếp có khung động viên, nút Next vẫn thấy trọn`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await mockApi(page, kid(1));
+    await page.goto('/math?seed=4');
+    await page.getByRole('button', { name: 'Got it' }).click();
+    const answer = async (right) => {
+      const [a, b] = (await page.getByTestId('prompt').innerText()).match(/\d+/g).map(Number);
+      const texts = (await choices(page).allInnerTexts()).map(Number);
+      await choices(page).nth(texts.findIndex((n) => (n === a + b) === right)).click();
+      await page.waitForTimeout(700); // khung động viên hiện sau một nhịp
+      await expect(page.getByRole('button', { name: 'Next' })).toBeInViewport({ ratio: 1 });
+      await page.getByRole('button', { name: 'Next' }).click();
+    };
+    for (const right of [false, true, true, true]) await answer(right);
+  });

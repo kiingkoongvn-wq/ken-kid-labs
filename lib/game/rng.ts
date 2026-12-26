@@ -20,3 +20,13 @@ export function nonZero(r: Rng, max: number, neg = true): number {
   const v = r.int(1, Math.max(1, max));
   return neg && r.next() < 0.5 ? -v : v;
 }
+
+// Xáo Fisher–Yates theo r. Để ở đây chứ không ở science.ts: Math Dojo cần xáo mà không cần tải kho câu khoa học.
+export function shuffle<T>(r: Rng, xs: readonly T[]): T[] {
+  const a = xs.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(r.next() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
