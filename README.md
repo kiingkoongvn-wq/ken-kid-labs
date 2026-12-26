@@ -66,7 +66,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
 - Đăng nhập Google chỉ hỏi email để biết vào nhà nào, không lưu email hay mã tài khoản Google. Bảng `kid_homes` chỉ có số nhà, mã PIN bố mẹ đã băm
   và dấu mã hóa của email (nhà tự tạo). Trang `/privacy` nói điều này bằng tiếng Việt và tiếng Anh.
 - Nhật ký truy cập (`specs/nhat-ky-truy-cap.md`): bảng `kid_access` ghi địa chỉ IP, trình duyệt và giờ mở hồ sơ của từng bé để kiểm tra khi cần. Gộp theo ngày,
-  tối đa 20 dòng mỗi bé mỗi ngày, giữ 90 ngày. Chỉ xem được ở `/admin` (trang tiến bộ của từng bé).
+  tối đa 20 dòng mỗi bé mỗi ngày, giữ 90 ngày (job `kid_access_clean` của `pg_cron` xóa mỗi ngày; xem `select * from cron.job`). Chỉ xem được ở `/admin` (trang tiến bộ của từng bé).
 - Không ghi: email, vị trí, ngày sinh, ảnh.
 - Giữ tới khi bố mẹ xóa hồ sơ ở `/admin`; xóa hồ sơ là xóa luôn trên máy chủ mọi kết quả, nhật ký truy cập, tiến độ, trận đấu, lịch ôn, sticker (`on delete cascade`). Bản sao trên máy của bé thì xóa bằng cách xóa dữ liệu trang trong trình duyệt.
 - Trang `/parents` giải thích điều này bằng tiếng Việt.

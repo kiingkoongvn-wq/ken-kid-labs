@@ -38,6 +38,8 @@ lúc nào. Trước bản này Kids Lab cam kết không ghi IP; nay cam kết �
   để trả lời "ai đã mở hồ sơ này", gộp theo ngày, giữ ngắn, chỉ `/admin` xem.
 - IP không nói chắc được ai đang dùng: nhiều người chung một mạng thì chung IP, điện thoại đổi IP thường xuyên, và trình duyệt
   có thể khai sai tên. Người có phiên hợp lệ gọi thẳng API khác mà không gọi `/api/me` thì chỉ có dòng của ngày đăng nhập.
+- Trần 20 dòng có thể bị lợi dụng: ai có phiên hợp lệ mà đổi trình duyệt 20 lần thì IP mới trong ngày đó không được ghi nữa. Một ngày có
+  20 dòng tự nó đã là dấu hiệu bất thường.
 - Thông báo: `/privacy` nói rõ trước khi ghi và trang đầu có liên kết tới đó. Mục đích chỉ là an toàn cho hồ sơ của bé, nên bản này
   không thêm ô đồng ý riêng. Đây là nhận định của người viết code, chưa có người làm luật xem.
 

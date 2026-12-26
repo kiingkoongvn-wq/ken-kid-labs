@@ -7,6 +7,7 @@ import { signHome } from '../../lib/server/session.ts';
 import { homeTag } from '../../lib/server/homes.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { handleFamilyPageGet, handleFamilyPagePost } from '../../lib/server/family-page.ts';
+import { logAccess } from '../../lib/server/access-log.ts';
 import { handleHistory } from '../../lib/server/history.ts';
 import { hashPin } from '../../lib/server/pin.ts';
 
@@ -103,6 +104,13 @@ describe('ghi nhật ký', () => {
 
   it('AUD-02: User-Agent bỏ ký tự điều khiển, cắt 300 ký tự; thiếu thì để trống; không ghi header khác', async () => {
     expect((await logged({ ...HEAD, 'User-Agent': `a\tb${'x'.repeat(500)}` }))[0].user_agent).toBe(`ab${'x'.repeat(298)}`);
+    // Cloudflare giải mã header theo UTF-8, còn Headers của Node chỉ nhận latin1, nên dùng headers giả.
+    let sent;
+    const f = mockFetch(() => new Response(null, { status: 201 }));
+    const headers = { get: (k) => (k === 'User-Agent' ? `${'x'.repeat(299)}😀` : IP) };
+    logAccess({ headers }, { url: 'https://fake-project.supabase.co', key: 'k' }, KID_ID, (job) => (sent = job()));
+    await sent;
+    expect(JSON.parse(writes(f)[0][1].body).user_agent).toBe('x'.repeat(299));
     const [row] = await logged({ 'CF-Connecting-IP': IP, Referer: 'https://la.example/', 'Accept-Language': 'ja' });
     expect(row.user_agent).toBe('');
     expect(Object.keys(row).sort()).toEqual(['day', 'ip', 'last_at', 'profile_id', 'user_agent']);
@@ -183,7 +191,7 @@ describe('xem nhật ký', () => {
     db([row({ first_at: '2026-12-26T15:06:00Z', last_at: '2026-12-26T15:05:59Z' })]);
     const html = await kidPage();
     const block = html.slice(html.indexOf('data-testid="access-log"'));
-    expect(block).toMatch(/<div class="scroll" tabindex="0" role="region" aria-labelledby="access-h">/);
+    expect(block).toMatch(/<div class="scroll" tabindex="0" role="region" aria-label="Bảng nhật ký, vuốt ngang để xem hết">/);
     expect(html).toMatch(/\.access td:nth-child\(2\)\{min-width:9rem\}/);
     expect(block).toContain('27/12 00:06<');
   });

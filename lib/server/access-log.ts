@@ -23,7 +23,7 @@ export function logAccess(request: Request, cfg: SupabaseConfig, profileId: stri
     profile_id: profileId,
     day: tokyoToday(now),
     ip,
-    user_agent: (request.headers.get('User-Agent') ?? '').replace(CONTROL, '').slice(0, MAX_UA),
+    user_agent: (request.headers.get('User-Agent') ?? '').replace(CONTROL, '').slice(0, MAX_UA).replace(/[\ud800-\udbff]$/, ''), // không để nửa emoji ở cuối: Postgres từ chối cả dòng
     last_at: now.toISOString(),
   };
   later(async () => {
