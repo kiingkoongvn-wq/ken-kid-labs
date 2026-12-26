@@ -74,6 +74,8 @@ const DATA = {
   battles: [
     { subject: 'mix', level: 3, fighter: 'ren', foe: 'drago', result: 'won', hp: 40, foe_hp: 0, rounds: 11, correct: 9, best_streak: 6, played_at: '2026-12-26T03:10:00Z' },
     { subject: 'science', level: 1, fighter: 'yuki', foe: 'kongo', result: 'lost', hp: 0, foe_hp: 20, rounds: 12, correct: 6, best_streak: 2, played_at: '2026-12-25T09:00:00Z' },
+    { subject: 'vietnamese', level: 1, fighter: 'yuki', foe: 'kongo', result: 'won', hp: 10, foe_hp: 0, rounds: 12, correct: 10, best_streak: 5, played_at: '2026-12-25T08:00:00Z' },
+    { subject: 'english', level: 2, fighter: 'yuki', foe: 'gale', result: 'draw', hp: 10, foe_hp: 10, rounds: 15, correct: 8, best_streak: 2, played_at: '2026-12-25T07:00:00Z' },
   ],
   days: [
     { date: '2026-12-26', game: 'battle', questions: 11, correct: 9 },
@@ -95,7 +97,8 @@ test('SAV-15: trang lịch sử có kỷ lục, trận gần nhất và trò the
   const rec = page.getByTestId('history-records');
   for (const s of ['Wins 7', 'Best streak 5', '120 points', '4 days', '83 seconds']) await expect(rec).toContainText(s);
   const b = page.getByTestId('history-battles');
-  await expect(b.getByRole('listitem')).toHaveCount(2);
+  await expect(b.getByRole('listitem')).toHaveCount(4);
+  for (const s of ['Vietnamese · Easy', 'English · Medium']) await expect(b).toContainText(s); // BTL-28
   await expect(b.getByRole('listitem').first()).toContainText(/Win.*Drago.*9 of 11 right/s);
   await expect(page.getByTestId('history-days')).toContainText('Quái Vật Tiếng Việt');
   await quality(page);

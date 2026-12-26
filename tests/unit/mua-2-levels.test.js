@@ -179,7 +179,7 @@ describe('tầng 5 trên máy chủ và ở admin', () => {
   });
   it('MHA-11: migration 0010 chỉ nới ràng buộc tier thành 1–5', () => {
     const dir = new URL('../../supabase/migrations/', import.meta.url);
-    expect(readdirSync(dir).sort().slice(-2)).toEqual(['0010_tier_five.sql', '0011_save_all.sql']); // Sửa 12/2026: SAV-01 thêm 0011
+    expect(readdirSync(dir).sort().slice(-3)).toEqual(['0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql']); // Sửa 12/2026: SAV-01 thêm 0011, BTL-28 thêm 0012
     const sql = readFileSync(new URL('0010_tier_five.sql', dir), 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
     expect(sql).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',

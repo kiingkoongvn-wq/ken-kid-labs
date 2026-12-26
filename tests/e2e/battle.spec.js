@@ -1,4 +1,4 @@
-// BTL-09..13, BTL-15..25 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
+// BTL-09..13, BTL-15..29 (specs/battle.md): Brain Battle trên bản build, /api/* giả lập, đồng hồ do test điều khiển.
 import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
@@ -64,7 +64,7 @@ test('BTL-09: thẻ Brain Battle trên sảnh tới /battle; chưa đăng nhập
 
 test('BTL-10, BTL-15: chọn chiến binh, môn, mức rồi đếm ngược vào trận', async ({ page }) => {
   await open(page, '/battle?view=2d');
-  for (const [group, n] of [['Fighter', 4], ['Subject', 3], ['Level', 3]]) await expect(page.getByRole('group', { name: group }).getByRole('button')).toHaveCount(n);
+  for (const [group, n] of [['Fighter', 4], ['Subject', 5], ['Level', 3]]) await expect(page.getByRole('group', { name: group }).getByRole('button')).toHaveCount(n);
   await page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ }).click();
   await expect(page.getByRole('group', { name: 'Fighter' }).getByRole('button', { name: /Tora/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('group', { name: 'Level' }).getByRole('button', { name: /Hard/ }).click();
@@ -513,4 +513,62 @@ test('BTL-24, BTL-25: cảnh 3D vẽ vòng phép lúc quái vật gồng và khi
   await pick(page, true);
   await page.clock.runFor(60);
   await expect(scene).toHaveAttribute('data-shield', '1');
+});
+
+// BTL-29: đáp án đúng của câu tiếng Anh, tiếng Việt lấy từ chính logic, cùng seed.
+for (const subject of ['english', 'vietnamese'])
+  test(`BTL-29: môn ${subject}: đề và đáp án vừa màn hình, chữ không tràn, chữ tiếng Việt có lang, kết quả gửi đúng môn`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const vi = subject === 'vietnamese';
+    const api = await open(page, `/battle?subject=${subject}&level=3&fighter=ren&seed=5&view=2d`);
+    for (let i = 1; i <= 15; i++) {
+      await expect(page.getByText(`Round ${i} of 15`)).toBeVisible();
+      await page.clock.runFor(400);
+      const lang = (loc) => loc.evaluate((e) => e.closest('[lang]').lang);
+      expect(await lang(page.getByTestId('btl-question'))).toBe(vi ? 'vi' : 'en');
+      for (const b of await choices(page).all()) {
+        const box = await b.boundingBox();
+        expect(box.height).toBeGreaterThanOrEqual(48);
+        expect(box.y + box.height).toBeLessThanOrEqual(844);
+        expect(await b.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+        expect(await lang(b.locator('[data-choice]'))).toBe(vi ? 'vi' : 'en');
+      }
+      expect(await sideways(page)).toBeLessThanOrEqual(0);
+      await choices(page).first().click();
+      await page.clock.runFor(3500);
+      const go = page.getByRole('button', { name: /^(Next|See result)$/ });
+      if (await go.isVisible()) {
+        const why = page.getByTestId('btl-feedback').locator('p').last();
+        expect(await lang(why)).toBe(vi ? 'vi' : 'en');
+        if (i < 3) await a11y(page, 'sai');
+        await go.click();
+      }
+      if (await page.getByTestId('btl-result').isVisible()) break;
+    }
+    await expect(page.getByTestId('btl-result')).toBeVisible();
+    await a11y(page, 'kết quả');
+    const missed = page.getByRole('region', { name: 'Train these' }).getByRole('listitem');
+    expect(await missed.first().evaluate((e) => e.closest('[lang]').lang)).toBe(vi ? 'vi' : 'en');
+    if (vi) {
+      const find = missed.filter({ hasText: 'Từ nào viết sai?' });
+      for (const li of await find.all()) await expect(li).toContainText(' → ');
+    }
+    await expect.poll(() => api.battles.length).toBe(1);
+    expect(api.battles[0].battles[0].subject).toBe(subject);
+  });
+
+test('BTL-29: trang bố mẹ nói Brain Battle dùng bốn môn', async ({ page }) => {
+  await page.goto('/parents');
+  await expect(page.getByText(/câu hỏi Toán, Khoa học, Tiếng Anh và Tiếng Việt/)).toBeVisible();
+});
+
+test('BTL-10, BTL-29: màn 360: năm môn đọc được trọn tên, chọn Vietnamese thì nút Fight! ghi đúng', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await open(page, '/battle?view=2d');
+  const group = page.getByRole('group', { name: 'Subject' }).getByRole('button');
+  await expect(group).toHaveText([/Math/, /Science/, /English/, /Vietnamese/, /Mix/]);
+  for (const b of await group.all()) expect(await b.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+  await group.nth(3).click();
+  await expect(page.getByRole('button', { name: /Fight!/ })).toContainText('Vietnamese · Easy');
 });

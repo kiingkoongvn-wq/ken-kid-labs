@@ -15,7 +15,6 @@ import {
   MAX_HP,
   ROUNDS,
   SPECIAL_EVERY,
-  SUBJECTS,
   answer,
   isSubject,
   limitMs,
@@ -28,6 +27,7 @@ import {
   toAttempts,
   toBattleRow,
   type Battle as BattleState,
+  type BattleQuestion,
   type BattleRecord,
   type Hit,
   type Level,
@@ -47,7 +47,12 @@ const BLOCK_MS = { solid: 300, flat: 600 }; // đỡ xong rồi mới phản cô
 const KO_MS = 3200;
 const FX_MS = 1250; // diễn xong một đòn thì hai bên về thế thủ
 const GUARD_MS = 300; // BTL-17: bỏ qua cú bấm đúp "Next" rơi vào đáp án của câu mới
-const SUBJECT_INFO: Record<Subject, { name: string; ja: string }> = { math: { name: 'Math', ja: '数学' }, science: { name: 'Science', ja: '理科' }, mix: { name: 'Mix', ja: 'ミックス' } };
+const SUBJECT_INFO: Record<Subject, { name: string; ja: string }> = { math: { name: 'Math', ja: '数学' }, science: { name: 'Science', ja: '理科' }, english: { name: 'English', ja: '英語' }, vietnamese: { name: 'Vietnamese', ja: 'ベトナム語' }, mix: { name: 'Mix', ja: 'ミックス' } };
+const PICK_ORDER: Subject[] = ['math', 'science', 'english', 'vietnamese', 'mix'];
+// Đề, lựa chọn và giải thích của môn Tiếng Việt cần lang để đọc màn hình đọc đúng giọng (BTL-29).
+const langOf = (q: BattleQuestion) => (q.subject === 'vietnamese' ? 'vi' : undefined);
+// Đáp án để đọc lại; câu tìm từ viết sai hiện "từ sai → từ đúng" (BTL-27).
+const solved = (q: BattleQuestion) => (q.fix ? `${q.choices[q.answer]} → ${q.fix}` : q.choices[q.answer]);
 const LEVEL_INFO: Record<Level, { name: string; ja: string }> = { 1: { name: 'Easy', ja: '初級' }, 2: { name: 'Medium', ja: '中級' }, 3: { name: 'Hard', ja: '上級' } };
 const LEVELS: Level[] = [1, 2, 3];
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
@@ -318,7 +323,7 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
       <p aria-hidden="true" className="font-extrabold text-lilac">
         {label}
       </p>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={`grid gap-2 ${items.length === 5 ? 'grid-cols-2 *:last:col-span-2 md:grid-cols-5 md:*:last:col-span-1' : 'grid-cols-3'}`}>
         {items.map((x) => (
           <button
             key={x.id}
@@ -386,7 +391,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
           );
         })}
       </div>
-      <Options label="Subject" items={SUBJECTS.map((id) => ({ id, ...SUBJECT_INFO[id] }))} value={setup.subject} onPick={(subject) => onChange({ ...setup, subject })} />
+      <Options label="Subject" items={PICK_ORDER.map((id) => ({ id, ...SUBJECT_INFO[id] }))} value={setup.subject} onPick={(subject) => onChange({ ...setup, subject })} />
       <Options label="Level" items={LEVELS.map((id) => ({ id, ...LEVEL_INFO[id] }))} value={setup.level} onPick={(level) => onChange({ ...setup, level })} />
       <button type="button" onClick={onFight} className="sticky bottom-3 z-10 mt-2 min-h-16 rounded-2xl bg-coral text-3xl font-extrabold text-night shadow-[0_6px_0_#c9473a] active:translate-y-1">
         Fight!
@@ -618,7 +623,7 @@ function FightScreen({
               {Math.ceil((limitMs(battle) - battle.elapsed) / 1000)}
             </span>
           </div>
-          <p data-testid="btl-question" className={`text-center font-extrabold leading-snug ${q.subject === 'math' ? 'text-3xl' : 'text-xl'}`}>
+          <p data-testid="btl-question" lang={langOf(q)} className={`text-center font-extrabold leading-snug ${q.subject === 'math' ? 'text-3xl' : 'text-xl'}`}>
             {q.prompt}
           </p>
           <div data-testid="btl-choices" className={`grid gap-2 sm:grid-cols-2 ${short ? 'grid-cols-2' : ''}`}>
@@ -636,7 +641,7 @@ function FightScreen({
                   <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center rounded-md text-base ${good ? 'bg-night text-white' : 'bg-night-3 text-white'}`}>
                     {good ? '✓' : bad ? '✗' : i + 1}
                   </span>
-                  <span data-choice>{c}</span>
+                  <span data-choice lang={langOf(q)}>{c}</span>
                 </button>
               );
             })}
@@ -654,10 +659,12 @@ function FightScreen({
           {explain && (
             <>
               <p className="font-extrabold text-sun">
-                {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: {q.choices[q.answer]}
+                {last?.picked === null && battle.hp > 0 ? "Time's up! " : ''}Answer: <span lang={langOf(q)}>{solved(q)}</span>
               </p>
               {q.why.map((w) => (
-                <p key={w}>{w}</p>
+                <p key={w} lang={langOf(q)}>
+                  {w}
+                </p>
               ))}
             </>
           )}
@@ -726,9 +733,9 @@ function ResultScreen({ solid, onFlat, battle, setup, foe, record, profileId, ma
             </h2>
             <ul className="mt-2 flex flex-col divide-y-2 divide-night-3">
               {missed.map((q) => (
-                <li key={q.prompt} className="py-3">
+                <li key={q.prompt} lang={langOf(q)} className="py-3">
                   <p className="font-extrabold">{q.prompt}</p>
-                  <p className="font-extrabold text-mint">{q.choices[q.answer]}</p>
+                  <p className="font-extrabold text-mint">{solved(q)}</p>
                   {q.why.map((w) => (
                     <p key={w} className="text-lilac">
                       {w}

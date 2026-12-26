@@ -2,11 +2,14 @@
 // Không đụng DOM, không đọc giờ: component gọi tick(b, số mili giây đã trôi). Mọi hàm trả trận mới, thao tác bị bỏ qua thì trả đúng trận cũ.
 import { rng, type Rng } from './rng.ts';
 import { fmt, generate, type Template } from './templates.ts';
+import { languageQuestion } from './language.ts';
 import { TOPICS, bankOf, makeQuestion, shuffle } from './science.ts';
 
-export const SUBJECTS = ['math', 'science', 'mix'] as const;
+// Môn mới thêm vào cuối: thứ tự này nằm trong seed của trận.
+export const SUBJECTS = ['math', 'science', 'mix', 'english', 'vietnamese'] as const;
 export type Subject = (typeof SUBJECTS)[number];
 export type Level = 1 | 2 | 3;
+const MIX = ['math', 'science', 'english', 'vietnamese'] as const; // thứ tự các câu của trận Mix
 export const isSubject = (s: unknown): s is Subject => typeof s === 'string' && (SUBJECTS as readonly string[]).includes(s);
 
 export const ROUNDS = 15;
@@ -22,8 +25,9 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
   3: { accuracy: 0.8, from: 0.35, to: 0.7, damage: 13 },
 };
 
-// skill: dạng toán hay chủ đề khoa học, để biết bé hay sai phần nào (SAV-13).
-export type BattleQuestion = { subject: 'math' | 'science'; skill: string; prompt: string; choices: string[]; answer: number; why: string[] };
+// fix: cách viết đúng khi đáp án là một từ viết sai (BTL-27).
+// skill: dạng toán, chủ đề khoa học, chủ đề từ vựng hay chương chính tả, để biết bé hay sai phần nào (SAV-13).
+export type BattleQuestion = { subject: (typeof MIX)[number]; skill: string; prompt: string; choices: string[]; answer: number; why: string[]; fix?: string };
 export type Battle = {
   level: Level;
   questions: BattleQuestion[];
@@ -44,7 +48,7 @@ export type Battle = {
 export type Hit = { damage: number; taken: number; special: boolean; blocked: boolean };
 const NO_HIT: Hit = { damage: 0, taken: 0, special: false, blocked: false };
 
-const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : level === 3 ? 30000 : 20000);
+const limitOf = (q: BattleQuestion, level: Level) => (q.subject === 'math' ? 15000 : q.subject === 'science' && level === 3 ? 30000 : 20000);
 export const limitMs = (b: Battle) => limitOf(b.questions[b.round], b.level);
 
 // Lựa chọn của bài toán: a, −a, b, −b (b gần a). Bốn số đối xứng quanh 0 nên nhìn lựa chọn không đoán được đáp án (BTL-01).
@@ -67,17 +71,20 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
   const r = rng(seed * 37 + level * 7919 + SUBJECTS.indexOf(subject));
   const topicStart = r.int(0, TOPICS.length - 1);
   const mathStart = r.int(0, MATH.length - 1);
+  const wordStart = subject === 'math' || subject === 'science' ? 0 : r.int(0, 99);
   const questions: BattleQuestion[] = [];
   const seen = new Set<string>();
   for (let n = 0; n < ROUNDS; n++) {
-    const math = subject === 'math' || (subject === 'mix' && n % 2 === 0);
+    const s = subject === 'mix' ? MIX[n % MIX.length] : subject;
+    const turn = subject === 'mix' ? Math.floor(n / MIX.length) : n; // câu thứ mấy của riêng môn này
     let q: BattleQuestion;
     do {
-      if (math) q = mathQuestion(mathStart + n, level, r);
+      if (s === 'math') q = mathQuestion(mathStart + turn, level, r);
+      else if (s !== 'science') q = languageQuestion(s, level, wordStart + turn, r);
       else {
-        const topic = TOPICS[(topicStart + n) % TOPICS.length];
-        const s = makeQuestion(topic, level, r.int(0, bankOf(topic, level).length - 1), r);
-        q = { subject: 'science', skill: topic, prompt: s.question, choices: s.choices, answer: s.answer, why: [s.explanation] };
+        const topic = TOPICS[(topicStart + turn) % TOPICS.length];
+        const made = makeQuestion(topic, level, r.int(0, bankOf(topic, level).length - 1), r);
+        q = { subject: s, skill: topic, prompt: made.question, choices: made.choices, answer: made.answer, why: [made.explanation] };
       }
     } while (seen.has(q.prompt));
     seen.add(q.prompt);
@@ -171,7 +178,7 @@ export function recordBattle(r: BattleRecord, status: Battle['status']): BattleR
 }
 
 // ---------- kết quả gửi lên (SAV-13) ----------
-// Câu Khoa học chỉ gửi vị trí lựa chọn; câu Toán gửi con số bé chọn. Hết giờ thì đáp án để trống.
+// Câu Toán gửi con số bé chọn; các môn khác chỉ gửi vị trí lựa chọn. Hết giờ thì đáp án để trống.
 export function toAttempts(b: Battle) {
   return b.answers.map(({ round, picked, correct }, i) => {
     const q = b.questions[round];

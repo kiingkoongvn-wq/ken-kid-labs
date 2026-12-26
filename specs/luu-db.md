@@ -37,7 +37,7 @@ trong trận được lưu lại. `localStorage` chỉ còn là bản tạm đ�
 | SAV-13 | Xong một trận Brain Battle (cả ba mức; thắng, thua, hòa) thì gửi một dòng trận và mỗi câu đã hỏi một kết quả `battle` (dạng câu, mức, đúng sai, thời gian; câu Khoa học chỉ gửi vị trí lựa chọn). Mất mạng thì giữ trong hàng đợi và gửi khi có mạng. Hai lần gửi chồng nhau (hai tab) không làm mất kết quả chưa gửi. | unit, e2e |
 | SAV-14 | Câu trả lời Brain Battle được tính vào My Progress, biểu đồ và "Số câu theo game" ở `/admin`; không đụng lịch ôn. | unit |
 | SAV-15 | Trang `/history` của bé (tiếng Anh, có thẻ ở sảnh): kỷ lục từng trò, 20 trận gần nhất, và các trò đã chơi theo ngày trong 14 ngày. Chưa đăng nhập, chưa có gì, và lỗi đều có thông báo. | unit, e2e |
-| SAV-16 | Trang tiến bộ của một bé ở `/admin` có bảng 20 trận Brain Battle gần nhất và các dạng câu hay sai trong trận (30 ngày, từ 3 câu trở lên, đúng dưới 70%). Mọi chuỗi được escape. | unit |
+| SAV-16 | Trang tiến bộ của một bé ở `/admin` có bảng 20 trận Brain Battle gần nhất và các dạng câu hay sai trong trận (30 ngày, từ 3 câu trở lên, đúng dưới 70%; mã dạng lạ thì bỏ qua, kể cả `battle.constructor`). Mọi chuỗi được escape. | unit |
 | SAV-17 | `/parents` và README nói đúng những gì được lưu ở máy chủ, không còn nói các mục này chỉ ở trên máy; vẫn không lưu IP, thông tin trình duyệt, email. | e2e |
 | SAV-18 | Kỷ lục 百ます tính riêng từng bé (`kl_hyakumasu_<mã hồ sơ>`) và theo bé sang máy khác. | unit |
 

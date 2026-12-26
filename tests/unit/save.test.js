@@ -283,7 +283,7 @@ describe('/api/battles, /api/attempts, /api/history', () => {
       if (b.phase === 'reveal') b = next(b);
       else if (status === 'won') b = answer(tick(b, 200).battle, b.questions[b.round].answer).battle;
       else if (b.round === 1) while (b.phase === 'ask') b = tick(b, 250).battle;
-      else b = answer(b, (b.questions[b.round].answer + 1) % 4).battle;
+      else b = answer(b, (b.questions[b.round].answer + 1) % b.questions[b.round].choices.length).battle; // BTL-27: có câu 2 lựa chọn
     }
     return b;
   };
@@ -296,8 +296,8 @@ describe('/api/battles, /api/attempts, /api/history', () => {
       expect(list).toHaveLength(b.answers.length);
       expect(b.times).toHaveLength(b.answers.length);
       for (const [i, a] of list.entries()) {
-        expect(a.skill).toMatch(/^battle\.(neg\.[a-z]+|life|matter|earth_space|body|energy)$/);
-        if (a.template === 'battle.science') expect(a.answer).toMatch(/^[0-3]?$/);
+        expect(a.skill).toMatch(/^battle\.(neg\.[a-z]+|life|matter|earth_space|body|energy|en_[a-z_]+|vi_[a-z_]+)$/); // Sửa 12/2026 (BTL-28): thêm en_, vi_
+        if (a.template !== 'battle.math') expect(a.answer).toMatch(/^[0-3]?$/);
         else expect(a.answer).toMatch(/^([−-]?\d+)?$/);
         expect(a.correct).toBe(b.answers[i].correct);
       }
@@ -382,7 +382,7 @@ describe('/api/battles, /api/attempts, /api/history', () => {
 
   it('SAV-16: dạng hay sai: từ 3 câu, đúng dưới 70%, yếu nhất trước', () => {
     const rows = (skill, ok, n) => Array.from({ length: n }, (_, i) => ({ skill, correct: i < ok }));
-    expect(battleWeakSpots([...rows('battle.neg.add', 1, 4), ...rows('battle.life', 0, 3), ...rows('battle.body', 0, 2), ...rows('battle.energy', 7, 10), ...rows('battle.<b>', 0, 9), null])).toEqual([
+    expect(battleWeakSpots([...rows('battle.neg.add', 1, 4), ...rows('battle.life', 0, 3), ...rows('battle.body', 0, 2), ...rows('battle.energy', 7, 10), ...rows('battle.<b>', 0, 9), ...rows('battle.constructor', 0, 3), null])).toEqual([
       { name: 'Sự sống', questions: 3, accuracy: 0 },
       { name: 'Cộng số âm', questions: 4, accuracy: 25 },
     ]);
@@ -400,8 +400,8 @@ describe('SAV-16: khối Brain Battle ở trang quản trị', () => {
   };
 
   it('SAV-16: bảng trận gần nhất và dạng hay sai; dòng lạ bị bỏ, không lọt HTML', async () => {
-    const html = await page([battle(), battle({ foe: '<img src=x>' })], Array.from({ length: 4 }, () => ({ skill: 'battle.neg.add', correct: false })));
-    for (const s of ['Brain Battle', 'Thắng', 'Drago', 'Toán + Khoa học', '8/9', 'Hay sai trong trận', 'Cộng số âm']) expect(html).toContain(s);
+    const html = await page([battle(), battle({ subject: 'english' }), battle({ subject: 'vietnamese' }), battle({ foe: '<img src=x>' })], Array.from({ length: 4 }, () => ({ skill: 'battle.neg.add', correct: false })));
+    for (const s of ['Brain Battle', 'Thắng', 'Drago', 'Trộn các môn', 'Tiếng Anh', 'Tiếng Việt', '8/9', 'Hay sai trong trận', 'Cộng số âm']) expect(html).toContain(s);
     expect(html).toContain('26/12 12:00');
     expect(html).not.toContain('<img');
     expect(await page([])).toContain('Bé chưa đấu trận nào.');

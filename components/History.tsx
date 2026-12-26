@@ -19,7 +19,7 @@ const GAME: Record<HistoryGame, string> = {
 };
 const POINTS: Game[] = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'];
 const RESULT = { won: { text: 'Win', color: 'bg-mint text-night' }, lost: { text: 'Loss', color: 'bg-coral text-night' }, draw: { text: 'Draw', color: 'bg-lilac text-night' } };
-const SUBJECT = { math: 'Math', science: 'Science', mix: 'Mix' };
+const SUBJECT = { math: 'Math', science: 'Science', english: 'English', vietnamese: 'Vietnamese', mix: 'Mix' };
 const LEVEL = ['', 'Easy', 'Medium', 'Hard'];
 const foeName = (id: string) => (isMonster(id) ? ACTORS[id].name : 'Monster');
 const day = (iso: string, time = false) =>

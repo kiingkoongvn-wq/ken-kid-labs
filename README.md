@@ -22,6 +22,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    trả 502 khi lưu các kết quả đó và hàng đợi kết quả trên máy của bé bị kẹt.
    Lưu mọi tiến độ: chạy thêm `supabase/migrations/0011_save_all.sql` **trước** khi deploy bản này; chưa chạy thì API trả 502 khi
    lưu mọi kết quả (cột `client_id` chưa có), kết quả nằm chờ trong hàng đợi trên máy của bé; `/history` và trang tiến bộ từng bé ở `/admin` cũng báo lỗi.
+   Brain Battle môn Tiếng Anh, Tiếng Việt: chạy thêm `supabase/migrations/0012_battle_subjects.sql` **trước** khi deploy bản này; chưa chạy
+   thì `/api/battles` trả 502 cho cả lô có trận của hai môn này, kể cả trận môn cũ gửi cùng lô, và các trận nằm chờ trên máy của bé.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):
