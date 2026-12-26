@@ -110,7 +110,7 @@ function Card({ item, state, onWear }: { item: Item; state: 'worn' | 'owned' | '
         {state === 'missing' ? (
           <p className="mt-auto font-bold">Beat {ACTORS[BOSS_IDS[item.region]].name} to win it.</p>
         ) : (
-          <button type="button" onClick={onWear} aria-label={`${state === 'worn' ? 'Take off' : 'Put on'} ${item.name}`} className={`mt-auto min-h-11 rounded-xl font-extrabold ${state === 'worn' ? 'border-2 border-lilac text-lilac' : 'bg-mint text-night'}`}>
+          <button type="button" onClick={onWear} aria-label={`${state === 'worn' ? 'Take off' : 'Put on'} ${item.name}`} className={`mt-auto min-h-11 scroll-mt-28 rounded-xl font-extrabold lg:scroll-mt-4 ${state === 'worn' ? 'border-2 border-lilac text-lilac' : 'bg-mint text-night'}`}>
             {state === 'worn' ? 'Take off' : 'Put on'}
           </button>
         )}

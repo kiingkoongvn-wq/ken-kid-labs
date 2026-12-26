@@ -86,6 +86,30 @@ test('MAP-32, MAP-34: My Gear có đủ 15 món, nói rõ boss nào giữ món t
   expect([external, consoleErrors]).toEqual([[], []]);
 });
 
+test('MAP-32: điện thoại: dải trang bị luôn trên màn khi cuộn, không che nút đang chọn kể cả khi tab lùi', async ({ page }) => {
+  await open(page, '/battle/gear?view=2d', { items: FULL });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const strip = page.getByTestId('gear-strip');
+  await page.getByRole('button', { name: 'Put on Dragon Armor' }).click();
+  await expect(strip).toBeInViewport({ ratio: 1 });
+  await expect(strip).toContainText('HP +10');
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Shift+Tab');
+    const focus = await page.evaluate(() => document.activeElement.getBoundingClientRect().top);
+    const bar = await strip.boundingBox();
+    expect(focus, `lần ${i + 1}`).toBeGreaterThanOrEqual(bar.y + bar.height);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(strip).toBeHidden();
+});
+
+test('MAP-32: màn kết quả của chặng thường cũng có đường vào My Gear', async ({ page }) => {
+  await open(page, '/battle/map?stage=1&fighter=tora&seed=5&view=2d');
+  await fight(page, new Map());
+  await expect(page.getByRole('link', { name: 'My Gear' })).toHaveAttribute('href', '/battle/gear?fighter=tora');
+  await expect(page.getByTestId('map-item')).toHaveCount(0);
+});
+
 test('MAP-32: chưa đăng nhập thì mời về trang đầu; vào từ bản đồ', async ({ page }) => {
   const api = await open(page, '/battle/map?view=2d', { items: [2, 0, 0, 0, 0] });
   const link = page.getByRole('link', { name: /My Gear/ });

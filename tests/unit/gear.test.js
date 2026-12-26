@@ -123,6 +123,7 @@ describe('MAP-28: phần cộng thêm', () => {
     let all = 0;
     for (const [from, to] of [[300, 1000], [2000, 10000]]) for (let stage = 1; stage <= STAGES; stage++) {
       let won = 0;
+      const before = pass;
       for (let k = 0; k < 600; k++) {
         let b = newStageBattle({ stage, seed: k + 1, gear });
         while (b.status === 'play') {
@@ -136,6 +137,7 @@ describe('MAP-28: phần cộng thêm', () => {
         if (starsFor(b.status, b.answers.filter((x) => x.correct).length, b.answers.length) >= 2) pass++;
       }
       expect.soft(won / 600, `chặng ${stage}, nhịp ${from}`).toBeLessThanOrEqual(0.25);
+      expect.soft((pass - before) / 600, `chặng ${stage}, nhịp ${from}, 2 sao`).toBeLessThanOrEqual(0.05);
     }
     expect(pass / all).toBeLessThanOrEqual(0.03);
   });
