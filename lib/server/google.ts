@@ -3,7 +3,7 @@
 import 'server-only';
 import { b64url, fromB64url, hmac, safeEqual } from './crypto.ts';
 import { cookie, dropCookie, getCookie } from './http.ts';
-import { homeTag, normalEmail, openSignup, ownerTag, ownHome, parseHomes } from './homes.ts';
+import { googleKeys, homeTag, normalEmail, openSignup, ownerTag, ownHome, parseHomes } from './homes.ts';
 import { googleLoginReady, secretOf, signHome } from './session.ts';
 import { supabaseConfig, sbJson, type Env } from './supabase.ts';
 import { ADMIN_HEADERS, BRAND, ensureHome, shell } from './admin.ts';
@@ -47,7 +47,7 @@ export async function handleGoogleStart(request: Request, env: Env) {
   const to = new URL(AUTH_URL);
   to.search = new URLSearchParams({
     response_type: 'code',
-    client_id: String(env.GOOGLE_CLIENT_ID),
+    client_id: googleKeys(env).id,
     redirect_uri: callbackUrl(request),
     scope: 'openid email',
     state,
@@ -107,8 +107,8 @@ export async function handleGoogleCallback(request: Request, env: Env) {
       body: new URLSearchParams({
         grant_type: 'authorization_code',
         code,
-        client_id: String(env.GOOGLE_CLIENT_ID),
-        client_secret: String(env.GOOGLE_CLIENT_SECRET),
+        client_id: googleKeys(env).id,
+        client_secret: googleKeys(env).secret,
         redirect_uri: callbackUrl(request),
         code_verifier: verifier,
       }).toString(),
@@ -123,7 +123,7 @@ export async function handleGoogleCallback(request: Request, env: Env) {
   } catch {
     return down();
   }
-  const claims = readClaims(token?.id_token, String(env.GOOGLE_CLIENT_ID), nonce);
+  const claims = readClaims(token?.id_token, googleKeys(env).id, nonce);
   if (!claims) return expired();
   const email = trustedEmail(claims);
   if (!email) return refused('Google chưa xác nhận được email này. Chọn một địa chỉ Gmail nhé.');

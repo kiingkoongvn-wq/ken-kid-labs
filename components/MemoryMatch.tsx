@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -191,12 +192,12 @@ export default function MemoryMatch() {
     );
   if (view === 'pick' || !game)
     return (
-      <Shell>
+      <Shell wide>
         <h1 className="text-3xl font-extrabold">
           Memory Match <span className="ja block text-lg text-sun">記憶ゲーム</span>
         </h1>
         <p className="text-lilac">Pick a theme. Match each picture with its word.</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 wide:grid-cols-3">
           {THEMES.map((t) => (
             <button
               key={t}
@@ -221,7 +222,9 @@ export default function MemoryMatch() {
   const who = companionFor('memory');
   const pairs = state.cards.length / 2;
   return (
-    <Shell>
+    <Shell wide top={<p className="font-bold text-lilac">Turns: {state.turns}</p>}>
+      <Split>
+      <Left>
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-extrabold">
           {info.name} <span className="text-base font-bold text-lilac">· Tier {dealt.tier}</span>
@@ -235,15 +238,16 @@ export default function MemoryMatch() {
           <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
         </button>
       </div>
-      <p className="font-bold text-lilac">Turns: {state.turns}</p>
       <Companion character={who} expression={mood?.kind === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood?.kind ?? 'start', mood?.n ?? 0)} />
 
-      <div data-testid="memory-grid" className={`grid gap-2 ${dealt.cols === 3 ? 'grid-cols-3' : 'grid-cols-4'}`}>
+      </Left>
+      <Right>
+      <div data-testid="memory-grid" className={`grid gap-2 ${dealt.cols === 3 ? 'grid-cols-3 wide:grid-cols-4' : 'grid-cols-4'}`}>
         {state.cards.map((c, i) => {
           const st = state.status[i];
           const pair = pairById(dealt.theme, c.pair);
           const word = pair?.name ?? pair?.word ?? '';
-          const base = 'min-h-[72px] min-w-[44px] rounded-2xl p-1 font-extrabold select-none touch-manipulation [overflow-wrap:anywhere]';
+          const base = 'min-h-[72px] min-w-[44px] wide:min-h-[clamp(72px,16svh,132px)] rounded-2xl p-1 font-extrabold select-none touch-manipulation [overflow-wrap:anywhere]';
           if (st === 'down')
             return (
               <button key={i} type="button" aria-label={`Card ${i + 1}, hidden`} onClick={() => onCard(i)} className={`${base} bg-night-3 text-3xl text-sun shadow-[0_4px_0_rgba(0,0,0,.35)]`}>
@@ -266,11 +270,13 @@ export default function MemoryMatch() {
         })}
       </div>
 
+      </Right>
+      <Below>
       <p aria-live="polite" className="min-h-12 rounded-2xl bg-night-2 p-3 text-lg font-bold">
         {fact}
       </p>
 
-      {done && me && <Celebration game="memory" profileId={me.id} result={{ correct: Math.round((pairs * done.stars) / 3), total: pairs, stars: done.stars }} />}
+      {done && me && <Celebration reveal game="memory" profileId={me.id} result={{ correct: Math.round((pairs * done.stars) / 3), total: pairs, stars: done.stars }} />}
 
       {done && (
         <section className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
@@ -299,6 +305,8 @@ export default function MemoryMatch() {
           </div>
         </section>
       )}
+      </Below>
+      </Split>
     </Shell>
   );
 }
@@ -307,15 +315,4 @@ function synth(): SpeechSynthesis | undefined {
   if (typeof window === 'undefined') return undefined;
   const s = (window as { speechSynthesis?: SpeechSynthesis }).speechSynthesis;
   return s && typeof s.speak === 'function' ? s : undefined;
-}
-
-function Shell({ children }: { children: React.ReactNode }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
-      {children}
-    </main>
-  );
 }

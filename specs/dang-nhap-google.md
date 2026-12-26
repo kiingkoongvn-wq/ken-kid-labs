@@ -60,6 +60,7 @@ viết rõ trong danh sách, nên xóa hay đổi chỗ một dòng không làm 
 | GGL-28 | `/admin` đặt lại được mã PIN bố mẹ cho cả nhà tự tạo; thêm hồ sơ từ `/admin` vẫn chỉ vào nhà 1–99. Với số từ 100, chỉ đặt được cho nhà đã có, không tạo nhà mới. | unit |
 | GGL-29 | Nhà tự tạo (từ 100) bị giới hạn lượng ghi ngay trong cơ sở dữ liệu (`kid_usage`, trigger trên `kid_attempts`, `kid_battles`, `kid_reviews`): tối đa 1000 dòng mỗi nhà mỗi ngày và 300 000 dòng cho tất cả nhà tự tạo. Nhà 1–99 không bị giới hạn. | unit (nội dung SQL); trigger thử tay trên Postgres |
 | GGL-30 | Ở `/bo-me` đã mở khóa, nhà tự tạo có nút "Xóa cả nhà" (phải đánh dấu xác nhận): xóa mọi hồ sơ, kết quả và dòng nhà, rồi đăng xuất. Nhà 1–99 không có nút này và không xóa được. | unit |
+| GGL-31 | `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` dán dính khoảng trắng, xuống dòng hay ký tự ẩn thì được bỏ đi trước khi dùng. Lỗi đã gặp: Client ID trên Cloudflare dính dấu xuống dòng nên Google báo "The OAuth client was not found". | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 

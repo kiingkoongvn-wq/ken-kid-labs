@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { makeGrid, gridScore, updateBest } from '@/lib/game/hyakumasu.ts';
 import { loadWarmup, saveWarmup } from '@/lib/game/save.ts';
 import { fmt } from '@/lib/game/templates.ts';
+import { Split, Left, Right } from './GameShell.tsx';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 
 export default function Warmup({ seed, profileId, onDone }: { seed: number; profileId: string; onDone: () => void }) {
@@ -42,12 +43,12 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
   }, [cell]);
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">
           Warm-up <span className="ja text-lg text-sun">百ます計算</span>
         </h1>
-        <button type="button" onClick={onDone} className="h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">
+        <button type="button" onClick={onDone} className="h-11 shrink-0 whitespace-nowrap rounded-full border-2 border-lilac px-4 font-bold text-lilac">
           Skip warm-up
         </button>
       </div>
@@ -65,7 +66,8 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
           </button>
         </div>
       ) : (
-        <>
+        <Split>
+          <Left>
           <p className="text-lilac">Add the row number and the column number. 行と列の数をたそう。</p>
           <div className="overflow-x-auto rounded-2xl bg-white p-1 text-night">
             <table className="w-full border-collapse text-center text-sm tabular-nums">
@@ -95,7 +97,7 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
                           key={j}
                           id={`hm-${idx}`}
                           aria-current={idx === cell ? 'true' : undefined}
-                          className={`h-7 min-w-7 border border-lilac ${idx === cell ? 'bg-sun font-extrabold' : ''}`}
+                          className={`h-7 min-w-7 lg:h-9 border border-lilac ${idx === cell ? 'bg-sun font-extrabold' : ''}`}
                         >
                           {answers[i][j]}
                         </td>
@@ -106,7 +108,9 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
               </tbody>
             </table>
           </div>
-          <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
+          </Left>
+          <Right>
+          <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3 short:p-2">
             <span className="text-2xl font-extrabold tabular-nums">
               {fmt(grid.rows[r])} + {grid.cols[c] < 0 ? `(${fmt(grid.cols[c])})` : grid.cols[c]} =
             </span>
@@ -114,13 +118,14 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
             <DeleteButton onClick={() => key('Backspace')} />
           </div>
           <Keypad onKey={key} operators={false} />
-          <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky text-xl font-extrabold text-night">
+          <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky short:h-11 text-xl font-extrabold text-night">
             − negative
           </button>
-          <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+          <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] low:h-12 short:h-11">
             Next square ({cell + 1}/100)
           </button>
-        </>
+          </Right>
+        </Split>
       )}
     </section>
   );
