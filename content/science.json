@@ -3893,7 +3893,7 @@
       },
       {
         "id": "x_energy_05",
-        "question": "In science, in which case is work done on the box?",
+        "question": "In science, in which case is work done?",
         "choices": [
           "Holding a heavy bag still",
           "Pushing a box across the floor",
