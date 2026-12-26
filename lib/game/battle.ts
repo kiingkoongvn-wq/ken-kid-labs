@@ -113,6 +113,8 @@ export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
   const plan = b.foePlan[b.round];
   if (plan.hits && s.foeMove === 'wait' && s.elapsed >= plan.at) s = { ...s, foeMove: 'windup' };
   if (s.foeMove === 'windup' && s.elapsed >= plan.at + WINDUP_MS) s = foeStrikes(s);
+  // Hết giờ mà máy chưa đánh lần nào thì đánh luôn (BTL-31).
+  if (s.elapsed >= limitMs(b) && s.foeMove !== 'done') s = foeStrikes(s);
   // Bị K.O. khi chưa kịp trả lời, hoặc hết giờ: câu này tính là lỡ.
   if (s.hp <= 0 || s.elapsed >= limitMs(b)) s = { ...s, phase: 'reveal', streak: 0, ...log(s, null, false) };
   return { battle: settle(s), hit: { ...NO_HIT, taken: b.hp - s.hp } };
@@ -124,8 +126,7 @@ export function answer(b: Battle, picked: number): { battle: Battle; hit: Hit } 
   const correct = picked === q.answer;
   const base: Battle = { ...b, phase: 'reveal', ...log(b, picked, correct) };
   if (!correct) {
-    const missed = { ...base, streak: 0 };
-    const s = b.foePlan[b.round].hits && b.foeMove !== 'done' ? foeStrikes(missed) : missed;
+    const s = foeStrikes({ ...base, streak: 0 }); // sai thì luôn bị đánh, dù máy định bỏ câu này hay đã đánh rồi (BTL-31)
     return { battle: settle(s), hit: { ...NO_HIT, taken: b.hp - s.hp } };
   }
   const streak = b.streak + 1;

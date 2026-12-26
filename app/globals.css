@@ -260,37 +260,46 @@ body {
    Khoảng lao tới tính theo bề rộng võ đài (cqw). Tắt hết khi giảm chuyển động (luật chung ở đầu file). */
 .btl-arena {
   container-type: size;
-  height: clamp(140px, 32dvh, 420px);
-  transition: height 0.3s ease 0.7s;
+  height: clamp(140px, 32svh, 420px); /* svh: thanh địa chỉ ẩn hiện cũng không đổi cỡ (BTL-30) */
 }
 @media (min-width: 640px) {
   .btl-arena {
-    height: clamp(140px, 42dvh, 420px);
+    height: clamp(140px, 42svh, 420px);
   }
 }
 @media (max-height: 700px) {
   .btl-arena {
-    height: clamp(140px, 24dvh, 420px);
+    height: clamp(112px, 18svh, 420px);
   }
 }
-/* Đang đọc lời giải thích: võ đài thu lại để không che đáp án. */
-.btl-arena-small {
-  height: 120px;
+/* Trong trận trang đứng yên, vừa khít màn hình; câu hay lời giải thích dài thì chỉ .btl-panel cuộn (BTL-30). */
+.btl-fight {
+  height: 100svh;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.btl-left {
+  flex: none;
+}
+.btl-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.btl-explain {
+  max-height: 100%;
 }
 /* Điện thoại xoay ngang (BTL-18): võ đài bên trái, câu hỏi bên phải. */
 @media (max-height: 500px) and (orientation: landscape) {
   .btl-fight {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr);
     max-width: none;
   }
-  .btl-left {
-    position: sticky;
-    top: 0.5rem;
-  }
   .btl-arena {
-    height: calc(100dvh - 7.5rem);
+    height: calc(100svh - 7.5rem);
   }
 }
 .btl-outline {

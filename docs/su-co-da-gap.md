@@ -171,3 +171,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   đọc từng cặp. Cùng loại với BH-14.
 - **Chặn bằng:** bảng `NEAR`, `SKIP` trong `lib/game/language.ts`, BTL-26 kiểm các cặp đó qua 200 trận mỗi mức. Thêm từ mới vào Memory Match hay
   bảng từ STEM Reading thì `content-checker` đọc lại các cặp mới.
+
+## BH-21: Trả lời sai mà quái vật đứng im, võ đài phóng to thu nhỏ trên điện thoại
+
+- **Chuyện gì:** chủ dự án chơi trên điện thoại thấy khung hình lúc nhỏ lúc to, và thỉnh thoảng trả lời sai mà không bị đánh.
+- **Nguyên nhân gốc:** cả hai đều làm đúng spec cũ. Võ đài cố ý thu lại khi hiện lời giải thích, và chiều cao tính theo `dvh` nên đổi khi
+  thanh địa chỉ ẩn hiện. Quái vật "định bỏ qua" một phần số câu, bé không nhìn thấy điều đó nên tưởng là lỗi.
+- **Chặn bằng:** BTL-30 đo khung võ đài ở mọi trạng thái, BTL-31 kiểm mọi câu ở mọi mức. Luật ngẫu nhiên mà bé không nhìn thấy thì không
+  được làm phản hồi của trò khác nhau ở cùng một thao tác. Cỡ khung trong trận dùng `svh`, không dùng `dvh`.
