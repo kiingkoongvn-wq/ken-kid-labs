@@ -11,7 +11,8 @@ import { NAMES, STAGE_NAMES } from '../game/companions.ts';
 import { sanitizeIcon } from './icon-image.ts';
 import { listMeta, parseSlot } from './icons.ts';
 import { loadSkills } from './skills.ts';
-import { REGIONS, currentStage, stageInfo, totalStars, STAGES } from '../game/adventure.ts';
+import { REGIONS, currentStage, stageInfo, totalStars, STAGES, type SavedMap } from '../game/adventure.ts';
+import { ITEMS, ownedCount } from '../game/gear.ts';
 import { readSave } from './save.ts';
 import { loadBattles } from './battles.ts';
 import { loadWeakSpots } from './history.ts';
@@ -306,9 +307,9 @@ const stageVi = (n: number) => {
 };
 const capital = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
 
-function battlesBlock(list: BattleItem[], weak: WeakSpot[], stars: number[]) {
+function battlesBlock(list: BattleItem[], weak: WeakSpot[], { stars, items }: Pick<SavedMap, 'stars' | 'items'>) {
   const sum = totalStars(stars);
-  const map = `<p data-testid="map-progress">${sum ? `Bản đồ: bé đang ở vùng ${stageVi(currentStage(stars, TOP_GRADE))}, được ${sum}/${STAGES * 3} sao.` : 'Bản đồ: bé chưa có sao nào trên bản đồ.'}</p>`;
+  const map = `<p data-testid="map-progress">${sum ? `Bản đồ: bé đang ở vùng ${stageVi(currentStage(stars, TOP_GRADE))}, được ${sum}/${STAGES * 3} sao. Vật phẩm quý hiếm: ${ownedCount(items)}/${ITEMS.length}.` : 'Bản đồ: bé chưa có sao nào trên bản đồ.'}</p>`;
   if (!list.length) return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${map}<p class="muted">Bé chưa đấu trận nào.</p></section>`;
   const rows = list
     .map((b) => `<tr><th scope="row">${esc(tokyoTime(b.played_at))}</th><td>${RESULT_VI[b.result]}</td><td>${esc(capital(b.foe))}</td><td>${b.stage ? `Bản đồ ${stageVi(b.stage)}` : SUBJECT_VI[b.subject]}</td><td>${esc(LEVEL_VI[b.level] ?? b.level)}</td><td>${b.correct}/${b.rounds}</td></tr>`)
@@ -401,7 +402,7 @@ async function progressView(id: string, cfg: SupabaseConfig) {
   const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
   if (!me) return page(404, `<div class="panel"><h1>Không tìm thấy hồ sơ</h1>${BACK}</div>`, {}, 'home');
   const [stats, skills, battles, weak, saved] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id), readSave(cfg, id)]);
-  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map.stars ?? []));
+  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak, saved.save?.map ?? { stars: [], items: [] }));
 }
 
 export async function handleAdminGet({ request, env }: Ctx) {

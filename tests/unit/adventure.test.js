@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { FAKE_ENV, KID_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
+import { BARE } from '../../lib/game/gear.ts';
 import { signKid } from '../../lib/server/profiles.ts';
 import { REGIONS, STAGES, STEPS, cleanStars, currentStage, extraMs, isOpen, loadMap, recordStage, saveMap, stageInfo, starsFor, totalStars } from '../../lib/game/adventure.ts';
 import { newStageBattle, stageTopics } from '../../lib/game/stageBattle.ts';
@@ -212,8 +213,8 @@ describe('MAP-10: lưu sao', () => {
     expect(cleanStars([3, 9, 2])).toEqual(at({ 1: 3, 3: 2 }));
     expect(cleanStars(Array(99).fill(1))).toHaveLength(55);
     const s = store();
-    for (const raw of ['{', '[]', '"x"', 'null']) { s.setItem('kl_map_a', raw); expect(loadMap(s, 'a')).toEqual({ stars: at({}), losses: {} }); }
-    expect(cleanSave({ map: { stars: [2, 'a'] } }).map).toEqual({ stars: at({ 1: 2 }) });
+    for (const raw of ['{', '[]', '"x"', 'null']) { s.setItem('kl_map_a', raw); expect(loadMap(s, 'a')).toEqual({ stars: at({}), losses: {}, items: [0, 0, 0, 0, 0], worn: BARE }); }
+    expect(cleanSave({ map: { stars: [2, 'a'] } }).map).toEqual({ stars: at({ 1: 2 }), items: [0, 0, 0, 0, 0], worn: BARE });
   });
   it('MAP-10: gộp hai máy lấy sao cao hơn; ghi về máy giữ số lần thua', () => {
     const a = cleanSave({ map: { stars: at({ 1: 3, 2: 1 }) } });
@@ -251,7 +252,7 @@ describe('MAP-10: lưu sao', () => {
     const s = store();
     saveMap(s, KID_ID, recordStage(recordStage(loadMap(s, KID_ID), 1, 'won', 2), 2, 'lost', 0));
     expect([...s.map.keys()]).toEqual([`kl_map_${KID_ID}`]);
-    expect(s.map.get(`kl_map_${KID_ID}`)).toMatch(/^\{"stars":\[[0-3,]+\],"losses":\{"\d+":\d+\}\}$/);
+    expect(s.map.get(`kl_map_${KID_ID}`)).toMatch(/^\{"stars":\[[0-3,]+\],"losses":\{"\d+":\d+\},"items":\[[0-3,]+\],"worn":\{("(weapon|shield|clothes|hat|charm)":(null|"[a-z-]+"),?){5}\}\}$/);
   });
 });
 
@@ -312,6 +313,9 @@ describe('MAP-11, MAP-15: gửi kết quả', () => {
     expect(html).toContain('Bản đồ 小5, chặng 2');
     expect(html).toContain('<td>Setsuga</td>');
     expect(await show(null)).toContain('chưa có sao nào trên bản đồ');
+    // MAP-33: vật phẩm; boss vùng đầu đã hạ nên có ít nhất một món.
+    expect(html).toContain('Vật phẩm quý hiếm: 1/15');
+    expect(await show({ map: { stars, items: [3, 2, 0, 0, 0] } })).toContain('Vật phẩm quý hiếm: 5/15');
   });
 });
 
@@ -326,6 +330,7 @@ describe('MAP-14, MAP-17: Quick Fight không đổi', () => {
   });
   it('MAP-17: lib/game/adventure.ts (dùng ở sảnh qua save.ts) không kéo theo kho câu hỏi', () => {
     const imports = [...read('lib/game/adventure.ts').matchAll(/^import (?!type).*from '(.+)'/gm)].map((m) => m[1]);
-    expect(imports).toEqual([]);
+    expect(imports).toEqual(['./gear.ts']);
+    expect(read('lib/game/gear.ts')).not.toMatch(/^import/m);
   });
 });

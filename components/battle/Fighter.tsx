@@ -3,6 +3,8 @@
 // để CSS (.r-* trong app/globals.css) xoay quanh khớp. Khớp vai 90,124; hông 84,158 và 104,158; cổ 98,108.
 import type { ReactNode } from 'react';
 import type { FighterId } from './cast.ts';
+import { WornArt } from './ItemArt.tsx';
+import { BARE, type Worn } from '@/lib/game/gear.ts';
 
 const INK = '#1d1626';
 const line = { stroke: INK, strokeWidth: 4, strokeLinejoin: 'round', strokeLinecap: 'round' } as const;
@@ -153,7 +155,7 @@ function Leg({ part, x, look }: { part: 'front' | 'back'; x: number; look: Look 
   );
 }
 
-export default function Fighter({ who, face = 'ready', flip = false, className = '' }: { who: FighterId; face?: 'ready' | 'hit' | 'glad'; flip?: boolean; className?: string }) {
+export default function Fighter({ who, face = 'ready', flip = false, worn = BARE, className = '' }: { who: FighterId; worn?: Worn; face?: 'ready' | 'hit' | 'glad'; flip?: boolean; className?: string }) {
   const k = LOOK[who];
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false" className={`btl-rig block overflow-visible ${flip ? '-scale-x-100' : ''} ${className}`}>
@@ -167,7 +169,10 @@ export default function Fighter({ who, face = 'ready', flip = false, className =
         {k.hairBack}
         {k.torso}
         <path d="M74 114 L66 164 H84 L86 114 z" fill={INK} opacity=".22" />
+        <WornArt slot="clothes" id={worn.clothes} />
+        <WornArt slot="charm" id={worn.charm} />
       </g>
+      <WornArt slot="shield" id={worn.shield} />
       <g data-part="head" className="r-head">
         <path d="M58 72 C58 44 78 32 101 32 C128 32 144 50 144 73 C144 98 124 111 101 111 C76 111 58 98 58 72 z" fill={k.skin} {...line} />
         <path d="M60 82 C68 100 88 108 118 109 C92 116 62 106 60 82 z" fill={INK} opacity=".16" />
@@ -182,9 +187,10 @@ export default function Fighter({ who, face = 'ready', flip = false, className =
         {face === 'glad' && <path d="M103 79 q7 -11 14 0 M125 79 q6 -11 13 0" fill="none" stroke={INK} strokeWidth="4.5" strokeLinecap="round" />}
         {who !== 'sora' && <path d={face === 'ready' ? 'M116 95 h10' : face === 'glad' ? 'M112 91 q9 14 18 0 z' : 'M113 97 q7 -8 14 0'} fill={face === 'glad' ? '#8e2433' : 'none'} stroke={INK} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />}
         {k.hair}
+        <WornArt slot="hat" id={worn.hat} />
       </g>
       <g data-part="arm" className="r-arm">
-        <g data-part="weapon">{k.weapon}</g>
+        <g data-part="weapon">{worn.weapon ? <WornArt slot="weapon" id={worn.weapon} /> : k.weapon}</g>
         <path d="M90 124 L117 144" stroke={INK} strokeWidth="24" strokeLinecap="round" />
         <path d="M90 124 L115 142" stroke={k.sleeve} strokeWidth="16" strokeLinecap="round" />
         <circle cx="121" cy="145" r="8.5" fill={k.skin} {...line} />

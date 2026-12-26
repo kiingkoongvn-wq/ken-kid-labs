@@ -4,6 +4,8 @@ import { PLAIN, scaleOf, type FoeLook } from '../looks.ts';
 import { MOODS, aura as around } from './aura.ts';
 import { BLOCK, CLIPS, FINISH, mix, sample, type Clip, type Pose } from './clips.ts';
 import { GLOW_PARTS, gearOf, type Gear } from './gear.ts';
+import { itemMeshes, type Kit } from './items.ts';
+import { BARE, SLOTS, type Worn } from '@/lib/game/gear.ts';
 import { ID, Painter, chain, lens, lookAt, move, mul, rotX, rotY, rotZ, size, type M4, type Mesh, type V3 } from './gl.ts';
 import { HIT, SPELLS, circle, clamp, glow, hump, light, shield, shine, solid, type Cast } from './magic.ts';
 import { dice, props, scenery, type Model } from './models.ts';
@@ -16,21 +18,21 @@ const FOV = 0.78;
 const AWAY = 0.22; // quái vật to nên đứng lùi ra một chút
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as V3;
 const TINT: Partial<Record<Element, V3>> = { fire: [1, 0.48, 0.18], wind: [0.45, 1, 0.8], earth: [1, 0.74, 0.38], thunder: [0.58, 0.72, 1], ice: [0.5, 0.85, 1], seal: [0.75, 0.45, 1] };
-const tintOf = (who: ActorId, m: Move) => (m.motion === 'special' || m.motion === 'throw' ? null : TINT[m.element]) ?? rgb(ACTORS[who].color);
+const tintOf = (who: ActorId, m: Move) => m.color ? rgb(m.color) : (m.motion === 'special' || m.motion === 'throw' ? null : TINT[m.element]) ?? rgb(ACTORS[who].color);
 
 // foul: chiêu của quái vật vừa bị đỡ, nổ trên mặt khiên trước khi bé phản công (BTL-25).
 export type Strike = { id: number; by: 'me' | 'foe'; special: boolean; blocked: boolean; move: Move; foul?: Move };
-export type State = { me: FighterId; foe: ActorId; windup: boolean; strike: Strike | null; down: 'me' | 'foe' | null; look?: FoeLook }; // look: cấp của quái vật trên bản đồ (MAP-18), không có là Quick Fight
+export type State = { me: FighterId; foe: ActorId; windup: boolean; strike: Strike | null; down: 'me' | 'foe' | null; look?: FoeLook; worn?: Worn }; // worn: đồ bé đang đeo (MAP-30); look: cấp của quái vật trên bản đồ (MAP-18), không có là Quick Fight
 export type Frame = { spot: number; gap: number; foot: number }; // px: cạnh ô, khoảng từ giữa tới ô, chân ô cách đáy
 
 type Part = [Mesh, M4];
-const wardrobe = new WeakMap<Painter, Map<string, Gear>>();
-function gear(p: Painter, who: ActorId, rank: number): Gear | undefined {
-  if (!isMonster(who) || rank < 2) return undefined;
-  const mine = wardrobe.get(p) ?? new Map<string, Gear>();
+const wardrobe = new WeakMap<Painter, Map<string, Gear & Kit>>();
+function gear(p: Painter, who: ActorId, rank: number, worn: Worn): (Gear & Kit) | undefined {
+  if (isMonster(who) ? rank < 2 : SLOTS.every((s) => !worn[s])) return undefined;
+  const mine = wardrobe.get(p) ?? new Map<string, Gear & Kit>();
   wardrobe.set(p, mine);
-  const key = `${who}${rank}`;
-  const g = mine.get(key) ?? gearOf(p, who, rank);
+  const key = isMonster(who) ? `${who}${rank}` : `${who} ${SLOTS.map((s) => worn[s]).join()}`;
+  const g = mine.get(key) ?? (isMonster(who) ? gearOf(p, who, rank) : itemMeshes(p, who, worn));
   mine.set(key, g);
   return g;
 }
@@ -40,7 +42,7 @@ const PALE: V3 = [1.2, 1.18, 1.14]; // quái vật con màu nhạt
 // Boss đổi dạng: ngả hẳn sang màu của chính nó và sáng lên, kể cả bộ lông trắng.
 const fury = (who: ActorId) => rgb(ACTORS[who].color).map((v) => 0.46 + 0.84 * v * v) as V3;
 // Ghép các khớp thành danh sách lưới + ma trận.
-export function rig(m: Model, who: ActorId, q: Pose, root: M4, face: 'eyes' | 'shut' | 'glad', time: number, extra?: Gear, lights?: Part[]): Part[] {
+export function rig(m: Model, who: ActorId, q: Pose, root: M4, face: 'eyes' | 'shut' | 'glad', time: number, extra?: Gear & Kit, lights?: Part[]): Part[] {
   const v = (p: V3) => move(...p);
   const b = bones(who);
   const body = chain(root, move(0, b.hip, 0), rotX(q.pitch), move(0, -b.hip, 0), size(1 + q.squash * 0.5, 1 - q.squash, 1 + q.squash * 0.5), move(0, b.hip, 0));
@@ -61,7 +63,9 @@ export function rig(m: Model, who: ActorId, q: Pose, root: M4, face: 'eyes' | 's
     const fore = chain(arm, v(b.elbow), rotX(r ? q.foreR : q.foreL));
     out.push([r ? m.armR : m.armL, arm], [r ? m.foreR : m.foreL, fore]);
     if (extra?.fore) out.push([extra.fore, fore]);
-    if (r && m.weapon) out.push([m.weapon, chain(fore, v(b.wrist), rotX(q.wrist))]);
+    if (!r && extra?.shield) out.push([extra.shield, fore]);
+    const held = extra?.weapon ?? m.weapon;
+    if (r && held) out.push([held, chain(fore, v(b.wrist), rotX(q.wrist))]);
     const wing = r ? m.wingR : m.wingL;
     if (wing && b.wing) out.push([wing, chain(torso, move(side * b.wing[0], b.wing[1], b.wing[2]), rotY(side * (0.55 + Math.sin(time * 4) * 0.22 - q.up * 0.5)), rotZ(side * (Math.sin(time * 4 + 0.6) * 0.12 + q.up * 0.3)))]);
     out.push([r ? m.legR : m.legL, chain(body, move(side * b.leg[0], b.leg[1], b.leg[2]), rotX(r ? q.legR : q.legL))]);
@@ -136,7 +140,7 @@ export function createScene(canvas: HTMLCanvasElement) {
     const face = hurtNow ? 'shut' : st.down && !isDown && ko > 0 ? 'glad' : (now + (mine ? 0 : 1.7)) % 3.4 < 0.1 ? 'shut' : 'eyes';
     const lights: Part[] = [];
     const { rank, rage } = mine ? PLAIN : look();
-    return { parts: rig(model(paint, who), who, q, root, face, now, gear(paint, who, rank), lights), lights, tint: rage ? fury(who) : rank === 1 && !look().boss ? PALE : undefined, flash, mirror: side === -1, glow: st.windup && !mine && !hit };
+    return { parts: rig(model(paint, who), who, q, root, face, now, gear(paint, who, rank, st.worn ?? BARE), lights), lights, tint: rage ? fury(who) : rank === 1 && !look().boss ? PALE : undefined, flash, mirror: side === -1, glow: st.windup && !mine && !hit };
   }
 
   // xs: chỗ đứng của [người chơi, đối thủ].
@@ -332,11 +336,11 @@ export function createScene(canvas: HTMLCanvasElement) {
 }
 
 // Tranh động cho màn chọn và màn kết quả: một ngữ cảnh WebGL vẽ lần lượt rồi chép sang canvas 2D của từng ô.
-type Card = { to: HTMLCanvasElement; who: ActorId; glad: boolean; look: FoeLook; lost: () => void };
+type Card = { to: HTMLCanvasElement; who: ActorId; glad: boolean; look: FoeLook; worn: Worn; lost: () => void };
 let studio: { paint: Painter; from: HTMLCanvasElement } | null = null;
 const cards = new Set<Card>();
 let showing = 0;
-export function portrait(to: HTMLCanvasElement, who: ActorId, glad: boolean, lost: () => void, look = PLAIN): () => void {
+export function portrait(to: HTMLCanvasElement, who: ActorId, glad: boolean, lost: () => void, look = PLAIN, worn = BARE): () => void {
   if (!studio) {
     const from = document.createElement('canvas');
     from.width = from.height = 320;
@@ -347,7 +351,7 @@ export function portrait(to: HTMLCanvasElement, who: ActorId, glad: boolean, los
     studio = { from, paint: new Painter(from, true) };
   }
   const { from, paint } = studio;
-  const card = { to, who, glad, lost, look };
+  const card = { to, who, glad, lost, look, worn };
   cards.add(card);
   to.width = to.height = 320;
   const tick = (ms: number) => {
@@ -357,7 +361,7 @@ export function portrait(to: HTMLCanvasElement, who: ActorId, glad: boolean, los
       const vp = mul(lens(0.5, 1, 0.5, 30, 0), lookAt([0, 1.55, 5.5], [0, 1.22, 0]));
       paint.begin(vp, [0, 0, 0], [50, 60], 0);
       const lights: Part[] = [];
-      const parts = rig(model(paint, c.who), c.who, q, chain(move(0, q.up, 0), rotY(0.55 - q.yaw * 0.25), size(isMonster(c.who) ? 0.94 * scaleOf(c.look) * (c.look.boss ? 0.92 : 1) : 1)), c.glad ? 'glad' : now % 3.4 < 0.1 ? 'shut' : 'eyes', now, gear(paint, c.who, c.look.rank), lights);
+      const parts = rig(model(paint, c.who), c.who, q, chain(move(0, q.up, 0), rotY(0.55 - q.yaw * 0.25), size(isMonster(c.who) ? 0.94 * scaleOf(c.look) * (c.look.boss ? 0.92 : 1) : 1)), c.glad ? 'glad' : now % 3.4 < 0.1 ? 'shut' : 'eyes', now, gear(paint, c.who, c.look.rank, c.worn), lights);
       for (const [m, at4] of parts) paint.draw(m, at4, { ink: 0.024, tint: c.look.rank === 1 && !c.look.boss ? PALE : undefined });
       for (const [m, at4] of lights) paint.draw(m, at4, light(rgb(ACTORS[c.who].color), 0.7));
       const g = c.to.getContext('2d');

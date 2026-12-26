@@ -32,7 +32,7 @@ export async function handleSaveGet(request: Request, env: Env) {
   }
 }
 
-async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save; old: boolean } | null> {
+async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save; old: 'map' | 'items' | null } | null> {
   const raw = await readLimited(request, MAX_SAVE);
   if (raw === null) return null;
   try {
@@ -41,7 +41,7 @@ async function readBody(request: Request): Promise<{ id: string; rev: number; sa
     const { id, rev, save } = v;
     if (typeof id !== 'string' || !Number.isInteger(rev) || (rev as number) < 0 || (rev as number) >= MAX_REV) return null;
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
-    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) };
+    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) ? 'map' : (save.map as { items?: unknown } | null)?.items === undefined ? 'items' : null };
   } catch {
     return null;
   }
@@ -71,7 +71,12 @@ export async function handleSavePut(request: Request, env: Env) {
       if (body.old) {
         const now = await readSave(cfg, id);
         if (now.rev !== body.rev) return conflict();
-        if (now.save) body.save.map = now.save.map;
+        // Trang mở từ trước khi có trang bị thì gửi sao mà không có vật phẩm: giữ vật phẩm và đồ đang đeo (MAP-29).
+        if (now.save) {
+          const { map } = body.save;
+          const kept = now.save.map;
+          body.save.map = body.old === 'map' ? kept : { ...kept, stars: map.stars, items: kept.items.map((n, r) => Math.max(n, map.items[r])) };
+        }
       }
       const rows = await sbJson<unknown[]>(cfg, `kid_progress?profile_id=eq.${id}&rev=eq.${body.rev}&select=rev`, {
         method: 'PATCH',

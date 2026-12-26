@@ -190,7 +190,7 @@ describe('/api/save', () => {
     expect(f.mock.calls[0][1].method).toBe('POST');
     expect(JSON.parse(f.mock.calls[0][1].body)).toEqual([{ profile_id: KID_ID, data: cleanSave({ warmup: 9000 }), rev: 1 }]);
     f = mockFetch(() => jsonRes([{ rev: 5 }]));
-    res = await put({ id: KID_ID, rev: 4, save: { map: {} } }); // Sửa 12/2026 (MAP-10): thiếu map là trang cũ, có test riêng
+    res = await put({ id: KID_ID, rev: 4, save: { map: { items: [] } } }); // Sửa 12/2026 (MAP-10, MAP-29): thiếu map hay vật phẩm là trang cũ, có test riêng
     expect(await res.json()).toEqual({ id: KID_ID, rev: 5 });
     expect(f.mock.calls[0][0]).toContain(`kid_progress?profile_id=eq.${KID_ID}&rev=eq.4&`);
     expect(f.mock.calls[0][1].method).toBe('PATCH');

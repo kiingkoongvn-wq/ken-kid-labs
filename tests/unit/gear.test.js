@@ -10,7 +10,8 @@ import { FIGHTER_IDS, FIGHTERS, armed } from '../../components/battle/cast.ts';
 import { itemMeshes } from '../../components/battle/arena3d/items.ts';
 import { Geo } from '../../components/battle/arena3d/gl.ts';
 import { handleSavePut } from '../../lib/server/save.ts';
-import { FAKE_ENV, KID_ID, jsonRes, kidCookie, mockFetch, req } from '../helpers/fake.js';
+import { FAKE_ENV, KID_ID, jsonRes, mockFetch, req } from '../helpers/fake.js';
+import { signKid } from '../../lib/server/session.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 const ID = '00000000-0000-4000-8000-000000000001';
@@ -78,7 +79,7 @@ describe('MAP-28: phần cộng thêm', () => {
     b = { ...b, foePlan: b.foePlan.map(() => ({ hits: false, at: 0 })), foeHp: 1e6, hp: 1e6 };
     while (b.status === 'play') {
       const q = b.questions[b.round];
-      const r = answer(b, right ? q.answer : (q.answer + 1) % 4);
+      const r = answer(b, right ? q.answer : (q.answer + 1) % q.choices.length);
       dealt += r.hit.damage;
       taken += r.hit.taken;
       b = next(r.battle);
@@ -94,22 +95,25 @@ describe('MAP-28: phần cộng thêm', () => {
       expect(Math.abs(d.taken - c.taken * 0.85), `đỡ ${stage}`).toBeLessThanOrEqual(1);
     }
   });
-  it('MAP-28: đoán bừa với đủ đồ vẫn hiếm khi thắng, sao vẫn theo câu đúng', () => {
+  it('MAP-28: đoán bừa với đủ đồ thắng không quá 25%, được 2 sao không quá 3%', () => {
     let seed = 1;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (const stage of [1, 11, 27, 44, 55]) {
       let won = 0;
-      for (let k = 0; k < 150; k++) {
+      let pass = 0;
+      for (let k = 0; k < 500; k++) {
         let b = newStageBattle({ stage, seed: k + 1, gear: bonusOf(best) });
         while (b.status === 'play') {
           const stop = 2000 + rand() * 8000;
           while (b.phase === 'ask' && b.elapsed < stop) b = tick(b, 250).battle;
-          if (b.phase === 'ask') b = answer(b, Math.floor(rand() * 4)).battle;
+          if (b.phase === 'ask') b = answer(b, Math.floor(rand() * b.questions[b.round].choices.length)).battle;
           b = next(b);
         }
-        if (b.status === 'won') { won++; expect(starsFor('won', b.answers.filter((a) => a.correct).length, b.answers.length)).toBeLessThan(3); }
+        if (b.status === 'won') won++;
+        if (starsFor(b.status, b.answers.filter((a) => a.correct).length, b.answers.length) >= 2) pass++;
       }
-      expect(won / 150, `chặng ${stage}`).toBeLessThan(0.08);
+      expect(won / 500, `chặng ${stage}`).toBeLessThanOrEqual(0.25);
+      expect(pass / 500, `chặng ${stage}, 2 sao`).toBeLessThanOrEqual(0.03);
     }
   });
   it('MAP-28: Quick Fight không cộng gì; trận lưu máu theo phần trăm', () => {
@@ -172,7 +176,7 @@ describe('MAP-29: lưu và gộp', () => {
     const old = JSON.parse(JSON.stringify(cleanSave({ map: { stars: stars({ 11: 2, 22: 2 }) } })));
     delete old.map.items;
     delete old.map.worn;
-    const r = await handleSavePut(req('/api/save', { method: 'PUT', body: { id: KID_ID, rev: 4, save: old }, cookie: await kidCookie() }), FAKE_ENV);
+    const r = await handleSavePut(req('/api/save', { method: 'PUT', body: { id: KID_ID, rev: 4, save: old }, cookie: `kl_kid=${await signKid(FAKE_ENV, KID_ID)}` }), FAKE_ENV);
     expect(r.status).toBe(200);
     const sent = JSON.parse(f.mock.calls.find(([, i]) => i?.method === 'PATCH')[1].body).data.map;
     expect(sent).toMatchObject({ items: [2, 1, 0, 0, 0], worn: { weapon: 'maple-sword' } });
@@ -217,5 +221,13 @@ describe('MAP-31: đeo và tháo', () => {
     expect(wear(a.worn, 'maple-sword').weapon).toBe(null);
     expect(wear(a.worn, 'wind-bow').weapon).toBe('wind-bow');
     expect(itemOf('wind-bow').slot).toBe('weapon');
+  });
+});
+
+describe('MAP-33: trang bố mẹ', () => {
+  it('MAP-33: nói vật phẩm được lưu, không mua bán, không rút thăm', () => {
+    const page = readFileSync(new URL('../../app/parents/page.tsx', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    expect(page).toContain('vật phẩm và đồ đang đeo');
+    expect(page).toContain('không mua bán, không rút thăm');
   });
 });

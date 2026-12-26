@@ -5,21 +5,22 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { api, type Profile } from './api.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
-import { ACTORS, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
+import { ACTORS, armed, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
 import { Circle, Shield, Slash } from './battle/Effects.tsx';
 import { PLAIN, foeMove, foeName, lookOf, type FoeLook } from './battle/looks.ts';
+import GearScreen, { NewItem } from './battle/GearScreen.tsx';
 import MapScreen, { ModeTabs, Stars } from './battle/MapScreen.tsx';
 import Stage from './battle/Stage.tsx';
 import { Arena3D, Portrait3D } from './battle/View3D.tsx';
 import {
-  MAX_HP,
   SPECIAL_EVERY,
   answer,
   isSubject,
   limitMs,
   loadRecord,
+  maxHp,
   newBattle,
   next,
   raging,
@@ -35,7 +36,8 @@ import {
   type Level,
   type Subject,
 } from '@/lib/game/battle.ts';
-import { NEED, REGIONS, STAGES, extraMs, isOpen, loadMap, recordStage, saveMap, stageInfo, starsFor, type MapProgress } from '@/lib/game/adventure.ts';
+import { BARE, PER_BOSS, bonusOf, wear, type Item, type ItemId, type Worn } from '@/lib/game/gear.ts';
+import { NEED, REGIONS, STAGES, extraMs, isOpen, loadMap, prizeOf, recordStage, saveMap, stageInfo, starsFor, type MapProgress } from '@/lib/game/adventure.ts';
 import { newStageBattle } from '@/lib/game/stageBattle.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 
@@ -112,7 +114,8 @@ async function flush(id: string) {
 const WORD: Record<Element, string> = { steel: 'ザシュッ!', fire: 'ゴォォッ!', wind: 'ビュオッ!', earth: 'ズドン!', thunder: 'バリバリッ!', ice: 'カキン!', seal: 'バシッ!' };
 
 // adventure: /battle/map (specs/ban-do.md). Cùng một trận đấu, chỉ khác màn chọn, luật của chặng và màn kết quả.
-export default function Battle({ adventure = false }: { adventure?: boolean }) {
+// gear: /battle/gear, màn trang bị; dùng chung phần đăng nhập, đồng bộ và cách vẽ chiến binh.
+export default function Battle({ adventure = false, gear = false }: { adventure?: boolean; gear?: boolean }) {
   const [view, setView] = useState<View>('loading');
   const [me, setMe] = useState<Profile | null>(null);
   const [record, setRecord] = useState<BattleRecord | null>(null);
@@ -125,7 +128,8 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
   const [match, setMatch] = useState(0);
   const [map, setMap] = useState<MapProgress | null>(null);
   const [stage, setStage] = useState(0); // chặng đang đấu, 0 là Quick Fight
-  const [earned, setEarned] = useState(0);
+  const [earned, setEarned] = useState<{ stars: number; item: Item | null }>({ stars: 0, item: null });
+  const [worn, setWorn] = useState<Worn>(BARE); // đồ đeo trong trận này: món vừa thắng chỉ hiện từ màn kết quả
   // Cảnh 3D là mặc định; máy không có WebGL2 hay bé chọn giảm chuyển động thì dùng hình 2D đứng yên (BTL-22).
   const [solid, setSolid] = useState(true);
   const flatten = useCallback(() => setSolid(false), []);
@@ -144,15 +148,16 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
   }, []);
 
   const begin = useCallback(
-    (s: Setup, seed: number, skipCount = false, n = 0, extra = 0) => {
+    (s: Setup, seed: number, progress: MapProgress, skipCount = false, n = 0) => {
       setSetup(s);
+      setWorn(progress.worn);
       setStage(n);
       const at = n ? stageInfo(n) : null;
       setFoe(at ? stageMonster(at.region, at.step) : pickMonster(seed));
       used.current = { me: 0, ult: 0, foe: 0 };
       setFx(null);
       setMatch((m) => m + 1);
-      update(n ? newStageBattle({ stage: n, seed, extra }) : newBattle({ subject: s.subject, level: s.level, seed }));
+      update(n ? newStageBattle({ stage: n, seed, extra: extraMs(progress, n), gear: bonusOf(progress.worn) }) : newBattle({ subject: s.subject, level: s.level, seed }));
       setCount(3);
       setView(skipCount ? 'fight' : 'count');
       window.scrollTo(0, 0);
@@ -169,20 +174,20 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
       setMe(profile);
       setRecord(loadRecord(window.localStorage, profile.id));
       const q = new URLSearchParams(window.location.search);
+      const progress = loadMap(window.localStorage, profile.id);
+      setMap(progress);
       if (adventure) {
-        const progress = loadMap(window.localStorage, profile.id);
-        setMap(progress);
         const [n, fighter, seed] = [Number(q.get('stage')), q.get('fighter'), Number(q.get('seed'))];
         if (isFighter(fighter)) setSetup((x) => ({ ...x, fighter }));
-        if (isFighter(fighter) && isOpen(progress.stars, n, profile.grade)) begin({ subject: 'mix', level: 1, fighter }, Number.isInteger(seed) && seed > 0 ? seed : randomSeed(), true, n, extraMs(progress, n));
+        if (!gear && isFighter(fighter) && isOpen(progress.stars, n, profile.grade)) begin({ subject: 'mix', level: 1, fighter }, Number.isInteger(seed) && seed > 0 ? seed : randomSeed(), progress, true, n);
         else setView('pick');
         return;
       }
       const [subject, fighter, level, s] = [q.get('subject'), q.get('fighter'), Number(q.get('level')), Number(q.get('seed'))];
-      if (isSubject(subject) && isFighter(fighter) && isLevel(level)) begin({ subject, fighter, level }, Number.isInteger(s) && s > 0 ? s : randomSeed(), true);
+      if (isSubject(subject) && isFighter(fighter) && isLevel(level)) begin({ subject, fighter, level }, Number.isInteger(s) && s > 0 ? s : randomSeed(), progress, true);
       else setView('pick');
     })();
-  }, [begin, adventure]);
+  }, [begin, adventure, gear]);
 
   useEffect(() => {
     if (view !== 'count') return;
@@ -196,11 +201,11 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
       const n = used.current;
       const look = stage ? lookOf(stage, raging(live.current as BattleState)) : PLAIN;
       const foul = by === 'me' && hit.blocked ? foeMove(foe, look, n.foe++) : undefined;
-      const move = by === 'foe' ? foeMove(foe, look, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : moveOf(setup.fighter, false, n.me++);
+      const move = by === 'foe' ? foeMove(foe, look, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : armed(moveOf(setup.fighter, false, n.me++), worn);
       setFx({ id: ++fxCount.current, by, hit, move, foul });
       play(by === 'foe' ? 'hurt' : hit.special ? 'special' : hit.blocked ? 'block' : 'slash');
     },
-    [play, foe, setup.fighter, stage],
+    [play, foe, setup.fighter, stage, worn],
   );
 
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
@@ -253,10 +258,11 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
     setRecord(after);
     if (stage) {
       const got = starsFor(battle.status, battle.answers.filter((a) => a.correct).length, battle.answers.length);
-      const progress = recordStage(loadMap(window.localStorage, me.id), stage, battle.status, got);
+      const old = loadMap(window.localStorage, me.id);
+      const progress = recordStage(old, stage, battle.status, got);
       saveMap(window.localStorage, me.id, progress);
       setMap(progress);
-      setEarned(got);
+      setEarned({ stars: got, item: battle.status === 'won' ? prizeOf(old, stage) : null });
     }
     const row = toBattleRow(battle, { stage: stage || undefined, id: crypto.randomUUID(), subject: setup.subject, fighter: setup.fighter, foe, played_at: new Date().toISOString() });
     const q = queues(me.id);
@@ -305,15 +311,27 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
         </a>
       </Shell>
     );
-  const enterStage = (n: number) => map && begin({ ...setup, subject: 'mix' }, randomSeed(), false, n, extraMs(map, n));
-  if (map && me && (view === 'pick' || !battle))
-    return <MapScreen stars={map.stars} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={(fighter) => setSetup({ ...setup, fighter })} onFight={enterStage} hero={(who, glad, look) => <Hero who={who} glad={glad} look={look} solid={solid} onFlat={flatten} />} />;
-  if (view === 'pick' || !battle) return <PickScreen solid={solid} onFlat={flatten} setup={setup} record={record} onChange={setSetup} onFight={() => begin(setup, randomSeed())} />;
+  if (!map || !me) return null;
+  const enterStage = (n: number) => begin({ ...setup, subject: 'mix' }, randomSeed(), map, false, n);
+  const quick = () => begin(setup, randomSeed(), map);
+  const putOn = (id: ItemId) => {
+    const now = loadMap(window.localStorage, me.id);
+    const progress = { ...now, worn: wear(now.worn, id) };
+    saveMap(window.localStorage, me.id, progress);
+    setMap(progress);
+    void pushSave(me.id);
+  };
+  const hero = (who: ActorId, glad: boolean, look?: FoeLook) => <Hero who={who} glad={glad} look={look} worn={map.worn} solid={solid} onFlat={flatten} />;
+  const pickFighter = (fighter: FighterId) => setSetup({ ...setup, fighter });
+  if (gear) return <GearScreen items={map.items} worn={map.worn} fighter={setup.fighter} onFighter={pickFighter} onWear={putOn} hero={hero} />;
+  if (adventure && (view === 'pick' || !battle))
+    return <MapScreen stars={map.stars} items={map.items} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={pickFighter} onFight={enterStage} hero={hero} />;
+  if (view === 'pick' || !battle) return <PickScreen hero={hero} solid={solid} setup={setup} record={record} onChange={setSetup} onFight={quick} />;
   if (view === 'result')
     return (
       <ResultScreen
-        won={stage && map && me ? { n: stage, stars: earned, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
-        solid={solid} onFlat={flatten} battle={battle} setup={setup} foe={foe} record={record} profileId={me?.id ?? ''} match={match} onAgain={() => (stage ? enterStage(stage) : begin(setup, randomSeed()))} onPick={() => setView('pick')} />
+        won={stage ? { n: stage, stars: earned.stars, item: earned.item, items: map.items, worn: map.worn, onWear: putOn, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
+        hero={hero} battle={battle} setup={setup} foe={foe} record={record} profileId={me.id} match={match} onAgain={() => (stage ? enterStage(stage) : quick())} onPick={() => setView('pick')} />
     );
   return (
     <FightScreen
@@ -323,7 +341,8 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
       setup={setup}
       foe={foe}
       stage={stage}
-      playerName={me?.name ?? 'You'}
+      worn={worn}
+      playerName={me.name ?? 'You'}
       fx={fx}
       count={view === 'count' ? count : null}
       muted={muted}
@@ -373,20 +392,21 @@ function Options<T extends string | number>({ label, items, value, onPick }: { l
   );
 }
 
-function Body({ who, face, flip, look }: { who: ActorId; face: 'ready' | 'hit' | 'glad'; flip?: boolean; look?: FoeLook }) {
-  return isMonster(who) ? <Monster who={who} look={look} face={face} flip={flip} className="w-full" /> : <Fighter who={who} face={face} flip={flip} className="w-full" />;
+function Body({ who, face, flip, look, worn }: { worn?: Worn; who: ActorId; face: 'ready' | 'hit' | 'glad'; flip?: boolean; look?: FoeLook }) {
+  return isMonster(who) ? <Monster who={who} look={look} face={face} flip={flip} className="w-full" /> : <Fighter who={who} worn={worn} face={face} flip={flip} className="w-full" />;
 }
 type Look3D = { solid: boolean; onFlat: () => void };
-function Hero({ who, glad, look, solid, onFlat }: Look3D & { who: ActorId; glad: boolean; look?: FoeLook }) {
-  if (solid) return <Portrait3D who={who} glad={glad} look={look} onFail={onFlat} className="w-full" />;
+type ShowHero = (who: ActorId, glad: boolean, look?: FoeLook) => ReactNode;
+function Hero({ who, glad, look, worn, solid, onFlat }: Look3D & { worn?: Worn; who: ActorId; glad: boolean; look?: FoeLook }) {
+  if (solid) return <Portrait3D who={who} glad={glad} look={look} worn={worn} onFail={onFlat} className="w-full" />;
   return (
     <div className={glad ? 'btl-cheer' : 'btl-idle'}>
-      <Body who={who} look={look} face={glad ? 'glad' : 'ready'} />
+      <Body who={who} look={look} worn={worn} face={glad ? 'glad' : 'ready'} />
     </div>
   );
 }
 
-function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D & { setup: Setup; record: BattleRecord | null; onChange: (s: Setup) => void; onFight: () => void }) {
+function PickScreen({ hero, solid, setup, record, onChange, onFight }: { hero: ShowHero; solid: boolean; setup: Setup; record: BattleRecord | null; onChange: (s: Setup) => void; onFight: () => void }) {
   return (
     <Shell>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
@@ -415,7 +435,7 @@ function PickScreen({ solid, onFlat, setup, record, onChange, onFight }: Look3D 
               style={{ backgroundImage: `linear-gradient(160deg, ${f.glow}99, transparent 70%)` }}
             >
               <span className={solid ? 'w-[86%] max-w-44' : 'w-[62%] max-w-32 pt-3'}>
-                <Hero who={n} glad={on} solid={solid} onFlat={onFlat} />
+                {hero(n, on)}
               </span>
               <span className="text-xl font-extrabold">{f.name}</span>
               <span className="font-bold text-lilac">
@@ -483,7 +503,7 @@ function Guard() {
   );
 }
 
-function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D & { battle: BattleState; setup: Setup; foe: MonsterId; stage: number; fx: Fx | null; count: number | null }) {
+function Arena({ solid, onFlat, battle, setup, foe, stage, worn, fx, count }: Look3D & { worn: Worn; battle: BattleState; setup: Setup; foe: MonsterId; stage: number; fx: Fx | null; count: number | null }) {
   const rage = raging(battle);
   const look = useMemo(() => (stage ? lookOf(stage, rage) : PLAIN), [stage, rage]);
   const [spent, setSpent] = useState(0); // đòn đã diễn xong
@@ -512,20 +532,21 @@ function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D &
   const mePose: Pose = down === 'me' ? 'down' : !hit ? 'idle' : byMe ? swing : 'hurt';
   const foePose: Pose = guarding ? 'attack' : down === 'foe' ? 'down' : windup ? 'windup' : !hit ? 'idle' : byMe ? 'hurt' : 'attack';
   const info = ACTORS[by];
+  const color = fx?.move.color ?? info.color;
   const word = hit?.special ? 'ドドーン!' : fx && WORD[fx.move.element];
   const one = (who: 'me' | 'foe', id: ActorId, pose: Pose) => (
-    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-who={id} data-pose={pose} {...(who === 'foe' ? { 'data-rank': look.rank, 'data-rage': look.rage } : {})}>
+    <div className={`btl-spot btl-spot-${who}`} data-testid={`btl-${who}`} data-who={id} data-pose={pose} {...(who === 'foe' ? { 'data-rank': look.rank, 'data-rage': look.rage } : { 'data-gear': Object.values(worn).filter(Boolean).join(' ') })}>
       {!solid && pose === 'windup' && <Circle color={ACTORS[id].color} />}
       {!solid && (
       <div key={pose === 'attack' || pose === 'special' || pose === 'hurt' ? `${pose}${fxId}` : pose} className={`btl-${pose}`}>
-        <Body who={id} look={look} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down && !guarding ? 'glad' : 'ready'} />
+        <Body who={id} look={look} worn={worn} flip={who === 'foe'} face={pose === 'hurt' || pose === 'down' ? 'hit' : down && !guarding ? 'glad' : 'ready'} />
       </div>
       )}
     </div>
   );
   const state = useMemo(
-    () => ({ me: setup.fighter, foe, windup, down, look, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked, move: fx.move, foul: fx.foul } : null }) as const,
-    [setup.fighter, foe, windup, down, look, fx],
+    () => ({ me: setup.fighter, foe, windup, down, look, worn, strike: fx ? { id: fx.id, by: fx.by, special: fx.hit.special, blocked: fx.hit.blocked, move: fx.move, foul: fx.foul } : null }) as const,
+    [setup.fighter, foe, windup, down, look, worn, fx],
   );
   return (
     <div className={`btl-arena ${solid ? 'btl-solid' : ''} relative overflow-hidden rounded-2xl border-2 border-white/70`}>
@@ -559,7 +580,7 @@ function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D &
             </div>
           )}
           {hit && fx && (
-            <div key={`fx${fxId}`} aria-hidden="true" style={{ '--btl-c': info.color, '--btl-late': solid ? `${wait}ms` : '0ms' } as CSSProperties}>
+            <div key={`fx${fxId}`} aria-hidden="true" style={{ '--btl-c': color, '--btl-late': solid ? `${wait}ms` : '0ms' } as CSSProperties}>
               {!solid && <div className={`btl-spot btl-fx ${byMe ? 'btl-spot-foe' : 'btl-spot-me'}`}>
                 <Slash element={fx.move.element} special={hit.special} flip={!byMe} />
               </div>}
@@ -574,7 +595,7 @@ function Arena({ solid, onFlat, battle, setup, foe, stage, fx, count }: Look3D &
       </div>
       {windup && <p className="btl-warn btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-[#b3122a] px-4 py-1 text-center font-extrabold text-white">Incoming! Answer now to block!</p>}
       {hit && fx && !hit.special && !windup && (
-        <p key={`move${fxId}`} data-testid="btl-move" aria-hidden="true" className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full border-2 bg-night px-4 py-1 text-center font-extrabold text-white" style={{ borderColor: info.color }}>
+        <p key={`move${fxId}`} data-testid="btl-move" aria-hidden="true" className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full border-2 bg-night px-4 py-1 text-center font-extrabold text-white" style={{ borderColor: color }}>
           {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
         </p>
       )}
@@ -601,6 +622,7 @@ function FightScreen({
   setup,
   foe,
   stage,
+  worn,
   playerName,
   fx,
   count,
@@ -613,6 +635,7 @@ function FightScreen({
   setup: Setup;
   foe: MonsterId;
   stage: number;
+  worn: Worn;
   playerName: string;
   fx: Fx | null;
   count: number | null;
@@ -663,13 +686,13 @@ function FightScreen({
         </button>
       </div>
       <div className="btl-bars flex items-end gap-3">
-        <Health name={playerName} hp={battle.hp} max={MAX_HP} side="me" />
+        <Health name={playerName} hp={battle.hp} max={maxHp(battle)} side="me" />
         <span aria-hidden="true" className="pb-0.5 text-xl font-extrabold italic text-coral">
           VS
         </span>
         <Health name={foeName(foe, stage ? lookOf(stage, false) : PLAIN)} hp={battle.foeHp} max={battle.rules.foeMax} side="foe" />
       </div>
-      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} stage={stage} fx={fx} count={count} />
+      <Arena solid={solid} onFlat={onFlat} battle={battle} setup={setup} foe={foe} stage={stage} worn={worn} fx={fx} count={count} />
       </div>
 
       <div ref={panelRef} className={count === null ? 'btl-panel flex min-w-0 flex-col gap-2' : 'hidden'}>
@@ -746,7 +769,7 @@ const stageTitle = (n: number) => {
   const s = stageInfo(n);
   return `${REGIONS[s.region].grade} ${s.boss ? 'Boss' : `Stage ${s.step}`}`;
 };
-type StageResult = { n: number; stars: number; best: number; next: (() => void) | null };
+type StageResult = { item: Item | null; items: number[]; worn: Worn; onWear: (id: ItemId) => void; n: number; stars: number; best: number; next: (() => void) | null };
 
 const RESULT = {
   won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. The monster wants a rematch!' },
@@ -765,20 +788,21 @@ function stageLine({ n, stars, best, next }: StageResult, status: 'won' | 'lost'
   return `${status === 'won' ? 'You won, but the road is still closed.' : 'Read the answers below, then try again!'} You need 2 stars to go on: win with 70% right or more.`;
 }
 
-function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { won: StageResult | null; battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
+function ResultScreen({ won, hero, battle, setup, foe, record, profileId, match, onAgain, onPick }: { hero: ShowHero; won: StageResult | null; battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
   const status = battle.status === 'play' ? 'draw' : battle.status;
   const t = RESULT[status];
   const correct = battle.answers.filter((a) => a.correct).length;
   const missed = battle.answers.filter((a) => !a.correct).map((a) => battle.questions[a.round]);
-  const hero = status === 'lost' ? foe : setup.fighter;
+  const who = status === 'lost' ? foe : setup.fighter;
+  const region = won && stageInfo(won.n).boss && status === 'won' ? stageInfo(won.n).region : -1; // vùng vừa hạ boss
   const ko = battle.hp <= 0 || battle.foeHp <= 0;
   return (
     <Shell>
       <div data-testid="btl-result" className="btl-result flex flex-col gap-4">
         <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${ACTORS[hero].glow}, #24143a 75%)` }}>
+        <div className="flex items-center gap-8 overflow-hidden rounded-2xl p-4" style={{ background: `linear-gradient(120deg, ${ACTORS[who].glow}, #24143a 75%)` }}>
           <div className="w-28 shrink-0 sm:w-40">
-            <Hero who={hero} glad look={status === 'lost' && won ? lookOf(won.n, false) : undefined} solid={solid} onFlat={onFlat} />
+            {hero(who, true, status === 'lost' && won ? lookOf(won.n, false) : undefined)}
           </div>
           <div>
             <p className="font-extrabold">{ko ? 'K.O.!' : `All ${battle.questions.length} rounds done!`}</p>
@@ -794,6 +818,15 @@ function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileI
         </p>
         </div>
         <div className="flex flex-col gap-4">
+        {won?.item && <NewItem item={won.item} worn={won.worn} onWear={() => won.onWear((won.item as Item).id)} />}
+        {won && region >= 0 && (
+          <p className="font-bold text-mint">
+            {won.items[region] === PER_BOSS && !won.item ? 'You already have all 3 treasures of this boss.' : `Treasures of this boss: ${won.items[region]} of ${PER_BOSS}.`}{' '}
+            <a href={`/battle/gear?fighter=${setup.fighter}`} className="inline-flex min-h-11 items-center underline">
+              My Gear
+            </a>
+          </p>
+        )}
         <Chest show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
         {won ? (
           <div className="grid gap-3 sm:grid-cols-2">

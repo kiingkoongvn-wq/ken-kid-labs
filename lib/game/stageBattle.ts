@@ -4,6 +4,7 @@ import content from '../../content/science-elementary.json';
 import { stageInfo, type Stage } from './adventure.ts';
 import { limitMs, mathChoices, startBattle, type Battle, type BattleQuestion, type Level } from './battle.ts';
 import { ELEMENTARY_NAMES, MATH_SKILLS, elementaryMath, type Grade } from './elementary.ts';
+import type { Bonus } from './gear.ts';
 import { languageQuestion } from './language.ts';
 import { MATH_NAMES } from './levels.ts';
 import { rng, type Rng } from './rng.ts';
@@ -69,7 +70,7 @@ const SCIENCE_LINE = ['circuits, water and air, stars', 'pendulums, solutions, s
 const nameOf = (skill: string) => (Object.hasOwn(ELEMENTARY_NAMES, skill) ? ELEMENTARY_NAMES[skill].replace(/ \(小\d\)$/, '') : MATH_NAMES[skill as Template]);
 export const stageTopics = (region: number): string => `Math: ${[...new Set(mathSkills(region))].map(nameOf).join(', ')}. Science: ${SCIENCE_LINE[region]}. English and Vietnamese words.`;
 
-export function newStageBattle({ stage: n, seed, extra = 0 }: { stage: number; seed: number; extra?: number }): Battle {
+export function newStageBattle({ stage: n, seed, extra = 0, gear }: { stage: number; seed: number; extra?: number; gear?: Bonus }): Battle {
   const stage = stageInfo(n);
   const { region, boss } = stage;
   const r = rng(seed * 41 + n * 104729);
@@ -91,7 +92,7 @@ export function newStageBattle({ stage: n, seed, extra = 0 }: { stage: number; s
     seen.add(q.prompt);
     questions.push(q);
   }
-  const rules = { foeMax: stage.foeMax, damage: stage.damage, windup: stage.windup, extra, ...(boss ? { rage: true } : {}) };
+  const rules = { foeMax: stage.foeMax, damage: stage.damage, windup: stage.windup, extra, ...(boss ? { rage: true } : {}), ...(gear ? { gear } : {}) };
   const b = startBattle(stage.level, questions, [], rules);
   // Thêm giờ (MAP-06) là cho bé, nên quái vật ra đòn theo giờ gốc.
   const foePlan = questions.map((_, round) => ({ hits: r.next() < stage.accuracy, at: Math.round((limitMs({ ...b, round }) - extra) * (stage.from + r.next() * (stage.to - stage.from))) }));

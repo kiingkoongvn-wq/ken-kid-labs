@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { ACTORS, FIGHTER_IDS, stageMonster, type ActorId, type FighterId } from './cast.ts';
 import { foeName, lookOf, type FoeLook } from './looks.ts';
 import MapScene from './MapScene.tsx';
+import { ITEMS, PER_BOSS, ownedCount } from '@/lib/game/gear.ts';
 import { NEED, REGIONS, STAGES, STEPS, currentStage, isOpen, stageInfo } from '@/lib/game/adventure.ts';
 import { stageTopics } from '@/lib/game/stageBattle.ts';
 
@@ -46,6 +47,7 @@ export function ModeTabs({ now }: { now: 'quick' | 'map' }) {
 
 type Props = {
   stars: number[];
+  items: number[]; // số vật phẩm của từng vùng (MAP-26)
   extra: (n: number) => boolean; // chặng đang được thêm giờ (MAP-06)
   grade: number;
   fighter: FighterId;
@@ -54,7 +56,7 @@ type Props = {
   hero: (who: ActorId, glad: boolean, look?: FoeLook) => ReactNode;
 };
 
-export default function MapScreen({ stars, extra, grade, fighter, onFighter, onFight, hero }: Props) {
+export default function MapScreen({ stars, items, extra, grade, fighter, onFighter, onFight, hero }: Props) {
   const goal = currentStage(stars, grade);
   const [region, setRegion] = useState(stageInfo(goal).region);
   const [picked, setPicked] = useState<number | null>(goal);
@@ -93,6 +95,14 @@ export default function MapScreen({ stars, extra, grade, fighter, onFighter, onF
         </p>
       </div>
       <ModeTabs now="map" />
+      <a href={`/battle/gear?fighter=${fighter}`} className="flex min-h-12 items-center justify-between gap-3 rounded-2xl border-2 border-sun bg-night-2 px-4 text-lg font-extrabold">
+        <span>
+          My Gear <span className="ja text-sun">装備</span>
+        </span>
+        <span className="text-sun">
+          {ownedCount(items)} of {ITEMS.length} treasures →
+        </span>
+      </a>
       <div role="group" aria-label="Lands" className="grid grid-cols-5 gap-1.5 sm:gap-2">
         {REGIONS.map((x, r) => (
           <button
@@ -167,7 +177,7 @@ export default function MapScreen({ stars, extra, grade, fighter, onFighter, onF
               This land is locked. Beat the boss of {REGIONS[Math.max(0, region - 1)].name} with 2 stars to open it.
             </p>
           ) : (
-            <Panel n={picked} got={stars[picked - 1]} extra={extra(picked)} fighter={fighter} onFighter={onFighter} onFight={() => onFight(picked)} hero={hero} />
+            <Panel n={picked} treasures={items[region]} got={stars[picked - 1]} extra={extra(picked)} fighter={fighter} onFighter={onFighter} onFight={() => onFight(picked)} hero={hero} />
           )}
         </section>
       </div>
@@ -182,7 +192,7 @@ const Lock = () => (
   </svg>
 );
 
-function Panel({ n, got, extra, fighter, onFighter, onFight, hero }: { n: number; got: number; extra: boolean; fighter: FighterId; onFighter: (f: FighterId) => void; onFight: () => void; hero: Props['hero'] }) {
+function Panel({ n, treasures, got, extra, fighter, onFighter, onFight, hero }: { n: number; treasures: number; got: number; extra: boolean; fighter: FighterId; onFighter: (f: FighterId) => void; onFight: () => void; hero: Props['hero'] }) {
   const s = stageInfo(n);
   const who = stageMonster(s.region, s.step);
   const foe = ACTORS[who];
@@ -203,6 +213,11 @@ function Panel({ n, got, extra, fighter, onFighter, onFight, hero }: { n: number
           </p>
           <p className="font-bold text-sun">{s.questions} questions</p>
           <p className="font-bold text-lilac">Best: {got} of 3 stars</p>
+          {s.boss && (
+            <p className="font-bold text-mint">
+              Treasures: {treasures} of {PER_BOSS}
+            </p>
+          )}
         </div>
       </div>
       <p className="font-bold">Win with 70% right for 2 stars, 90% for 3 stars. You need 2 stars to go on.</p>

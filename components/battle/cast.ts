@@ -1,5 +1,7 @@
 // Danh sách nhân vật của Brain Battle: bốn chiến binh cho bé chọn, năm quái vật do máy điều khiển, và chiêu của từng người
 // (specs/battle.md, BTL-23, BTL-24). Chỉ có dữ liệu; hình 3D ở arena3d/, hình 2D ở Fighter.tsx và Monster.tsx.
+import type { ItemId, Worn } from '@/lib/game/gear.ts';
+
 export type FighterId = 'ren' | 'sora' | 'yuki' | 'tora';
 export type BossId = 'kaede' | 'tengu' | 'setsuga' | 'narukami' | 'ryuo';
 export type MonsterId = 'drago' | 'kongo' | 'raiju' | 'gale' | 'golmo' | BossId;
@@ -18,7 +20,7 @@ export type Spell =
   | 'slash' | 'claws' | 'fireball' | 'pillar' | 'breath' | 'blades' | 'tornado' | 'spikes' | 'boulder' | 'roar' | 'bolt' | 'chain' | 'shards' | 'crystals' | 'seals' | 'feathers' | 'circle'
   | 'crimson' | 'storm' | 'moon' | 'drum';
 export type Motion = 'attack' | 'sweep' | 'cast' | 'breath' | 'slam' | 'special' | 'throw' | 'summon';
-export type Move = { name: string; ja: string; element: Element; motion: Motion; spells: Spell[]; end?: Spell[] }; // end: nhịp kết liễu của tuyệt chiêu
+export type Move = { name: string; ja: string; element: Element; motion: Motion; spells: Spell[]; end?: Spell[]; color?: string }; // end: nhịp kết liễu của tuyệt chiêu; color: màu của vũ khí đang cầm
 export type Actor = { name: string; kind: string; ja: string; color: string; glow: string; moves: Move[]; ults: Move[] };
 
 const m = (name: string, ja: string, element: Element, motion: Motion, spells: Spell[], end?: Spell[]): Move => ({ name, ja, element, motion, spells, end });
@@ -101,6 +103,19 @@ export function moveOf(who: ActorId, special: boolean, nth: number): Move {
   const { moves, ults } = ACTORS[who];
   const list = special && ults.length ? ults : moves;
   return list[Math.max(0, nth) % list.length];
+}
+// Vũ khí đang đeo đổi nguyên tố, màu và thêm phép cho đòn thường; tuyệt chiêu vẫn là của riêng chiến binh (MAP-30).
+const ARMS: Partial<Record<ItemId, { element: Element; color: string; spell: Spell }>> = {
+  'maple-sword': { element: 'wind', color: '#ffa04a', spell: 'feathers' },
+  'wind-bow': { element: 'wind', color: '#7dffd0', spell: 'blades' },
+  'ice-spear': { element: 'ice', color: '#8fe3ff', spell: 'shards' },
+  'thunder-hammer': { element: 'thunder', color: '#ffe95c', spell: 'bolt' },
+  'dragon-sword': { element: 'fire', color: '#ff5a2c', spell: 'pillar' },
+};
+export function armed(move: Move, worn: Worn): Move {
+  const arm = worn.weapon && ARMS[worn.weapon];
+  if (!arm || move.motion === 'special' || move.motion === 'throw' || move.motion === 'summon') return move;
+  return { ...move, element: arm.element, color: arm.color, spells: [...new Set([...move.spells, arm.spell])] };
 }
 // Quái vật của từng chặng trên bản đồ (specs/ban-do.md): năm quái vật thay phiên, trận cuối vùng là boss.
 export const stageMonster = (region: number, step: number): MonsterId => (step === 11 ? BOSS_IDS[region] : MONSTER_IDS[(region * 2 + step - 1) % MONSTER_IDS.length]);

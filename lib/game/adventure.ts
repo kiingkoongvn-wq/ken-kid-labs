@@ -1,5 +1,7 @@
 // Bản đồ phiêu lưu của Brain Battle (specs/ban-do.md, MAP-01..06, MAP-10): vùng, luật từng chặng, sao, mở khóa, lưu trên máy.
-// Không import gì: sảnh cũng dùng file này (qua save.ts) nên không được kéo theo kho câu hỏi. Câu của chặng ở stageBattle.ts.
+// Chỉ import gear.ts: sảnh cũng dùng file này (qua save.ts) nên không được kéo theo kho câu hỏi. Câu của chặng ở stageBattle.ts.
+import { cleanItems, cleanWorn, nextItem, type Worn } from './gear.ts';
+
 export const STEPS = 11; // 10 chặng rồi trận cuối vùng
 export const REGIONS = [
   { id: 'forest', name: 'Maple Forest', ja: '紅葉の森', grade: '小4' },
@@ -82,7 +84,9 @@ export function currentStage(stars: readonly number[], grade: number): number {
 
 // ---------- lưu trên máy ----------
 // losses: số lần thua liền của từng chặng, chỉ ở máy này (MAP-06).
-export type MapProgress = { stars: number[]; losses: Record<string, number> };
+// items, worn: vật phẩm bé có và đồ đang đeo (MAP-29).
+export type MapProgress = { stars: number[]; losses: Record<string, number>; items: number[]; worn: Worn };
+export type SavedMap = Omit<MapProgress, 'losses'>; // phần được lưu trên máy chủ
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
 const mapKey = (profileId: string) => `kl_map_${profileId}`;
 
@@ -94,8 +98,14 @@ export function cleanStars(v: unknown): number[] {
   });
 }
 
+export function cleanMap(v: { stars?: unknown; items?: unknown; worn?: unknown }): SavedMap {
+  const stars = cleanStars(v.stars);
+  const items = cleanItems(v.items, REGIONS.map((_, r) => stars[(r + 1) * STEPS - 1] > 0));
+  return { stars, items, worn: cleanWorn(v.worn, items) };
+}
+
 export function loadMap(storage: Storage, profileId: string): MapProgress {
-  let raw: { stars?: unknown; losses?: unknown } = {};
+  let raw: Parameters<typeof cleanMap>[0] & { losses?: unknown } = {};
   try {
     raw = JSON.parse(storage.getItem(mapKey(profileId)) ?? 'null') ?? {};
   } catch {
@@ -103,17 +113,23 @@ export function loadMap(storage: Storage, profileId: string): MapProgress {
   }
   const losses = raw.losses && typeof raw.losses === 'object' ? Object.entries(raw.losses) : [];
   return {
-    stars: cleanStars(raw.stars),
+    ...cleanMap(raw),
     losses: Object.fromEntries(losses.filter(([n, c]) => isStage(Number(n)) && Number.isInteger(c) && c >= 1 && c <= MAX_LOSSES)),
   };
 }
 
 export function saveMap(storage: Storage, profileId: string, map: MapProgress): void {
   try {
-    storage.setItem(mapKey(profileId), JSON.stringify({ stars: map.stars, losses: map.losses }));
+    storage.setItem(mapKey(profileId), JSON.stringify({ stars: map.stars, losses: map.losses, items: map.items, worn: map.worn }));
   } catch {
     // Bộ nhớ đầy hoặc bị chặn: vẫn chơi được.
   }
+}
+
+// Vật phẩm bé sẽ nhận nếu thắng chặng n; chặng thường hay đã đủ ba món thì không có.
+export function prizeOf(map: Pick<MapProgress, 'items'>, n: number) {
+  const { boss, region } = stageInfo(n);
+  return boss ? nextItem(map.items, region) : null;
 }
 
 export function recordStage(map: MapProgress, n: number, status: string, earned: number): MapProgress {
@@ -121,7 +137,10 @@ export function recordStage(map: MapProgress, n: number, status: string, earned:
   const losses = { ...map.losses };
   if (status === 'won') delete losses[n];
   else if (status === 'lost') losses[n] = Math.min(MAX_LOSSES, (losses[n] ?? 0) + 1);
-  return { stars, losses };
+  // Hạ boss thì nhận món kế tiếp của vùng (MAP-27); chỗ đeo đang trống thì đeo luôn (MAP-31).
+  const prize = status === 'won' ? prizeOf(map, n) : null;
+  if (!prize) return { ...map, stars, losses };
+  return { stars, losses, items: map.items.map((c, r) => (r === prize.region ? c + 1 : c)), worn: { ...map.worn, [prize.slot]: map.worn[prize.slot] ?? prize.id } };
 }
 
 export const extraMs = (map: MapProgress, n: number) => ((map.losses[n] ?? 0) >= EXTRA_AFTER ? EXTRA_MS : 0);
