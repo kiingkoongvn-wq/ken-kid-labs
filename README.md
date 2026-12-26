@@ -30,6 +30,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    của bé trả 502 (cột `home` chưa có).
    Mở đăng nhập cho mọi Gmail: chạy thêm `supabase/migrations/0015_open_signup.sql` **trước** khi deploy. Đổi `SESSION_SECRET` thì các nhà tự
    tạo mất liên kết với email (bố mẹ đăng nhập lại sẽ được nhà mới).
+   Đặt tên nhân vật: chạy thêm `supabase/migrations/0016_companion_names.sql` **trước** khi deploy bản này; chưa chạy thì trang icon ở
+   `/admin` báo lỗi và game dùng lại hình, tên mặc định.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.
 3. **Biến Secret** (Settings > Variables and Secrets, loại Secret; mẫu trong `.env.example`):

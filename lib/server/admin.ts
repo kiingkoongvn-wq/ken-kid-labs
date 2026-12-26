@@ -8,9 +8,10 @@ import { hashPin, PIN_RE } from './pin.ts';
 import { AUTO_FROM, FAMILY_HOME, MAX_HOME, parseHome } from './homes.ts';
 import { loadStats } from './stats.ts';
 import { STAT_GAMES, type Stats } from '../game/stats.ts';
-import { NAMES, STAGE_NAMES } from '../game/companions.ts';
+import { NAMES, STAGE_NAMES, stageName, type Name, type Stage } from '../game/companions.ts';
 import { sanitizeIcon } from './icon-image.ts';
-import { listMeta, parseSlot } from './icons.ts';
+import { listMeta, listNames, parseSlot } from './icons.ts';
+import { MAX_LABEL, cleanLabel, displayName } from '../game/companion-icons.ts';
 import { loadSkills } from './skills.ts';
 import { REGIONS, currentStage, stageInfo, totalStars, STAGES, type SavedMap } from '../game/adventure.ts';
 import { ITEMS, ownedCount } from '../game/gear.ts';
@@ -149,8 +150,8 @@ td{text-align:right}thead th:not(:first-child){text-align:right}
 .games b{font-weight:600}.games .n{text-align:right;font-weight:700}
 .track{height:.8rem;background:#eef2f8;border-radius:999px;overflow:hidden}.fill{display:block;height:100%;background:var(--blue);border-radius:999px}
 .note{font-size:.875rem;color:var(--soft)}
-.char{margin:1.75rem 0 0}.char>h2{display:flex;align-items:baseline;gap:.5rem}.char>h2 .muted{font-size:.95rem;font-weight:500}
 .slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.slots fieldset{margin:0;display:flex;flex-direction:column;gap:.5rem}
+.chars{margin-top:1.25rem}.chars legend{font-size:1.15rem;overflow-wrap:anywhere}.chars .note{margin:0}.chars input[name=label]{display:block;width:100%;margin-top:.25rem}
 .slots form.inline{display:flex;width:100%}.slots form.inline label{flex:1 1 100%}
 .preview{display:grid;place-items:center;width:72px;height:72px;border-radius:12px;background:#eef2f8;border:2px dashed #94a3b8;font-size:.75rem;line-height:1.2;text-align:center;color:var(--soft);padding:.25rem}
 .preview.has{border-style:solid;border-color:var(--ink);background:#fff}
@@ -376,29 +377,44 @@ ${battles}`,
   );
 }
 
-// Trang icon nhân vật (ICO-05): 12 ô, mỗi ô ảnh đang dùng hoặc "Hình mặc định", form tải và nút Về mặc định.
-function iconsPage(meta: { name: string; stage: number; v: number }[]) {
+// Nơi mỗi nhân vật xuất hiện: đầu màn chơi (ô 1), khi bé đúng 3 và 5 câu liền (ô 2, 3). Memory Match và Logic Lab không đổi nhân vật.
+const PLACES: Record<Name, { start: string; streak: string }> = {
+  Aquo: { start: 'Math Dojo', streak: 'Math Dojo' },
+  Fuwa: { start: 'Memory Match', streak: '' },
+  Mebu: { start: 'Science Quiz, STEM Reading', streak: 'Science Quiz, STEM Reading' },
+  Pip: { start: 'Logic Lab, Code Quest, Daily Challenge', streak: 'Code Quest, Daily Challenge' },
+};
+function placeOf(name: Name, stage: Stage) {
+  const { start, streak } = PLACES[name];
+  if (stage === 1) return `Chơi cùng bé ở ${start}`;
+  return streak ? `Vào chơi khi bé đúng ${stage === 2 ? 3 : 5} câu liền ở ${streak}` : 'Có trong rương sticker';
+}
+
+// Trang icon nhân vật (ICO-05, ICO-14): 12 nhân vật, mỗi ô tên đang dùng, form đổi tên, ảnh, form tải và nút Về mặc định.
+function iconsPage(meta: { name: string; stage: number; v: number }[], names: Record<string, string>) {
   const have = new Map(meta.map((m) => [`${m.name}/${m.stage}`, m.v]));
-  const groups = NAMES.map((name) => {
-    const cells = [1, 2, 3].map((stage) => {
+  const cells = NAMES.flatMap((name) =>
+    ([1, 2, 3] as const).map((stage) => {
       const v = have.get(`${name}/${stage}`);
-      const label = `${STAGE_NAMES[name][stage - 1]} (${name}, dạng ${stage})`;
+      const label = esc(displayName(names, name, stage));
       const shown = v
-        ? `<div class="preview has"><img src="/api/companion-icons/${name}/${stage}?v=${v}" alt="Icon hiện tại của ${esc(label)}" width="64" height="64"></div>`
+        ? `<div class="preview has"><img src="/api/companion-icons/${name}/${stage}?v=${v}" alt="Icon hiện tại của ${label}" width="64" height="64"></div>`
         : '<div class="preview"><span>Hình mặc định</span></div>';
       const hidden = `<input type="hidden" name="name" value="${name}"><input type="hidden" name="stage" value="${stage}">`;
-      return `<fieldset><legend>${esc(label)}</legend>${shown}
+      return `<fieldset id="${name}-${stage}"><legend>${label}</legend>${shown}<p class="note">${placeOf(name, stage)}</p>
+<form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="rename_icon">${hidden}
+<label>Tên nhân vật <span class="hint">Tên mặc định: ${STAGE_NAMES[name][stage - 1]}</span><input name="label" value="${label}" maxlength="${MAX_LABEL * 2}" autocomplete="off"></label><button type="submit">Lưu tên</button></form>
 <form class="inline" method="post" action="/admin" enctype="multipart/form-data"><input type="hidden" name="action" value="upload_icon">${hidden}
 <label>Ảnh PNG, JPEG hoặc WebP <span class="hint">tối đa 200 KB</span><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required></label><button type="submit">Tải lên</button></form>
 ${v ? `<form class="inline" method="post" action="/admin"><input type="hidden" name="action" value="reset_icon">${hidden}<button class="quiet" type="submit">Về mặc định</button></form>` : ''}</fieldset>`;
-    });
-    return `<section class="char" aria-labelledby="char-${name}"><h2 id="char-${name}">${esc(name)} <span class="muted">3 dạng tiến hóa</span></h2><div class="slots">${cells.join('')}</div></section>`;
-  }).join('');
+    }),
+  );
   return page(
     200,
     `<div class="head"><h1>Icon nhân vật</h1></div>
-<p class="muted">Tải ảnh lên để game dùng thay hình vẽ sẵn ở đúng nhân vật và dạng tiến hóa. Ô chưa tải vẫn dùng hình mặc định. Ảnh được xóa thông tin ẩn (vị trí, thiết bị) trước khi lưu.</p>
-${groups}`,
+<p class="muted">Mỗi ô là một nhân vật riêng: đặt tên tùy ý (tối đa ${MAX_LABEL} ký tự) và tải ảnh riêng. Để trống tên rồi lưu thì về tên mặc định; ô chưa tải ảnh dùng hình mặc định. Cả 12 nhân vật đều có trong rương sticker.</p>
+<p class="muted">Tên và ảnh hiện cho mọi bé dùng Kids Lab, nên đừng dùng tên thật hay ảnh chụp của bé. Ảnh được xóa thông tin ẩn (vị trí, thiết bị) trước khi lưu.</p>
+<div class="slots chars">${cells.join('')}</div>`,
     ICONS_HEADERS,
     'icons',
   );
@@ -435,7 +451,10 @@ export async function handleAdminGet({ request, env }: Ctx) {
   if (!cfg) return upstream();
   try {
     if (kid) return await progressView(kid, cfg);
-    if (!wantsKid && url.searchParams.getAll('view').join() === 'icons') return iconsPage(await listMeta(env));
+    if (!wantsKid && url.searchParams.getAll('view').join() === 'icons') {
+      const [meta, names] = await Promise.all([listMeta(env), listNames(env)]);
+      return iconsPage(meta, names);
+    }
     const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until,home&order=home.asc,created_at.asc&limit=200');
     return dashboard(rows || []);
   } catch {
@@ -491,7 +510,7 @@ export async function handleAdminPost({ request, env }: Ctx) {
   const cfg = supabaseConfig(env);
   if (!cfg) return upstream();
 
-  const back = action === 'reset_icon' ? ICONS_PATH : '/admin';
+  const back = action === 'reset_icon' || action === 'rename_icon' ? ICONS_PATH : '/admin';
   try {
     if (action === 'create') {
       const fields = readKidFields(form, true);
@@ -529,6 +548,24 @@ export async function handleAdminPost({ request, env }: Ctx) {
       if (!slot) return bad('Nhân vật hoặc dạng không hợp lệ.', ICONS_PATH);
       await sbJson(cfg, `companion_icons?name=eq.${slot.name}&stage=eq.${slot.stage}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
       return redirect({}, ICONS_PATH);
+    }
+    if (action === 'rename_icon') {
+      const slot = parseSlot(form.get('name'), form.get('stage'));
+      if (!slot) return bad('Nhân vật không hợp lệ.', ICONS_PATH);
+      const raw = form.get('label');
+      const label = cleanLabel(raw);
+      if (label === null && raw?.trim() !== '') return bad(`Tên cần 1–${MAX_LABEL} ký tự, không có ký tự ẩn.`, ICONS_PATH);
+      // Để trống hoặc trùng tên mặc định: xóa dòng để dùng lại tên mặc định (ICO-15).
+      if (label === null || label === stageName(slot.name, slot.stage)) {
+        await sbJson(cfg, `companion_names?name=eq.${slot.name}&stage=eq.${slot.stage}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      } else {
+        await sbJson(cfg, 'companion_names?on_conflict=name,stage', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ name: slot.name, stage: slot.stage, label, updated_at: new Date().toISOString() }),
+        });
+      }
+      return redirect({}, `${ICONS_PATH}#${slot.name}-${slot.stage}`);
     }
     const id = form.get('id') || '';
     if (!UUID_RE.test(id)) return bad('Hồ sơ không hợp lệ.');

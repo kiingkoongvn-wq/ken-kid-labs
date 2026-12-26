@@ -4,6 +4,7 @@ import { supabaseConfig, sbJson, type Env } from './supabase.ts';
 import { json, fail } from './http.ts';
 import { readHome } from './session.ts';
 import { isName, isStage, NAMES } from '../game/companions.ts';
+import { nameMap } from '../game/companion-icons.ts';
 import { ICON_MIMES } from './icon-image.ts';
 
 export { NAMES };
@@ -26,6 +27,13 @@ export async function listMeta(env: Env) {
   return (Array.isArray(rows) ? rows : []).map(metaOf).filter((x): x is NonNullable<ReturnType<typeof metaOf>> => x !== null);
 }
 
+// Tên tự đặt (ICO-16): bảng tra "Tên/dạng" -> tên; dòng sai bị bỏ.
+export async function listNames(env: Env) {
+  const cfg = supabaseConfig(env);
+  if (!cfg) throw new Error('chưa cấu hình');
+  return nameMap({ names: await sbJson(cfg, 'companion_names?select=name,stage,label&limit=12') });
+}
+
 const upstream = () => fail(502, 'Tạm thời không kết nối được. Thử lại sau nhé.');
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -33,7 +41,12 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 export async function handleIconList(request: Request, env: Env) {
   if (!(await readHome(request, env))) return fail(401, 'Cần đăng nhập Google hoặc mã gia đình.');
   try {
-    return json(200, { icons: await listMeta(env) });
+    const [icons, labels] = await Promise.all([listMeta(env), listNames(env)]);
+    const names = Object.entries(labels).map(([slot, label]) => {
+      const [name, stage] = slot.split('/');
+      return { name, stage: Number(stage), label };
+    });
+    return json(200, { icons, names });
   } catch {
     return upstream();
   }
