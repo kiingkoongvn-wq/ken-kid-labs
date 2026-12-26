@@ -746,3 +746,48 @@ describe('Secret dán dính ký tự thừa', () => {
     expect(res.status).toBe(200);
   });
 });
+
+describe('đăng nhập rồi mới chơi', () => {
+  const OFF = { ...ENV, GOOGLE_CLIENT_ID: '' }; // chưa cấu hình Google
+  const family = (env) => handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), env);
+
+  it('GGL-32: có Google thì mã gia đình tắt, cookie mã gia đình và phiên bé cũ hết giá trị', async () => {
+    await fakeDb();
+    expect((await family(ENV)).status).toBe(404);
+    const cookie = `kl_family=${await signFamily(ENV)}; kl_kid=${await signKid(ENV, KID_ID)}`;
+    const res = await handleProfiles(req('/api/profiles', { cookie }), ENV);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ google: true, familyCode: false });
+    expect(await readKid(req('/', { cookie }), ENV)).toBeNull();
+    expect((await family(OFF)).status).toBe(200);
+    expect(await readKid(req('/', { cookie }), OFF)).toBe(KID_ID);
+  });
+
+  it('GGL-33: đã đăng nhập Google thì bé vào không cần PIN, không đọc pin_hash', async () => {
+    const db = await fakeDb();
+    const home = await homeCookie(db, 'me@gmail.com');
+    expect(await (await handleProfiles(req('/api/profiles', { cookie: home }), ENV)).json()).toMatchObject({ pinRequired: false });
+    const before = db.writes.length;
+    const res = await handleLogin(req('/api/session/login', { method: 'POST', body: { profileId: KID_ID }, cookie: home }), ENV);
+    expect(res.status).toBe(200);
+    expect(db.writes.length).toBe(before);
+    expect(db.fetch.mock.calls.some(([u]) => String(u).includes('kid_profiles') && String(u).includes('pin_hash'))).toBe(false);
+    expect(await readKid(req('/', { cookie: `${home}; ${cookieFrom(res, 'kl_kid')}` }), ENV)).toBe(KID_ID);
+  });
+
+  it('GGL-34: nhà chưa có mã PIN bố mẹ thì danh sách báo setup', async () => {
+    const list = async (db) => (await handleProfiles(req('/api/profiles', { cookie: await homeCookie(db, 'me@gmail.com') }), ENV)).json();
+    expect((await list(await fakeDb())).setup).toBe(true);
+    expect((await list(await fakeDb({ parentPin: { 1: PIN } }))).setup).toBeUndefined();
+  });
+
+  it('GGL-35: thêm con ở /bo-me không cần PIN; không còn chỗ đặt PIN bé', async () => {
+    fast();
+    const db = await fakeDb({ parentPin: { 1: PIN } });
+    const cookie = await parent(db, 'me@gmail.com');
+    const html = await (await page(cookie)).text();
+    expect(html).not.toMatch(/reset_pin|unlock_kid|name="pin" inputmode="numeric" pattern="\[0-9\]\{4,6\}"/);
+    expect((await post({ action: 'create', name: 'Út', grade: '7', color: 'mint' }, cookie)).status).toBe(303);
+    expect(db.kid_profiles.at(-1).pin_hash).toMatch(/^pbkdf2-sha256\$/);
+  });
+});
