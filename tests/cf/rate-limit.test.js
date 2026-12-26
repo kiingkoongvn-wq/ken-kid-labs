@@ -7,7 +7,7 @@ import { unstable_startWorker } from 'wrangler';
 const ROOT = new URL('../../', import.meta.url).pathname;
 // Đã chặn, hoặc không tới handler đăng nhập (chuyển hướng về đường dẫn đúng, không có trang).
 const END = [429, 308, 404];
-const PATHS = ['/admin', '/api/session/login', '/api/session/family'];
+const PATHS = ['/admin', '/api/session/login', '/api/session/family', '/bo-me'];
 const encode = (p) => p.replace(/[a-z]/, (c) => `%${c.charCodeAt(0).toString(16)}`);
 const ALIASES = {
   'viết đúng': (p) => p,
