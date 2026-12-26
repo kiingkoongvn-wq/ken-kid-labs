@@ -107,6 +107,17 @@ describe('MAP-03: cân bằng', () => {
   });
 });
 
+describe('MAP-35: boss ra đòn nặng', () => {
+  it('MAP-35: mỗi đòn của boss ít nhất 10 máu, gấp 1,8 lần chặng trước, nhưng thưa hơn', () => {
+    for (const n of [11, 22, 33, 44, 55]) {
+      const [a, b] = [stageInfo(n - 1), stageInfo(n)];
+      expect(b.damage, `boss ${n}`).toBeGreaterThanOrEqual(10);
+      expect(b.damage, `boss ${n}`).toBeGreaterThanOrEqual(1.8 * a.damage);
+      expect(b.accuracy, `boss ${n}`).toBeLessThan(a.accuracy);
+    }
+  });
+});
+
 describe('MAP-04, MAP-05, MAP-06: sao và mở chặng', () => {
   it('MAP-04: 90% là 3 sao, 70% là 2, thắng dưới 70% là 1, thua hay hòa là 0', () => {
     expect([[10, 10], [9, 10], [8, 9], [7, 10], [6, 9], [1, 6]].map(([c, n]) => starsFor('won', c, n))).toEqual([3, 3, 2, 2, 1, 1]);
@@ -173,7 +184,7 @@ describe('MAP-07: câu hỏi của chặng', () => {
           expect(new Set(q.choices).size, q.prompt).toBe(q.choices.length);
           expect(q.choices[q.answer]).toBeTruthy();
           expect(q.why.length).toBeGreaterThan(0);
-          const s = { math: chu ? 30 : 25, science: chu && stageInfo(stage).region === 4 ? 30 : 25, english: 20, vietnamese: 20 }[q.subject];
+          const s = { math: chu ? 30 : 25, science: chu ? 30 : 25, english: 20, vietnamese: 20 }[q.subject];
           expect(limitMs({ ...b, round: i }), `${stage} ${q.subject}`).toBe(s * 1000);
         });
       }
@@ -191,9 +202,9 @@ describe('MAP-07: câu hỏi của chặng', () => {
     expect([1, 3, 4, 7, 8, 10].map((n) => sets(n))).toEqual([['e4.1'], ['e4.1'], ['e4.2'], ['e4.2'], ['e4.3'], ['e4.3']]);
     expect(sets(11)).toEqual(['e4.1', 'e4.2', 'e4.3']);
     expect(sets(22)).toEqual(['e5.1', 'e5.2', 'e5.3']);
-    expect(sets(34)).toEqual(['t1']);
-    expect(sets(44)).toEqual(['t1', 't2']);
-    for (const n of ALL.slice(44)) expect(sets(n)).toEqual(['t3']);
+    for (const n of [34, 37, 40]) expect(sets(n), `chặng ${n}`).toEqual(['t3']);
+    for (const n of [41, 43, 44, 45, 47]) expect(sets(n), `chặng ${n}`).toEqual(['t3', 't4']);
+    for (const n of ALL.slice(47)) expect(sets(n), `chặng ${n}`).toEqual(['t4']);
   });
   it('MAP-07: Toán đi qua đủ các dạng của lớp; bảng chặng nêu được chủ đề', () => {
     for (let r = 0; r < 5; r++) {

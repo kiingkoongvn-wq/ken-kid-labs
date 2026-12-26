@@ -262,7 +262,18 @@ test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé',
   expect(states[0]).toBe('false');
   expect(states.at(-1)).toBe('true');
   const banner = page.getByText('Boss power up!');
+  // MAP-36: chờ đòn diễn xong mới hiện, và không đè lên dòng chữ nào của võ đài.
+  await expect(banner).toHaveCount(0);
+  await page.clock.runFor(1700);
   await expect(banner).toBeVisible();
+  const clash = await banner.evaluate((el) => {
+    const a = el.getBoundingClientRect();
+    return [...document.querySelectorAll('.btl-top, .btl-cutin, .btl-head > *')].filter((x) => {
+      const b = x.getBoundingClientRect();
+      return b.height > 0 && a.top < b.bottom && b.top < a.bottom && a.left < b.right && b.left < a.right;
+    }).map((x) => x.textContent);
+  });
+  expect(clash).toEqual([]);
   // BH-22: giảm chuyển động thì không có animation, chữ vẫn phải tự mất.
   await page.clock.runFor(2600);
   await expect(banner).toHaveCount(0);
@@ -277,3 +288,64 @@ test('MAP-20, MAP-25: bản 3D vẽ đúng cấp, không request ra ngoài', asy
   }
   expect([external, consoleErrors]).toEqual([[], []]);
 });
+
+test('MAP-37: bảng chặng 2D hiện trọn đầu của mọi cấp quái vật và năm boss', async ({ page }) => {
+  await open(page, { path: '/battle/map?view=2d', map: Object.fromEntries(ALL.map((n) => [n, 2])) });
+  for (const region of [1, 2, 3, 4, 5]) {
+    await page.getByTestId(`map-region-${region}`).click();
+    for (const step of [1, 2, 3, 4, 5, 10, 11]) {
+      const n = (region - 1) * 11 + step;
+      await node(page, n).click();
+      await expect(page.getByTestId('map-panel')).toContainText(`Lv. ${n}`);
+      const cut = await page.getByTestId('map-panel').locator('[data-monster]').evaluate((svg) => {
+        const box = svg.closest('.overflow-hidden').getBoundingClientRect();
+        const head = svg.querySelector('[data-part=head]').getBoundingClientRect();
+        return Math.max(box.top - head.top, box.left - head.left, head.right - box.right, head.bottom - box.bottom);
+      });
+      expect(cut, `chặng ${n}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+for (const [name, path] of [['bản đồ', '/battle/map?view=2d'], ['Quick Fight', '/battle?view=2d']])
+  test(`MAP-38: Back giữa trận thì hỏi trước khi thoát (${name})`, async ({ page }) => {
+    await open(page, { path });
+    const url = page.url();
+    const fight = page.getByRole('button', { name: /^Fight!/ });
+    const question = page.getByTestId('btl-question');
+    const ask = page.getByRole('dialog', { name: 'Leave this fight?' });
+    const start = async () => {
+      await fight.click();
+      for (let i = 0; i < 3; i++) await page.clock.runFor(900);
+      await expect(question).toBeVisible();
+    };
+    await start();
+    await page.goBack();
+    await expect(ask).toBeVisible();
+    const left = Number(await page.getByRole('timer', { includeHidden: true }).innerText());
+    await page.clock.runFor(3000);
+    expect(Number(await page.getByRole('timer', { includeHidden: true }).innerText()), 'đồng hồ vẫn chạy').toBeLessThan(left);
+    await a11y(page, 'hỏi thoát trận');
+    await page.getByRole('button', { name: 'Keep fighting' }).click();
+    await expect(ask).toHaveCount(0);
+    await expect(question).toBeVisible();
+    // Bấm Back lần nữa vẫn hỏi; chọn thoát thì về màn chọn, cùng trang.
+    await page.goBack();
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await expect(fight).toBeVisible();
+    await expect(question).toHaveCount(0);
+    expect(page.url()).toBe(url);
+    // Đánh tới hết trận: ở màn kết quả, Back về màn chọn.
+    await start();
+    for (let i = 0; i < 30 && (await question.count()); i++) {
+      await page.clock.runFor(400);
+      await choices(page).first().click();
+      await page.clock.runFor(3500);
+      const next = page.getByRole('button', { name: /^(Next|See result)$/ });
+      if (await next.count()) await next.click();
+    }
+    await expect(page.getByTestId('btl-result')).toBeVisible();
+    await page.goBack();
+    await expect(fight).toBeVisible();
+    expect(page.url()).toBe(url);
+  });
