@@ -20,7 +20,7 @@ const DIGITS: KeyName[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
 // fraction = false: chỉ giữ phím dấu âm (câu trả lời là số nguyên, ví dụ Daily Challenge).
 export function Keypad({ onKey, operators = true, fraction = true, decimal = false, label = 'Number keypad' }: { onKey: (k: KeyName) => void; operators?: boolean; fraction?: boolean; decimal?: boolean; label?: string }) {
   const btn =
-    'h-14 rounded-2xl text-2xl font-extrabold shadow-[0_4px_0_rgba(0,0,0,.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,.35)] select-none touch-manipulation';
+    'h-14 low:h-12 short:h-11 rounded-2xl text-2xl font-extrabold shadow-[0_4px_0_rgba(0,0,0,.35)] active:translate-y-[3px] active:shadow-[0_1px_0_rgba(0,0,0,.35)] select-none touch-manipulation';
   return (
     <div data-testid="keypad" role="group" aria-label={label} className="grid gap-2">
       <div className="grid grid-cols-5 gap-2">
@@ -91,7 +91,7 @@ export function AnswerInput({ label, value, active, onSelect, width = 'w-24' }: 
       value={value}
       onFocus={onSelect}
       onClick={onSelect}
-      className={`${width} h-14 rounded-xl border-4 bg-white px-2 text-center text-3xl font-extrabold text-night outline-none ${
+      className={`${width} h-14 low:h-12 short:h-11 rounded-xl border-4 bg-white px-2 text-center text-3xl font-extrabold text-night outline-none ${
         active ? 'border-sun' : 'border-lilac'
       }`}
     />
@@ -103,7 +103,7 @@ export function DeleteButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="ml-auto flex h-12 items-center gap-1 rounded-full border-2 border-lilac px-4 text-lg font-bold text-lilac"
+      className="ml-auto flex h-12 items-center gap-1 rounded-full border-2 border-lilac px-3 text-base font-bold sm:px-4 sm:text-lg short:h-11 text-lilac"
     >
       <span aria-hidden="true">⌫</span> Delete
     </button>

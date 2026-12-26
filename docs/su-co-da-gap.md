@@ -181,6 +181,8 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   thanh địa chỉ ẩn hiện. Quái vật "định bỏ qua" một phần số câu, bé không nhìn thấy điều đó nên tưởng là lỗi.
 - **Chặn bằng:** BTL-30 đo khung võ đài ở mọi trạng thái, BTL-31 kiểm mọi câu ở mọi mức. Luật ngẫu nhiên mà bé không nhìn thấy thì không
   được làm phản hồi của trò khác nhau ở cùng một thao tác. Cỡ khung trong trận dùng `svh`, không dùng `dvh`.
+- **Gặp lại 12/2026:** review thấy bố cục mới của Quái Vật và Memory lại tính theo `dvh` (chưa lên trang thật), vì luật chỉ là lời
+  dặn. Giờ GDN-13 đỏ khi khung của các game này dùng `dvh` (Brain Battle do BTL-30 giữ).
 
 ## BH-22: Chữ báo chỉ ẩn nhờ animation nên không tự mất khi giảm chuyển động
 
@@ -201,6 +203,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** review thấy mũ và vũ khí bị xén mép trên khi chiến binh ăn mừng (chưa lên trang thật).
 - **Nguyên nhân gốc:** ảnh xem trước chỉ chụp tư thế đứng yên; khung tranh 3D có máy quay cố định theo nhân vật không đội mũ.
 - **Chặn bằng:** MAP-30 đo hàng điểm ảnh trên cùng trong nhiều khung hình lúc ăn mừng. Thêm đồ lên nhân vật thì xem đủ các tư thế.
+
   Bản 2D cũng từng cắt đầu quái vật ở bảng chặng: MAP-37 đo mọi cấp và năm boss.
 
 ## BH-25: Hai dòng chữ cùng hiện một lúc ở cùng một chỗ
@@ -238,3 +241,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** bản đầu mở đăng nhập cho mọi Gmail để người lạ ghi kết quả không giới hạn, đủ làm đầy cơ sở dữ liệu (review thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các đường ghi trước giờ dựa vào việc chỉ người trong nhà vào được; đổi ai được vào mà không xem lại những chỗ dựa vào điều đó.
 - **Chặn bằng:** GGL-29 đếm và chặn ngay trong cơ sở dữ liệu, GGL-25 và GGL-30 lo chỗ trống và xóa dữ liệu. Nới quyền vào thì soát lại mọi đường ghi và mọi trần số lượng.
+
+## BH-31: Nút đi tiếp bị đẩy khỏi màn hình khi nội dung phía trên dài ra
+
+- **Chuyện gì:** review thấy mở rương, trả lời sai hay giải xong thì nút Next hoặc lời chúc mừng nằm dưới mép màn hình, có chỗ nút bị
+  bóp còn 28 px (chưa lên trang thật).
+- **Nguyên nhân gốc:** test bố cục chỉ đo lúc câu hỏi vừa hiện. Phần chờ mở rương và phần đã mở cao khác nhau mà không ai cuộn lại.
+- **Chặn bằng:** GDN-12 đo sau khi mở rương, trả lời sai, giải xong ở bốn cỡ máy; GDN-08 đo cả chiều cao nút. Màn nào đổi chiều cao sau
+  thao tác của bé thì đo ở trạng thái cuối.

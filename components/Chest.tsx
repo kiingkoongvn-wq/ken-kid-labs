@@ -77,6 +77,14 @@ export default function Chest({ show, still = false, keyId, profileId, lang = 'e
     };
   }, [visible, still, keyId]);
 
+  // GDN-12: mở rương thì khung cao thêm, cuộn vừa đủ để vẫn thấy nút ngay dưới rương (kể cả khi cột tự cuộn riêng).
+  useEffect(() => {
+    if (!opened || still) return;
+    const el = box.current;
+    const after = el?.nextElementSibling ?? el?.parentElement?.nextElementSibling;
+    (after ?? el)?.scrollIntoView({ block: 'nearest' });
+  }, [opened, still]);
+
   if (!visible) return null;
 
   const open = (index: number) => {
