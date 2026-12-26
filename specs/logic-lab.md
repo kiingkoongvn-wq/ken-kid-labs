@@ -3,6 +3,8 @@
 - **Mã tiền tố:** `LGL`
 - **Trạng thái:** nháp (giai đoạn 3b)
 - **Sửa đổi sau:** giai đoạn Expert thêm tầng 4 (4 người × 3 loại, xem [expert-tier.md](expert-tier.md)); chỗ nào trong file này nói "ba tầng", "tầng 1–3" hay `stars` ba số thì đọc là bốn tầng, 1–4, bốn số.
+- **Sửa 12/2026:** trang đầu của `/logic` là sổ tay vụ án ([tham-tu.md](tham-tu.md)); câu đố lưới ở file này còn nguyên, bốn nút tầng thành
+  phần thưởng của từng tập hồ sơ.
 - **File liên quan:** `lib/game/logiclab.ts`, `components/LogicLab.tsx`, `app/logic/page.tsx`, `lib/game/rng.ts`,
   `lib/server/progress.ts`, `supabase/migrations/0005_logic_code.sql`
 

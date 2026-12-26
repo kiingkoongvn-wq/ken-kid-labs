@@ -1,9 +1,12 @@
 'use client';
-// Logic Lab (LGL-16..23): chọn tầng → câu đố lưới suy luận (manh mối tiếng Anh, chọn giá trị cho từng ô) → kiểm tra, gợi ý, xem đáp án.
+// Logic Lab: trang đầu là sổ tay vụ án (DET-14, components/detective/). Phần thưởng (LGL-16..23): chọn tầng → câu đố lưới suy luận (manh mối tiếng Anh, chọn giá trị cho từng ô) → kiểm tra, gợi ý, xem đáp án.
 // Kết quả vào hàng đợi rồi gửi /api/attempts khi câu đố kết thúc. Tầng đã mở và sao lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
-import { enter } from './saveSync.ts';
+import { enter, pushSave } from './saveSync.ts';
+import CaseHome from './detective/CaseHome.tsx';
+import CasePlay from './detective/CasePlay.tsx';
+import { caseAt, caseById, cleanCases, keepBest, loadCases, saveCases, type Case, type CaseSave } from '@/lib/game/cases.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -12,7 +15,7 @@ import Chest from './Chest.tsx';
 import { isChestHard } from '@/lib/game/stickers.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
+import { ALL_TIERS_OPEN, type Tier } from '@/lib/game/tiers.ts';
 import {
   generatePuzzle,
   start,
@@ -38,7 +41,6 @@ import {
   type State,
 } from '@/lib/game/logiclab.ts';
 
-const TIERS: Tier[] = [1, 2, 3, 4];
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
 
@@ -49,7 +51,9 @@ type Done = { result: PuzzleResult; unlocked: Tier | null };
 export default function LogicLab() {
   const helps = useHelps();
   const [me, setMe] = useState<Profile | null>(null);
-  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play'>('loading');
+  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'case' | 'play'>('loading');
+  const [cases, setCases] = useState<CaseSave>(() => cleanCases(null));
+  const [kase, setKase] = useState<Case | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
   const [done, setDone] = useState<Done | null>(null);
@@ -63,6 +67,20 @@ export default function LogicLab() {
       return r.ok || r.status === 400;
     });
   }, [queue, me]);
+
+  // Sao ghi vào máy rồi gửi lên máy chủ ngay (DET-10, DET-11). Tab khác có thể vừa ghi thêm sao: gộp trước khi ghi.
+  const keepCases = (next: CaseSave) => {
+    if (!me || next === cases) return;
+    const all = keepBest(next, loadCases(window.localStorage, me.id));
+    setCases(all);
+    saveCases(window.localStorage, me.id, all);
+    void pushSave(me.id);
+  };
+  const openCase = (index: number) => {
+    setKase(caseAt(index));
+    setView('case');
+    window.scrollTo(0, 0);
+  };
 
   const begin = useCallback((tier: Tier, seed: number) => {
     setDone(null);
@@ -78,6 +96,13 @@ export default function LogicLab() {
       const profile = r.data as unknown as Profile;
       setMe(profile);
       setProgress(loadProgress(window.localStorage, profile.id));
+      setCases(loadCases(window.localStorage, profile.id));
+      // /logic?case=2-3 vào thẳng một vụ (DET-15); mã sai thì hiện sổ tay.
+      const wanted = caseById(new URLSearchParams(window.location.search).get('case'));
+      if (wanted) {
+        setKase(wanted);
+        return setView('case');
+      }
       // /logic?tier=…&seed=… bỏ qua màn chọn tầng (LGL-17); tier sai thì hiện màn chọn, seed sai thì ngẫu nhiên.
       const q = new URLSearchParams(window.location.search);
       const tier = q.get('tier') ?? '';
@@ -123,32 +148,24 @@ export default function LogicLab() {
       </Shell>
     );
 
-  if (view === 'pick' || !play || !progress)
+  if (view === 'case' && kase && me)
     return (
-      <Shell wide>
-        <h1 className="text-3xl font-extrabold">
-          Logic Lab <span className="ja block text-lg text-sun">論理パズル</span>
-        </h1>
-        <p className="text-lilac">Read the clues and work out who has what. Pick any tier you like.</p>
-        <div className="grid gap-3 wide:grid-cols-2">
-          {TIERS.map((tier) => {
-            const open = isTierOpen(tier, progress?.unlocked ?? 1);
-            return (
-              <button
-                key={tier}
-                type="button"
-                disabled={!open}
-                onClick={() => begin(tier, randomSeed())}
-                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
-              >
-                <span className="text-xl">Tier {tier}{tier === 4 ? ' · Expert' : ''}</span>{' '}
-                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Shell>
+      <CasePlay
+        key={kase.id}
+        kase={kase}
+        save={cases}
+        profileId={me.id}
+        onSolved={(next, attempt) => {
+          keepCases(next);
+          if (attempt) queue?.add([attempt]);
+          flush();
+        }}
+        onCase={openCase}
+        onHome={() => setView('pick')}
+      />
     );
+
+  if (view === 'pick' || !play || !progress) return <CaseHome save={cases} progress={progress} onCase={openCase} onTier={(tier) => begin(tier, randomSeed())} />;
 
   const { state } = play;
   const { puzzle } = state;

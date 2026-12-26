@@ -32,7 +32,7 @@ export async function handleSaveGet(request: Request, env: Env) {
   }
 }
 
-async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save; old: 'map' | 'items' | null; noRobot: boolean } | null> {
+async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save; old: 'map' | 'items' | null; noRobot: boolean; noCases: boolean } | null> {
   const raw = await readLimited(request, MAX_SAVE);
   if (raw === null) return null;
   try {
@@ -41,7 +41,7 @@ async function readBody(request: Request): Promise<{ id: string; rev: number; sa
     const { id, rev, save } = v;
     if (typeof id !== 'string' || !Number.isInteger(rev) || (rev as number) < 0 || (rev as number) >= MAX_REV) return null;
     if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
-    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) ? 'map' : !Array.isArray((save.map as { items?: unknown } | null)?.items) ? 'items' : null, noRobot: !('robot' in save) };
+    return { id, rev: rev as number, save: cleanSave(save), old: !('map' in save) ? 'map' : !Array.isArray((save.map as { items?: unknown } | null)?.items) ? 'items' : null, noRobot: !('robot' in save), noCases: !('cases' in save) };
   } catch {
     return null;
   }
@@ -68,10 +68,11 @@ export async function handleSavePut(request: Request, env: Env) {
     } else {
       // Trang mở từ trước khi có bản đồ gửi lên thì không có mục map: giữ sao đang lưu, không ghi đè bằng số 0 (MAP-10).
       // PATCH bên dưới chỉ ghi khi rev chưa đổi, nên bản vừa đọc chính là bản bị thay.
-      if (body.old || body.noRobot) {
+      if (body.old || body.noRobot || body.noCases) {
         const now = await readSave(cfg, id);
         if (now.rev !== body.rev) return conflict();
         if (now.save && body.noRobot) body.save.robot = now.save.robot; // trang mở từ trước Code Quest mới (RBT-12)
+        if (now.save && body.noCases) body.save.cases = now.save.cases; // trang mở từ trước Thám tử (DET-11)
         // Trang mở từ trước khi có trang bị thì gửi sao mà không có vật phẩm: giữ vật phẩm và đồ đang đeo (MAP-29).
         if (now.save && body.old) {
           const { map } = body.save;

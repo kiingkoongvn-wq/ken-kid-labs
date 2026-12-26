@@ -14,6 +14,7 @@ import { loadRecord, saveRecord, type BattleRecord } from './battle.ts';
 import { cleanMap, loadMap, saveMap, type SavedMap } from './adventure.ts';
 import { SLOTS } from './gear.ts';
 import { cleanRobot, loadRobot, saveRobot, type RobotSave } from './robot.ts';
+import { cleanCases, keepBest, loadCases, saveCases, type CaseSave } from './cases.ts';
 import { addDays } from './schedule.ts';
 
 export type Counts = { wins: number; losses: number; draws: number };
@@ -31,6 +32,7 @@ export type Save = {
   battle: { devices: Record<string, Counts>; streak: number; best: number };
   map: SavedMap; // sao từng chặng, vật phẩm và đồ đang đeo (MAP-10, MAP-29)
   robot: RobotSave; // Code Quest: sao từng màn và trang phục robot (RBT-11)
+  cases: CaseSave; // Logic Lab: sao từng vụ án (DET-11)
   warmup: number | null; // kỷ lục 百ます, mili giây
 };
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
@@ -94,6 +96,7 @@ export function cleanSave(raw: unknown): Save {
     battle: { devices: cleanDevices(battle.devices), streak: count(battle.streak), best: count(battle.best) },
     map: cleanMap(obj(r.map)),
     robot: cleanRobot(r.robot),
+    cases: cleanCases(r.cases),
     warmup: count(r.warmup, MAX_WARMUP) || null,
   };
 }
@@ -166,6 +169,7 @@ export function mergeSave(server: Save, local: Save, base: Save | null = null): 
       stars: server.robot.stars.map((s, i) => Math.max(s, local.robot.stars[i])),
       skin: pick(server.robot.skin, local.robot.skin, b.robot.skin, (_, l) => l),
     },
+    cases: keepBest(server.cases, local.cases),
     warmup: times.length ? Math.min(...times) : null,
   };
 }
@@ -247,6 +251,7 @@ export function readLocal(storage: Storage, id: string): LocalSave {
     battle: { devices: { [meta.device]: meta.own }, streak: record.streak, best: record.best },
     map: loadMap(storage, id),
     robot: loadRobot(storage, id),
+    cases: loadCases(storage, id),
     warmup: loadWarmup(storage, id),
   });
   return { save, base: meta.base, meta };
@@ -276,6 +281,7 @@ export function writeLocal(storage: Storage, id: string, before: LocalSave, merg
   if (merged.warmup !== null && old.warmup !== merged.warmup) saveWarmup(storage, id, merged.warmup);
   if (!same(old.map, merged.map)) saveMap(storage, id, { ...loadMap(storage, id), ...merged.map });
   if (!same(old.robot, merged.robot)) saveRobot(storage, id, merged.robot);
+  if (!same(old.cases, merged.cases)) saveCases(storage, id, merged.cases);
   const total = battleTotals(merged);
   if (!same(loadRecord(storage, id), total)) saveRecord(storage, id, total);
   const seen = { wins: total.wins, losses: total.losses, draws: total.draws };

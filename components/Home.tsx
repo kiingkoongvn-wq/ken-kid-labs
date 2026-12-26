@@ -320,7 +320,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
       <a href="/logic" className="block rounded-3xl bg-grape p-5 text-night shadow-[0_6px_0_#7d55d6]">
         <span className="block text-3xl font-extrabold">Logic Lab</span>
         <span className="ja block text-lg font-bold">論理パズル</span>
-        <span className="mt-1 block font-bold">Read the clues and work out who has what</span>
+        <span className="mt-1 block font-bold">Be a detective: find clues and solve the case</span>
       </a>
 
       <a href="/code" className="block rounded-3xl bg-coral p-5 text-night shadow-[0_6px_0_#c9473a]">
