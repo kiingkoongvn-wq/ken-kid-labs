@@ -477,10 +477,13 @@ test('BTL-24, BTL-25: bản 2D: gồng có vòng phép; đòn nổ trên khiên 
   await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-pose', 'attack');
   // Lúc đòn nổ rõ nhất thì khiên còn nguyên.
   const seen = await page.evaluate(() => {
+    // Chiêu đầu của Drago là lửa: mọi hiệu ứng trên khiên phải diễn xong trong nhịp đỡ 0,6 giây.
+    const ends = document.getAnimations().filter((a) => a.effect.target?.closest('.btl-foul')).map((a) => a.effect.getComputedTiming().endTime);
     for (const a of document.getAnimations()) if (a.effect.getComputedTiming().iterations !== Infinity) [a.pause(), (a.currentTime = 330)];
-    return ['.btl-shield', '.btl-foul .btl-burst'].map((n) => Number(getComputedStyle(document.querySelector(n)).opacity));
+    return { ends, look: ['.btl-shield', '.btl-foul .btl-burst', '.btl-foul .btl-rise'].map((n) => Number(getComputedStyle(document.querySelector(n)).opacity)) };
   });
-  expect(Math.min(...seen)).toBeGreaterThan(0.85);
+  expect(Math.min(...seen.look)).toBeGreaterThan(0.85);
+  expect(Math.max(...seen.ends)).toBeLessThanOrEqual(600);
   await page.clock.runFor(650);
   await expect(page.getByTestId('btl-shield')).toHaveCount(0);
   await expect(page.getByTestId('btl-me')).toHaveAttribute('data-pose', 'attack');

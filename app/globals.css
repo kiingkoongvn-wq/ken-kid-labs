@@ -961,18 +961,20 @@ body {
   translate: 46% 0;
   scale: 0.75;
 }
-.btl-foul .btl-slash {
+.btl-fx.btl-foul .btl-slash {
   animation-delay: 0.08s;
 }
-.btl-foul .btl-burst,
-.btl-foul .btl-bolt,
-.btl-foul .btl-ring {
+.btl-fx.btl-foul .btl-burst,
+.btl-fx.btl-foul .btl-bolt,
+.btl-fx.btl-foul .btl-ring {
+  animation-duration: 0.4s;
   animation-delay: 0.16s;
 }
-.btl-foul .btl-dust {
-  animation-delay: 0.2s;
+.btl-fx.btl-foul .btl-dust {
+  animation-duration: 0.4s;
+  animation-delay: 0.18s;
 }
-.btl-foul .btl-rise {
+.btl-fx.btl-foul .btl-rise {
   animation-duration: 0.46s;
   animation-delay: 0.12s;
 }
