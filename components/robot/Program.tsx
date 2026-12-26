@@ -10,16 +10,16 @@ type Props = { draft: Draft; active: number; locked: boolean; onCursor: (at: num
 export default function Program({ draft, active, locked, onCursor, onRepeat }: Props) {
   const { tokens, cursor } = draft;
   const box = useRef<HTMLDivElement>(null);
-  // Khung tự cuộn tới con trỏ, không cuộn cả trang để bản đồ đứng yên.
+  // Khung tự cuộn tới con trỏ, hoặc tới khối đang chạy, không cuộn cả trang để bản đồ đứng yên.
   useEffect(() => {
     const el = box.current;
-    const mark = el?.querySelector('[data-here="true"]');
+    const mark = el?.querySelector(active >= 0 ? '[data-lit="true"]' : '[data-here="true"]');
     if (!el || !mark) return;
     const a = el.getBoundingClientRect();
     const b = mark.getBoundingClientRect();
     if (b.bottom > a.bottom - 8) el.scrollTop += b.bottom - a.bottom + 8;
     else if (b.top < a.top + 8) el.scrollTop -= a.top + 8 - b.top;
-  }, [draft]);
+  }, [draft, active]);
 
   const nth = (at: number) => countBlocks(tokens.slice(0, at + 1));
   const lit = (at: number) => (at === active ? 'ring-4 ring-white' : '');
@@ -87,6 +87,7 @@ export default function Program({ draft, active, locked, onCursor, onRepeat }: P
       <button
         type="button"
         data-testid="robot-block"
+        data-lit={nd.at === active}
         disabled={locked}
         aria-label={`${NAME[nd.k]}, block ${nth(nd.at)}`}
         onClick={() => onCursor(nd.at + 1)}
@@ -98,7 +99,7 @@ export default function Program({ draft, active, locked, onCursor, onRepeat }: P
   };
 
   return (
-    <div ref={box} data-testid="robot-program" className="max-h-[max(9rem,26svh)] overflow-y-auto overscroll-contain rounded-2xl bg-night-2 p-2 wide:max-h-[max(6rem,calc(100svh-17.5rem))]">
+    <div ref={box} data-testid="robot-program" role="group" aria-label="Program area" tabIndex={0} className="robot-program overflow-y-auto overscroll-contain rounded-2xl bg-night-2 p-2">
       {list(parse(tokens), 0, tokens.length, 'my program')}
     </div>
   );

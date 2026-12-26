@@ -75,7 +75,7 @@ export default function CodeHome({ save, progress, onStage, onTier, onWear }: Pr
                   );
                 })}
               </div>
-              <p className="mt-auto text-sm font-bold text-lilac">Bonus: read a program and guess where the robot stops</p>
+              <p className="mt-auto font-bold text-lilac">Bonus: read a program and guess where the robot stops</p>
               <button type="button" disabled={!open} onClick={() => onTier(tier)} className="min-h-12 rounded-2xl border-2 border-lilac px-3 font-extrabold text-white disabled:text-lilac">
                 Tier {tier} · {TIER_NAME[tier]} <span className="text-sm font-bold text-lilac">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
               </button>
@@ -88,7 +88,7 @@ export default function CodeHome({ save, progress, onStage, onTier, onWear }: Pr
         <h2 id="robot-outfits" className="mb-2 text-xl font-extrabold">
           Robot outfits
         </h2>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 wide:grid-cols-6">
           {SKINS.map((s, i) => {
             const mine = canWear(save.stars, i);
             const on = save.skin === i;

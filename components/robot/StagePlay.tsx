@@ -38,7 +38,8 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   const [run, setRun] = useState<Run | null>(null);
   const [at, setAt] = useState(0);
   const [fails, setFails] = useState(0);
-  const [hint, setHint] = useState(false);
+  const [hint, setHint] = useState(false); // đã dùng gợi ý ở màn này
+  const [tip, setTip] = useState(false); // đang hiện gợi ý
   const [win, setWin] = useState<Win | null>(null);
   const runs = useRef(0);
   const opened = useRef(Date.now());
@@ -91,6 +92,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   };
   const start = () => {
     runs.current++;
+    setTip(false);
     setAt(0);
     setRun(runRobot(draft.tokens, stage.level));
   };
@@ -100,7 +102,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   };
 
   const upcoming = STAGES[stage.index + 1] ?? null;
-  const message = hint && !ended
+  const message = tip
     ? stage.tip
     : ended && !win
       ? run.capped
@@ -111,7 +113,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
         : (stage.intro ?? 'Lead the robot to the treasure chest.');
   const btn = 'min-h-12 min-w-11 rounded-2xl px-4 text-lg font-extrabold disabled:bg-night-3 disabled:text-lilac disabled:shadow-none';
   const goal = (ok: boolean, text: string) => (
-    <li className={`flex items-center gap-2 text-lg font-bold ${ok ? 'text-mint' : 'text-lilac'}`}>
+    <li className={`flex items-center gap-2 text-lg font-bold short:text-base short:leading-tight ${ok ? 'text-mint' : 'text-lilac'}`}>
       <span aria-hidden="true">{ok ? '★' : '☆'}</span>
       {text} {ok ? '✓' : '(not yet)'}
     </li>
@@ -145,21 +147,21 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
               </span>
             </p>
           </div>
-          <Board stage={stage} frame={frame} angle={angles[Math.min(at, angles.length - 1)]} ms={running || ended ? Math.round(pace * 0.85) : 0} skin={save.skin} className="max-h-[40svh] wide:max-h-[calc(100svh-11.5rem)]" />
-          <p data-testid="robot-message" aria-live="polite" className={`font-bold ${ended && !win && !hint ? 'text-sun' : 'text-white'}`}>
+          <Board stage={stage} frame={frame} angle={angles[Math.min(at, angles.length - 1)]} ms={running || ended ? Math.round(pace * 0.85) : 0} skin={save.skin} className="robot-board" />
+          <p data-testid="robot-message" aria-live="polite" className={`font-bold ${ended && !win && !tip ? 'text-sun' : 'text-white'}`}>
             {win ? <span className="sr-only">Treasure found! {win.goals.stars} of 3 stars.</span> : message}
           </p>
         </Left>
         <Right sticky>
           {win ? (
-            <section ref={panel} data-testid="robot-result" className="relative flex scroll-my-2 flex-col gap-2 rounded-3xl bg-night-2 p-4">
+            <section ref={panel} data-testid="robot-result" className="relative flex scroll-my-2 flex-col gap-2 rounded-3xl bg-night-2 p-4 short:gap-1 short:p-2">
               <div aria-hidden="true" className="confetti">
                 {Array.from({ length: 18 }, (_, i) => (
                   <span key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${((i * 5) % 12) / 10}s`, background: ['#ffd23f', '#ff5fa2', '#3ee0b0', '#5ab8ff'][i % 4] }} />
                 ))}
               </div>
               <div className="flex items-center gap-3">
-                <RobotIcon skin={save.skin} className="robot-dance h-16 w-16 shrink-0" />
+                <RobotIcon skin={save.skin} className="robot-dance h-16 w-16 shrink-0 short:h-9 short:w-9" />
                 <h2 className="text-2xl font-extrabold">Treasure found!</h2>
               </div>
               <ul>
@@ -195,7 +197,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
                     ⌫
                   </button>
                   {fails >= HINT_AFTER && (
-                    <button type="button" aria-pressed={hint} disabled={running} onClick={() => { setHint(true); reset(); }} className={`${btn} border-2 border-sky text-sky`}>
+                    <button type="button" aria-pressed={tip} disabled={running} onClick={() => { setHint(true); setTip(true); }} className={`${btn} border-2 border-sky text-sky`}>
                       Hint
                     </button>
                   )}

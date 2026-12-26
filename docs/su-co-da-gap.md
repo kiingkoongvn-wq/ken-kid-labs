@@ -261,3 +261,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** tên nhân vật 20 ký tự liền làm rương sticker và khung "joins you!" tràn ngang ở 360 px (soát giao diện thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
 - **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.
+
+## BH-34: Chỉ soi màn hình lúc đứng yên và lúc còn trống
+
+- **Chuyện gì:** soát giao diện Code Quest mới thấy khi robot đang chạy thì khung lệnh dài không vào được bằng bàn phím, và
+  trên điện thoại nhỏ khung lệnh bị hàng nút che khi đã ghép nhiều khối. Gợi ý một màn cũng chỉ sai hướng (chưa lên trang thật).
+- **Nguyên nhân gốc:** test truy cập và bố cục chỉ đo lúc màn vừa mở; gợi ý viết tay mà không đi thử từng bước theo lời giải.
+- **Chặn bằng:** RBT-20 đo khung lệnh và khối đang chạy ở mọi cỡ màn hình sau khi ghép khối, RBT-19 chạy axe cả lúc robot đang đi.
+  Màn có nhiều trạng thái (đang chạy, thắng, thua) thì soi từng trạng thái; gợi ý thì làm theo đúng từng chữ trước khi giao.

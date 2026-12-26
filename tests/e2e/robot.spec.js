@@ -144,6 +144,13 @@ test('RBT-19: bản đồ có mô tả chữ, kết quả ở aria-live, axe s�
   await btn(page, 'Add here: my program').click();
   await add(page, ['if wall', L]);
   await a11y(page, 'màn chơi');
+  // Lúc chạy mọi khối bị khóa: khung lệnh dài vẫn phải vào được bằng bàn phím.
+  await page.setViewportSize({ width: 390, height: 664 });
+  await add(page, ['repeat', M, 'repeat', L, L, L]);
+  for (let i = 0; i < 4; i++) await btn(page, 'More times, block 7').click();
+  await btn(page, 'Run').click();
+  await expect(btn(page, 'Stop')).toBeVisible();
+  await a11y(page, 'đang chạy');
   await page.goto('/code?stage=1-1');
   await add(page, [M, M, M, M]);
   await btn(page, 'Run').click();
@@ -175,6 +182,17 @@ for (const [width, height] of [[1280, 800], [844, 390], [390, 844], [360, 640]])
       expect(await smallButtons(page), id).toEqual([]);
       const run = await btn(page, 'Run').boundingBox();
       expect(run.y + run.height, `${id} sau khi ghép`).toBeLessThanOrEqual(height + 1);
+      // Hàng nút dính ở đáy không che khung lệnh; khối đang chạy luôn nằm trong khung.
+      const area = await page.getByTestId('robot-program').boundingBox();
+      const pad = await page.getByRole('group', { name: 'Blocks' }).boundingBox();
+      expect(area.y + area.height, `${id}: khung lệnh bị che`).toBeLessThanOrEqual(pad.y + 1);
+      await btn(page, 'Run').click();
+      const lit = page.locator('[data-lit="true"]');
+      await expect(lit).toHaveCount(1);
+      const b = await lit.boundingBox();
+      expect(b.y, `${id}: khối đang chạy`).toBeGreaterThanOrEqual(area.y - 1);
+      expect(b.y + b.height, `${id}: khối đang chạy`).toBeLessThanOrEqual(area.y + area.height + 1);
+      await btn(page, 'Stop').click();
     }
   });
 

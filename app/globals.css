@@ -1275,7 +1275,30 @@ body {
   }
 }
 
-/* Code Quest, robot cứu kho báu (specs/robot-kho-bau.md): đụng tường thì giật nhẹ, thắng thì nhảy múa, kim cương nhấp nhô. */
+/* Code Quest, robot cứu kho báu (specs/robot-kho-bau.md): đụng tường thì giật nhẹ, thắng thì nhảy múa, kim cương nhấp nhô.
+   Bản đồ và khung lệnh có chiều cao tối đa để cùng nằm trong màn hình với hàng nút, kể cả khi chương trình dài (RBT-20). */
+.robot-board {
+  max-height: 40svh;
+}
+.robot-program {
+  max-height: 21svh;
+}
+@media (max-height: 700px) {
+  .robot-board {
+    max-height: 32svh;
+  }
+  .robot-program {
+    max-height: 7.5rem;
+  }
+}
+@media (min-width: 900px), ((min-width: 640px) and (max-height: 500px)) {
+  .robot-board {
+    max-height: calc(100svh - 11.5rem);
+  }
+  .robot-program {
+    max-height: max(6rem, calc(100svh - 17.5rem));
+  }
+}
 .robot-bump {
   animation: robot-bump 0.28s ease-out;
 }

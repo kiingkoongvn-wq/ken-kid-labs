@@ -62,6 +62,7 @@ function fewest(rows) {
 describe('32 màn', () => {
   it('RBT-01: đủ 32 màn, mỗi màn một robot, một rương, 1–3 kim cương, không trùng', () => {
     expect(STAGES.map((s) => s.id)).toEqual([1, 2, 3, 4].flatMap((w) => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `${w}-${n}`)));
+    expect(STAGES.every((s, i) => s.index === i)).toBe(true);
     for (const s of STAGES) {
       const flat = s.map.join('');
       expect(s.map.every((r) => r.length === s.map[0].length), s.id).toBe(true);

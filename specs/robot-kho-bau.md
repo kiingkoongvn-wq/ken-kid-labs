@@ -58,8 +58,8 @@ và xem robot chạy tới kho báu. Chạy sai thì sửa rồi chạy lại ng
 | RBT-16 | Bé ghép khối bằng chạm hoặc bàn phím rồi bấm Run: robot chạy từng bước, khối đang chạy sáng lên. Tới rương thì hiện 3 mục tiêu đạt hay chưa, nút màn kế, chơi lại và về bản đồ. | e2e |
 | RBT-17 | Chạy xong mà chưa tới rương thì báo robot dừng ở đâu, chương trình còn nguyên để sửa và chạy lại. Có nút Stop khi đang chạy. | e2e |
 | RBT-18 | Sau 2 lần chạy chưa tới thì có nút Hint, bấm thì hiện gợi ý của màn. Dùng gợi ý không mất sao. | e2e |
-| RBT-19 | Bản đồ có mô tả bằng chữ cho trình đọc màn hình (vị trí robot, rương, kim cương), kết quả nằm trong vùng `aria-live`; khi thắng nút màn kế nhận focus. axe không có lỗi serious/critical ở bản đồ vùng, màn chơi và màn thắng. | e2e |
-| RBT-20 | Ở 1280 × 800, 844 × 390, 390 × 844 và 360 × 640: không cuộn ngang, nút cao rộng ít nhất 44 px, và bản đồ cùng nút Run nằm trong màn hình lúc vào màn. | e2e |
+| RBT-19 | Bản đồ có mô tả bằng chữ cho trình đọc màn hình (vị trí robot, rương, kim cương), kết quả nằm trong vùng `aria-live`; khi thắng nút màn kế nhận focus. axe không có lỗi serious/critical ở bản đồ vùng, màn chơi, lúc robot đang chạy và màn thắng. | e2e |
+| RBT-20 | Ở 1280 × 800, 844 × 390, 390 × 844 và 360 × 640: không cuộn ngang, nút cao rộng ít nhất 44 px, và bản đồ cùng nút Run nằm trong màn hình lúc vào màn và sau khi ghép nhiều khối. Khung lệnh không bị hàng nút che, khối đang chạy luôn thấy được trong khung. | e2e |
 | RBT-21 | Bé chọn trang phục đã mở trên `/code`, robot trong màn chơi mặc đúng bộ đó. Bộ chưa mở ghi số sao cần có. | e2e |
 | RBT-22 | Lần đầu được 3 sao ở một màn (mọi vùng) thì hiện rương sticker; chơi lại màn đã 3 sao thì không. | e2e |
 
