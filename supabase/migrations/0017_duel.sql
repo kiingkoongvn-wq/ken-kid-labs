@@ -17,10 +17,13 @@ create table public.duel_rooms (
   host_hp smallint check (host_hp between 0 and 100),
   guest_hp smallint check (guest_hp between 0 and 100),
   ended_at timestamptz,
+  ranked boolean not null default false,
   created_at timestamptz not null default now()
 );
 create index duel_rooms_open on public.duel_rooms (host_seen) where guest_id is null;
-create index duel_rooms_ended on public.duel_rooms (ended_at desc) where winner is not null;
+create index duel_rooms_ranked on public.duel_rooms (ended_at desc) where ranked;
+-- Mỗi bé nhiều nhất một phòng đang chờ, kể cả khi hai lượt tạo tới cùng lúc (DAU-05).
+create unique index duel_rooms_one_waiting on public.duel_rooms (profile_id) where guest_id is null and winner is null;
 
 create table public.duel_answers (
   room_id uuid not null references public.duel_rooms (id) on delete cascade,

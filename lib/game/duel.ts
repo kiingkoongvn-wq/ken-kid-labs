@@ -2,8 +2,12 @@
 import { BLOCK_DAMAGE, MAX_HP, ROUNDS, SPECIAL_EVERY, limitFor, newBattle, type BattleQuestion, type Level, type Subject } from './battle.ts';
 
 export const COUNTDOWN_MS = 3500;
-export const REVEAL_MS = 3500;
-export const GRACE_MS = 700; // câu trả lời đi trên mạng tới trễ một chút vẫn tính
+export const REVEAL_MS = 5000;
+// Câu trả lời đi trên mạng tới trễ một chút vẫn tính (ACCEPT_MS). Câu còn thiếu trả lời thì đóng muộn hơn nữa (CLOSE_MS),
+// để lượt ghi đang đi không bị lượt hỏi của máy kia đóng mất.
+export const ACCEPT_MS = 700;
+export const CLOSE_MS = 2000;
+export const RANKED_ROUNDS = 3; // DAU-09
 export const ABSENT_MS = 30000; // DAU-07
 export const SIDES = ['host', 'guest'] as const;
 export type Side = (typeof SIDES)[number];
@@ -19,6 +23,7 @@ export type DuelState = {
   hp: Record<Side, number>;
   answered: Record<Side, boolean>;
   last: Record<Side, Blow> | null; // kết quả câu vừa xong
+  late: number; // mili giây đã quá giờ của câu đang hỏi (âm hay 0 là còn giờ)
   winner: Side | 'draw' | null;
 };
 
@@ -36,11 +41,11 @@ export function replay(book: Book, answers: DuelAnswer[], now: number): DuelStat
   let start = 0;
   let last: DuelState['last'] = null;
   for (let round = 0; ; round++) {
-    const mine = (side: Side) => answers.find((a) => a.side === side && a.round === round && a.at >= start && a.at <= start + limit(book, round) + GRACE_MS);
+    const mine = (side: Side) => answers.find((a) => a.side === side && a.round === round && a.at >= start && a.at <= start + limit(book, round) + ACCEPT_MS);
     const got = { host: mine('host'), guest: mine('guest') };
-    const end = Math.max(...SIDES.map((s) => got[s]?.at ?? start + limit(book, round)));
-    if (now < start) return { phase: last ? 'reveal' : 'countdown', round: last ? round - 1 : 0, left: start - now, hp: { ...hp }, answered: none, last, winner: null };
-    if (now < end) return { phase: 'ask', round, left: end - now, hp: { ...hp }, answered: { host: Boolean(got.host), guest: Boolean(got.guest) }, last: null, winner: null };
+    const end = Math.max(...SIDES.map((s) => got[s]?.at ?? start + limit(book, round) + CLOSE_MS));
+    if (now < start) return { phase: last ? 'reveal' : 'countdown', round: last ? round - 1 : 0, left: start - now, hp: { ...hp }, answered: none, last, late: 0, winner: null };
+    if (now < end) return { phase: 'ask', round, late: now - start - limit(book, round), left: Math.max(0, start + limit(book, round) - now), hp: { ...hp }, answered: { host: Boolean(got.host), guest: Boolean(got.guest) }, last: null, winner: null };
 
     const used = (s: Side) => Math.min(1, ((got[s] as DuelAnswer).at - start) / limit(book, round));
     const right = { host: false, guest: false };
@@ -69,11 +74,14 @@ export function replay(book: Book, answers: DuelAnswer[], now: number): DuelStat
 
     if (hp.host <= 0 || hp.guest <= 0 || round === ROUNDS - 1) {
       const winner = hp.host > hp.guest ? 'host' : hp.guest > hp.host ? 'guest' : 'draw';
-      return { phase: 'over', round, left: 0, hp: { ...hp }, answered: none, last, winner };
+      return { phase: 'over', round, left: 0, hp: { ...hp }, answered: none, last, late: 0, winner };
     }
     start = end + REVEAL_MS;
   }
 }
+
+// DAU-09: chỉ trận mà cả hai bé đều trả lời ít nhất vài câu mới tính vào bảng xếp hạng.
+export const isRanked = (answers: DuelAnswer[]) => SIDES.every((s) => answers.filter((a) => a.side === s).length >= RANKED_ROUNDS);
 
 // ---------- tên hiện cho nhà khác (DAU-10) ----------
 const ADJ = ['Swift', 'Brave', 'Lucky', 'Clever', 'Mighty', 'Bright', 'Silent', 'Happy', 'Wild', 'Calm'];

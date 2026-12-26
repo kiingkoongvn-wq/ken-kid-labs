@@ -6,7 +6,7 @@ import { json, fail, isCrossSite, readJsonObject, UUID_RE } from './http.ts';
 import { readKid } from './session.ts';
 import { FIGHTER_IDS } from '../../components/battle/cast.ts';
 import { SUBJECTS, type Level, type Subject } from '../game/battle.ts';
-import { ABSENT_MS, COUNTDOWN_MS, aliasOf, bookOf, otherSide, replay, winCounts, type DuelAnswer, type Ended, type Side } from '../game/duel.ts';
+import { ABSENT_MS, COUNTDOWN_MS, aliasOf, bookOf, isRanked, ACCEPT_MS, otherSide, replay, winCounts, type DuelAnswer, type Ended, type Side } from '../game/duel.ts';
 
 export const OPEN_FRESH_MS = 10000; // phòng chờ chỉ hiện khi chủ phòng còn đang hỏi máy chủ
 
@@ -48,12 +48,12 @@ const answersOf = async (cfg: SupabaseConfig, id: string): Promise<DuelAnswer[]>
 const book = (room: Room) => bookOf(room.subject, room.seed, room.host_level, room.guest_level as Level);
 
 // Ghi kết quả đúng một lần: chỉ dòng chưa có người thắng (DAU-08).
-const finish = (cfg: SupabaseConfig, room: Room, winner: Side | 'draw', hp: Record<Side, number>) =>
-  sbJson(cfg, `duel_rooms?id=eq.${room.id}&winner=is.null`, { method: 'PATCH', headers: minimal, body: JSON.stringify({ winner, host_hp: hp.host, guest_hp: hp.guest, ended_at: iso(Date.now()) }) });
+const finish = (cfg: SupabaseConfig, room: Room, winner: Side | 'draw', hp: Record<Side, number>, answers: DuelAnswer[]) =>
+  sbJson(cfg, `duel_rooms?id=eq.${room.id}&winner=is.null`, { method: 'PATCH', headers: minimal, body: JSON.stringify({ winner, ranked: isRanked(answers), host_hp: hp.host, guest_hp: hp.guest, ended_at: iso(Date.now()) }) });
 
 async function lobby(cfg: SupabaseConfig, me: string) {
   const open = (await sbJson<Room[]>(cfg, `duel_rooms?guest_id=is.null&winner=is.null&profile_id=neq.${me}&host_seen=gt.${iso(Date.now() - OPEN_FRESH_MS)}&select=id,profile_id,subject,host_fighter&order=created_at.asc&limit=20`)) || [];
-  const ended = (await sbJson<Ended[]>(cfg, 'duel_rooms?winner=not.is.null&select=profile_id,guest_id,winner,ended_at&order=ended_at.desc&limit=2000')) || [];
+  const ended = (await sbJson<Ended[]>(cfg, 'duel_rooms?ranked=is.true&select=profile_id,guest_id,winner,ended_at&order=ended_at.desc&limit=1000')) || [];
   const wins = winCounts(ended);
   const top = [...wins].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10);
   const who = await kids(cfg, [me, ...open.map((r) => r.profile_id), ...top.map(([id]) => id)]);
@@ -82,7 +82,8 @@ async function show(cfg: SupabaseConfig, room: Room, side: Side) {
     foe: { name: nameFor(me, who.get(foeId), foeId), fighter: side === 'host' ? room.guest_fighter : room.host_fighter },
   };
   const questions = book(room);
-  const state = replay(questions, await answersOf(cfg, room.id), now - Date.parse(room.start_at));
+  const answers = await answersOf(cfg, room.id);
+  const state = replay(questions, answers, now - Date.parse(room.start_at));
   let { winner, phase } = state;
   let hp = state.hp;
   if (room.winner) {
@@ -90,12 +91,12 @@ async function show(cfg: SupabaseConfig, room: Room, side: Side) {
     phase = 'over';
     hp = { host: room.host_hp ?? hp.host, guest: room.guest_hp ?? hp.guest };
   } else if (winner) {
-    await finish(cfg, room, winner, hp);
+    await finish(cfg, room, winner, hp, answers);
   } else if (seen && foeSeen && now - Date.parse(seen) < ABSENT_MS && now - Date.parse(foeSeen) > ABSENT_MS) {
     // DAU-07: mình vẫn ở đây còn bạn kia đã đi lâu.
     winner = side;
     phase = 'over';
-    await finish(cfg, room, winner, hp);
+    await finish(cfg, room, winner, hp, answers);
   }
   const q = questions[side].questions[state.round];
   const open = phase === 'ask';
@@ -160,15 +161,16 @@ export async function handleDuel(request: Request, env: Env) {
     if (body.action === 'leave') {
       if (!room.guest_id) await sbJson(cfg, `duel_rooms?id=eq.${room.id}&guest_id=is.null`, { method: 'DELETE', headers: minimal });
       else if (!room.winner && room.start_at) {
-        const state = replay(book(room), await answersOf(cfg, room.id), now - Date.parse(room.start_at));
-        await finish(cfg, room, state.winner ?? otherSide(side), state.hp);
+        const answers = await answersOf(cfg, room.id);
+        const state = replay(book(room), answers, now - Date.parse(room.start_at));
+        await finish(cfg, room, state.winner ?? otherSide(side), state.hp, answers);
       }
       return json(200, { ok: true });
     }
     if (room.winner || !room.start_at) return fail(409, 'Too late.');
     const at = now - Date.parse(room.start_at);
     const state = replay(book(room), await answersOf(cfg, room.id), at);
-    if (state.phase !== 'ask' || state.round !== body.round || state.answered[side]) return fail(409, 'Too late.');
+    if (state.phase !== 'ask' || state.round !== body.round || state.answered[side] || state.late > ACCEPT_MS) return fail(409, 'Too late.');
     await sbJson(cfg, 'duel_answers?on_conflict=room_id,round,side', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify({ room_id: room.id, round: body.round, side, profile_id: me, pick: body.pick, at_ms: at }) });
     return json(200, { ok: true });
   } catch (e) {

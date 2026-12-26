@@ -45,6 +45,14 @@ function Pills<T extends string | number>({ label, items, value, onPick }: { lab
   );
 }
 
+function Why({ q }: { q: NonNullable<State['question']> }) {
+  return (
+    <div lang={q.subject === 'vietnamese' ? 'vi' : undefined} className="text-lilac">
+      {q.why?.map((w) => <p key={w}>{w}</p>)}
+    </div>
+  );
+}
+
 // Hỏi lại đều đặn; lượt trước chưa xong thì không chồng lượt mới.
 function usePoll(run: (alive: () => boolean) => Promise<void>, ms: number, on: boolean) {
   useEffect(() => {
@@ -76,6 +84,8 @@ export default function Duel() {
   const [solid, setSolid] = useState(true);
   const flatten = useCallback(() => setSolid(false), []);
   const busy = useRef(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const [refused, setRefused] = useState('');
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(window.location.search).get('view') === '2d') setSolid(false);
@@ -102,7 +112,11 @@ export default function Duel() {
   usePoll(loadRoom, POLL_MS, Boolean(room) && state?.phase !== 'over');
 
   const round = state?.round;
-  useEffect(() => setPicked(null), [room, round]);
+  useEffect(() => {
+    setPicked(null);
+    setRefused('');
+    if (panel.current) panel.current.scrollTop = 0;
+  }, [room, round]);
 
   const go = async (body: Record<string, unknown>) => {
     if (busy.current) return;
@@ -207,18 +221,30 @@ export default function Duel() {
         </div>
         <Arena solid={solid} onFlat={flatten} battle={view} setup={{ fighter: state.you.fighter, subject: 'mix', level }} foe={state.foe.fighter as unknown as MonsterId} stage={0} worn={BARE} fx={fx} count={state.phase === 'countdown' ? Math.min(3, Math.ceil(state.left / 1000)) : null} />
       </div>
-      <div className="btl-panel">
+      <div ref={panel} className="btl-panel" tabIndex={0} role="region" aria-label="Question">
       {state.phase === 'over' ? (
         <div className="flex flex-col gap-3 text-center">
           <h1 aria-live="polite" className="text-4xl font-extrabold text-sun">{state.result === 'won' ? 'You win!' : state.result === 'lost' ? 'Good try!' : 'Draw'}</h1>
           {state.left_early && <p>{state.result === 'won' ? 'Your friend left the fight.' : 'You left the fight.'}</p>}
           <button type="button" onClick={leave} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night">Back to waiting room</button>
+          {!state.left_early && q?.answer !== undefined && (
+            <div className="flex flex-col gap-1 text-left">
+              <p className="font-bold">Last question: {q.prompt}</p>
+              <p className="font-extrabold">Answer: {q.choices[q.answer]}{q.fix && ` → ${q.fix}`}</p>
+              <Why q={q} />
+            </div>
+          )}
         </div>
       ) : q ? (
         <div className="flex flex-col gap-2">
           <p className="flex justify-between gap-3 font-bold text-lilac">
             <span>Question {state.round + 1} / {ROUNDS}</span>
             {state.phase === 'ask' && <span data-testid="duel-left">{Math.ceil(state.left / 1000)}s</span>}
+          </p>
+          <p role="status" className="min-h-6 font-extrabold">
+            {state.phase === 'ask'
+              ? refused || (picked !== null || state.answered.you ? 'Waiting for your friend…' : state.answered.foe ? 'Your friend has answered!' : '')
+              : blow && `${blow.you.correct ? 'Correct!' : blow.you.picked === null ? "Time's up!" : 'Not this time.'} Answer: ${q.choices[q.answer as number]}${q.fix ? ` → ${q.fix}` : ''}`}
           </p>
           <h1 lang={q.subject === 'vietnamese' ? 'vi' : undefined} className="text-xl font-extrabold">{q.prompt}</h1>
           <div className="grid gap-2 sm:grid-cols-2">
@@ -233,7 +259,15 @@ export default function Duel() {
                   disabled={state.phase !== 'ask' || picked !== null || state.answered.you}
                   onClick={() => {
                     setPicked(i);
-                    void api.duelDo({ action: 'answer', room, round: state.round, pick: i }).catch(() => setPicked(null));
+                    setRefused('');
+                    void api
+                      .duelDo({ action: 'answer', room, round: state.round, pick: i })
+                      .catch(() => null)
+                      .then((r) => {
+                        if (r?.ok) return;
+                        setPicked(null);
+                        setRefused(r?.status === 409 ? 'Too late!' : 'Not sent. Tap again.');
+                      });
                   }}
                   className={`min-h-14 rounded-xl border-2 px-3 py-2 text-lg font-extrabold ${right ? 'border-mint bg-mint text-night' : mineWrong ? 'border-coral bg-coral text-night' : picked === i ? 'border-sun bg-night-2' : 'border-night-3 bg-night-2'}`}
                 >
@@ -242,18 +276,10 @@ export default function Duel() {
               );
             })}
           </div>
-          <p role="status" className="min-h-6 font-bold">
-            {state.phase === 'ask' ? (picked !== null || state.answered.you ? 'Waiting for your friend…' : state.answered.foe ? 'Your friend has answered!' : '') : blow && (blow.you.correct ? 'Correct!' : 'Not this time.')}
-          </p>
-          {state.phase === 'reveal' && q.why && (
-            <div lang={q.subject === 'vietnamese' ? 'vi' : undefined} className="text-lilac">
-              {q.fix && q.answer !== undefined && <p className="font-extrabold text-white">{q.choices[q.answer]} → {q.fix}</p>}
-              {q.why.map((w) => <p key={w}>{w}</p>)}
-            </div>
-          )}
+          {state.phase === 'reveal' && <Why q={q} />}
         </div>
       ) : (
-        <p role="status" className="text-center text-2xl font-extrabold">Get ready: {state.you.name} vs {state.foe.name}</p>
+        <h1 className="text-center text-2xl font-extrabold">Get ready: {state.you.name} vs {state.foe.name}</h1>
       )}
       </div>
     </main>

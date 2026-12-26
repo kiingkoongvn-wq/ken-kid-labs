@@ -1,7 +1,7 @@
 // specs/duel.md: đấu 2 người.
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { replay, bookOf, winCounts, aliasOf, COUNTDOWN_MS, REVEAL_MS, ABSENT_MS } from '../../lib/game/duel.ts';
+import { replay, bookOf, winCounts, aliasOf, isRanked, COUNTDOWN_MS, REVEAL_MS, ABSENT_MS, ACCEPT_MS, CLOSE_MS } from '../../lib/game/duel.ts';
 import { handleDuel } from '../../lib/server/duel.ts';
 import { signFamily, signKid } from '../../lib/server/session.ts';
 import { FAKE_ENV, KID_ID, OTHER_ID, mockFetch, jsonRes, req } from '../helpers/fake.js';
@@ -21,9 +21,9 @@ describe('luật đấu 2 người', () => {
   it('DAU-01: một bé đúng thì bé kia mất máu, nhanh hơn thì đau hơn; cả hai sai hay bỏ thì không ai mất', () => {
     const fast = replay(book, [{ round: 0, side: 'host', pick: right('host', 0), at: 0 }, { round: 0, side: 'guest', pick: wrong('guest', 0), at: 5000 }], 5000);
     expect(fast.hp).toEqual({ host: 100, guest: 84 });
-    const slow = replay(book, [{ round: 0, side: 'host', pick: right('host', 0), at: 15000 }], 15000);
+    const slow = replay(book, [{ round: 0, side: 'host', pick: right('host', 0), at: 15000 }], 15000 + CLOSE_MS);
     expect(slow.hp).toEqual({ host: 100, guest: 92 });
-    expect(replay(book, [], 15000).hp).toEqual({ host: 100, guest: 100 });
+    expect(replay(book, [], 15000 + CLOSE_MS).hp).toEqual({ host: 100, guest: 100 });
   });
   it('DAU-01: cả hai đúng thì bé nhanh hơn ra đòn, bé kia đỡ chỉ mất 2', () => {
     const s = replay(book, [{ round: 0, side: 'guest', pick: right('guest', 0), at: 1000 }, { round: 0, side: 'host', pick: right('host', 0), at: 4000 }], 4000);
@@ -43,13 +43,25 @@ describe('luật đấu 2 người', () => {
       start += REVEAL_MS;
     }
     expect(s).toMatchObject({ phase: 'over', winner: 'host', hp: { host: 100, guest: 0 } });
-    expect(replay(book, [], 15 * (15000 + REVEAL_MS))).toMatchObject({ phase: 'over', round: 14, winner: 'draw' });
+    expect(replay(book, [], 15 * (15000 + CLOSE_MS + REVEAL_MS))).toMatchObject({ phase: 'over', round: 14, winner: 'draw' });
   });
   it('DAU-01, DAU-04: khác mức thì hai bé vẫn chung đồng hồ, lấy câu dài hơn', () => {
     const b = bookOf('science', 7, 1, 3);
     const a = [{ round: 0, side: 'host', pick: b.host.questions[0].answer, at: 25000 }];
     expect(replay(b, a, 25000)).toMatchObject({ phase: 'ask', left: 5000, answered: { host: true } });
-    expect(replay(b, a, 30000).hp.guest).toBeLessThan(100);
+    expect(replay(b, a, 30000 + CLOSE_MS).hp.guest).toBeLessThan(100);
+  });
+  it('DAU-04: trả lời trễ một chút vẫn tính; câu thiếu trả lời chưa đóng ngay khi hết giờ', () => {
+    const a = [{ round: 0, side: 'host', pick: right('host', 0), at: 15000 + 300 }];
+    expect(replay(book, a, 15400)).toMatchObject({ phase: 'ask', left: 0, late: 400, answered: { host: true } });
+    expect(replay(book, a, 15000 + CLOSE_MS).hp.guest).toBeLessThan(100);
+    const late = [{ ...a[0], at: 15000 + ACCEPT_MS + 1 }];
+    expect(replay(book, late, 15000 + CLOSE_MS).hp.guest).toBe(100);
+  });
+  it('DAU-09: chỉ trận mà cả hai trả lời ít nhất 3 câu mới được xếp hạng', () => {
+    const three = (side) => [0, 1, 2].map((round) => ({ round, side, pick: 0, at: 0 }));
+    expect(isRanked([...three('host'), ...three('guest')])).toBe(true);
+    expect(isRanked(three('host'))).toBe(false);
   });
   it('DAU-02: trước giờ bắt đầu là đếm ngược', () => {
     expect(replay(book, [], -1000)).toMatchObject({ phase: 'countdown', left: 1000 });
@@ -68,6 +80,7 @@ function fakeDb(homes = { [KID_ID]: 1, [OTHER_ID]: 101, [THIRD]: 1 }) {
     [...params].every(([k, v]) => {
       if (['select', 'order', 'limit', 'on_conflict'].includes(k)) return true;
       const have = row[k] ?? null;
+      if (v === 'is.true') return have === true;
       if (v === 'is.null') return have === null;
       if (v === 'not.is.null') return have !== null;
       if (v.startsWith('in.(')) return v.slice(4, -1).split(',').includes(have);
@@ -143,6 +156,8 @@ describe('API đấu 2 người', () => {
     expect((await post(KID_ID, { action: 'answer', room, round: 1, pick: 0 })).status).toBe(409);
     expect((await post(KID_ID, { action: 'answer', room, round: 0, pick: 0 })).status).toBe(200);
     expect((await post(KID_ID, { action: 'answer', room, round: 0, pick: 1 })).status).toBe(409);
+    later(14000);
+    expect((await post(OTHER_ID, { action: 'answer', room, round: 0, pick: 0 })).status).toBe(409);
     expect(db.duel_answers).toEqual([{ guest_id: null, winner: null, start_at: null, guest_seen: null, room_id: room, round: 0, side: 'host', profile_id: KID_ID, pick: 0, at_ms: 2000 }]);
   });
   it('DAU-06: người ngoài phòng nhận 404; chưa đăng nhập 401; trang khác 403', async () => {
@@ -166,7 +181,12 @@ describe('API đấu 2 người', () => {
     await get(KID_ID, room);
     const s = await get(KID_ID, room);
     expect(s).toMatchObject({ phase: 'over', result: 'won', left_early: true });
-    expect(db.duel_rooms[0].winner).toBe('host');
+    expect(db.duel_rooms[0]).toMatchObject({ winner: 'host', ranked: false, host_hp: 100, guest_hp: 100 });
+    const ended = db.duel_rooms[0].ended_at;
+    later(5000);
+    await get(OTHER_ID, room);
+    await post(OTHER_ID, { action: 'leave', room });
+    expect(db.duel_rooms[0]).toMatchObject({ winner: 'host', ended_at: ended });
     expect((await get(OTHER_ID, room)).result).toBe('lost');
   });
   it('DAU-07: bấm rời trận thì bé kia thắng; rời phòng chờ thì phòng mất', async () => {
@@ -184,6 +204,8 @@ describe('API đấu 2 người', () => {
     const theirs = await get(OTHER_ID, room);
     expect(theirs.foe.name).toBe(aliasOf(KID_ID));
     await post(KID_ID, { action: 'leave', room });
+    expect((await get(OTHER_ID)).board).toEqual([]); // DAU-09: rời ngay thì không được cộng
+    db.duel_rooms[0].ranked = true;
     const [same, other] = [await get(THIRD), await get(OTHER_ID)];
     expect(same.board).toEqual([{ name: aliasOf(OTHER_ID), wins: 1, me: false }]);
     expect(other.board).toEqual([{ name: 'Bé 2', wins: 1, me: true }]);
