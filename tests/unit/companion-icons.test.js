@@ -56,11 +56,11 @@ describe('ICO-05: trang admin icon', () => {
   });
 
   it('ICO-05: đã đăng nhập thì 12 ô, ảnh đang dùng, form tải, nút Về mặc định; CSP có img-src self', async () => {
-    const f = mockFetch(() => jsonRes([{ name: 'Aquo', stage: 2, updated_at: '2026-12-13T08:00:00.000Z' }]));
+    const f = mockFetch((u) => jsonRes(String(u).includes('companion_names') ? [] : [{ name: 'Aquo', stage: 2, updated_at: '2026-12-13T08:00:00.000Z' }]));
     const res = await handleAdminGet({ request: getAdmin(await adminCookie()), env: FAKE_ENV });
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(f).toHaveBeenCalledTimes(1);
+    expect(f).toHaveBeenCalledTimes(2); // Sửa 12/2026 (ICO-14): bảng icon và bảng tên
     expect(String(f.mock.calls[0][0])).toContain('companion_icons');
     for (const w of ['Aquo', 'Rippo', 'Tsunamo', 'Fuwa', 'Yurei', 'Phantomo', 'Mebu', 'Leafy', 'Sylvagon', 'Pip', 'Voltowl', 'Thundra']) expect(html).toContain(w);
     expect(html.match(/enctype="multipart\/form-data"/g)).toHaveLength(12);
@@ -224,7 +224,7 @@ describe('ICO-09: GET /api/companion-icons', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const data = await res.json();
-    expect(data).toEqual({ icons: [{ name: 'Aquo', stage: 1, v: Date.parse('2026-12-13T08:00:00.000Z') }] });
+    expect(data).toEqual({ icons: [{ name: 'Aquo', stage: 1, v: Date.parse('2026-12-13T08:00:00.000Z') }], names: [] }); // Sửa 12/2026 (ICO-16)
     expect(String(f.mock.calls[0][0])).not.toMatch(/select=[^&]*data/);
   });
 
