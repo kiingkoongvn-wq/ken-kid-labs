@@ -1,13 +1,13 @@
 // Màn bản đồ của Brain Battle (specs/ban-do.md, MAP-12, MAP-14): năm vùng, đường đi 11 điểm, bảng chặng và nút đánh.
 // Luật mở khóa và chấm sao ở lib/game/adventure.ts; ở đây chỉ vẽ.
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ACTORS, FIGHTER_IDS, stageMonster, type ActorId, type FighterId } from './cast.ts';
 import MapScene from './MapScene.tsx';
 import { NEED, REGIONS, STAGES, STEPS, currentStage, isOpen, stageInfo } from '@/lib/game/adventure.ts';
 import { stageTopics } from '@/lib/game/stageBattle.ts';
 
 // Chỗ của 11 điểm, phần trăm bề ngang và bề cao: đường leo từ dưới lên, trận cuối vùng ở đỉnh.
-const SPOTS: [number, number][] = [[13, 88], [38, 89], [63, 86], [87, 76], [64, 65], [38, 67], [13, 58], [30, 41], [57, 44], [85, 38], [55, 15]];
+const SPOTS: [number, number][] = [[13, 88], [38, 89], [63, 86], [87, 76], [64, 65], [38, 67], [13, 58], [30, 41], [57, 44], [85, 38], [62, 15]];
 
 const Star = ({ on, className }: { on: boolean; className: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
@@ -57,6 +57,12 @@ export default function MapScreen({ stars, extra, grade, fighter, onFighter, onF
   const goal = currentStage(stars, grade);
   const [region, setRegion] = useState(stageInfo(goal).region);
   const [picked, setPicked] = useState<number | null>(goal);
+  // Màn nhỏ: bảng chặng nằm dưới bản đồ, bấm một chặng thì cuộn tới bảng để bé thấy quái vật và nút Fight!.
+  const panel = useRef<HTMLElement>(null);
+  const pick = (n: number) => {
+    setPicked(n);
+    panel.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
   const first = region * STEPS + 1;
   const list = Array.from({ length: STEPS }, (_, i) => first + i);
   // Chặng nên chơi trong một vùng: chặng mở đầu tiên chưa đủ sao, hết thì chặng 1.
@@ -136,7 +142,7 @@ export default function MapScreen({ stars, extra, grade, fighter, onFighter, onF
                 disabled={!open}
                 aria-pressed={picked === n}
                 aria-label={`${s.boss ? 'Boss' : `Stage ${s.step}`}, ${open ? `${got} of 3 stars` : 'locked'}`}
-                onClick={() => setPicked(n)}
+                onClick={() => pick(n)}
                 style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }}
                 className="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
               >
@@ -154,7 +160,7 @@ export default function MapScreen({ stars, extra, grade, fighter, onFighter, onF
             );
           })}
         </section>
-        <section data-testid="map-panel" aria-label="Stage" className="flex flex-col gap-3 rounded-3xl bg-night-2 p-4">
+        <section ref={panel} data-testid="map-panel" aria-label="Stage" className="flex flex-col gap-3 rounded-3xl bg-night-2 p-4">
           {picked === null ? (
             <p className="text-lg font-extrabold">
               This land is locked. Beat the boss of {REGIONS[Math.max(0, region - 1)].name} with 2 stars to open it.

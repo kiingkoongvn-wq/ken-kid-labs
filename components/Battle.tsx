@@ -309,7 +309,7 @@ export default function Battle({ adventure = false }: { adventure?: boolean }) {
   if (view === 'result')
     return (
       <ResultScreen
-        won={stage && map && me ? { n: stage, stars: earned, next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
+        won={stage && map && me ? { n: stage, stars: earned, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
         solid={solid} onFlat={flatten} battle={battle} setup={setup} foe={foe} record={record} profileId={me?.id ?? ''} match={match} onAgain={() => (stage ? enterStage(stage) : begin(setup, randomSeed()))} onPick={() => setView('pick')} />
     );
   return (
@@ -725,7 +725,7 @@ const stageTitle = (n: number) => {
   const s = stageInfo(n);
   return `${REGIONS[s.region].grade} ${s.boss ? 'Boss' : `Stage ${s.step}`}`;
 };
-type StageResult = { n: number; stars: number; next: (() => void) | null };
+type StageResult = { n: number; stars: number; best: number; next: (() => void) | null };
 
 const RESULT = {
   won: { title: 'You win!', ja: '勝利', line: 'Fast brain, strong hit. The monster wants a rematch!' },
@@ -734,13 +734,14 @@ const RESULT = {
 };
 
 // Nói cho bé biết vì sao được hay chưa được đi tiếp (MAP-04, MAP-05).
-function stageLine({ n, stars, next }: StageResult, status: 'won' | 'lost' | 'draw') {
+function stageLine({ n, stars, best, next }: StageResult, status: 'won' | 'lost' | 'draw') {
   const s = stageInfo(n);
   if (stars >= NEED) {
     if (s.boss) return next ? `${REGIONS[s.region].name} is clear! ${REGIONS[s.region + 1].name} is open.` : 'You cleared the last land. You are a champion!';
     return stars === 3 ? 'Perfect stage! The next monster is a little faster.' : 'Stage clear! Get 90% right for 3 stars.';
   }
-  return `${status === 'won' ? 'You won, but the road is still closed.' : 'So close!'} You need 2 stars to go on: win with 70% right or more.`;
+  if (best >= NEED) return `You still have your ${best} stars here, and the road is open.`;
+  return `${status === 'won' ? 'You won, but the road is still closed.' : 'Read the answers below, then try again!'} You need 2 stars to go on: win with 70% right or more.`;
 }
 
 function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileId, match, onAgain, onPick }: Look3D & { won: StageResult | null; battle: BattleState; setup: Setup; foe: MonsterId; record: BattleRecord | null; profileId: string; match: number; onAgain: () => void; onPick: () => void }) {
@@ -775,13 +776,13 @@ function ResultScreen({ won, solid, onFlat, battle, setup, foe, record, profileI
         <Chest show={status === 'won'} keyId={`battle:${match}`} profileId={profileId} />
         {won ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            {won.next && won.stars >= NEED && (
+            {won.next && won.best >= NEED && (
               <button type="button" onClick={won.next} className="min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a] sm:col-span-2">
                 Next stage →
               </button>
             )}
-            <button type="button" onClick={onAgain} className={won.stars >= NEED ? 'min-h-14 rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac' : 'min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]'}>
-              {won.stars >= NEED ? 'Play again' : 'Try again'}
+            <button type="button" onClick={onAgain} className={won.best >= NEED ? 'min-h-14 rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac' : 'min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]'}>
+              {won.best >= NEED ? 'Play again' : 'Try again'}
             </button>
             <a href="/battle/map" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
               Back to map

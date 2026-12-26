@@ -32,6 +32,8 @@ const unit = (u: string) => (n: number) => `${comma(n)} ${u}`;
 type Fraction = [number, number];
 const simple = ([a, b]: Fraction): Fraction => [a / gcd(a, b), b / gcd(a, b)];
 const frac = ([a, b]: Fraction) => (b === 1 ? String(a) : `${a}/${b}`);
+// Dòng cuối của lời giải: đã tối giản sẵn thì không viết "1/12 = 1/12".
+const reduced = (top: Fraction, right: Fraction) => (top[1] === right[1] ? frac(right) : `${top[0]}/${top[1]} = ${frac(right)}`);
 const equal = (a: Fraction, b: Fraction) => a[0] * b[1] === b[0] * a[1];
 function fractions(r: Rng, right: Fraction, wrong: Fraction[]) {
   const all = [right];
@@ -153,7 +155,7 @@ const G5: Record<string, Make> = {
   g5_decimal: (level, r) => {
     if (level === 1) {
       const [a, b] = [r.int(2, 9), r.int(2, 9)];
-      return { prompt: `${dec(a, 10)} × ${dec(b, 10)} = ? (小数)`, ...numbers(r, a * b, [a * b * 10, a * b * 100, a * b + 10], (n) => dec(n, 100)), why: [`${a} × ${b} = ${a * b}`, `Two decimal places in total: ${dec(a * b, 100)}`] };
+      return { prompt: `${dec(a, 10)} × ${dec(b, 10)} = ? (小数)`, ...numbers(r, a * b, [a * b * 10, a * b + 10, a * b + b, a * b - a, a * b - b], (n) => dec(n, 100)), why: [`${a} × ${b} = ${a * b}`, `Two decimal places in total: ${dec(a * b, 100)}`] };
     }
     const b = r.int(2, 9);
     if (level === 2) {
@@ -247,14 +249,14 @@ const G5: Record<string, Make> = {
     const b = r.int(2, 9) * 2;
     const h = r.int(3, 12);
     const cm2 = unit('cm²');
-    if (level === 1) return { prompt: `A parallelogram has a base of ${b} cm and a height of ${h} cm. What is its area? (平行四辺形)`, ...numbers(r, b * h, [(b * h) / 2, 2 * (b + h), b + h], cm2), why: ['Area = base × height (底辺 × 高さ)', `${b} × ${h} = ${b * h} cm²`] };
+    if (level === 1) return { prompt: `A parallelogram has a base of ${b} cm and a height of ${h} cm. What is its area? (平行四辺形)`, ...numbers(r, b * h, [(b * h) / 2, 2 * (b + h), b * h + b, b * h + h], cm2), why: ['Area = base × height (底辺 × 高さ)', `${b} × ${h} = ${b * h} cm²`] };
     if (level === 2) return { prompt: `A triangle has a base of ${b} cm and a height of ${h} cm. What is its area? (三角形)`, ...numbers(r, (b * h) / 2, [b * h, b + h, (b * h) / 2 + b], cm2), why: ['Area = base × height ÷ 2 (底辺 × 高さ ÷ 2)', `${b} × ${h} ÷ 2 = ${(b * h) / 2} cm²`] };
     return { prompt: `A triangle has an area of ${(b * h) / 2} cm² and a base of ${b} cm. What is its height? (三角形)`, ...numbers(r, h, [h / 2, h * 2, h + 1, h - 1], unit('cm')), why: ['Height = area × 2 ÷ base', `${(b * h) / 2} × 2 ÷ ${b} = ${h} cm`] };
   },
 };
 
 const RATIOS = [[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [1, 4], [5, 2], [7, 3], [4, 3]] as const;
-const LINES = ['people', 'books', 'flags', 'cards'] as const;
+const LINES = ['people', 'different books', 'different flags', 'different cards'] as const;
 const PAIRS = ['people', 'colors', 'fruits', 'cards'] as const;
 const G6: Record<string, Make> = {
   g6_fraction: (level, r) => {
@@ -266,17 +268,17 @@ const G6: Record<string, Make> = {
     if (level === 1) {
       const top: Fraction = [a[0] * b[0], a[1] * b[1]];
       const right = simple(top);
-      return { prompt: `${frac(a)} × ${frac(b)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[1], a[1] * b[0]]), simple([a[0] + b[0], a[1] + b[1]]), simple([a[0] * b[0], a[1] + b[1]])]), why: ['Multiply the tops, then multiply the bottoms.', `${top[0]}/${top[1]} = ${frac(right)}`] };
+      return { prompt: `${frac(a)} × ${frac(b)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[1], a[1] * b[0]]), simple([a[0] + b[0], a[1] + b[1]]), simple([a[0] * b[0], a[1] + b[1]]), simple([top[0], top[1] + 1]), simple([top[0], top[1] + 2])]), why: ['Multiply the tops, then multiply the bottoms.', reduced(top, right)] };
     }
     const flip: Fraction = [b[1], b[0]];
     if (level === 2) {
       const top: Fraction = [a[0] * flip[0], a[1] * flip[1]];
       const right = simple(top);
-      return { prompt: `${frac(a)} ÷ ${frac(b)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[0], a[1] * b[1]]), simple([top[1], top[0]]), simple([top[0] + 1, top[1]])]), why: [`Turn the second fraction upside down (逆数) and multiply: ${frac(a)} × ${flip[0]}/${flip[1]}`, `${top[0]}/${top[1]} = ${frac(right)}`] };
+      return { prompt: `${frac(a)} ÷ ${frac(b)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[0], a[1] * b[1]]), simple([top[1], top[0]]), simple([top[0] + 1, top[1]])]), why: [`Turn the second fraction upside down (逆数) and multiply: ${frac(a)} × ${flip[0]}/${flip[1]}`, reduced(top, right)] };
     }
     const top: Fraction = [a[0] * b[0] * c[1], a[1] * b[1] * c[0]];
     const right = simple(top);
-    return { prompt: `${frac(a)} × ${frac(b)} ÷ ${frac(c)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[0] * c[0], a[1] * b[1] * c[1]]), simple([top[1], top[0]]), simple([top[0] + 1, top[1]])]), why: [`Turn the last fraction upside down (逆数): ${frac(a)} × ${frac(b)} × ${c[1]}/${c[0]}`, `${top[0]}/${top[1]} = ${frac(right)}`] };
+    return { prompt: `${frac(a)} × ${frac(b)} ÷ ${frac(c)} = ? (分数)`, ...fractions(r, right, [simple([a[0] * b[0] * c[0], a[1] * b[1] * c[1]]), simple([top[1], top[0]]), simple([top[0] + 1, top[1]])]), why: [`Turn the last fraction upside down (逆数): ${frac(a)} × ${frac(b)} × ${c[1]}/${c[0]}`, reduced(top, right)] };
   },
   g6_ratio: (level, r) => {
     const [a, b] = r.pick(RATIOS);
@@ -354,7 +356,7 @@ export const MATH_SKILLS: Record<Grade, string[]> = { 4: Object.keys(G4), 5: Obj
 // Tên hiện cho bố mẹ và ở bảng chặng.
 export const ELEMENTARY_NAMES: Record<string, string> = {
   g4_division: 'Division わり算', g4_round: 'Rounding がい数', g4_decimal: 'Decimals 小数 (小4)', g4_fraction: 'Fractions 分数 (小4)', g4_area: 'Area 面積', g4_angle: 'Angles 角', g4_order: 'Order of operations 計算の順序',
-  g5_decimal: 'Decimals 小数 (小5)', g5_fraction: 'Fractions 分数 (小5)', g5_percent: 'Percent 割合', g5_speed: 'Speed 速さ', g5_mean: 'Mean 平均', g5_volume: 'Volume 体積', g5_multiples: 'Multiples and factors 倍数・約数', g5_triangle: 'Triangle area 三角形の面積',
+  g5_decimal: 'Decimals 小数 (小5)', g5_fraction: 'Fractions 分数 (小5)', g5_percent: 'Percent 割合', g5_speed: 'Speed 速さ', g5_mean: 'Mean 平均', g5_volume: 'Volume 体積', g5_multiples: 'Multiples and factors 倍数・約数', g5_triangle: 'Triangles and parallelograms 三角形・平行四辺形',
   g6_fraction: 'Fractions 分数 (小6)', g6_ratio: 'Ratio 比', g6_circle: 'Circle area 円の面積', g6_proportion: 'Proportion 比例', g6_letters: 'Letters in math 文字と式', g6_ways: 'Counting ways 場合の数',
 };
 
