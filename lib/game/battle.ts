@@ -22,7 +22,8 @@ const FOE: Record<Level, { accuracy: number; from: number; to: number; damage: n
   3: { accuracy: 0.8, from: 0.35, to: 0.7, damage: 13 },
 };
 
-export type BattleQuestion = { subject: 'math' | 'science'; prompt: string; choices: string[]; answer: number; why: string[] };
+// skill: dạng toán hay chủ đề khoa học, để biết bé hay sai phần nào (SAV-13).
+export type BattleQuestion = { subject: 'math' | 'science'; skill: string; prompt: string; choices: string[]; answer: number; why: string[] };
 export type Battle = {
   level: Level;
   questions: BattleQuestion[];
@@ -37,6 +38,7 @@ export type Battle = {
   phase: 'ask' | 'reveal';
   status: 'play' | 'won' | 'lost' | 'draw';
   answers: { round: number; picked: number | null; correct: boolean }[];
+  times: number[]; // mili giây đã dùng cho từng câu trong answers
 };
 // Điều vừa xảy ra, để giao diện diễn: damage là máu đối thủ mất, taken là máu bé mất.
 export type Hit = { damage: number; taken: number; special: boolean; blocked: boolean };
@@ -54,10 +56,11 @@ function mathChoices(answer: number, r: Rng): number[] {
 }
 
 function mathQuestion(n: number, level: Level, r: Rng): BattleQuestion {
-  const p = generate(MATH[n % MATH.length], level, r.int(1, 2 ** 30));
+  const skill = MATH[n % MATH.length];
+  const p = generate(skill, level, r.int(1, 2 ** 30));
   if (p.kind !== 'value') throw new Error('mẫu toán phải có một đáp số');
   const nums = mathChoices(p.answer, r);
-  return { subject: 'math', prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
+  return { subject: 'math', skill, prompt: p.prompt, choices: nums.map(fmt), answer: nums.indexOf(p.answer), why: p.steps };
 }
 
 export function newBattle({ subject, level, seed }: { subject: Subject; level: Level; seed: number }): Battle {
@@ -74,7 +77,7 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
       else {
         const topic = TOPICS[(topicStart + n) % TOPICS.length];
         const s = makeQuestion(topic, level, r.int(0, bankOf(topic, level).length - 1), r);
-        q = { subject: 'science', prompt: s.question, choices: s.choices, answer: s.answer, why: [s.explanation] };
+        q = { subject: 'science', skill: topic, prompt: s.question, choices: s.choices, answer: s.answer, why: [s.explanation] };
       }
     } while (seen.has(q.prompt));
     seen.add(q.prompt);
@@ -82,7 +85,7 @@ export function newBattle({ subject, level, seed }: { subject: Subject; level: L
   }
   const foe = FOE[level];
   const foePlan = questions.map((q) => ({ hits: r.next() < foe.accuracy, at: Math.round(limitOf(q, level) * (foe.from + r.next() * (foe.to - foe.from))) }));
-  return { level, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: MAX_HP, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [] };
+  return { level, questions, foePlan, round: 0, elapsed: 0, hp: MAX_HP, foeHp: MAX_HP, streak: 0, bestStreak: 0, foeMove: 'wait', phase: 'ask', status: 'play', answers: [], times: [] };
 }
 
 // K.O. hoặc hết câu (BTL-06). Đòn K.O. giữa câu thì sang phần giải thích luôn.
@@ -94,7 +97,7 @@ function settle(b: Battle): Battle {
 }
 
 const foeStrikes = (b: Battle): Battle => ({ ...b, foeMove: 'done', hp: Math.max(0, b.hp - FOE[b.level].damage) });
-const log = (b: Battle, picked: number | null, correct: boolean) => [...b.answers, { round: b.round, picked, correct }];
+const log = (b: Battle, picked: number | null, correct: boolean) => ({ answers: [...b.answers, { round: b.round, picked, correct }], times: [...b.times, Math.round(b.elapsed)] });
 
 export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
   if (b.status !== 'play' || b.phase !== 'ask') return { battle: b, hit: NO_HIT };
@@ -104,7 +107,7 @@ export function tick(b: Battle, dt: number): { battle: Battle; hit: Hit } {
   if (plan.hits && s.foeMove === 'wait' && s.elapsed >= plan.at) s = { ...s, foeMove: 'windup' };
   if (s.foeMove === 'windup' && s.elapsed >= plan.at + WINDUP_MS) s = foeStrikes(s);
   // Bị K.O. khi chưa kịp trả lời, hoặc hết giờ: câu này tính là lỡ.
-  if (s.hp <= 0 || s.elapsed >= limitMs(b)) s = { ...s, phase: 'reveal', streak: 0, answers: log(s, null, false) };
+  if (s.hp <= 0 || s.elapsed >= limitMs(b)) s = { ...s, phase: 'reveal', streak: 0, ...log(s, null, false) };
   return { battle: settle(s), hit: { ...NO_HIT, taken: b.hp - s.hp } };
 }
 
@@ -112,7 +115,7 @@ export function answer(b: Battle, picked: number): { battle: Battle; hit: Hit } 
   const q = b.questions[b.round];
   if (b.status !== 'play' || b.phase !== 'ask' || !Number.isInteger(picked) || picked < 0 || picked >= q.choices.length) return { battle: b, hit: NO_HIT };
   const correct = picked === q.answer;
-  const base: Battle = { ...b, phase: 'reveal', answers: log(b, picked, correct) };
+  const base: Battle = { ...b, phase: 'reveal', ...log(b, picked, correct) };
   if (!correct) {
     const missed = { ...base, streak: 0 };
     const s = b.foePlan[b.round].hits && b.foeMove !== 'done' ? foeStrikes(missed) : missed;
@@ -165,4 +168,32 @@ export function recordBattle(r: BattleRecord, status: Battle['status']): BattleR
   if (status === 'won') return { ...r, wins: up(r.wins), streak: up(r.streak), best: Math.max(r.best, up(r.streak)) };
   if (status === 'lost') return { ...r, losses: up(r.losses), streak: 0 };
   return status === 'draw' ? { ...r, draws: up(r.draws) } : r;
+}
+
+// ---------- kết quả gửi lên (SAV-13) ----------
+// Câu Khoa học chỉ gửi vị trí lựa chọn; câu Toán gửi con số bé chọn. Hết giờ thì đáp án để trống.
+export function toAttempts(b: Battle) {
+  return b.answers.map(({ round, picked, correct }, i) => {
+    const q = b.questions[round];
+    return {
+      game: 'battle' as const,
+      skill: `battle.${q.skill}`,
+      template: `battle.${q.subject}`,
+      tier: b.level,
+      params: { n: round + 1, pick: picked ?? -1 },
+      answer: picked === null ? '' : q.subject === 'math' ? q.choices[picked] : String(picked),
+      correct,
+      error_code: null,
+      step: null,
+      time_ms: b.times[i],
+      hint_used: false,
+    };
+  });
+}
+
+export type BattleRow = { id: string; subject: Subject; level: Level; fighter: string; foe: string; result: 'won' | 'lost' | 'draw'; hp: number; foe_hp: number; rounds: number; correct: number; best_streak: number; played_at: string };
+export function toBattleRow(b: Battle, info: { id: string; subject: Subject; fighter: string; foe: string; played_at: string }): BattleRow | null {
+  if (b.status === 'play') return null;
+  const { id, subject, fighter, foe, played_at } = info;
+  return { id, subject, level: b.level, fighter, foe, result: b.status, hp: b.hp, foe_hp: b.foeHp, rounds: b.answers.length, correct: b.answers.filter((a) => a.correct).length, best_streak: b.bestStreak, played_at };
 }

@@ -10,7 +10,7 @@ import { applyResult, tokyoToday, type Review } from '../game/schedule.ts';
 const SLUG = /^[a-z0-9_.]{1,40}$/;
 
 const Attempt = z.object({
-  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling']), // Sửa 12/2026: spelling (QVT-27)
+  game: z.enum(['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'spelling', 'battle']), // Sửa 12/2026: spelling (QVT-27), battle (SAV-13)
   skill: z.string().regex(SLUG),
   template: z.string().regex(SLUG),
   tier: z.number().int().min(1).max(5),
@@ -24,7 +24,10 @@ const Attempt = z.object({
   time_ms: z.number().int().min(0).max(3600000),
   hint_used: z.boolean().optional(),
 });
-const Body = z.object({ attempts: z.array(Attempt).min(1).max(20) });
+// ids (SAV-10): mã máy bé gắn cho từng kết quả, để gửi lại sau khi mất phản hồi không thành hai dòng.
+const Body = z
+  .object({ attempts: z.array(Attempt).min(1).max(20), ids: z.array(z.uuid()).optional() })
+  .refine((b) => !b.ids || (b.ids.length === b.attempts.length && new Set(b.ids).size === b.ids.length));
 
 const upstream = () => fail(502, 'Tạm thời chưa lưu được. Kết quả sẽ được gửi lại sau.');
 
@@ -38,7 +41,9 @@ export async function handleAttempts(request: Request, env: Env) {
   const parsed = Body.safeParse(await readJsonObject(request));
   if (!parsed.success) return fail(400, 'Dữ liệu không hợp lệ.');
 
-  const rows = parsed.data.attempts.map((a) => ({
+  const { ids } = parsed.data;
+  const rows = parsed.data.attempts.map((a, i) => ({
+    ...(ids ? { client_id: ids[i] } : {}),
     profile_id: profileId,
     game: a.game,
     skill: a.skill,
@@ -54,9 +59,13 @@ export async function handleAttempts(request: Request, env: Env) {
   }));
 
   try {
-    await sbJson(cfg, 'kid_attempts', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(rows) });
+    await sbJson(cfg, ids ? 'kid_attempts?on_conflict=client_id' : 'kid_attempts', {
+      method: 'POST',
+      headers: { Prefer: ids ? 'resolution=ignore-duplicates,return=minimal' : 'return=minimal' },
+      body: JSON.stringify(rows),
+    });
 
-    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily, logic, code, reading chỉ được lưu, không đụng kid_reviews (PRG-11).
+    // Lịch ôn chỉ cho Math Dojo: kết quả memory, science, daily, logic, code, reading, spelling, battle chỉ được lưu, không đụng kid_reviews (PRG-11).
     const mathRows = rows.filter((r) => r.game === 'math');
     if (mathRows.length === 0) return json(200, { ok: true, saved: rows.length });
 

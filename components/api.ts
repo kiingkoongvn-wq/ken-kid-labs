@@ -25,7 +25,16 @@ export const api = {
   logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
   reviews: () => call('/api/reviews'),
   levels: () => call('/api/levels'), // MHA-05
-  attempts: (attempts: unknown[]) => call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts }) }),
+  // cid do hàng đợi gắn (SAV-10) gửi riêng trong ids, để mỗi kết quả vẫn đúng các trường cũ.
+  attempts: (items: Record<string, unknown>[]) => {
+    const attempts = items.map(({ cid: _, ...a }) => a);
+    const ids = items.some((x) => x.cid) ? items.map((x) => x.cid ?? crypto.randomUUID()) : undefined;
+    return call('/api/attempts', { method: 'POST', body: JSON.stringify({ attempts, ids }) });
+  },
+  battles: (id: string, battles: unknown[]) => call('/api/battles', { method: 'POST', body: JSON.stringify({ id, battles }) }), // SAV-09
+  history: () => call('/api/history'), // SAV-15
+  saveGet: () => call('/api/save'), // SAV-07
+  savePut: (body: { id: string; rev: number; save: unknown }, leaving = false) => call('/api/save', { method: 'PUT', body: JSON.stringify(body), keepalive: leaving }),
   // Sửa 12/2026: sticker (STK-16) và tiến độ Quái Vật Tiếng Việt (QVT-26) lưu cả trên máy chủ.
   stickers: () => call('/api/stickers'),
   stickerAdd: (id: string) => call('/api/stickers', { method: 'POST', body: JSON.stringify({ add: id }) }),

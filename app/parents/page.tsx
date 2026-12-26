@@ -27,7 +27,7 @@ export default function Parents() {
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
           <li>
             Mỗi ván Memory Match (lật thẻ tìm cặp): chủ đề, tầng, số cặp, số lượt, số sao, thời gian chơi và đạt hay chưa; không ghi chữ nào của
-            thẻ hay chữ do bé nhập. Còn tầng hiện tại của từng chủ đề chỉ lưu trên máy của bé, không gửi lên máy chủ.
+            thẻ hay chữ do bé nhập.
           </li>
           <li>
             Mỗi câu Science Quiz (câu hỏi khoa học bằng tiếng Anh): chủ đề, tầng, vị trí câu trong danh sách, lựa chọn bé đã chọn, đúng hay sai,
@@ -46,21 +46,11 @@ export default function Parents() {
             nào của chương trình hay chữ do bé nhập.
           </li>
           <li>
-            Còn tầng đã mở và số sao của Logic Lab và Code Quest chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu trình duyệt thì
-            các thông tin này mất.
-          </li>
-          <li>
             Mỗi đoạn văn STEM Reading (đọc hiểu khoa học bằng tiếng Anh) ghi bốn kết quả, mỗi câu một kết quả: chủ đề, mức B1, B2 hoặc B3, loại câu,
             vị trí đoạn và câu, lựa chọn bé đã chọn, đúng hay sai và thời gian trả lời; không ghi chữ nào do bé nhập và không ghi nội dung đoạn văn.
           </li>
           <li>
-            Còn mức đã mở, số sao và danh sách đoạn đã đọc của STEM Reading chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu trình
-            duyệt thì các thông tin này mất và bé có thể gặp lại đoạn đã đọc.
-          </li>
-          <li>
             Kids Lab tự gợi ý tầng Science Quiz hợp sức bé: tính từ các kết quả đã ghi ở trên (nhiều nhất 1000 câu gần đây), không ghi thêm dữ liệu nào.
-            Còn tầng đã mở và sao của Science Quiz, thông báo mở khóa đã xem ở sảnh, chuỗi ngày và kỷ lục của Daily Challenge chỉ lưu trên máy của bé, không gửi lên máy chủ. Xóa dữ liệu
-            trình duyệt thì các thông tin này mất.
           </li>
           <li>
             Quái Vật Tiếng Việt (game chính tả tiếng Việt) lưu trên máy của bé và trên máy chủ Kids Lab: tên dũng sĩ bé tự đặt (biệt danh),
@@ -68,8 +58,13 @@ export default function Parents() {
             Sticker bé mở được trong rương cũng được lưu trên máy chủ, nên đổi máy vẫn còn.
           </li>
           <li>
-            Brain Battle (đối kháng với máy bằng câu hỏi Toán và Khoa học): số trận thắng, thua, hòa và chuỗi thắng chỉ lưu trên máy của bé. Kids Lab
-            không gửi câu trả lời trong trận lên máy chủ, nên trận đấu chưa hiện trong biểu đồ tiến bộ.
+            Mỗi trận Brain Battle (đấu với quái vật bằng câu hỏi Toán và Khoa học): giờ chơi, môn, mức, chiến binh, quái vật, thắng, thua hay hòa, máu hai
+            bên, số câu đúng và chuỗi đúng dài nhất. Mỗi câu trong trận ghi dạng câu, lựa chọn của bé, đúng hay sai và thời gian; không ghi chữ của câu hỏi.
+          </li>
+          <li>
+            Tiến độ của mọi trò: tầng đã mở, số sao, kỷ lục, chuỗi ngày Daily Challenge, đoạn đã đọc, dạng toán đã học, kỷ lục 百ます và số trận thắng, thua,
+            hòa. Nhờ vậy bé đổi máy vẫn chơi tiếp được. Máy của bé giữ một bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên chỉ dùng để cộng số trận từ
+            nhiều máy, không lấy từ thông tin nào của máy.
           </li>
           <li>
             Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm
@@ -82,7 +77,7 @@ export default function Parents() {
         <h2 className="text-xl font-extrabold text-sun">Không ghi</h2>
         <p>
           Kids Lab không ghi IP, không ghi thông tin trình duyệt hay thiết bị, không email, không ngày sinh, không ảnh. Không có quảng cáo, không
-          gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé. Kỷ lục 百ます và tiến độ tầng bài chỉ lưu trên máy của bé.
+          gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé.
         </p>
       </section>
 
@@ -94,8 +89,8 @@ export default function Parents() {
           khóa khi bé nhập sai PIN 5 lần.
         </p>
         <p className="mt-2">
-          Xóa hồ sơ cũng xóa tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé (và các dữ liệu chỉ lưu trên
-          máy như tầng đã mở) không bị xóa theo hồ sơ: muốn xóa thì xóa dữ liệu trình duyệt của trang này trên máy đó.
+          Xóa hồ sơ cũng xóa tiến độ mọi trò, các trận Brain Battle, tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé
+          không bị xóa theo: muốn xóa thì xóa dữ liệu trình duyệt của trang này trên máy đó.
         </p>
       </section>
 

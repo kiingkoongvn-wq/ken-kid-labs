@@ -10,7 +10,7 @@ import { computeStats, windowStartIso, ROW_LIMIT, STAT_GAMES, type Stats } from 
 const Int = z.number().int().min(0);
 const Out = z.object({
   days: z
-    .array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), questions: Int, correct: Int, accuracy: Int.max(100).nullable(), points: Int.max(10000), games: Int.max(7) }).strict())
+    .array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), questions: Int, correct: Int, accuracy: Int.max(100).nullable(), points: Int.max(10000), games: Int.max(STAT_GAMES.length) }).strict())
     .length(14),
   streak: Int.max(14),
   totalPoints: Int.max(140000),

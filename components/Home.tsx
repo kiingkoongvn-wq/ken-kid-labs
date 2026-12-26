@@ -14,6 +14,8 @@ export default function Home() {
   const [view, setView] = useState<View>({ name: 'loading' });
 
   const toHub = useCallback(async (me: Profile) => {
+    // SAV-11: huy hiệu và thông báo ở sảnh đọc bản trên máy, nên đồng bộ xong mới hiện. Tải riêng để màn đăng nhập nhẹ.
+    await import('./saveSync.ts').then((m) => m.syncSave(me.id)).catch(() => {});
     setView({ name: 'hub', me, due: null });
     const r = await api.reviews().catch(() => null);
     const due = Array.isArray(r?.data?.due) ? (r!.data!.due as unknown[]).length : 0;
@@ -314,6 +316,12 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
       </a>
 
       {/* Liên kết thường (không next/link) để không prefetch RSC (STA-29). */}
+      <a href="/history" className="block rounded-3xl bg-night-2 p-5 text-white shadow-[0_6px_0_rgba(0,0,0,.35)]">
+        <span className="block text-3xl font-extrabold">My History</span>
+        <span className="ja block text-lg font-bold">あそんだ記録</span>
+        <span className="mt-1 block font-bold">Your records, battles and games</span>
+      </a>
+
       <a href="/progress" className="block rounded-3xl bg-night-2 p-5 text-white shadow-[0_6px_0_rgba(0,0,0,.35)]">
         <span className="block text-3xl font-extrabold">My Progress</span>
         <span className="ja block text-lg font-bold">がんばりきろく</span>

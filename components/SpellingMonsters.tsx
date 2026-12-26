@@ -800,7 +800,7 @@ export default function SpellingMonsters() {
   const meRef = useRef<Profile | null>(null);
   meRef.current = me;
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Record<string, unknown>>(storage(), `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Record<string, unknown>>(storage(), `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     void queue?.flush(async (batch) => {
       const r = await api.attempts(batch);

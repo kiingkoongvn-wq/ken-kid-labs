@@ -1,0 +1,76 @@
+// Tiến độ mọi trò của một bé trên máy chủ (SAV-07, SAV-08): GET bản đang lưu, PUT bản mới khi số bản (rev) còn khớp.
+// Mã hồ sơ để đọc và ghi luôn lấy từ cookie đã ký. `id` trong body chỉ để từ chối khi cookie đã là của bé khác (SAV-12).
+import 'server-only';
+import { supabaseConfig, sbJson, UpstreamError, type Env, type SupabaseConfig } from './supabase.ts';
+import { json, fail, isCrossSite, readLimited } from './http.ts';
+import { readKid } from './session.ts';
+import { cleanSave, type Save } from '../game/save.ts';
+
+export const MAX_SAVE = 60000; // khớp ràng buộc của kid_progress
+const MAX_REV = 2_000_000_000;
+
+const upstream = () => fail(502, 'Tạm thời chưa lưu được. Tiến độ vẫn còn trên máy của bé.');
+const conflict = () => fail(409, 'Có bản mới hơn.');
+
+export async function readSave(cfg: SupabaseConfig, profileId: string): Promise<{ rev: number; save: Save | null }> {
+  const rows = await sbJson<{ data: unknown; rev: number }[]>(cfg, `kid_progress?profile_id=eq.${profileId}&select=data,rev&limit=1`);
+  const row = Array.isArray(rows) ? rows[0] : undefined;
+  return row && Number.isInteger(row.rev) ? { rev: row.rev, save: cleanSave(row.data) } : { rev: 0, save: null };
+}
+
+// GET /api/save
+export async function handleSaveGet(request: Request, env: Env) {
+  const id = await readKid(request, env);
+  if (!id) return fail(401, 'Chưa đăng nhập.');
+  const cfg = supabaseConfig(env);
+  if (!cfg) return fail(503, 'Kids Lab chưa được cấu hình xong.');
+  try {
+    return json(200, { id, ...(await readSave(cfg, id)) });
+  } catch {
+    return upstream();
+  }
+}
+
+async function readBody(request: Request): Promise<{ id: string; rev: number; save: Save } | null> {
+  const raw = await readLimited(request, MAX_SAVE);
+  if (raw === null) return null;
+  try {
+    const v = JSON.parse(raw) as Record<string, unknown> | null;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+    const { id, rev, save } = v;
+    if (typeof id !== 'string' || !Number.isInteger(rev) || (rev as number) < 0 || (rev as number) >= MAX_REV) return null;
+    if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+    return { id, rev: rev as number, save: cleanSave(save) };
+  } catch {
+    return null;
+  }
+}
+
+// PUT /api/save { id, rev, save }
+export async function handleSavePut(request: Request, env: Env) {
+  if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
+  const id = await readKid(request, env);
+  if (!id) return fail(401, 'Chưa đăng nhập.');
+  const cfg = supabaseConfig(env);
+  if (!cfg) return fail(503, 'Kids Lab chưa được cấu hình xong.');
+  const body = await readBody(request);
+  if (!body) return fail(400, 'Dữ liệu không hợp lệ.');
+  if (body.id !== id) return conflict();
+  const rev = body.rev + 1;
+  try {
+    if (body.rev === 0) {
+      // Bản đầu tiên: máy khác đã tạo trước thì Supabase trả 409 vì trùng khóa chính.
+      await sbJson(cfg, 'kid_progress', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify([{ profile_id: id, data: body.save, rev }]) });
+    } else {
+      const rows = await sbJson<unknown[]>(cfg, `kid_progress?profile_id=eq.${id}&rev=eq.${body.rev}&select=rev`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({ data: body.save, rev, updated_at: new Date().toISOString() }),
+      });
+      if (!Array.isArray(rows) || rows.length === 0) return conflict();
+    }
+    return json(200, { id, rev });
+  } catch (e) {
+    return e instanceof UpstreamError && e.status === 409 ? conflict() : upstream();
+  }
+}

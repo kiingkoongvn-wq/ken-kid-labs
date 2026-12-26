@@ -4,6 +4,7 @@
 // Tầng đã mở và sao chỉ lưu trong localStorage.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -85,7 +86,7 @@ export default function Science() {
     return lv;
   }, []);
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
       const r = await api.attempts(batch);
@@ -105,7 +106,7 @@ export default function Science() {
   useEffect(() => {
     setCanSpeak(!!synth());
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) return setView('signin');
       const profile = r.data as unknown as Profile;
       setMe(profile);

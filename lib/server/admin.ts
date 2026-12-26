@@ -11,6 +11,9 @@ import { NAMES, STAGE_NAMES } from '../game/companions.ts';
 import { sanitizeIcon } from './icon-image.ts';
 import { listMeta, parseSlot } from './icons.ts';
 import { loadSkills } from './skills.ts';
+import { loadBattles } from './battles.ts';
+import { loadWeakSpots } from './history.ts';
+import type { BattleItem, WeakSpot } from '../game/history.ts';
 import { SKILL_GAMES, MIN_SKILL_QUESTIONS, type Skills } from '../game/skills.ts';
 
 export const MIN_ADMIN_PASSWORD = 12;
@@ -237,6 +240,7 @@ const GAME_VI: Record<(typeof STAT_GAMES)[number], string> = {
   logic: 'Logic Lab',
   code: 'Code Quest',
   reading: 'STEM Reading',
+  battle: 'Brain Battle',
 };
 const BACK = '<p><a class="btn ghost" href="/admin">Quay lại</a></p>';
 
@@ -282,12 +286,35 @@ function skillsBlock(k: Skills) {
 <p class="note">Tỉ lệ đúng chỉ tính khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu ở kỹ năng đó. Tầng cao nhất là tầng có ít nhất 3 câu đúng.</p></section>`;
 }
 
+// 20 trận Brain Battle gần nhất và các dạng câu hay sai trong trận (SAV-16).
+const RESULT_VI = { won: 'Thắng', lost: 'Thua', draw: 'Hòa' };
+const SUBJECT_VI = { math: 'Toán', science: 'Khoa học', mix: 'Toán và Khoa học' };
+const LEVEL_VI = ['', 'Dễ', 'Vừa', 'Khó'];
+// "26/12 12:10" theo giờ Nhật; tự ghép vì định dạng vi-VN của mỗi máy chủ có thể khác nhau.
+const tokyoTime = (iso: string) => {
+  const t = new Date(Date.parse(iso) + 9 * 3600000).toISOString();
+  return `${t.slice(8, 10)}/${t.slice(5, 7)} ${t.slice(11, 16)}`;
+};
+const capital = (s: string) => s.slice(0, 1).toUpperCase() + s.slice(1);
+
+function battlesBlock(list: BattleItem[], weak: WeakSpot[]) {
+  if (!list.length) return '<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2><p class="muted">Bé chưa đấu trận nào.</p></section>';
+  const rows = list
+    .map((b) => `<tr><th scope="row">${esc(tokyoTime(b.played_at))}</th><td>${RESULT_VI[b.result]}</td><td>${esc(capital(b.foe))}</td><td>${SUBJECT_VI[b.subject]}</td><td>${esc(LEVEL_VI[b.level] ?? b.level)}</td><td>${b.correct}/${b.rounds}</td></tr>`)
+    .join('');
+  const hard = weak.length
+    ? `<p class="insight weak" data-testid="battles-weak">Hay sai trong trận (30 ngày): ${weak.map((w) => `${esc(w.name)} (đúng ${w.accuracy}% trong ${w.questions} câu)`).join(', ')}</p>`
+    : '';
+  return `<section class="panel" data-testid="battles" aria-labelledby="battles-h"><h2 id="battles-h">Brain Battle</h2>${hard}
+<div class="scroll"><table><caption>${list.length} trận gần nhất</caption><thead><tr><th scope="col">Lúc</th><th scope="col">Kết quả</th><th scope="col">Đối thủ</th><th scope="col">Môn</th><th scope="col">Mức</th><th scope="col">Số câu đúng</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+
 // Biểu đồ tiến bộ của một bé (STA-32, STA-35, SKL-04): HTML/CSS thuần, chiều cao cột là số nguyên do máy chủ tính, kèm bảng chữ.
-function progressPage(name: string, s: Stats, k: Skills) {
+function progressPage(name: string, s: Stats, k: Skills, battles: string) {
   const head = `${CRUMB}<div class="head"><h1>Tiến bộ của ${esc(name)}</h1><p class="muted">14 ngày và 30 ngày gần nhất</p></div>`;
   const skills = skillsBlock(k);
   if (!s.totalQuestions) {
-    return page(200, `${head}<p class="empty" data-testid="stats-empty">Bé chưa có kết quả nào trong 14 ngày gần nhất. Khi bé chơi, biểu đồ sẽ hiện ở đây.</p>${skills}`, {}, 'home');
+    return page(200, `${head}<p class="empty" data-testid="stats-empty">Bé chưa có kết quả nào trong 14 ngày gần nhất. Khi bé chơi, biểu đồ sẽ hiện ở đây.</p>${skills}${battles}`, {}, 'home');
   }
   const maxPoints = Math.max(1, ...s.days.map((d) => d.points));
   const label = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -315,7 +342,8 @@ function progressPage(name: string, s: Stats, k: Skills) {
 ${skills}
 <section class="panel" aria-labelledby="days-h"><h2 id="days-h">14 ngày gần nhất</h2><p class="note">Cột cam là hôm nay. Chiều cao cột theo điểm.</p><div class="chart" data-testid="stats-chart">${cols}</div>
 <div class="scroll"><table><caption>Kết quả theo ngày, 14 ngày gần nhất</caption><thead><tr><th scope="col">Ngày</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Điểm</th><th scope="col">Số game</th></tr></thead><tbody>${rows}</tbody></table></div></section>
-<section class="panel" aria-labelledby="games-h"><h2 id="games-h">Số câu theo game</h2><ul class="games">${games}</ul></section>`,
+<section class="panel" aria-labelledby="games-h"><h2 id="games-h">Số câu theo game</h2><ul class="games">${games}</ul></section>
+${battles}`,
     {},
     'home',
   );
@@ -361,8 +389,8 @@ async function progressView(id: string, cfg: SupabaseConfig) {
   const prof = await sbJson<{ id: string; display_name: string }[]>(cfg, `kid_profiles?select=id,display_name&id=eq.${id}&limit=1`);
   const me = Array.isArray(prof) ? prof.find((p) => p?.id === id) : undefined;
   if (!me) return page(404, `<div class="panel"><h1>Không tìm thấy hồ sơ</h1>${BACK}</div>`, {}, 'home');
-  const [stats, skills] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id)]);
-  return progressPage(String(me.display_name ?? ''), stats, skills);
+  const [stats, skills, battles, weak] = await Promise.all([loadStats(cfg, id), loadSkills(cfg, id), loadBattles(cfg, id), loadWeakSpots(cfg, id)]);
+  return progressPage(String(me.display_name ?? ''), stats, skills, battlesBlock(battles, weak));
 }
 
 export async function handleAdminGet({ request, env }: Ctx) {

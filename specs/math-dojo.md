@@ -30,7 +30,7 @@ bài mẫu (例題) rồi bài cùng dạng (類題) làm từng bước, chẩn
 | MTH-06 | Mỗi mã lỗi có lời giải thích tiếng Anh ngắn và thuật ngữ tiếng Nhật (ví dụ `transpose_sign`: "When a number moves across =, its sign changes." / 移項すると符号が変わる). | unit |
 | MTH-07 | Đổi tầng: đúng ít nhất 8 trong 10 bài gần nhất của dạng (cả bài dễ, MHA-02) thì lên tầng (tối đa 3, riêng `neg.mix` và `sqrt.simplify` tối đa 4); (sửa 12/2026, MHA-01) dưới 5 trong 10 bài gần nhất thì xuống tầng (tối thiểu 1), thay cho luật "sai 2 bài liền". | unit |
 | MTH-08 | (Sửa 12/2026, xem MDO-03, MDO-04: dạng mới xếp trước dạng ôn, và ba dạng 平方根 ưu tiên lên trước; đã học hết 平方根 thì thứ tự như dưới đây.) Kế hoạch buổi học: dạng đến hạn ôn xếp trước, rồi dạng mới theo thứ tự bài học; mỗi dạng mở đầu bằng 例題 có lời giải từng bước; bài sai thì một 類題 (cùng mẫu, seed khác) được chèn sau 2 bài. | unit |
-| MTH-09 | Khởi động 百ます: lưới 10×10, hàng và cột là số từ −9 đến 9 (khác 0) sinh theo seed, phép cộng; chấm từng ô; kết thúc trả thời gian và số ô đúng; kỷ lục tốt nhất lưu trên máy. | unit |
+| MTH-09 | (Sửa 12/2026, SAV-18: kỷ lục theo từng bé.) Khởi động 百ます: lưới 10×10, hàng và cột là số từ −9 đến 9 (khác 0) sinh theo seed, phép cộng; chấm từng ô; kết thúc trả thời gian và số ô đúng; kỷ lục tốt nhất lưu trên máy. | unit |
 | MTH-10 | Trên trang `/math`: nhập sai bước 1 của phương trình thì hiện lời giải thích lỗi kèm tiếng Nhật; nút Delete nằm trong ô trả lời, nút gửi bước nằm riêng dưới bàn phím; kết quả được gửi tới `/api/attempts` và body không chứa mã hồ sơ. | e2e |
 | MTH-11 | Gõ số bằng bàn phím máy tính được (chữ số, `-`, `/`, Backspace, Enter); trang `/` và `/math` không có lỗi trợ năng mức serious/critical theo axe. | e2e |
 

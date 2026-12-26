@@ -151,7 +151,8 @@ describe('SKL-03: truy vấn', () => {
     const { f, res } = await kidPage(SAMPLE);
     expect(res.status).toBe(200);
     const calls = f.mock.calls.filter(([u]) => new URL(u).pathname.endsWith('/kid_attempts'));
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(3); // Sửa 12/2026 (SAV-16): thêm một truy vấn cho dạng hay sai trong Brain Battle
+    expect(calls.filter(([u]) => new URL(u).searchParams.get('select') === 'game,tier,correct,created_at')).toHaveLength(1);
     const sk = calls.map(([u]) => new URL(u)).find((u) => u.searchParams.get('select') === 'game,tier,correct,created_at');
     expect(sk, 'truy vấn kỹ năng').toBeTruthy();
     expect(sk.searchParams.getAll('profile_id')).toEqual([`eq.${KID_ID}`]);

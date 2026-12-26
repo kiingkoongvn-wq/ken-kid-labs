@@ -20,7 +20,7 @@ import { addDays } from '../../lib/game/schedule.ts';
 const ROOT = new URL('../../', import.meta.url).pathname;
 const NOW = new Date('2026-03-05T03:00:00Z'); // 12:00 ngày 2026-03-05 giờ Nhật
 const TODAY = '2026-03-05';
-const GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'];
+const GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'battle']; // Sửa 12/2026: battle (SAV-14)
 const SECRETS = ['sb_secret_fake', 'fake-project.supabase.co', 'secret detail', 'relation', KID_ID, OTHER_ID];
 
 beforeEach(() => {
@@ -317,14 +317,14 @@ describe('API /api/stats: tính số liệu', () => {
     }
   });
 
-  it('STA-11: byGame luôn đủ bảy khóa (game chưa chơi là 0) và tổng bằng totalQuestions', async () => {
+  it('STA-11: byGame luôn đủ tám khóa (game chưa chơi là 0) và tổng bằng totalQuestions', async () => {
     db({});
     let body = await ok();
     expect(Object.keys(body.byGame).sort()).toEqual([...GAMES].sort());
     for (const g of GAMES) expect(body.byGame[g]).toBe(0);
     db({ attempts: [...many(3, { game: 'math' }), ...many(2, { game: 'reading', created_at: atDay(4) }), row({ game: 'code', correct: false, created_at: atDay(9) })] });
     body = await ok();
-    expect(body.byGame).toEqual({ math: 3, memory: 0, science: 0, daily: 0, logic: 0, code: 1, reading: 2 });
+    expect(body.byGame).toEqual({ math: 3, memory: 0, science: 0, daily: 0, logic: 0, code: 1, reading: 2, battle: 0 });
     expect(Object.values(body.byGame).reduce((a, b) => a + b, 0)).toBe(body.totalQuestions);
     expect(body.totalQuestions).toBe(6);
   });
@@ -565,7 +565,7 @@ describe('admin: biểu đồ từng bé', () => {
     const empty = await (await adminGet(`/admin?kid=${KID_ID}`, await adminCookie())).text();
     expect(empty).not.toContain('data-testid="stats-questions"');
     expect(empty).not.toContain('data-testid="stats-accuracy"');
-    expect(f.mock.calls.length).toBe(3);
+    expect(f.mock.calls.length).toBe(5); // Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
   });
 
   it('STA-32: chưa có kết quả thì có stats-empty bằng tiếng Việt thân thiện', async () => {
@@ -618,7 +618,7 @@ describe('admin: biểu đồ từng bé', () => {
       expect(call[0].toLowerCase()).not.toContain(OTHER_ID);
     }
     const tables = f.mock.calls.map((c) => new URL(c[0]).pathname.split('/').pop()).sort();
-    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_profiles']); // SKL-03: thêm một truy vấn cho biểu đồ kỹ năng
+    expect(tables).toEqual(['kid_attempts', 'kid_attempts', 'kid_attempts', 'kid_battles', 'kid_profiles']); // SKL-03: biểu đồ kỹ năng; Sửa 12/2026 (SAV-16): hai truy vấn cho Brain Battle
     const prof = urlOf(f.mock.calls.find((c) => c[0].includes('/kid_profiles')));
     expect(prof.searchParams.get('select')).toBe('id,display_name');
     expect(prof.searchParams.get('id')).toBe(`eq.${KID_ID}`);
@@ -704,7 +704,7 @@ describe('bảo mật và không lộ dữ liệu', () => {
     const pkg = JSON.parse(readFileSync(ROOT + 'package.json', 'utf8'));
     const deps = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
     expect(deps.filter((d) => /chart|d3|recharts|victory|plotly|echarts|nivo|visx|uplot|graph/i.test(d))).toEqual([]);
-    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql']); // Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010
+    expect(readdirSync(ROOT + 'supabase/migrations').sort()).toEqual(['0001_init.sql', '0002_grant_service_role.sql', '0003_memory_game.sql', '0004_science_daily.sql', '0005_logic_code.sql', '0006_reading.sql', '0007_expert_tier.sql', '0008_companion_icons.sql', '0009_stickers_spelling.sql', '0010_tier_five.sql', '0011_save_all.sql']); // Sửa 12/2026: STK-15/QVT-24 thêm 0009, MHA-11 thêm 0010, SAV-01 thêm 0011
     const vars = [...readFileSync(ROOT + '.env.example', 'utf8').matchAll(/^([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]).sort();
     expect(vars).toEqual(['ADMIN_PASSWORD', 'FAMILY_CODE', 'SESSION_SECRET', 'SUPABASE_SECRET_KEY', 'SUPABASE_URL']);
     expect(readFileSync(ROOT + 'wrangler.jsonc', 'utf8')).not.toMatch(/STATS|CHART/i);

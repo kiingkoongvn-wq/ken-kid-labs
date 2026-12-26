@@ -3,6 +3,7 @@
 // Đọc to bằng speechSynthesis có sẵn của trình duyệt (không gọi dịch vụ ngoài). Tầng chỉ lưu trong localStorage.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
+import { enter } from './saveSync.ts';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -60,7 +61,7 @@ export default function MemoryMatch() {
   // Kết quả ván xong trước khi biết hồ sơ (hiếm): giữ lại, đưa vào hàng đợi khi có hồ sơ.
   const pending = useRef<Attempt[]>([]);
 
-  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`) : null), [me]);
+  const queue = useMemo(() => (me && typeof window !== 'undefined' ? createQueue<Attempt>(window.localStorage, `kl_queue_${me.id}`, true) : null), [me]);
   const flush = useCallback(() => {
     queue?.flush(async (batch) => {
       const r = await api.attempts(batch);
@@ -91,7 +92,7 @@ export default function MemoryMatch() {
     const override = t === 1 || t === 2 || t === 3;
     if (isTheme(theme) && override) begin(theme, t as MemTier, seed, false);
     (async () => {
-      const r = await api.me().catch(() => null);
+      const r = await enter().catch(() => null);
       if (!r?.ok || !r.data) {
         setGame(null);
         return setView('signin');

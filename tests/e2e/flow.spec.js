@@ -59,14 +59,22 @@ test('HUB-04: thẻ Memory Match là liên kết /memory, không Coming soon, m�
   await expect(page).toHaveURL(/\/memory$/);
 });
 
-test('HUB-05: trang bố mẹ nói rõ Memory Match ghi gì và tầng chỉ lưu trên máy', async ({ page }) => {
+// Sửa 12/2026 (SAV-17): tiến độ của mọi trò nay lưu trên máy chủ, trang không được còn nói là chỉ ở trên máy.
+async function savedOnServer(page) {
+  const all = await page.locator('main').innerText();
+  expect(all).toMatch(/Tiến độ của mọi trò: tầng đã mở, số sao, kỷ lục, chuỗi ngày[^.]*đoạn đã đọc/);
+  expect(all).toMatch(/đổi máy vẫn chơi tiếp được/);
+  expect(all).not.toMatch(/chỉ (lưu|nằm|ở) trên máy|không gửi lên máy chủ/);
+}
+
+test('HUB-05: trang bố mẹ nói rõ Memory Match ghi gì và tầng được lưu trên máy chủ', async ({ page }) => {
   await page.goto('/parents');
   const blocks = await page.locator('main p, main li').filter({ hasText: 'Memory Match' }).allInnerTexts();
   expect(blocks.length).toBeGreaterThan(0);
   const text = blocks.join('\n');
   for (const s of ['chủ đề', 'tầng', 'số lượt', 'số sao', 'thời gian']) expect(text, s).toContain(s);
   expect(text).toMatch(/không ghi (chữ|từ)/);
-  expect(text).toMatch(/tầng[^.]*chỉ lưu trên máy/);
+  await savedOnServer(page);
 });
 
 // Mở thẻ game trên sảnh bằng bàn phím: Tab tới thẻ rồi Enter.
@@ -110,7 +118,7 @@ test('HUB-11: thẻ Code Quest là liên kết /code bấm được bằng bàn 
   await openCardByKeyboard(page, /Code Quest/, '/code');
 });
 
-test('HUB-12: trang bố mẹ nói rõ Logic Lab và Code Quest ghi gì, không ghi chữ bé nhập, tầng và sao chỉ lưu trên máy', async ({ page }) => {
+test('HUB-12: trang bố mẹ nói rõ Logic Lab và Code Quest ghi gì, không ghi chữ bé nhập, tầng và sao được lưu trên máy chủ', async ({ page }) => {
   await page.goto('/parents');
   const blocksOf = async (name) => (await page.locator('main p, main li').filter({ hasText: name }).allInnerTexts()).join('\n');
   const lgl = (await blocksOf('Logic Lab')).toLowerCase();
@@ -121,11 +129,7 @@ test('HUB-12: trang bố mẹ nói rõ Logic Lab và Code Quest ghi gì, không 
   expect(cq.length).toBeGreaterThan(0);
   for (const s of ['mỗi câu', 'tầng', 'ô bé chọn', 'thứ tự câu', 'đúng', 'sai', 'thời gian']) expect(cq, `Code Quest: ${s}`).toContain(s);
   expect(cq).toMatch(/không ghi (chữ|từ)/);
-  const both = lgl + '\n' + cq;
-  expect(both).toMatch(/tầng đã mở[^.]*số sao[^.]*chỉ lưu trên máy/);
-  const all = await page.locator('main').innerText();
-  expect(all).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/i);
-  expect(all).toMatch(/không gửi lên máy chủ/);
+  await savedOnServer(page);
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
 });
@@ -189,7 +193,7 @@ test('HUB-08: huy hiệu không gọi request nào ngoài /api/*', async ({ page
   await page.waitForLoadState('networkidle');
   expect(external).toEqual([]);
   expect(requests.filter((p) => /daily/i.test(p) && !p.startsWith('/api/') && p !== '/daily')).toEqual([]);
-  expect(requests.filter((p) => p.startsWith('/api/') && !/^\/api\/(me|profiles|reviews|levels)$/.test(p))).toEqual([]); // levels: thông báo mở khóa (MHA-07); không gọi API mới cho huy hiệu
+  expect(requests.filter((p) => p.startsWith('/api/') && !/^\/api\/(me|profiles|reviews|levels|save)$/.test(p))).toEqual([]); // levels: thông báo mở khóa (MHA-07); Sửa 12/2026: save (SAV-11); không gọi API mới cho huy hiệu
 });
 
 test('HUB-13: thẻ STEM Reading là liên kết /reading bấm được bằng bàn phím, tên có chữ STEM Reading, và tới /reading', async ({ page }) => {
@@ -205,7 +209,7 @@ test('HUB-13: trên sảnh thẻ STEM Reading có chữ "STEM Reading" và sản
   await expect(page.getByText('Coming soon')).toHaveCount(0);
 });
 
-test('HUB-14: trang bố mẹ nói rõ STEM Reading ghi gì, không ghi chữ bé nhập hay nội dung đoạn văn, và mức đã mở, sao, đoạn đã đọc chỉ lưu trên máy', async ({ page }) => {
+test('HUB-14: trang bố mẹ nói rõ STEM Reading ghi gì, không ghi chữ bé nhập hay nội dung đoạn văn, và mức đã mở, sao, đoạn đã đọc được lưu trên máy chủ', async ({ page }) => {
   await page.goto('/parents');
   const blocksOf = async (name) => (await page.locator('main p, main li').filter({ hasText: name }).allInnerTexts()).join('\n');
   const rd = (await blocksOf('STEM Reading')).toLowerCase();
@@ -214,17 +218,12 @@ test('HUB-14: trang bố mẹ nói rõ STEM Reading ghi gì, không ghi chữ b�
   for (const s of ['chủ đề', 'mức', 'b1', 'b2', 'loại câu', 'vị trí đoạn', 'lựa chọn', 'đúng', 'sai', 'thời gian']) expect(rd, `STEM Reading: ${s}`).toContain(s);
   expect(rd).toMatch(/không ghi (chữ|từ)/);
   expect(rd).toMatch(/không ghi[^.]*nội dung đoạn văn/);
-  const all = (await page.locator('main').innerText()).toLowerCase();
-  expect(all).toMatch(/mức đã mở[^.]*đoạn đã đọc[^.]*chỉ lưu trên máy/);
-  expect(all).toMatch(/số sao/);
-  expect(all).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/);
-  expect(all).toMatch(/gặp lại đoạn đã đọc/);
-  expect(all).toMatch(/không gửi lên máy chủ/);
+  await savedOnServer(page);
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
 });
 
-test('HUB-09: trang bố mẹ nói rõ Science Quiz và Daily Challenge ghi gì, và tầng, chuỗi ngày, kỷ lục chỉ lưu trên máy', async ({ page }) => {
+test('HUB-09: trang bố mẹ nói rõ Science Quiz và Daily Challenge ghi gì, và tầng, chuỗi ngày, kỷ lục được lưu trên máy chủ', async ({ page }) => {
   await page.goto('/parents');
   const blocksOf = async (name) => (await page.locator('main p, main li').filter({ hasText: name }).allInnerTexts()).join('\n');
   const sci = await blocksOf('Science Quiz');
@@ -235,12 +234,7 @@ test('HUB-09: trang bố mẹ nói rõ Science Quiz và Daily Challenge ghi gì,
   expect(dly.length).toBeGreaterThan(0);
   for (const s of ['5 kết quả', 'mỗi ngày', 'loại câu', 'đáp án', 'đúng', 'sai', 'thời gian']) expect(dly, `Daily Challenge: ${s}`).toContain(s);
   expect(dly).toMatch(/không ghi (chữ|từ)/);
-  const all = sci + '\n' + dly + '\n' + (await page.locator('main').innerText());
-  expect(all).toMatch(/tầng đã mở[^.]*chỉ lưu trên máy/);
-  expect(all).toMatch(/chuỗi ngày[^.]*chỉ lưu trên máy/);
-  expect(all).toContain('kỷ lục');
-  expect(all).toMatch(/xóa dữ liệu trình duyệt[^.]*mất/i);
-  expect(all).toMatch(/không gửi lên máy chủ/);
+  await savedOnServer(page);
 });
 
 test('HUB-02: trang bố mẹ nói rõ dữ liệu; trang của bé không có liên kết ra ngoài', async ({ page }) => {

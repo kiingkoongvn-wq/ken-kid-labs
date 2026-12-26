@@ -15,6 +15,7 @@ const GAME_NAME: Record<StatGame, string> = {
   logic: 'Logic Lab',
   code: 'Code Quest',
   reading: 'STEM Reading',
+  battle: 'Brain Battle',
 };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 // Chữ ngày lấy thẳng từ chuỗi YYYY-MM-DD, không qua Date nên không đổi theo múi giờ của máy.
@@ -44,7 +45,7 @@ function parseStats(data: unknown): Stats | null {
   if (!by || typeof by !== 'object' || !isCount(d.streak) || !isCount(d.totalPoints) || !isCount(d.totalQuestions)) return null;
   const byGame = {} as Record<StatGame, number>;
   for (const g of STAT_GAMES) {
-    const n = by[g];
+    const n = by[g] ?? 0; // máy chủ bản cũ chưa có game mới (SAV-14)
     if (!isCount(n)) return null;
     byGame[g] = n;
   }

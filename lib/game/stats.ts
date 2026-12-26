@@ -2,7 +2,7 @@
 // Không đọc dữ liệu từ ngoài: nhận các dòng kết quả đã lấy sẵn, gom theo ngày giờ Nhật trong cửa sổ 14 ngày.
 import { addDays, tokyoToday } from './schedule.ts';
 
-export const STAT_GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading'] as const;
+export const STAT_GAMES = ['math', 'memory', 'science', 'daily', 'logic', 'code', 'reading', 'battle'] as const;
 export type StatGame = (typeof STAT_GAMES)[number];
 export const WINDOW_DAYS = 14;
 export const ROW_LIMIT = 5000;
