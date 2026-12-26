@@ -238,3 +238,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** bản đầu mở đăng nhập cho mọi Gmail để người lạ ghi kết quả không giới hạn, đủ làm đầy cơ sở dữ liệu (review thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các đường ghi trước giờ dựa vào việc chỉ người trong nhà vào được; đổi ai được vào mà không xem lại những chỗ dựa vào điều đó.
 - **Chặn bằng:** GGL-29 đếm và chặn ngay trong cơ sở dữ liệu, GGL-25 và GGL-30 lo chỗ trống và xóa dữ liệu. Nới quyền vào thì soát lại mọi đường ghi và mọi trần số lượng.
+
+## BH-31: Client ID dán vào Cloudflare dính xuống dòng, Google báo không tìm thấy ứng dụng
+
+- **Chuyện gì:** bật đăng nhập Google xong, người dùng gặp "Lỗi 401: invalid_client" trên trang thật.
+- **Nguyên nhân gốc:** Secret giữ nguyên dấu xuống dòng khi dán; code đưa thẳng vào URL. Sau khi cài chỉ kiểm trang chuyển hướng (303), không đọc giá trị `client_id` trong đó.
+- **Chặn bằng:** GGL-31 bỏ ký tự thừa. Cài Secret xong thì đọc lại giá trị công khai nó sinh ra, không chỉ nhìn mã trạng thái.
