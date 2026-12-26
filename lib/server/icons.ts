@@ -31,7 +31,7 @@ const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 // GET /api/companion-icons
 export async function handleIconList(request: Request, env: Env) {
-  if (!(await readHome(request, env))) return fail(401, 'Cần nhập mã gia đình.');
+  if (!(await readHome(request, env))) return fail(401, 'Cần đăng nhập Google hoặc mã gia đình.');
   try {
     return json(200, { icons: await listMeta(env) });
   } catch {
@@ -43,7 +43,7 @@ const NOT_FOUND = () => new Response(null, { status: 404, headers: { 'Cache-Cont
 
 // GET /api/companion-icons/<name>/<stage>
 export async function handleIconImage(request: Request, env: Env, name: string, stage: string) {
-  if (!(await readHome(request, env))) return fail(401, 'Cần nhập mã gia đình.');
+  if (!(await readHome(request, env))) return fail(401, 'Cần đăng nhập Google hoặc mã gia đình.');
   const slot = parseSlot(name, stage);
   if (!slot) return NOT_FOUND();
   const cfg = supabaseConfig(env);

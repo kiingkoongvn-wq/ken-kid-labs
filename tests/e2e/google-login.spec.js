@@ -1,7 +1,7 @@
 // GGL-xx: nút đăng nhập Google ở trang đầu; /api/* được giả lập, không gọi Google thật.
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
-import { mockApi } from './api-mock.js';
+import { mockApi, KEN, AYA } from './api-mock.js';
 
 const noScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const clean = async (page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
@@ -26,20 +26,17 @@ test('GGL-20: có nút Google phía trên mã gia đình; mã gia đình vẫn d
   await code.fill('fake-family-code');
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByRole('button', { name: /Ken/ })).toBeVisible();
-  await expect(page.getByText('Sign out of Google')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Parents · Bố mẹ' })).toHaveAttribute('href', '/bo-me');
 });
 
-test('GGL-16, GGL-20: vào bằng Google thì màn chọn hồ sơ có liên kết Bố mẹ và nút đăng xuất', async ({ page }) => {
-  const state = await mockApi(page, { google: 'in' });
+test('GGL-20: vào bằng Google thì màn chọn hồ sơ có liên kết Bố mẹ; tên dài viết liền không làm cuộn ngang', async ({ page }) => {
+  await mockApi(page, { google: 'in', profiles: [{ ...KEN, name: 'W'.repeat(20) }, AYA] });
   await page.goto('/');
-  await expect(page.getByRole('link', { name: /Parents.*Bố mẹ/ })).toHaveAttribute('href', '/bo-me');
+  await expect(page.getByRole('link', { name: 'Parents · Bố mẹ' })).toHaveAttribute('href', '/bo-me');
+  await expect(page.getByText(/Sign out/)).toHaveCount(0);
+  for (const b of await page.getByRole('button').all()) expect(await b.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   expect(await noScroll(page)).toBe(true);
   await clean(page);
-  await page.getByRole('button', { name: /Ken/ }).click();
-  await page.getByRole('button', { name: /Not Ken/ }).click();
-  await page.getByRole('button', { name: 'Sign out of Google' }).click();
-  await expect(page.getByRole('link', { name: 'Sign in with Google' })).toBeVisible();
-  expect(state.leaves).toBe(1);
 });
 
 test('GGL-21: /parents nói rõ email không được lưu và ai xem được', async ({ page }) => {

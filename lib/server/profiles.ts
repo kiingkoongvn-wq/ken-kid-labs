@@ -2,10 +2,10 @@
 import 'server-only';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, signHome, readHome, readKid, skipPin } from './session.ts';
+import { sessionReady, signFamily, signKid, signHome, readHome, readKid, skipPin, googleLoginReady } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
-import { FAMILY_HOME, googleReady } from './homes.ts';
+import { FAMILY_HOME } from './homes.ts';
 
 export { signFamily, signKid, readKid, readFamily } from './session.ts';
 
@@ -19,8 +19,9 @@ const toPublic = (r: ProfileRow) => ({ id: r.id, name: r.display_name, grade: r.
 // Chế độ thử nhanh (PRF-16..20): mã gia đình, giới hạn số lần, kiểm khác trang vẫn giữ.
 const withPinFlag = (env: Env, data: Record<string, unknown>) => (skipPin(env) ? { ...data, pinRequired: false } : data);
 
-// GGL-01, GGL-20: chỉ có trường google khi đã cấu hình; ở danh sách hồ sơ nghĩa là máy này vào bằng Google.
-const withGoogle = (on: boolean, data: Record<string, unknown>) => (on ? { ...data, google: true } : data);
+// GGL-01, GGL-20: chỉ có trường google khi đăng nhập Google dùng được, để trang đầu hiện nút Google hay liên kết Bố mẹ.
+const withGoogle = (env: Env, data: Record<string, unknown>) => (googleLoginReady(env) ? { ...data, google: true } : data);
+const dropParent = () => dropCookie('kl_parent', '/bo-me'); // bé cầm máy thì trang bố mẹ khóa lại (GGL-12)
 
 const NOT_READY = 'Kids Lab chưa được cấu hình xong.';
 const upstream = () => fail(502, 'Tạm thời không kết nối được. Thử lại sau nhé.');
@@ -47,9 +48,10 @@ export async function handleFamily(request: Request, env: Env) {
   }
   try {
     const profiles = await listProfiles(env, FAMILY_HOME);
-    const res = json(200, withPinFlag(env, { profiles }), { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
+    const res = json(200, withPinFlag(env, withGoogle(env, { profiles })), { 'Set-Cookie': cookie('kl_family', await signFamily(env)) });
     // GGL-09: máy chuyển sang nhà của mã gia đình thì bỏ phiên của nhà trước.
     for (const name of ['kl_home', 'kl_kid']) res.headers.append('Set-Cookie', dropCookie(name));
+    res.headers.append('Set-Cookie', dropParent());
     return res;
   } catch {
     return upstream();
@@ -59,9 +61,9 @@ export async function handleFamily(request: Request, env: Env) {
 // GET /api/profiles
 export async function handleProfiles(request: Request, env: Env) {
   const where = await readHome(request, env);
-  if (!where) return json(401, withGoogle(googleReady(env), { ok: false, error: 'Cần đăng nhập Google hoặc mã gia đình.' }));
+  if (!where) return json(401, withGoogle(env, { ok: false, error: 'Cần đăng nhập Google hoặc mã gia đình.' }));
   try {
-    return json(200, withPinFlag(env, withGoogle(Boolean(where.google), { profiles: await listProfiles(env, where.home) })));
+    return json(200, withPinFlag(env, withGoogle(env, { profiles: await listProfiles(env, where.home) })));
   } catch {
     return upstream();
   }
@@ -89,6 +91,7 @@ export async function handleLogin(request: Request, env: Env) {
   const own = `kid_profiles?id=eq.${profileId}&home=eq.${home}`;
   const enter = async () => {
     const res = json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', await signKid(env, profileId, Date.now(), noPin, google?.home)) });
+    res.headers.append('Set-Cookie', dropParent());
     if (google) res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, google.home, google.tag)));
     return res;
   };
@@ -135,17 +138,6 @@ export async function handleLogin(request: Request, env: Env) {
 export async function handleLogout(request: Request) {
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
   return json(200, { ok: true }, { 'Set-Cookie': cookie('kl_kid', '', { maxAge: 0 }) });
-}
-
-// Mọi cookie phiên của máy này: đăng xuất Google thì xóa hết (GGL-16).
-export const LEAVE_COOKIES = () => [...['kl_home', 'kl_family', 'kl_kid'].map((n) => dropCookie(n)), dropCookie('kl_parent', '/bo-me')];
-
-// POST /api/session/leave
-export async function handleLeave(request: Request) {
-  if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
-  const res = json(200, { ok: true });
-  for (const c of LEAVE_COOKIES()) res.headers.append('Set-Cookie', c);
-  return res;
 }
 
 // GET /api/me

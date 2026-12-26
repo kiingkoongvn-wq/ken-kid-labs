@@ -42,7 +42,8 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
        URI là `https://<trang>/api/session/google/callback`.
      - `GOOGLE_HOMES`: ai được vào nhà nào, mỗi dòng (hoặc cách nhau bằng `;`) một nhà: số nhà, dấu `:`, các email. Ví dụ `1: me@gmail.com, bo@gmail.com`.
        Nhà 1 là nhà của mã gia đình và các hồ sơ cũ. Bỏ email khỏi danh sách là máy đó hết vào được, dữ liệu của bé vẫn còn. Số của nhà đã bỏ
-       thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ của nhà cũ ở `/admin`.
+       thì đừng dùng lại cho nhà khác khi chưa xóa các hồ sơ và đặt lại mã PIN bố mẹ của nhà cũ ở `/admin`.
+       Đã có nhà 2 trở lên thì không lùi về bản trước 0014: bản cũ không lọc theo nhà nên mã gia đình thấy các bé của mọi nhà.
 4. Nhà đăng nhập Google tự thêm con ở `/bo-me` (đặt mã PIN bố mẹ 6 số ở lần đầu; quên thì đặt lại ở `/admin`). Hoặc vào `/admin`, tạo hồ sơ cho từng bé (biệt danh, lớp, màu, PIN 4–6 số).
 
 ## Dữ liệu của bé

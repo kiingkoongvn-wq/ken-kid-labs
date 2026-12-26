@@ -54,20 +54,13 @@ export default function Home() {
         Kids Lab <span className="ja text-sm text-lilac">あたまの体そう</span>
       </p>
       {view.name === 'loading' && <p className="text-lilac">Loading…</p>}
-      {view.name === 'code' && <FamilyCode google={view.google} onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin, google: false })} />}
+      {view.name === 'code' && <FamilyCode google={view.google} onDone={(profiles, noPin) => setView({ name: 'pick', profiles, noPin, google: view.google })} />}
       {view.name === 'pick' && (
         <PickProfile
           profiles={view.profiles}
           error={view.error}
           onPick={(who) => (view.noPin ? quickLogin(view.profiles, view.google, who) : setView({ name: 'pin', profiles: view.profiles, google: view.google, who }))}
-          onLeave={
-            view.google
-              ? async () => {
-                  await api.leave().catch(() => null);
-                  await toProfiles();
-                }
-              : undefined
-          }
+          google={view.google}
         />
       )}
       {view.name === 'pin' && (
@@ -139,7 +132,7 @@ function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[]
         className="h-14 rounded-2xl border-4 border-lilac bg-white px-4 text-xl text-night"
       />
       {error && (
-        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-white">
           {error}
         </p>
       )}
@@ -150,13 +143,13 @@ function FamilyCode({ google, onDone }: { google: boolean; onDone: (p: Profile[]
   );
 }
 
-function PickProfile({ profiles, error, onPick, onLeave }: { profiles: Profile[]; error?: string; onPick: (p: Profile) => void; onLeave?: () => void }) {
+function PickProfile({ profiles, error, google, onPick }: { profiles: Profile[]; error?: string; google: boolean; onPick: (p: Profile) => void }) {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-4xl font-extrabold">Who is playing?</h1>
       {profiles.length === 0 && <p className="text-lilac">No players yet. Ask Mom or Dad to add you.</p>}
       {error && (
-        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-white">
           {error}
         </p>
       )}
@@ -166,7 +159,7 @@ function PickProfile({ profiles, error, onPick, onLeave }: { profiles: Profile[]
             key={p.id}
             type="button"
             onClick={() => onPick(p)}
-            className="flex flex-col items-center gap-2 rounded-3xl bg-night-2 p-5 text-2xl font-extrabold shadow-[0_5px_0_rgba(0,0,0,.35)]"
+            className="flex min-w-0 flex-col items-center gap-2 rounded-3xl bg-night-2 p-5 text-2xl font-extrabold [overflow-wrap:anywhere] shadow-[0_5px_0_rgba(0,0,0,.35)]"
           >
             <span aria-hidden="true" className="grid h-16 w-16 place-items-center rounded-full text-3xl text-night" style={{ background: profileColor(p.color) }}>
               {p.name.slice(0, 1).toUpperCase()}
@@ -175,15 +168,10 @@ function PickProfile({ profiles, error, onPick, onLeave }: { profiles: Profile[]
           </button>
         ))}
       </div>
-      {onLeave && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <a href="/bo-me" className="grid h-12 place-items-center rounded-full border-2 border-lilac px-5 font-bold text-lilac">
-            Parents · Bố mẹ
-          </a>
-          <button type="button" onClick={onLeave} className="h-12 px-2 text-lilac underline">
-            Sign out of Google
-          </button>
-        </div>
+      {google && (
+        <a href="/bo-me" className="mt-4 grid h-12 place-items-center self-start rounded-full border-2 border-lilac px-5 font-bold text-lilac">
+          Parents · Bố mẹ
+        </a>
       )}
     </section>
   );
@@ -229,7 +217,7 @@ function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onD
         <DeleteButton onClick={() => setPin((p) => p.slice(0, -1))} />
       </div>
       {error && (
-        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-pink">
+        <p role="alert" className="rounded-xl bg-pink/20 px-4 py-2 font-bold text-white">
           {error}
         </p>
       )}

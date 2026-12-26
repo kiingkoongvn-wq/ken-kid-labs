@@ -23,7 +23,6 @@ export const api = {
   login: (profileId: string, pin?: string) =>
     call('/api/session/login', { method: 'POST', body: JSON.stringify(pin === undefined ? { profileId } : { profileId, pin }) }),
   logout: () => call('/api/session/logout', { method: 'POST', body: '{}' }),
-  leave: () => call('/api/session/leave', { method: 'POST', body: '{}' }), // GGL-16
   reviews: () => call('/api/reviews'),
   levels: () => call('/api/levels'), // MHA-05
   // cid do hàng đợi gắn (SAV-10) gửi riêng trong ids, để mỗi kết quả vẫn đúng các trường cũ.

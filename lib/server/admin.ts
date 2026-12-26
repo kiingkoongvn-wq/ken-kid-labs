@@ -116,7 +116,7 @@ form.inline{display:inline-flex;flex-wrap:wrap;gap:.5rem;align-items:flex-end;ma
 form.inline label{margin:0}
 .pin input{width:7.5rem}
 details.del{margin-top:.25rem;border-top:1px dashed var(--line);padding-top:.25rem}
-details.edit summary{color:var(--blue)!important}details form+form{margin-top:1rem}details.edit input,details.edit select{width:100%}.kid details.edit{margin-top:auto}.kid details.edit+details.del{margin-top:0}
+details.edit summary{color:var(--blue)!important}details form+form,form+.actions,details+.actions{margin-top:1rem}.kid-head>div{min-width:0}.kid-head h2,h1,.sure{overflow-wrap:anywhere}details.edit input,details.edit select{width:100%}.kid details.edit{margin-top:auto}.kid details.edit+details.del{margin-top:0}
 .sure{display:flex;align-items:center;gap:.6rem;min-height:44px}.sure input{flex:none;width:1.5rem;min-height:1.5rem;height:1.5rem;padding:0}
 details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--red);font-weight:600;width:max-content}
 .warn{background:#fee2e2;border-radius:10px;padding:.6rem .9rem;color:#7f1d1d}

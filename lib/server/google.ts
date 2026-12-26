@@ -3,8 +3,8 @@
 import 'server-only';
 import { b64url, fromB64url, hmac, safeEqual } from './crypto.ts';
 import { cookie, dropCookie, getCookie } from './http.ts';
-import { googleReady, homeTag, normalEmail, parseHomes } from './homes.ts';
-import { secretOf, sessionReady, signHome } from './session.ts';
+import { homeTag, normalEmail, parseHomes } from './homes.ts';
+import { googleLoginReady, secretOf, signHome } from './session.ts';
 import { supabaseConfig, sbJson, type Env } from './supabase.ts';
 import { ADMIN_HEADERS, BRAND, ensureHome, shell } from './admin.ts';
 
@@ -16,7 +16,6 @@ const PATH = '/api/session/google';
 const TEMP_AGE = 600;
 const TIMEOUT_MS = 10000;
 
-const ready = (env: Env) => googleReady(env) && sessionReady(env) && Boolean(supabaseConfig(env));
 const random = () => b64url(crypto.getRandomValues(new Uint8Array(32)));
 const callbackUrl = (request: Request) => `${new URL(request.url).origin}${PATH}/callback`;
 const seal = (secret: string, parts: string[]) => hmac(secret, `google:${parts.join(':')}`);
@@ -40,7 +39,7 @@ const down = () => notice(502, 'Chưa đăng nhập được', 'Tạm thời kh�
 // GET /api/session/google
 export async function handleGoogleStart(request: Request, env: Env) {
   const secret = secretOf(env);
-  if (!secret || !ready(env)) return notSetUp();
+  if (!secret || !googleLoginReady(env)) return notSetUp();
   const [state, nonce, verifier] = [random(), random(), random()];
   const exp = String(Math.floor(Date.now() / 1000) + TEMP_AGE);
   const parts = [state, nonce, verifier, exp];
@@ -90,7 +89,7 @@ function trustedEmail(c: Claims): string | null {
 export async function handleGoogleCallback(request: Request, env: Env) {
   const secret = secretOf(env);
   const cfg = supabaseConfig(env);
-  if (!secret || !cfg || !ready(env)) return notSetUp();
+  if (!secret || !cfg || !googleLoginReady(env)) return notSetUp();
   const query = new URL(request.url).searchParams;
   const temp = (getCookie(request, 'kl_google') ?? '').split('.');
   const [state, nonce, verifier, exp, mac] = temp;
@@ -142,5 +141,6 @@ export async function handleGoogleCallback(request: Request, env: Env) {
   const res = notice(200, 'Đã đăng nhập', 'Đang mở Kids Lab…', { retry: false, link: to, head: `<meta http-equiv="refresh" content="0;url=${to}">` });
   res.headers.append('Set-Cookie', cookie('kl_home', await signHome(env, home, await homeTag(secret, home, email))));
   for (const name of ['kl_family', 'kl_kid']) res.headers.append('Set-Cookie', dropCookie(name));
+  res.headers.append('Set-Cookie', dropCookie('kl_parent', '/bo-me'));
   return res;
 }

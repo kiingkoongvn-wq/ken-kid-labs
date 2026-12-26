@@ -7,7 +7,7 @@ import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, verifyPin, PIN_RE } from './pin.ts';
 import { googleReady } from './homes.ts';
 import { readGoogleHome, secretOf } from './session.ts';
-import { LEAVE_COOKIES, LOCK_MINUTES, MAX_FAILED } from './profiles.ts';
+import { LOCK_MINUTES, MAX_FAILED } from './profiles.ts';
 import { ADMIN_HEADERS, BRAND, COLORS, GRADE_JP, PARENT_PIN_RE, esc, invalidKid, kidParam, progressView, readKidFields, shell, type Place } from './admin.ts';
 
 const PATH = '/bo-me';
@@ -23,7 +23,7 @@ const hidden = (action: string, id = '') => `<input type="hidden" name="action" 
 const form = (action: string, body: string, { id = '', cls = '' } = {}) => `<form${cls ? ` class="${cls}"` : ''} method="post" action="${PATH}">${hidden(action, id)}${body}</form>`;
 const LEAVE = form('leave', '<button class="quiet" type="submit">Đăng xuất Google</button>', { cls: 'inline' });
 
-const HEADER = `<header class="top"><div class="top-in">${BRAND}<div class="actions"><a class="btn ghost" href="/">Về trang của bé</a>${form('lock', '<button type="submit">Khóa trang này</button>', { cls: 'inline' })}</div></div></header>`;
+const HEADER = `<header class="top"><div class="top-in">${BRAND}${form('lock', '<button type="submit">Khóa và về trang của bé</button>', { cls: 'inline' })}</div></header>`;
 const inside = (status: number, body: string) => shell(status, HEADER, body);
 const PLACE: Place = { path: PATH, render: inside };
 const door = (status: number, title: string, msg: string, body: string) =>
@@ -35,7 +35,7 @@ const DOOR_FOOT = `<div class="actions"><a class="btn ghost" href="/">Về trang
 const pinInput = (name: string, label: string, auto: string) =>
   `<label>${label} <input type="password" name="${name}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="${auto}" required></label>`;
 const setPinPage = (status = 200, msg = '') =>
-  door(status, 'Đặt mã PIN bố mẹ', msg, `<p>Mã này giữ cho các con không tự vào trang quản lý. Chọn 6 chữ số khác với PIN của các con.</p>${form('set_pin', `${pinInput('pin', 'Mã PIN 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã', 'new-password')}<button type="submit">Lưu mã</button>`)}${DOOR_FOOT}`);
+  door(status, 'Đặt mã PIN bố mẹ', msg, `<p>Mã này giữ cho các con không tự vào trang quản lý. Chọn 6 chữ số khác với PIN của các con.</p>${form('set_pin', `${pinInput('pin', 'Mã PIN 6 chữ số', 'new-password')}${pinInput('again', 'Nhập lại mã', 'new-password')}<button type="submit">Lưu mã</button>`)}<div class="actions">${LEAVE}</div>`);
 const unlockPage = (status = 401, msg = '') =>
   door(status, 'Trang bố mẹ', msg, `${form('unlock', `${pinInput('pin', 'Mã PIN bố mẹ (6 chữ số)', 'current-password')}<button type="submit">Mở</button>`)}<p class="muted">Quên mã? Nhờ người quản lý Kids Lab đặt lại.</p>${DOOR_FOOT}`);
 
@@ -140,13 +140,22 @@ const patchHome = (room: Room, data: Partial<HomeRow>) =>
   sbJson(room.cfg, `kid_homes?home=eq.${room.home}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
 
 // Kiểm mã PIN bố mẹ, đếm số lần sai và khóa 15 phút (GGL-12). null là đúng.
+// Giữ chỗ lượt thử trước rồi mới kiểm mã: lệnh ghi chỉ trúng khi số đếm, hạn khóa và mã vẫn như lúc đọc, nên gửi nhiều mã
+// cùng lúc hay lệnh ghi đến muộn cũng không thử thêm được và không gỡ được khóa.
 async function checkPin(room: Room, pin: string, delay: Promise<void>, wrong: (status: number, msg: string) => Response) {
-  if (room.row.locked_until && Date.parse(room.row.locked_until) > Date.now()) return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
-  if (PARENT_PIN_RE.test(pin) && (await verifyPin(pin, String(room.row.pin_hash)))) return null;
-  const failed = (room.row.failed_attempts ?? 0) + 1;
-  const lock = failed >= MAX_FAILED;
-  // Khóa xong thì đếm lại từ đầu, để hết 15 phút không bị khóa ngay ở lần sai kế tiếp.
-  await patchHome(room, { failed_attempts: lock ? 0 : failed, locked_until: lock ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : null });
+  const { row, cfg, home } = room;
+  if (row.locked_until && Date.parse(row.locked_until) > Date.now()) return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
+  const before = row.failed_attempts ?? 0;
+  const lock = before + 1 >= MAX_FAILED;
+  const same = `failed_attempts=eq.${before}&pin_hash=eq.${encodeURIComponent(String(row.pin_hash))}&locked_until=${row.locked_until ? `eq.${encodeURIComponent(row.locked_until)}` : 'is.null'}`;
+  const taken = await sbJson<unknown[]>(cfg, `kid_homes?home=eq.${home}&${same}&select=home`, {
+    method: 'PATCH',
+    headers: { Prefer: 'return=representation' },
+    // Khóa xong thì đếm lại từ đầu, để hết 15 phút không bị khóa ngay ở lần sai kế tiếp.
+    body: JSON.stringify({ failed_attempts: lock ? 0 : before + 1, locked_until: lock ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : null }),
+  });
+  if (!taken?.length) return wrong(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
+  if (PARENT_PIN_RE.test(pin) && (await verifyPin(pin, String(row.pin_hash)))) return null;
   await delay;
   return wrong(401, 'Mã PIN bố mẹ chưa đúng.');
 }
@@ -166,8 +175,9 @@ export async function handleFamilyPagePost(ctx: Ctx) {
   if (raw === null) return door(400, 'Chưa lưu', 'Dữ liệu quá dài.', back);
   const f = new URLSearchParams(raw);
   const action = f.get('action');
-  if (action === 'leave') return go('/', LEAVE_COOKIES());
-  if (action === 'lock') return go(PATH, [dropCookie('kl_parent', PATH)]);
+  const drop = dropCookie('kl_parent', PATH);
+  if (action === 'leave') return go('/', [...['kl_home', 'kl_family', 'kl_kid'].map((n) => dropCookie(n)), drop]);
+  if (action === 'lock') return go('/', [drop]);
   try {
     const room = await enter(ctx);
     if (room instanceof Response) return room;
@@ -191,7 +201,7 @@ export async function handleFamilyPagePost(ctx: Ctx) {
     if (action === 'unlock') {
       const stop = await checkPin(room, f.get('pin') || '', delay, unlockPage);
       if (stop) return stop;
-      if (row.failed_attempts || row.locked_until) await patchHome(room, { failed_attempts: 0, locked_until: null });
+      await patchHome(room, { failed_attempts: 0, locked_until: null });
       return go(PATH, [await parentCookie(room, row.pin_hash)]);
     }
 

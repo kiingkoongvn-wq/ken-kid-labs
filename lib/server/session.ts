@@ -5,8 +5,8 @@
 import 'server-only';
 import { hmac, safeEqual } from './crypto.ts';
 import { getCookie, MAX_AGE, UUID_RE } from './http.ts';
-import { FAMILY_HOME, parseHome, tagAllowed } from './homes.ts';
-import type { Env } from './supabase.ts';
+import { FAMILY_HOME, googleReady, parseHome, tagAllowed } from './homes.ts';
+import { supabaseConfig, type Env } from './supabase.ts';
 
 export const MIN_SECRET = 32;
 export const MIN_FAMILY_CODE = 8;
@@ -41,6 +41,9 @@ export async function signHome(env: Env, home: number, tag: string, now = Date.n
   const exp = Math.floor(now / 1000) + MAX_AGE;
   return `${home}.${tag}.${exp}.${await hmac(secretOf(env) ?? '', `home:${home}:${tag}:${exp}`)}`;
 }
+
+// Đủ mọi thứ để đăng nhập Google chạy được; trang đầu và đường đăng nhập dùng chung (GGL-01).
+export const googleLoginReady = (env: Env) => googleReady(env) && sessionReady(env) && Boolean(supabaseConfig(env));
 
 const fresh = (exp: string) => /^\d{1,12}$/.test(exp) && Number(exp) > Date.now() / 1000;
 

@@ -220,3 +220,15 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** chơi thử thấy Khoa học 中1 hỏi "rễ cây hút gì", dễ hơn 小6, và boss 中2 mỗi đòn chỉ mất 4 máu (đã lên trang thật).
 - **Nguyên nhân gốc:** ghép hai kho câu có thang mức khác nhau mà không đọc cạnh nhau; sức đánh chia đều theo số câu nên trận dài thì đòn nhỏ.
 - **Chặn bằng:** MAP-07 khóa tầng câu của từng chặng, MAP-35 khóa sức đánh của boss. Ghép kho câu mới thì đọc mẫu ở chỗ nối hai vùng.
+
+## BH-28: Gửi nhiều mã PIN cùng lúc thì thử được nhiều hơn 5 mã
+
+- **Chuyện gì:** review bảo mật gửi 10 mã song song vào trang bố mẹ và thử được 50 mã trước khi bị khóa (chưa lên trang thật).
+- **Nguyên nhân gốc:** đọc số lần sai, kiểm mã, rồi mới ghi số mới; các lượt chạy cùng lúc đều đọc cùng một số. Test chỉ thử lần lượt.
+- **Chặn bằng:** GGL-12 giữ chỗ lượt thử trước khi kiểm mã và thử 10 mã song song. Bộ đếm giới hạn nào cũng phải ghi có điều kiện trước, kiểm sau.
+
+## BH-29: Thêm đường dẫn vào test giới hạn đăng nhập mà quên cấu hình của nó
+
+- **Chuyện gì:** `/bo-me` được thêm vào test trên bản build Cloudflare nhưng worker thử không có biến Google nên trả 404, CI sẽ đỏ (review thấy trước khi mở PR).
+- **Nguyên nhân gốc:** sửa danh sách trong test mà không chạy `npm run cf:build` và `npm run test:cf` trên máy.
+- **Chặn bằng:** `tests/cf/rate-limit.test.js` có đủ biến giả và kiểm cả lượt GET quay về từ Google (GGL-15). Đổi file trong `tests/cf/` thì chạy bộ đó trước khi mở PR.

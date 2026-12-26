@@ -5,7 +5,7 @@ import { FAKE_ENV, KID_ID, OTHER_ID, ORIGIN, mockFetch, jsonRes, req, cookieFrom
 import { parseHomes, handleGoogleStart, handleGoogleCallback } from '../../lib/server/google.ts';
 import { handleFamilyPageGet, handleFamilyPagePost } from '../../lib/server/family-page.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
-import { handleFamily, handleProfiles, handleLogin, handleMe, handleLeave, signFamily, signKid, readKid } from '../../lib/server/profiles.ts';
+import { handleFamily, handleProfiles, handleLogin, handleMe, signFamily, signKid, readKid } from '../../lib/server/profiles.ts';
 import { hashPin, verifyPin } from '../../lib/server/pin.ts';
 import { rateLimit } from '../../worker/rate-limit.ts';
 
@@ -110,7 +110,7 @@ const HTML = (res) => {
 describe('cấu hình', () => {
   it('GGL-01: thiếu Secret hoặc danh sách rỗng thì như cũ, không có google', async () => {
     await fakeDb();
-    for (const over of [{ GOOGLE_CLIENT_ID: '' }, { GOOGLE_CLIENT_SECRET: undefined }, { GOOGLE_HOMES: '' }, { GOOGLE_HOMES: 'linh tinh' }]) {
+    for (const over of [{ GOOGLE_CLIENT_ID: '' }, { GOOGLE_CLIENT_SECRET: undefined }, { GOOGLE_HOMES: '' }, { GOOGLE_HOMES: 'linh tinh' }, { SUPABASE_URL: '' }, { SESSION_SECRET: 'ngan' }]) {
       const env = { ...ENV, ...over };
       expect((await handleGoogleStart(req('/api/session/google'), env)).status).toBe(404);
       expect((await handleGoogleCallback(req('/api/session/google/callback?code=a&state=b'), env)).status).toBe(404);
@@ -312,13 +312,6 @@ describe('mỗi nhà chỉ thấy con mình', () => {
     expect(await readKid(req('/', { cookie: `kl_kid=${await signKid(ENV, KID_ID)}` }), ENV)).toBe(KID_ID);
     for (const v of ['1', '1.a.b.c', '1...', 'x']) expect(await names(`kl_home=${v}`)).toBe(401);
   });
-
-  it('GGL-16: /api/session/leave xóa mọi phiên của máy; từ trang khác thì 403', async () => {
-    const res = await handleLeave(req('/api/session/leave', { method: 'POST', body: {} }));
-    expect(res.status).toBe(200);
-    for (const n of ['kl_home', 'kl_family', 'kl_kid', 'kl_parent']) expect(setCookies(res)).toMatch(new RegExp(`^${n}=; .*Max-Age=0`, 'm'));
-    expect((await handleLeave(req('/api/session/leave', { method: 'POST', body: {}, headers: { Origin: 'https://evil.example' } }))).status).toBe(403);
-  });
 });
 
 describe('trang bố mẹ', () => {
@@ -390,6 +383,32 @@ describe('trang bố mẹ', () => {
     expect(db.kid_homes[0]).toMatchObject({ failed_attempts: 0, locked_until: null });
   });
 
+  it('GGL-12: gửi nhiều mã cùng lúc chỉ được kiểm 5 mã rồi khóa; lệnh ghi đến muộn không gỡ được khóa', async () => {
+    fast();
+    const db = await fakeDb({ parentPin: { 1: PIN } });
+    const home = await homeCookie(db, 'me@gmail.com');
+    let tried = 0;
+    for (let i = 0; i < 8; i++) {
+      const all = await Promise.all(Array.from({ length: 10 }, (_, n) => post({ action: 'unlock', pin: String(100000 + i * 10 + n) }, home)));
+      tried += all.filter((r) => r.status === 401).length;
+      expect(all.every((r) => [401, 409, 423].includes(r.status))).toBe(true);
+    }
+    expect(tried).toBe(5);
+    expect(Date.parse(db.kid_homes[0].locked_until)).toBeGreaterThan(Date.now());
+    expect((await post({ action: 'unlock', pin: PIN }, home)).status).toBe(423);
+    const claims = db.writes.filter((w) => w.table === 'kid_homes' && w.method === 'PATCH');
+    for (const w of claims) for (const k of ['failed_attempts=eq.', 'pin_hash=eq.', 'locked_until=']) expect(w.url).toContain(k);
+  });
+
+  it('GGL-12: bé đăng nhập, nhập mã gia đình hay đăng nhập Google lại thì trang bố mẹ khóa', async () => {
+    const db = await fakeDb({ parentPin: { 1: PIN } });
+    const cookie = await parent(db, 'me@gmail.com');
+    const gone = /^kl_parent=; .*Path=\/bo-me; Max-Age=0/m;
+    expect(setCookies(await login(cookie, KID_ID))).toMatch(gone);
+    expect(setCookies(await handleFamily(req('/api/session/family', { method: 'POST', body: { code: 'fake-family-code' } }), ENV))).toMatch(gone);
+    expect(setCookies((await google(db, 'me@gmail.com')).res)).toMatch(gone);
+  });
+
   it('GGL-12: kl_parent chỉ gửi tới /bo-me, 30 phút, gắn với nhà và mã PIN đang dùng', async () => {
     const db = await fakeDb({ parentPin: { 1: PIN, 2: PIN } });
     const home = await homeCookie(db, 'me@gmail.com');
@@ -402,6 +421,7 @@ describe('trang bố mẹ', () => {
     expect((await page(`${next}; ${key.replace('=1.', '=2.')}`)).status).toBe(401);
     const lock = await post({ action: 'lock' }, `${home}; ${key}`);
     expect(setCookies(lock)).toMatch(/^kl_parent=; .*Path=\/bo-me; Max-Age=0/m);
+    expect(lock.headers.get('Location')).toBe('/');
     // Đổi mã: phiên cũ hết hiệu lực, máy đang đổi được cấp phiên mới.
     const changed = await post({ action: 'change_pin', old: PIN, pin: '135790', again: '135790' }, `${home}; ${key}`);
     expect(changed.status).toBe(303);
