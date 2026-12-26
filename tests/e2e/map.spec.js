@@ -211,3 +211,52 @@ test('MAP-17: kho câu hỏi không nằm trong mã tải của sảnh', async (
   expect(js.length).toBeGreaterThan(10000);
   expect(js).not.toContain(bank.e4['1'][0].question);
 });
+
+test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm boss; Quick Fight giữ hình cũ', async ({ page }) => {
+  await open(page, { path: '/battle?subject=mix&fighter=ren&level=1&seed=1&view=2d', save: null, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
+  await expect(page.getByTestId('btl-foe')).toHaveAttribute('data-rank', '0');
+  const seen = new Set();
+  for (const [i, n] of [1, 12, 23, 34, 45].entries()) {
+    for (const stage of [n, n + 10]) {
+      await page.goto(`/battle/map?stage=${stage}&fighter=ren&seed=1&view=2d`);
+      const foe = page.getByTestId('btl-foe');
+      await expect(foe).toHaveAttribute('data-rank', String(i + 1));
+      await expect(foe).toHaveAttribute('data-rage', 'false');
+      seen.add(await foe.locator('svg').innerHTML());
+      if (stage !== n) expect(['drago', 'kongo', 'raiju', 'gale', 'golmo']).not.toContain(await foe.getAttribute('data-who'));
+    }
+  }
+  expect(seen.size).toBe(10);
+});
+
+test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé', async ({ page }) => {
+  const path = '/battle/map?stage=11&fighter=ren&seed=2&view=2d';
+  await open(page, { path, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
+  const known = await learn(page, path);
+  await page.goto(path);
+  const foe = page.getByTestId('btl-foe');
+  const states = [];
+  for (let i = 0; i < 20; i++) {
+    await expect(page.getByTestId('btl-question')).toBeVisible();
+    await page.clock.runFor(400);
+    const right = known.get(await page.getByTestId('btl-question').innerText());
+    if (right === undefined) break; // lần học thua sớm nên chưa thấy câu này
+    await choices(page).nth(right).click();
+    states.push(await foe.getAttribute('data-rage'));
+    if (states.at(-1) === 'true') break;
+    await page.clock.runFor(3500);
+  }
+  expect(states[0]).toBe('false');
+  expect(states.at(-1)).toBe('true');
+  await expect(page.getByText('Boss power up!')).toBeVisible();
+});
+
+test('MAP-20, MAP-25: bản 3D vẽ đúng cấp, không request ra ngoài', async ({ page, external, consoleErrors }) => {
+  await open(page, { path: '/battle/map?stage=45&fighter=ren&seed=1', save: null, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
+  for (const [stage, look] of [[45, '5'], [55, '5'], [1, '1']]) {
+    await page.goto(`/battle/map?stage=${stage}&fighter=ren&seed=1`);
+    await page.clock.runFor(500);
+    await expect(page.getByTestId('btl-3d')).toHaveAttribute('data-look', look);
+  }
+  expect([external, consoleErrors]).toEqual([[], []]);
+});
