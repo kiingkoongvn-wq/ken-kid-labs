@@ -2,7 +2,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { MAX_REPEAT, MIN_REPEAT, countBlocks, parse, type Draft, type Node } from '@/lib/game/robot.ts';
 
-export const ICON = { move: '⬆', left: '↰', right: '↱', repeat: '🔁', if: '🧱' } as const;
+export const ICON = { move: '⬆', left: '↰', right: '↱', repeat: '↻', if: '🧱' } as const;
 const NAME = { move: 'Move', left: 'Turn left', right: 'Turn right' } as const;
 
 type Props = { draft: Draft; active: number; locked: boolean; onCursor: (at: number) => void; onRepeat: (at: number, n: number) => void };

@@ -22,7 +22,7 @@ export default function CodeHome({ save, progress, onStage, onTier, onWear }: Pr
           <RobotIcon skin={save.skin} className="h-16 w-16 shrink-0 short:h-12 short:w-12" />
           <div>
             <h1 className="text-3xl font-extrabold">
-              Code Quest <span className="ja text-lg text-sun">プログラミング</span>
+              Code Quest <span className="ja block text-lg text-sun sm:inline">プログラミング</span>
             </h1>
             <p className="text-lilac">Write a program and lead your robot to the treasure.</p>
           </div>
@@ -40,7 +40,7 @@ export default function CodeHome({ save, progress, onStage, onTier, onWear }: Pr
         </div>
       </div>
 
-      <div className="grid gap-3 wide:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 wide:grid-cols-2">
         {WORLDS.map((w, i) => {
           const tier = (i + 1) as Tier;
           const open = isTierOpen(tier, progress?.unlocked ?? 1);
