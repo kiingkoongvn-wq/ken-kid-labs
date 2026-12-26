@@ -48,7 +48,7 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
         <h1 className="text-2xl font-extrabold">
           Warm-up <span className="ja text-lg text-sun">百ます計算</span>
         </h1>
-        <button type="button" onClick={onDone} className="h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">
+        <button type="button" onClick={onDone} className="h-11 shrink-0 whitespace-nowrap rounded-full border-2 border-lilac px-4 font-bold text-lilac">
           Skip warm-up
         </button>
       </div>

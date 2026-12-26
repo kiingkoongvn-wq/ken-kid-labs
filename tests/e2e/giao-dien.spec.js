@@ -1,7 +1,10 @@
-// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..11).
+// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..13).
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
 import { mockApi, KEN } from './api-mock.js';
+import { sessionOf, cellAt } from './code-helpers.js';
+import { openPuzzle, fill } from './logic-helpers.js';
+import { playAll } from './memory-helpers.js';
 
 const PC = { width: 1280, height: 800 };
 const LAPTOP = { width: 1366, height: 650 };
@@ -110,7 +113,7 @@ test('GDN-04: điện thoại dọc thấy trọn một câu Math hai ô và m�
   }
 });
 
-for (const view of [PC, PHONE, SMALL, TURNED])
+for (const view of [PC, LAPTOP, TABLET, PHONE, SMALL, TURNED])
   test(`GDN-05: trên ${label(view)} kiểm tra xong thì bàn phím số nhường chỗ cho nút Next, bước sau hiện lại`, async ({ page }) => {
     await play(page, 'math', view);
     const keypad = page.getByTestId('keypad');
@@ -219,12 +222,48 @@ for (const view of [PC, LAPTOP, TABLET, PHONE, SMALL, TURNED])
     }
   });
 
-for (const view of [PC, PHONE, TURNED])
-  test(`GDN-11: ${label(view)} axe không có lỗi nặng ở màn chơi`, async ({ page }) => {
+for (const view of [PC, LAPTOP, TABLET, PHONE, SMALL, TURNED])
+  test(`GDN-11: ${label(view)} axe không có lỗi nặng ở màn chọn và màn chơi`, async ({ page }) => {
     test.setTimeout(90_000);
+    const check = async (what) => {
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), what).toEqual([]);
+    };
+    await page.setViewportSize(view);
+    for (const url of PICK) {
+      await open(page, url);
+      await check(url);
+    }
     for (const game of Object.keys(PLAY)) {
       await play(page, game, view);
-      const { violations } = await new AxeBuilder({ page }).analyze();
-      expect(violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => v.id), game).toEqual([]);
+      await check(game);
     }
+  });
+
+for (const view of [PC, PHONE, SMALL, TURNED])
+  test(`GDN-12: trên ${label(view)} có kết quả thì thấy ngay nút đi tiếp hay lời chúc mừng`, async ({ page }) => {
+    test.setTimeout(60_000);
+    // Code Quest tầng 3: đúng câu khó thì có rương, mở rương xong vẫn thấy Next.
+    await play(page, 'code', view);
+    const { final } = (await sessionOf(3, 3))[0].result;
+    await cellAt(page, final.x, final.y).click();
+    await btn(page, 'Check').click();
+    await page.getByTestId('chest').getByRole('button', { name: 'Chest 2' }).click();
+    await expect(page.getByTestId('sticker-reveal')).toBeVisible();
+    await onScreen(page, btn(page, 'Next'), 'nút Next sau khi mở rương');
+
+    await play(page, 'quai-vat', view);
+    // "Mưa rơi lộp độp trên ? nhà": chọn "máy" là sai.
+    await page.getByTestId('qvt-question').getByRole('button', { name: 'máy', exact: true }).click();
+    await onScreen(page, btn(page, 'Câu tiếp'), 'nút Câu tiếp');
+
+    const pz = await openPuzzle(page, 2, 3);
+    await fill(page, pz, pz.solution);
+    await btn(page, 'Check').click();
+    await onScreen(page, page.getByTestId('celebration'), 'khung chúc mừng Logic Lab');
+    await expect(page.getByRole('region', { name: 'Clues' })).not.toHaveCSS('position', 'sticky');
+
+    await page.goto('/memory?theme=planets&tier=1&seed=7');
+    await playAll(page);
+    await onScreen(page, page.getByTestId('celebration'), 'khung chúc mừng Memory');
   });

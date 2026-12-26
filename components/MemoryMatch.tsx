@@ -247,7 +247,7 @@ export default function MemoryMatch() {
           const st = state.status[i];
           const pair = pairById(dealt.theme, c.pair);
           const word = pair?.name ?? pair?.word ?? '';
-          const base = 'min-h-[72px] min-w-[44px] wide:min-h-[clamp(72px,16dvh,132px)] rounded-2xl p-1 font-extrabold select-none touch-manipulation [overflow-wrap:anywhere]';
+          const base = 'min-h-[72px] min-w-[44px] wide:min-h-[clamp(72px,16svh,132px)] rounded-2xl p-1 font-extrabold select-none touch-manipulation [overflow-wrap:anywhere]';
           if (st === 'down')
             return (
               <button key={i} type="button" aria-label={`Card ${i + 1}, hidden`} onClick={() => onCard(i)} className={`${base} bg-night-3 text-3xl text-sun shadow-[0_4px_0_rgba(0,0,0,.35)]`}>
@@ -276,7 +276,7 @@ export default function MemoryMatch() {
         {fact}
       </p>
 
-      {done && me && <Celebration game="memory" profileId={me.id} result={{ correct: Math.round((pairs * done.stars) / 3), total: pairs, stars: done.stars }} />}
+      {done && me && <Celebration reveal game="memory" profileId={me.id} result={{ correct: Math.round((pairs * done.stars) / 3), total: pairs, stars: done.stars }} />}
 
       {done && (
         <section className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">

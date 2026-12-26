@@ -173,7 +173,7 @@ export default function LogicLab() {
       <section
         aria-labelledby="logic-clues-title"
         tabIndex={0}
-        className="sticky top-2 z-10 max-h-[38dvh] overflow-y-auto overscroll-contain rounded-3xl bg-night-2 p-4 shadow-[0_0_0_8px_var(--color-night)] wide:max-h-[calc(100dvh-1rem)]"
+        className={`overflow-y-auto rounded-3xl bg-night-2 p-4 ${playing ? 'sticky top-2 z-10 max-h-[38svh] overscroll-contain shadow-[0_0_0_8px_var(--color-night)] wide:max-h-[calc(100svh-1rem)]' : ''}`}
       >
         <h2 id="logic-clues-title" className="mb-2 text-xl font-extrabold text-sun">Clues</h2>
         <ul data-testid="logic-clues" className="flex list-disc flex-col gap-2 pl-5 text-lg">
@@ -209,7 +209,7 @@ export default function LogicLab() {
                               aria-pressed={on}
                               disabled={locked || !playing}
                               onClick={() => update(pick(state, p, c, v))}
-                              className={`min-h-12 scroll-mt-[44dvh] rounded-2xl px-1 text-base font-extrabold wide:scroll-mt-4 [overflow-wrap:anywhere] disabled:opacity-80 ${
+                              className={`min-h-12 scroll-mt-[44svh] rounded-2xl px-1 text-base font-extrabold wide:scroll-mt-4 [overflow-wrap:anywhere] disabled:opacity-80 ${
                                 on ? 'bg-sun text-night underline decoration-4 ring-4 ring-night' : 'bg-white text-night'
                               }`}
                             >
@@ -243,7 +243,7 @@ export default function LogicLab() {
         )}
       </div>
 
-      {done && !playing && <Celebration game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
+      {done && !playing && <Celebration reveal game="logic" profileId={me?.id ?? ''} result={{ correct: done.result.solved ? 1 : 0, total: 1, stars: done.result.stars }} />}
       <Chest show={!!done?.result.solved && !playing && isChestHard('logic', play.tier)} keyId={`${play.tier}:${puzzle.seed}`} profileId={me?.id ?? ''} />
 
       <div aria-live="polite">

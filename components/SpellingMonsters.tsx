@@ -565,6 +565,11 @@ function BattleScreen({
   const heroAnim = feedback ? (ok ? 'qvt-dance' : feedback.outcome.shieldUsed ? '' : 'qvt-hit') : '';
   const bigFx = feedback ? (ok ? (feedback.outcome.combo ? 'Đòn Bút Thần!' : battle.streak % 2 ? 'Bụp!' : 'Cốp!') : feedback.outcome.shieldUsed ? 'Khiên Chữ!' : 'Boing!') : null;
   const sparrow = feedback ? feedback.line : m.taunt;
+  // Trả lời sai: lời giải thích đẩy nút xuống, cuộn vừa đủ để thấy nút "Câu tiếp" (GDN-12).
+  const nextBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (feedback) nextBox.current?.scrollIntoView({ block: 'nearest' });
+  }, [feedback]);
   return (
     <main className="qvt min-h-dvh bg-[#FFD8BF]">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-3 pb-6 pt-3 wide:max-w-6xl short:pt-1 short:pb-2">
@@ -649,9 +654,11 @@ function BattleScreen({
             </div>
           )}
           {feedback && (!ok || feedback.chest) && (
-            <Btn onClick={onNext} className="mt-3 w-full">
-              Câu tiếp
-            </Btn>
+            <div ref={nextBox} className="scroll-my-2 pt-3">
+              <Btn onClick={onNext} className="w-full">
+                Câu tiếp
+              </Btn>
+            </div>
           )}
         </section>
 

@@ -36,6 +36,8 @@ Mỗi game cần bố cục riêng cho điện thoại dọc, điện thoại ng
 | GDN-09 | Trên 1280 × 800, màn chọn của Science, Reading, Logic, Code có ít nhất 2 cột, Memory ít nhất 3 cột, Sổ sticker ít nhất 5 cột, và không phải cuộn. | e2e |
 | GDN-10 | Trong Quái Vật Tiếng Việt trên 1280 × 800 và 844 × 390, cảnh đánh nhau và câu hỏi cùng các lựa chọn nằm trọn trong màn hình. | e2e |
 | GDN-11 | Ở mọi cỡ đo, màn chọn và màn chơi của các game này không cuộn ngang; mọi nút và liên kết về sảnh cao rộng ít nhất 44 px; axe không có lỗi serious/critical. | e2e |
+| GDN-12 | Khi bé vừa có kết quả trên 1280 × 800, 390 × 844, 360 × 640 hay 844 × 390 thì trang tự cuộn vừa đủ: mở rương ở Code Quest thì nút Next, trả lời sai ở Quái Vật Tiếng Việt thì nút "Câu tiếp", giải xong Logic Lab thì khung chúc mừng nằm trong màn hình (Memory cũng vậy). Khi Logic Lab đã xong thì khung manh mối thôi bám theo màn hình. | e2e |
+| GDN-13 | Lỗi đã gặp (BH-21): cỡ khung tính theo `dvh` thì phóng to thu nhỏ khi thanh địa chỉ điện thoại ẩn hiện. Khung cảnh, khung manh mối, cột trả lời và thẻ Memory chỉ dùng `svh`. | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 
