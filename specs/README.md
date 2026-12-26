@@ -40,6 +40,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [open-tiers.md](open-tiers.md) | Chơi mọi tầng không cần mở khóa (Science, Logic, Code, Reading) | `OPN-xx` |
 | [quai-vat.md](quai-vat.md) | Quái Vật Tiếng Việt: game chính tả tiếng Việt, dũng sĩ đánh 10 quái vật lỗi chính tả (chơi trên máy) | `QVT-xx` |
 | [battle.md](battle.md) | Brain Battle: đối kháng 1–1 với máy bằng câu hỏi Toán, Khoa học, Tiếng Anh, Tiếng Việt, trả lời nhanh đòn càng mạnh | `BTL-xx` |
+| [ban-do.md](ban-do.md) | Brain Battle, bản đồ phiêu lưu: 55 chặng từ 小4 tới 中2, chấm sao, câu hỏi 小4–小6 | `MAP-xx` |
 | [mua-2.md](mua-2.md) | Mùa 2, đợt 1: tự lên xuống tầng, tầng 5, số âm và căn tầng 2–4, chính tả mùa 2, Câu Trùm | `MHA-xx` |
 | [hub.md](hub.md) | Sảnh, trang bố mẹ | `HUB-xx` |
 | [data-protection.md](data-protection.md) | Không lộ khóa bí mật và dữ liệu của trẻ | `SEC-xx` |

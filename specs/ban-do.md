@@ -1,0 +1,46 @@
+# Spec: Brain Battle, bản đồ phiêu lưu (đợt 1)
+
+Trạng thái: đã duyệt ngày 26/12/2026 · Phiên bản 1 · File liên quan: `lib/game/adventure.ts`, `lib/game/stageBattle.ts`, `lib/game/elementary.ts`, `content/science-elementary.json`, `components/Battle.tsx`, `components/battle/MapScreen.tsx`, `app/battle/map/`, `supabase/migrations/0013_adventure_map.sql`
+
+## Mục đích
+
+Bé đi qua 5 vùng từ 小4 tới 中2. Mỗi vùng có 10 chặng rồi trận cuối vùng. Mỗi chặng nhiều câu hơn và quái vật ra đòn nhanh hơn chặng trước; đủ 2 sao mới được đi tiếp. Chế độ đấu cũ (specs/battle.md) giữ nguyên, tên là Quick Fight.
+
+## Tiêu chí
+
+| Mã | Khi … thì … | Kiểm bằng |
+|---|---|---|
+| MAP-01 | Có 55 chặng: 5 vùng (小4, 小5, 小6, 中1, 中2), mỗi vùng 10 chặng rồi 1 trận cuối vùng. Số câu của vùng thứ r (từ 0): chặng 1 là 6 + 2r, mỗi chặng sau thêm đúng 1 câu, trận cuối vùng 18 + 2r. Nhiều nhất 26 câu. | unit |
+| MAP-02 | Qua **mỗi chặng** trong cả 55 chặng, quái vật vung tay sớm hơn và đòn tới nhanh hơn chặng trước (thời gian vung tay từ 1,5 giây xuống 0,9 giây), không có chặng nào chậm lại. Trong 1 giây đầu của câu quái vật không vung tay. | unit |
+| MAP-03 | Trận dài thì quái vật có nhiều máu hơn và mỗi đòn của nó nhẹ hơn. Ở **mọi chặng**: bé đúng 90% ở nhịp vừa phải thắng ít nhất 85% số trận; bé đoán bừa (đúng 25%) thắng không quá 15%. Hết câu mà chưa ai K.O. thì so phần trăm máu còn lại. | unit |
+| MAP-04 | Sao: thắng và đúng từ 90% số câu đã hỏi là 3 sao, từ 70% là 2 sao, thắng dưới 70% là 1 sao, thua hay hòa là 0 sao. Chặng giữ số sao cao nhất; đánh lại kém hơn không mất sao. | unit |
+| MAP-05 | Từ 2 sao trở lên mới mở chặng sau; trận cuối vùng từ 2 sao mới mở vùng sau. Vùng của lớp trong hồ sơ (7 là 中1, 8 và 9 là 中2) và các vùng thấp hơn mở sẵn chặng 1. Mở `/battle/map?stage=` của chặng còn khóa thì hiện bản đồ, không vào trận. | unit, e2e |
+| MAP-06 | Thua 3 lần liền ở một chặng thì từ lần sau mỗi câu của chặng đó thêm 5 giây, tới khi bé thắng. Cách chấm sao không đổi. Số lần thua chỉ lưu trên máy. | unit |
+| MAP-07 | Mỗi trận trộn theo vòng: Toán, Khoa học, Tiếng Anh, Toán, Khoa học, Tiếng Việt. Câu lấy từ **kho chung với các trò khác**: Tiếng Anh, Tiếng Việt như BTL-26, BTL-27 (小4, 小5 mức Easy; 小6, 中1 mức Medium; 中2 mức Hard), Khoa học 中1 là Science Quiz tầng 1–2, 中2 tầng 3, Toán 中1 và 中2 là các dạng của Math Dojo. Trong vùng: chặng 1–3 dễ, 4–7 vừa, 8–10 khó, trận cuối vùng trộn cả ba. Không câu nào trùng trong một trận; lựa chọn khác nhau; có giải thích; cùng seed cùng trận. Giờ mỗi câu: Toán 25 giây (中1, 中2 30 giây), Khoa học 25 giây (中2 30 giây), hai môn tiếng 20 giây. | unit |
+| MAP-08 | Toán 小4–小6 tự sinh số, có ở cả ba mức, đề tiếng Anh kèm thuật ngữ Nhật: 小4 chia, làm tròn, số thập phân với số nguyên, phân số cùng mẫu, diện tích chữ nhật, góc, thứ tự phép tính; 小5 nhân chia số thập phân, phân số khác mẫu, phần trăm, vận tốc, trung bình, thể tích, bội và ước, diện tích tam giác; 小6 nhân chia phân số, tỉ số, hình tròn (3,14), tỉ lệ thuận và nghịch, chữ thay số, số cách sắp xếp. Đáp án đúng khi tính lại độc lập từ chữ trên đề; không có hai lựa chọn cùng giá trị; không có số âm; đáp án nằm ở mọi vị trí. | unit |
+| MAP-09 | `content/science-elementary.json`: 小4, 小5, 小6 mỗi lớp ít nhất 30 câu, mỗi mức ít nhất 10; 4 lựa chọn khác nhau, giải thích có thuật ngữ Nhật, chủ đề là một trong 5 chủ đề Khoa học, id và câu hỏi không trùng nhau hay trùng Science Quiz. Đáp án đúng không phải lúc nào cũng là lựa chọn dài nhất (nhiều nhất 45% số câu). Không liên kết hay mã (SEC-09). | unit |
+| MAP-10 | Sao từng chặng lưu ở `kl_map_<mã hồ sơ>` và trong bản tiến độ trên máy chủ (`map.stars`, 55 số 0–3), gộp hai máy lấy số cao hơn. Dữ liệu hỏng thì về 0. Trang cũ còn mở (chưa biết bản đồ) gửi tiến độ lên thì máy chủ giữ nguyên sao đang có. | unit |
+| MAP-11 | Từng câu và từng trận lưu chung `kid_attempts`, `kid_battles` như Quick Fight. Trận trên bản đồ có `stage` 1–55, môn `mix`, tối đa số câu của chặng đó; `foe_hp` là phần trăm máu còn lại. `stage` lạ hay quá số câu thì 400. Migration `0013_adventure_map.sql` chỉ thêm cột `stage` (cho để trống) và nới số câu lên 30; dữ liệu cũ, quyền và RLS không đổi, code cũ vẫn ghi được. | unit |
+| MAP-12 | `/battle/map`: 5 nút vùng có số sao, mỗi vùng một cảnh nền riêng, đường đi nối 11 điểm. Điểm đã qua hiện số sao, điểm đang tới nổi bật, điểm khóa có ổ khóa và không bấm được; trạng thái đọc được bằng trình đọc màn hình. Bảng chặng hiện quái vật, số câu, chủ đề, sao cao nhất, chọn chiến binh và nút "Fight!"; mở trang là chọn sẵn chặng nên chơi tiếp. | e2e |
+| MAP-13 | Vào trận hiện số chặng và "Round x of N" đúng số câu. Màn kết quả hiện số sao; đủ 2 sao có "Next stage", thiếu thì nói cần gì để qua và có "Try again"; luôn có đường về bản đồ và danh sách câu sai. Sao được lưu ngay khi trận xong, kể cả khi bé đóng trang trước màn kết quả. | e2e |
+| MAP-14 | `/battle` và `/battle/map` có hai thẻ "Quick Fight" và "Adventure Map" để qua lại. Quick Fight chơi như cũ: 15 câu, 100 máu, cùng seed cùng trận. | unit, e2e |
+| MAP-15 | `/history` ghi rõ trận nào ở bản đồ và tổng số sao. `/admin` cho bố mẹ thấy bé đang ở vùng nào, chặng nào, bao nhiêu sao, và trận nào ở bản đồ. `/parents` nói bản đồ lưu gì. | unit, e2e |
+| MAP-16 | Bé này không đọc hay ghi được bản đồ của bé khác: mã hồ sơ lấy từ cookie. Khóa trên máy chỉ có mã hồ sơ và số, không có tên hay chữ câu hỏi. Không request ra ngoài. | unit, e2e |
+| MAP-17 | Điện thoại 390 × 844 và rộng 360: không cuộn ngang, nút ít nhất 44px, axe không báo lỗi nặng ở bản đồ và màn kết quả. Kho câu hỏi không nằm trong mã tải của sảnh. | e2e, unit |
+
+## Quy ước cho test
+
+- `/battle/map?stage=<1-55>&fighter=<ren|sora|yuki|tora>&seed=<số nguyên dương>`: vào thẳng chặng nếu chặng đã mở. Thêm `&view=2d` để dùng bản 2D.
+- `data-testid`: `map-region-<1-5>`, `map-stage-<1-55>` (có `data-stars`, `data-state` là `done`, `current`, `open` hay `locked`), `map-panel`, `map-stars` (số sao ở màn kết quả).
+
+## Bảo mật và dữ liệu cá nhân
+
+Không biến môi trường hay thư viện mới. Dữ liệu mới của bé: số sao từng chặng và số chặng của trận đấu. Không có tên hay chữ của câu hỏi.
+
+## Ngoài phạm vi (đợt sau)
+
+Quái vật đổi hình theo cấp và 5 boss riêng (đợt 2); vật phẩm, trang bị, "My Gear" (đợt 3). Ở đợt 1 trận cuối vùng tạm dùng quái vật hiện có; bé qua trận cuối vùng trước đợt 3 vẫn được nhận bù vật phẩm.
+
+## Câu hỏi còn mở
+
+Không có.
