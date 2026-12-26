@@ -1274,3 +1274,32 @@ body {
     translate: -9% 0;
   }
 }
+
+/* Code Quest, robot cứu kho báu (specs/robot-kho-bau.md): đụng tường thì giật nhẹ, thắng thì nhảy múa, kim cương nhấp nhô. */
+.robot-bump {
+  animation: robot-bump 0.28s ease-out;
+}
+.robot-dance {
+  animation: robot-dance 0.6s ease-in-out 4;
+}
+.robot-gem {
+  animation: robot-gem 1.6s ease-in-out infinite;
+}
+@keyframes robot-bump {
+  40% {
+    transform: translateY(-2px) scale(1.08, 0.86);
+  }
+}
+@keyframes robot-dance {
+  25% {
+    transform: rotate(-14deg) translateY(-6px);
+  }
+  75% {
+    transform: rotate(14deg) translateY(-6px);
+  }
+}
+@keyframes robot-gem {
+  50% {
+    transform: translateY(-0.5px);
+  }
+}

@@ -1,10 +1,14 @@
 'use client';
-// Code Quest (CQ-16..25): chọn tầng → phiên 5 câu "robot dừng ở ô nào?" (chạm ô, Check, xem robot đi từng bước) → kết quả.
+// Code Quest: trang đầu là bản đồ các màn bé tự viết lệnh cho robot (RBT-14, components/robot/).
+// Màn thưởng (CQ-16..25): chọn tầng → phiên 5 câu "robot dừng ở ô nào?" (chạm ô, Check, xem robot đi từng bước) → kết quả.
 // Chương trình chỉ là chữ để đọc (không thực thi). Mỗi câu kiểm xong thì vào hàng đợi rồi gửi /api/attempts.
 // Tầng đã mở và sao lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
-import { enter } from './saveSync.ts';
+import { enter, pushSave } from './saveSync.ts';
+import CodeHome from './robot/CodeHome.tsx';
+import StagePlay from './robot/StagePlay.tsx';
+import { cleanRobot, loadRobot, saveRobot, stageById, wear, type RobotSave, type Stage } from '@/lib/game/robot.ts';
 import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -15,7 +19,7 @@ import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
-import { ALL_TIERS_OPEN, isTierOpen, type Tier } from '@/lib/game/tiers.ts';
+import { ALL_TIERS_OPEN, type Tier } from '@/lib/game/tiers.ts';
 import {
   renderProgram,
   walkthrough,
@@ -38,8 +42,6 @@ import {
   type State,
 } from '@/lib/game/codequest.ts';
 
-const TIERS: Tier[] = [1, 2, 3, 4];
-const TIER_NAME: Record<Tier, string> = { 1: 'Basic', 2: 'Loop', 3: 'Condition', 4: 'Expert' };
 const DIR_WORD: Record<Dir, string> = { N: 'north', E: 'east', S: 'south', W: 'west' };
 const DIR_ARROW: Record<Dir, string> = { N: '▲', E: '►', S: '▼', W: '◄' };
 const OP_TEXT = { move: 'move', left: 'turn left', right: 'turn right' } as const;
@@ -53,7 +55,9 @@ type Done = { result: SessionResult; unlocked: Tier | null };
 
 export default function CodeQuest() {
   const [me, setMe] = useState<Profile | null>(null);
-  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'play' | 'result'>('loading');
+  const [view, setView] = useState<'loading' | 'signin' | 'pick' | 'stage' | 'play' | 'result'>('loading');
+  const [saved, setSaved] = useState<RobotSave>(() => cleanRobot(null));
+  const [stage, setStage] = useState<Stage | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
   const [done, setDone] = useState<Done | null>(null);
@@ -73,6 +77,14 @@ export default function CodeQuest() {
     });
   }, [queue, me]);
 
+  // Sao và trang phục ghi vào máy rồi gửi lên máy chủ ngay (RBT-09, RBT-11).
+  const keepRobot = (next: RobotSave) => {
+    if (!me || next === saved) return;
+    setSaved(next);
+    saveRobot(window.localStorage, me.id, next);
+    void pushSave(me.id);
+  };
+
   const begin = useCallback((tier: Tier, base: number) => {
     setRound((r) => r + 1);
     setDone(null);
@@ -90,6 +102,13 @@ export default function CodeQuest() {
       const profile = r.data as unknown as Profile;
       setMe(profile);
       setProgress(loadProgress(window.localStorage, profile.id));
+      setSaved(loadRobot(window.localStorage, profile.id));
+      // /code?stage=2-3 vào thẳng một màn (RBT-15); mã sai thì hiện bản đồ.
+      const wanted = stageById(new URLSearchParams(window.location.search).get('stage'));
+      if (wanted) {
+        setStage(wanted);
+        return setView('stage');
+      }
       // /code?tier=…&seed=… bỏ qua màn chọn tầng (CQ-17); tier sai thì hiện màn chọn, seed sai thì ngẫu nhiên.
       const q = new URLSearchParams(window.location.search);
       const tier = q.get('tier') ?? '';
@@ -157,33 +176,35 @@ export default function CodeQuest() {
       </Shell>
     );
 
+  if (view === 'stage' && stage && me)
+    return (
+      <StagePlay
+        key={stage.id}
+        stage={stage}
+        save={saved}
+        profileId={me.id}
+        onSolved={(next, attempt) => {
+          keepRobot(next);
+          if (attempt) queue?.add([attempt]);
+          flush();
+        }}
+        onStage={setStage}
+        onHome={() => setView('pick')}
+      />
+    );
+
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell wide>
-        <h1 className="text-3xl font-extrabold">
-          Code Quest <span className="ja block text-lg text-sun">プログラミング</span>
-        </h1>
-        <p className="text-lilac">Read the robot&apos;s program and tap the square where it stops. Pick any tier you like. Get more right to earn more stars.</p>
-        <div className="grid gap-3 wide:grid-cols-2">
-          {TIERS.map((tier) => {
-            const open = isTierOpen(tier, progress?.unlocked ?? 1);
-            return (
-              <button
-                key={tier}
-                type="button"
-                disabled={!open}
-                onClick={() => begin(tier, randomSeed())}
-                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
-              >
-                <span className="text-xl">
-                  Tier {tier} · {TIER_NAME[tier]}
-                </span>{' '}
-                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Shell>
+      <CodeHome
+        save={saved}
+        progress={progress}
+        onStage={(s) => {
+          setStage(s);
+          setView('stage');
+        }}
+        onTier={(tier) => begin(tier, randomSeed())}
+        onWear={(skin) => keepRobot(wear(saved, skin))}
+      />
     );
 
   if (view === 'result' && done) {

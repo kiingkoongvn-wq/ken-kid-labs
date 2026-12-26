@@ -326,7 +326,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
       <a href="/code" className="block rounded-3xl bg-coral p-5 text-night shadow-[0_6px_0_#c9473a]">
         <span className="block text-3xl font-extrabold">Code Quest</span>
         <span className="ja block text-lg font-bold">プログラミング</span>
-        <span className="mt-1 block font-bold">Read the program and guess where the robot stops</span>
+        <span className="mt-1 block font-bold">Write a program and lead your robot to the treasure</span>
       </a>
 
       <a href="/reading" className="block rounded-3xl bg-pink p-5 text-night shadow-[0_6px_0_#c2457a]">
