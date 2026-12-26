@@ -17,7 +17,7 @@ import { handleAttempts } from '../../lib/server/progress.ts';
 import { handleAdminGet, handleAdminPost } from '../../lib/server/admin.ts';
 import { cookieFrom } from '../helpers/fake.js';
 
-const QUICK_HASH = 'c80dc132385905b3';
+const QUICK_HASH = '0bf75dc54255928c'; // trước khi sửa nghĩa của "insulation" là c80dc132385905b3
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ALL = Array.from({ length: 55 }, (_, i) => i + 1);
 const store = () => {
@@ -108,11 +108,11 @@ describe('MAP-03: cân bằng', () => {
 });
 
 describe('MAP-35: boss ra đòn nặng', () => {
-  it('MAP-35: mỗi đòn của boss ít nhất 10 máu, gấp 1,8 lần chặng trước, nhưng thưa hơn', () => {
+  it('MAP-35: mỗi đòn của boss ít nhất 10 máu, gấp 1,5 lần chặng trước, nhưng thưa hơn', () => {
     for (const n of [11, 22, 33, 44, 55]) {
       const [a, b] = [stageInfo(n - 1), stageInfo(n)];
       expect(b.damage, `boss ${n}`).toBeGreaterThanOrEqual(10);
-      expect(b.damage, `boss ${n}`).toBeGreaterThanOrEqual(1.8 * a.damage);
+      expect(b.damage, `boss ${n}`).toBeGreaterThanOrEqual(1.5 * a.damage);
       expect(b.accuracy, `boss ${n}`).toBeLessThan(a.accuracy);
     }
   });

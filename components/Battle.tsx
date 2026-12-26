@@ -9,7 +9,7 @@ import { ACTORS, armed, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pic
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
 import { Circle, Shield, Slash } from './battle/Effects.tsx';
-import { PLAIN, foeMove, foeName, lookOf, type FoeLook } from './battle/looks.ts';
+import { PLAIN, foeMove, foeName, lookOf, scaleOf, type FoeLook } from './battle/looks.ts';
 import GearScreen, { NewItem } from './battle/GearScreen.tsx';
 import MapScreen, { ModeTabs, Stars } from './battle/MapScreen.tsx';
 import Stage from './battle/Stage.tsx';
@@ -138,6 +138,8 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const fxCount = useRef(0); // số thứ tự đòn, không lặp lại để đòn nào cũng được diễn
   const used = useRef({ me: 0, ult: 0, foe: 0 }); // mỗi bên đã ra bao nhiêu đòn, để lần lượt đổi chiêu (BTL-23)
   const counted = useRef(0); // trận đã ghi thành tích
+  const [leaving, setLeaving] = useState(false); // đang hỏi có thoát trận không
+  const held = useRef(false); // lịch sử trình duyệt đang có một mục riêng cho trận này
 
   const play = useCallback((kind: Parameters<typeof sound>[0]) => {
     if (!mutedRef.current) sound(kind);
@@ -208,6 +210,34 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     [play, foe, setup.fighter, stage, worn],
   );
 
+  // Trận mở từ nút bấm có một mục lịch sử riêng, để Back dừng lại ở trang này mà hỏi (MAP-38).
+  const hold = useCallback(() => {
+    if (held.current) return;
+    held.current = true;
+    window.history.pushState(window.history.state, '');
+  }, []);
+  const toPick = useCallback(() => {
+    setLeaving(false);
+    setView('pick');
+  }, []);
+  // Về màn chọn từ trong trang thì trả lại mục lịch sử đó, để lần Back sau không bị dư một nhịp.
+  const leave = useCallback(() => (held.current ? window.history.back() : toPick()), [toPick]);
+  const fighting = view === 'count' || view === 'fight';
+  useEffect(() => {
+    const back = () => {
+      if (!held.current) return;
+      held.current = false;
+      if (fighting) setLeaving(true);
+      else toPick();
+    };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, [fighting, toPick]);
+  const stay = useCallback(() => {
+    setLeaving(false);
+    hold();
+  }, [hold]);
+
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
   const asking = view === 'fight' && battle?.phase === 'ask';
   useEffect(() => {
@@ -244,6 +274,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       setFx(null);
       return update(next(b));
     }
+    setLeaving(false);
     setView('result');
     window.scrollTo(0, 0);
     if (b.status === 'won') play('win');
@@ -292,13 +323,13 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   }, [view, lastCorrect, over, bigHit, wait, advance, battle?.round]);
 
   useEffect(() => {
-    if (!asking) return;
+    if (!asking || leaving) return;
     const key = (e: KeyboardEvent) => {
       if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) choose(Number(e.key) - 1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [asking, choose]);
+  }, [asking, leaving, choose]);
 
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
@@ -312,8 +343,14 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       </Shell>
     );
   if (!map || !me) return null;
-  const enterStage = (n: number) => begin({ ...setup, subject: 'mix' }, randomSeed(), map, false, n);
-  const quick = () => begin(setup, randomSeed(), map);
+  const enterStage = (n: number) => {
+    hold();
+    begin({ ...setup, subject: 'mix' }, randomSeed(), map, false, n);
+  };
+  const quick = () => {
+    hold();
+    begin(setup, randomSeed(), map);
+  };
   const putOn = (id: ItemId) => {
     const now = loadMap(window.localStorage, me.id);
     const progress = { ...now, worn: wear(now.worn, id) };
@@ -331,9 +368,11 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     return (
       <ResultScreen
         won={stage ? { n: stage, stars: earned.stars, item: earned.item, items: map.items, worn: map.worn, onWear: putOn, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
-        hero={hero} battle={battle} setup={setup} foe={foe} record={record} profileId={me.id} match={match} onAgain={() => (stage ? enterStage(stage) : quick())} onPick={() => setView('pick')} />
+        hero={hero} battle={battle} setup={setup} foe={foe} record={record} profileId={me.id} match={match} onAgain={() => (stage ? enterStage(stage) : quick())} onPick={leave} />
     );
   return (
+    <>
+    {leaving && <LeaveFight onStay={stay} onLeave={toPick} />}
     <FightScreen
       solid={solid}
       onFlat={flatten}
@@ -353,6 +392,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       onChoose={choose}
       onNext={advance}
     />
+    </>
   );
 }
 
@@ -399,8 +439,10 @@ type Look3D = { solid: boolean; onFlat: () => void };
 type ShowHero = (who: ActorId, glad: boolean, look?: FoeLook) => ReactNode;
 function Hero({ who, glad, look, worn, solid, onFlat }: Look3D & { worn?: Worn; who: ActorId; glad: boolean; look?: FoeLook }) {
   if (solid) return <Portrait3D who={who} glad={glad} look={look} worn={worn} onFail={onFlat} className="w-full" />;
+  // Quái vật có cấp và boss to hơn khung ảnh nên thu cả hình lại, chân đứng nguyên chỗ (MAP-37).
+  const fit = look?.rank ? 0.74 / (scaleOf(look) * (look.boss ? 1.2 : 1)) : 1;
   return (
-    <div className={glad ? 'btl-cheer' : 'btl-idle'}>
+    <div className={glad ? 'btl-cheer' : 'btl-idle'} style={fit < 1 ? { scale: String(fit), transformOrigin: '48% 96%' } : undefined}>
       <Body who={who} look={look} worn={worn} face={glad ? 'glad' : 'ready'} />
     </div>
   );
@@ -459,6 +501,27 @@ function PickScreen({ hero, solid, setup, record, onChange, onFight }: { hero: S
 
 // ---------- trận đấu ----------
 
+function LeaveFight({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => box.current?.showModal(), []);
+  return (
+    <dialog ref={box} aria-labelledby="btl-leave" onCancel={onStay} className="m-auto w-[min(92vw,24rem)] rounded-3xl border-4 border-lilac bg-night-2 p-5 text-center text-white backdrop:bg-black/60">
+      <h2 id="btl-leave" className="text-2xl font-extrabold">
+        Leave this fight?
+      </h2>
+      <p className="mt-1 text-lg">The clock is still running. If you leave, this fight is lost.</p>
+      <div className="mt-4 flex flex-col gap-3">
+        <button type="button" autoFocus onClick={onStay} className="min-h-14 rounded-2xl bg-mint text-xl font-extrabold text-night">
+          Keep fighting
+        </button>
+        <button type="button" onClick={onLeave} className="min-h-12 rounded-2xl border-2 border-lilac text-lg font-extrabold text-lilac">
+          Leave
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 function Health({ name, hp, max, side }: { name: string; hp: number; max: number; side: 'me' | 'foe' }) {
   const low = hp <= max * 0.3;
   return (
@@ -478,14 +541,18 @@ function Health({ name, hp, max, side }: { name: string; hp: number; max: number
   );
 }
 
+// Chờ đòn đang diễn xong mới hiện, để không đè lên tên chiêu; đòn sau tới thì thôi hẳn (MAP-36).
 // Hẹn giờ mới gỡ chữ, không trông vào animation: khi giảm chuyển động thì animation không chạy (BH-22).
-function PowerUp() {
-  const [on, setOn] = useState(true);
+function PowerUp({ busy }: { busy: boolean }) {
+  const [step, setStep] = useState<'wait' | 'on' | 'done'>('wait');
+  if (step === 'wait' && !busy) setStep('on');
+  if (step === 'on' && busy) setStep('done');
   useEffect(() => {
-    const id = setTimeout(() => setOn(false), 2400);
+    if (step !== 'on') return;
+    const id = setTimeout(() => setStep('done'), 2400);
     return () => clearTimeout(id);
-  }, []);
-  if (!on) return null;
+  }, [step]);
+  if (step !== 'on') return null;
   return (
     <p role="status" className="btl-rage btl-big btl-outline absolute inset-x-0 text-center text-[clamp(1.6rem,8cqw,3.6rem)] font-extrabold italic leading-none text-[#ff8a5a]">
       Boss power up!
@@ -599,7 +666,7 @@ function Arena({ solid, onFlat, battle, setup, foe, stage, worn, fx, count }: Lo
           {fx.move.name} <span className="ja text-sun">{fx.move.ja}</span>
         </p>
       )}
-      {rage && !down && <PowerUp />}
+      {rage && !down && <PowerUp busy={!!hit || guarding} />}
       {battle.streak >= 2 && !windup && !hit && !guarding && !down && (
         <p className="btl-top absolute inset-x-0 mx-auto w-fit rounded-full bg-night px-3 py-1 font-extrabold text-sun">
           {battle.streak} combo{battle.streak % SPECIAL_EVERY === SPECIAL_EVERY - 1 && ' · next hit is special!'}
@@ -835,9 +902,9 @@ function ResultScreen({ won, hero, battle, setup, foe, record, profileId, match,
             <button type="button" onClick={onAgain} className={won.best >= NEED ? 'min-h-14 rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac' : 'min-h-14 rounded-2xl bg-coral text-2xl font-extrabold text-night shadow-[0_5px_0_#c9473a]'}>
               {won.best >= NEED ? 'Play again' : 'Try again'}
             </button>
-            <a href="/battle/map" className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
+            <button type="button" onClick={onPick} className="flex min-h-14 items-center justify-center rounded-2xl border-2 border-lilac text-xl font-extrabold text-lilac">
               Back to map
-            </a>
+            </button>
             <a href={`/battle/gear?fighter=${setup.fighter}`} className="flex min-h-12 items-center justify-center text-lg font-extrabold text-sun underline sm:col-span-2">
               My Gear
             </a>

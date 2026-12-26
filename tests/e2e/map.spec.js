@@ -133,7 +133,7 @@ test('MAP-13, MAP-16: thua thì chưa mở, thắng đủ sao thì lưu ngay và
   await page.goto(path);
   await playOut(page, known);
   await expect(page.getByTestId('map-stars')).toHaveAttribute('data-stars', '3');
-  await expect(page.getByRole('link', { name: /Back to map/ })).toHaveAttribute('href', '/battle/map');
+  await expect(page.getByRole('button', { name: /Back to map/ })).toBeVisible();
   await a11y(page, 'kết quả thắng');
   expect(await sideways(page)).toBeLessThanOrEqual(0);
   expect((await read(page)).stars[0]).toBe(3);
@@ -302,7 +302,7 @@ test('MAP-37: bảng chặng 2D hiện trọn đầu của mọi cấp quái v�
         const head = svg.querySelector('[data-part=head]').getBoundingClientRect();
         return Math.max(box.top - head.top, box.left - head.left, head.right - box.right, head.bottom - box.bottom);
       });
-      expect(cut, `chặng ${n}`).toBeLessThanOrEqual(0);
+      expect.soft(cut, `chặng ${n}`).toBeLessThanOrEqual(0);
     }
   }
 });

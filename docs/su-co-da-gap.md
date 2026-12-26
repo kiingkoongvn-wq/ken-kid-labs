@@ -201,3 +201,15 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** review thấy mũ và vũ khí bị xén mép trên khi chiến binh ăn mừng (chưa lên trang thật).
 - **Nguyên nhân gốc:** ảnh xem trước chỉ chụp tư thế đứng yên; khung tranh 3D có máy quay cố định theo nhân vật không đội mũ.
 - **Chặn bằng:** MAP-30 đo hàng điểm ảnh trên cùng trong nhiều khung hình lúc ăn mừng. Thêm đồ lên nhân vật thì xem đủ các tư thế.
+
+## BH-25: Hai dòng chữ cùng hiện một lúc ở cùng một chỗ
+
+- **Chuyện gì:** chơi thử trên bản sao thấy "Boss power up!" đè lên tên tuyệt chiêu, không đọc được chữ nào (đã lên trang thật).
+- **Nguyên nhân gốc:** chữ của boss gắn vào lúc máu xuống nửa, đúng lúc đòn vừa đánh cũng đang hiện tên. Test chỉ kiểm chữ có hiện.
+- **Chặn bằng:** MAP-36 đo khung chữ so với mọi dòng chữ khác của võ đài. Thêm chữ mới lên võ đài thì xét lúc nó hiện cùng những chữ đang có.
+
+## BH-26: Nút Back của trình duyệt làm mất trận đang đánh
+
+- **Chuyện gì:** đang đấu mà bấm hay vuốt Back thì rời hẳn trang, mất trận (đã lên trang thật).
+- **Nguyên nhân gốc:** bản đồ, trận đấu và kết quả là các màn trong cùng một địa chỉ, trình duyệt không biết. Test chỉ đi bằng nút trong trang.
+- **Chặn bằng:** MAP-38 thử Back giữa trận và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
