@@ -120,7 +120,7 @@ Tên hàm là hợp đồng cho test (đầy đủ ở phần "Quy ước cho te
 - Chọn đoạn: ưu tiên đoạn chưa đọc, hết thì quay vòng (RDG-08); "Next passage" dùng seed mới và cùng chủ đề, mức.
 - Gửi kết quả: một lần sau câu thứ 4, thêm 4 kết quả vào hàng đợi rồi gửi, giống Science Quiz và Daily Challenge. Bé bỏ giữa
   chừng thì không ghi gì (đoạn chưa tính là đã đọc).
-- Giọng đọc: nút theo từng đoạn văn, không đọc câu hỏi; không tự đọc; Mute không lưu qua các lần mở trang.
+- Giọng đọc: nút theo từng đoạn văn, không đọc câu hỏi; không tự đọc; nút Mute dùng chung và được nhớ (Sửa 12/2026, SND-11).
 - Đoạn văn hiện cả ở màn câu hỏi, có nút ẩn/hiện (dùng được trên mọi khung nhìn, hữu ích nhất trên điện thoại). Mặc định hiện.
 - `pick` và `answer` theo thứ tự gốc của `choices` để dữ liệu không phụ thuộc seed xáo.
 - `hint_used` luôn false (game này không có gợi ý).
