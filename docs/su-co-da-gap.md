@@ -268,7 +268,13 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** cửa sổ ân hạn đặt ở chỗ nhận nhưng câu lại đóng đúng giờ; phía máy bé không xem kết quả POST; test chỉ thử hai bé cùng mức, trả lời đúng giờ.
 - **Chặn bằng:** DAU-01, DAU-04 thử câu trả lời ở giờ + 0,3 giây và hai mức khác nhau. Trò nhiều máy thì thử cả lúc mạng trễ và lúc hai bên khác cấu hình.
 
-## BH-35: Nút đi tiếp chỉ được đo ở một trạng thái
+## BH-35: Cột địa chỉ IP bị ép còn 35 px trên điện thoại
+
+- **Chuyện gì:** soát giao diện thấy bảng nhật ký ở `/admin` làm địa chỉ IP vỡ thành nhiều dòng ở 360 px, khung cuộn không vào được bằng bàn phím (chưa lên trang thật).
+- **Nguyên nhân gốc:** cho chữ xuống dòng ở bất kỳ đâu cùng với độ rộng tối thiểu của cột bên cạnh. Chỉ đo trang có cuộn ngang hay không, không xem ảnh trước khi gửi review.
+- **Chặn bằng:** AUD-08 đòi cột IP có độ rộng tối thiểu và khung cuộn có tên, có `tabindex`. Bảng mới thì thử bằng giá trị dài nhất (IPv6) và nhìn ảnh ở 360 px.
+
+## BH-36: Nút đi tiếp chỉ được đo ở một trạng thái
 
 - **Chuyện gì:** toán tiểu học trả lời đúng mà có khung động viên thì nút Next tụt khỏi màn hình điện thoại (soát giao diện thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** lặp lại BH-31. Trang chỉ cuộn một lần lúc bé trả lời, còn khung động viên do component cha chèn vào sau một nhịp; test chỉ đo sau câu sai.

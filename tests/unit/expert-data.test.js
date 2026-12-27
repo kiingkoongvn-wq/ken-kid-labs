@@ -85,7 +85,7 @@ describe('migration 0007', () => {
     }
     expect(sql).not.toContain('create policy');
     // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4; 0011 thêm hai bảng (SAV-01): 4 → 6.
-    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(9); // Sửa 12/2026: DAU-11 thêm 3 khóa ngoại ở 0017: 6 → 9
+    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(10); // Sửa 12/2026: DAU-11 thêm 3 khóa ngoại ở 0017: 6 → 9; AUD-05 thêm một ở 0018: 10
     for (const c of ['check (char_length(answer) <= 40)', 'check (time_ms between 0 and 3600000)', "check (skill ~ '^[a-z0-9_.]{1,40}$')"]) expect(sql).toContain(c);
   });
 });

@@ -72,6 +72,10 @@ export default function Parents() {
             nhiều máy, không lấy từ thông tin nào của máy.
           </li>
           <li>
+            Nhật ký truy cập: mỗi khi hồ sơ của bé được mở, ghi địa chỉ IP, tên và phiên bản trình duyệt, loại máy, hệ điều hành và giờ mở, để kiểm tra khi nghi có người lạ dùng hồ sơ của bé. Mục này
+            chỉ người quản lý Kids Lab xem được và giữ 90 ngày rồi xóa.
+          </li>
+          <li>
             Biểu đồ tiến bộ theo ngày (số câu, tỉ lệ đúng, điểm, chuỗi ngày chơi) được tính từ chính các kết quả đã ghi ở trên, không ghi thêm
             dữ liệu nào. Bố mẹ xem biểu đồ của từng bé ở trang quản lý sau khi đăng nhập.
           </li>
@@ -81,7 +85,7 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">Không ghi</h2>
         <p>
-          Kids Lab không ghi IP, không ghi thông tin trình duyệt hay thiết bị, không lưu email, không ngày sinh, không ảnh. Không có quảng cáo, không
+          Kids Lab không lưu email, không vị trí, không ngày sinh, không ảnh. Không có quảng cáo, không
           gửi dữ liệu cho bên thứ ba, không có liên kết ra trang ngoài trong phần của bé.
         </p>
         <p className="mt-2">
@@ -96,14 +100,14 @@ export default function Parents() {
       <section>
         <h2 className="text-xl font-extrabold text-sun">Giữ bao lâu và cách xóa</h2>
         <p>
-          Kết quả được giữ tới khi bố mẹ xóa hồ sơ. Vào{' '}
+          Kết quả được giữ tới khi bố mẹ xóa hồ sơ; nhật ký truy cập giữ 90 ngày. Vào{' '}
           <a href="/bo-me" className="underline">
             trang bố mẹ
           </a>{' '}
           (đăng nhập Google và mã PIN bố mẹ) hoặc <a href="/admin" className="underline">trang quản lý</a> (mật khẩu quản trị), bấm “Xóa hồ sơ và kết quả”: hồ sơ, mọi kết quả và lịch ôn của bé đó bị xóa hẳn khỏi cơ sở dữ liệu. Ở đó bố mẹ cũng sửa được tên và lớp của bé.
         </p>
         <p className="mt-2">
-          Xóa hồ sơ cũng xóa tiến độ mọi trò, các trận Brain Battle, tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé
+          Xóa hồ sơ cũng xóa nhật ký truy cập, tiến độ mọi trò, các trận Brain Battle, tiến độ Quái Vật Tiếng Việt và sticker của bé trên máy chủ. Bản sao trên máy của bé
           không bị xóa theo: muốn xóa thì xóa dữ liệu trình duyệt của trang này trên máy đó.
         </p>
       </section>

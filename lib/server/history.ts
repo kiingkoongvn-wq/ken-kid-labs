@@ -3,6 +3,7 @@ import 'server-only';
 import { supabaseConfig, sbJson, type Env, type SupabaseConfig } from './supabase.ts';
 import { json, fail } from './http.ts';
 import { readKid } from './session.ts';
+import { logAccess, type Later } from './access-log.ts';
 import { readSave } from './save.ts';
 import { loadBattles } from './battles.ts';
 import { cleanSave } from '../game/save.ts';
@@ -10,7 +11,7 @@ import { battleWeakSpots, playsByDay, recordsOf, type WeakSpot } from '../game/h
 import { ROW_LIMIT, windowStartIso } from '../game/stats.ts';
 import { skillWindowStart } from '../game/skills.ts';
 
-export async function handleHistory(request: Request, env: Env) {
+export async function handleHistory(request: Request, env: Env, later?: Later) {
   const id = await readKid(request, env);
   if (!id) return fail(401, 'Chưa đăng nhập.');
   const cfg = supabaseConfig(env);
@@ -22,6 +23,7 @@ export async function handleHistory(request: Request, env: Env) {
       loadBattles(cfg, id),
       readSave(cfg, id),
     ]);
+    logAccess(request, cfg, id, later);
     return json(200, { days: playsByDay(rows, now), battles, records: recordsOf(saved.save ?? cleanSave(null)) });
   } catch {
     return fail(502, 'Tạm thời chưa đọc được lịch sử.');

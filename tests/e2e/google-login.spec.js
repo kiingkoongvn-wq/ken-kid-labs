@@ -61,6 +61,19 @@ test('GGL-01, GGL-22: bản build không có Secret: /bo-me và /api/session/goo
   }
 });
 
+test('AUD-10: /privacy và /parents nói có ghi IP, trình duyệt, để làm gì, ai xem, giữ bao lâu', async ({ page }) => {
+  await page.goto('/privacy');
+  const vi = await page.locator('section[lang=vi]').innerText();
+  for (const s of ['địa chỉ IP', 'trình duyệt', '90 ngày', 'Chỉ người quản lý']) expect(vi).toContain(s);
+  const en = await page.locator('section[lang=en]').innerText();
+  for (const s of ['IP address', 'browser', '90 days', 'Only the site manager']) expect(en).toContain(s);
+  expect(`${vi} ${en}`).not.toMatch(/không ghi:?[^.]*\bIP\b|do not record IP/i);
+  await page.goto('/parents');
+  const all = await page.locator('main').innerText();
+  for (const s of ['địa chỉ IP', 'trình duyệt', '90 ngày', 'chỉ người quản lý']) expect(all).toContain(s);
+  expect(all).not.toMatch(/không ghi IP/i);
+});
+
 test('GGL-27: /privacy nói rõ ghi gì, ai xem và cách xóa; trang đầu và /parents có liên kết', async ({ page }) => {
   await page.goto('/privacy');
   const text = await page.locator('main').innerText();
