@@ -49,6 +49,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [security-pipeline.md](security-pipeline.md) | Review bảo mật bắt buộc: agent, checklist, CI bảo mật | `SCP-xx` |
 | [dang-nhap-google.md](dang-nhap-google.md) | Đăng nhập Gmail, mỗi email quản lý các con của nhà mình ở `/bo-me` | `GGL-xx` |
 | [luu-db.md](luu-db.md) | Lưu mọi tiến độ và lịch sử vào cơ sở dữ liệu, đồng bộ giữa các máy, trang lịch sử | `SAV-xx` |
+| [nhat-ky-truy-cap.md](nhat-ky-truy-cap.md) | Nhật ký truy cập: IP và trình duyệt của từng bé, giữ 90 ngày, chỉ `/admin` xem | `AUD-xx` |
 | [security-headers.md](security-headers.md) | Header bảo mật | `HDR-xx` |
 | [preflight.md](preflight.md) | Kiểm trước khi mở PR/merge: migration, cấu hình cố định, review bắt buộc, e2e tách phần, e2e cục bộ | `PFL-xx` |
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |

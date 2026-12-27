@@ -241,7 +241,7 @@ test('HUB-02: trang bố mẹ nói rõ dữ liệu; trang của bé không có l
   await page.goto('/parents');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('bố mẹ');
   const text = await page.locator('main').innerText();
-  for (const s of ['không ghi IP', 'Xóa', 'kết quả']) expect(text).toContain(s);
+  for (const s of ['địa chỉ IP', 'Xóa', 'kết quả']) expect(text).toContain(s);
   await mockApi(page, { loggedIn: true });
   for (const path of ['/', '/math']) {
     await page.goto(path);

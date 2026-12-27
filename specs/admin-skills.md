@@ -60,5 +60,5 @@ bằng một biểu đồ đa giác (radar) cho 6 kỹ năng: Toán, Trí nhớ,
 ## Bảo mật và dữ liệu cá nhân
 
 - Chỉ đọc (GET) thêm một truy vấn `kid_attempts` của đúng bé đang xem, sau khi đã kiểm phiên admin và UUID (STA-31, STA-33).
-- Không ghi IP, User-Agent hay thông tin trình duyệt; biểu đồ chỉ gồm số câu, số đúng, tầng.
+- Biểu đồ không dùng IP, User-Agent hay thông tin trình duyệt (nhật ký truy cập là khối riêng, xem AUD); biểu đồ chỉ gồm số câu, số đúng, tầng.
 - HTML dựng ở máy chủ, escape mọi chuỗi từ dữ liệu; không script, CSP giữ `default-src 'none'`.

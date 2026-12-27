@@ -115,7 +115,7 @@ test('EXP-41: /parents nói Science Quiz, Logic Lab, Code Quest có tầng Exper
   expect(all).toMatch(/số sao/);
   expect(all).not.toMatch(/chỉ (lưu|nằm|ở) trên máy|không gửi lên máy chủ/);
   expect(all).toMatch(/không ghi[^.]*nội dung đoạn văn/);
-  expect(all).toContain('không ghi ip');
+  expect(all).toContain('nhật ký truy cập'); // Sửa 12/2026 (AUD-10)
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);
   await a11y(page, '/parents');
