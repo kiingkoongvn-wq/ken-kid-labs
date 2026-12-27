@@ -260,7 +260,7 @@ describe('quyền trong database (supabase/migrations)', () => {
 
   it('PRG-10: khóa ngoại xóa theo hồ sơ; ràng buộc độ dài khớp API', () => {
     // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4; 0011 thêm kid_progress và kid_battles (SAV-01): 4 → 6.
-    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(6);
+    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(9); // Sửa 12/2026: DAU-11 thêm 3 khóa ngoại ở 0017: 6 → 9
     for (const c of [
       'check (char_length(display_name) between 1 and 20)',
       'check (grade between 7 and 9)',
