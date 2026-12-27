@@ -56,6 +56,7 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |
 | [cong-cu.md](cong-cu.md) | Công cụ cho việc lặp lại (chụp ảnh, mô tả PR, PR đang mở), CLAUDE.md và bộ agent/skill gọn | `TOL-xx` |
 | [agents.md](agents.md) | Agent đúng với Kids Lab, content-checker, ui-reviewer, codegraph | `AGT-xx` |
+| [duel.md](duel.md) | Đấu 2 người trong Brain Battle, bảng xếp hạng | `DAU-xx` |
 
 ## Quy ước
 
