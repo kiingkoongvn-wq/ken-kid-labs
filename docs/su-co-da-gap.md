@@ -217,7 +217,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** đang đấu mà bấm hay vuốt Back thì rời hẳn trang, mất trận (đã lên trang thật).
 - **Nguyên nhân gốc:** bản đồ, trận đấu và kết quả là các màn trong cùng một địa chỉ, trình duyệt không biết. Test chỉ đi bằng nút trong trang.
 - **Còn sót, 27/12:** bấm Esc rồi Back ngay thì vẫn mất trận: trình duyệt tự đóng hộp hỏi trước, trang biết sau (MAP-38 lúc đỏ lúc xanh trên CI, là lỗi thật).
-- **Chặn bằng:** MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
+- **Chặn bằng:** MAP-39 cho Esc và Back trong cùng một nhịp. MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
 
 ## BH-27: Vùng sau dễ hơn vùng trước, boss đánh nhẹ hơn quái vật đầu game
 

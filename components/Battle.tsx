@@ -139,7 +139,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const used = useRef({ me: 0, ult: 0, foe: 0 }); // mỗi bên đã ra bao nhiêu đòn, để lần lượt đổi chiêu (BTL-23)
   const counted = useRef(0); // trận đã ghi thành tích
   const [leaving, setLeavingState] = useState(false); // đang hỏi có thoát trận không
-  // Bản đọc ngay của `leaving`: Back tới liền sau "Keep fighting" thì không chờ React vẽ lại (MAP-38).
+  // Bản đọc ngay của `leaving`: Back tới liền sau "Keep fighting" thì không chờ React vẽ lại (MAP-38, MAP-39).
   const leavingNow = useRef(false);
   const setLeaving = useCallback((on: boolean) => {
     leavingNow.current = on;
@@ -216,7 +216,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     [play, foe, setup.fighter, stage, worn],
   );
 
-  // Trận mở từ nút bấm có một mục lịch sử riêng, để Back dừng lại ở trang này mà hỏi (MAP-38).
+  // Trận mở từ nút bấm có một mục lịch sử riêng, để Back dừng lại ở trang này mà hỏi (MAP-38, MAP-39).
   const hold = useCallback(() => {
     if (held.current) return;
     held.current = true;
@@ -516,7 +516,7 @@ function PickScreen({ hero, solid, setup, record, onChange, onFight }: { hero: S
 function LeaveFight({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => box.current?.showModal(), []);
-  // Esc: tự đóng qua state, vì trình duyệt đóng hộp trước rồi mới báo `close`, Back lọt vào giữa thì mất trận (MAP-38).
+  // Esc: tự đóng qua state, vì trình duyệt đóng hộp trước rồi mới báo `close`, Back lọt vào giữa thì mất trận (MAP-38, MAP-39).
   const stay = (e: SyntheticEvent) => {
     e.preventDefault();
     onStay();
