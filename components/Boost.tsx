@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { initialBoost, nextBoost, type Boost } from '@/lib/game/boost.ts';
 import CompanionName from './CompanionName.tsx';
+import { play } from './sound.tsx';
 import { stageFor, type Name, type Stage } from '@/lib/game/companions.ts';
 
 // key: mã duy nhất của câu vừa trả lời (đổi khi sang câu mới); ok: null khi chưa trả lời.
@@ -20,6 +21,7 @@ export function useBoost(key: string, ok: boolean | null, hard: boolean) {
     seen.current = key;
     const r = nextBoost(state.current, { ok, hard });
     state.current = r.state;
+    play(!ok ? 'wrong' : r.boost?.evolved ? 'levelup' : r.boost ? 'streak' : 'correct');
     setView({ boost: r.boost, streak: r.state.streak, stage: stageFor(r.state.best) });
   }, [key, ok, hard]);
   return view;

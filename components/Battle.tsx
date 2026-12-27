@@ -6,6 +6,7 @@ import { api, type Profile } from './api.ts';
 import { mapGrade } from '@/lib/game/kid-levels.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
+import { SoundButton, play, playStrike } from './sound.tsx';
 import { ACTORS, armed, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
@@ -65,40 +66,6 @@ const LEVELS: Level[] = [1, 2, 3];
 const randomSeed = () => Math.floor(Math.random() * 2 ** 30) + 1;
 const isLevel = (n: number): n is Level => n === 1 || n === 2 || n === 3;
 
-// Tiếng đòn đánh tạo bằng Web Audio, không tệp, không mạng; bị chặn thì im lặng.
-let audio: AudioContext | null = null;
-function sound(kind: 'slash' | 'special' | 'block' | 'hurt' | 'win' | 'count') {
-  try {
-    audio ??= new window.AudioContext();
-    const ctx = audio;
-    if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
-    const notes: Record<typeof kind, [OscillatorType, number, number, number][]> = {
-      slash: [['sawtooth', 900, 180, 0.16]],
-      special: [['sawtooth', 220, 1200, 0.3], ['square', 160, 50, 0.45]],
-      block: [['square', 1300, 1100, 0.12]],
-      hurt: [['square', 190, 60, 0.25]],
-      win: [['triangle', 523, 523, 0.15], ['triangle', 659, 659, 0.15], ['triangle', 784, 784, 0.35]],
-      count: [['triangle', 440, 440, 0.1]],
-    };
-    let at = ctx.currentTime;
-    for (const [type, from, to, len] of notes[kind]) {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(from, at);
-      o.frequency.exponentialRampToValueAtTime(to, at + len);
-      g.gain.setValueAtTime(0.08, at);
-      g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-      o.connect(g).connect(ctx.destination);
-      o.start(at);
-      o.stop(at + len);
-      at += len * 0.8;
-    }
-  } catch {
-    // Không có Web Audio: chơi không tiếng.
-  }
-}
-
 // Hàng đợi trên máy (SAV-13): mất mạng thì giữ lại, lần sau mở Brain Battle hoặc có mạng thì gửi.
 const queues = (id: string) => ({
   attempts: createQueue<Record<string, unknown>>(window.localStorage, `kl_queue_${id}`, true),
@@ -125,7 +92,6 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const [battle, setBattle] = useState<BattleState | null>(null);
   const [fx, setFx] = useState<Fx | null>(null);
   const [count, setCount] = useState(3);
-  const [muted, setMuted] = useState(false);
   const [match, setMatch] = useState(0);
   const [map, setMap] = useState<MapProgress | null>(null);
   const [stage, setStage] = useState(0); // chặng đang đấu, 0 là Quick Fight
@@ -135,7 +101,6 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const [solid, setSolid] = useState(true);
   const flatten = useCallback(() => setSolid(false), []);
   const live = useRef<BattleState | null>(null); // trận mới nhất, để đồng hồ và nút bấm không dùng bản cũ
-  const mutedRef = useRef(false);
   const fxCount = useRef(0); // số thứ tự đòn, không lặp lại để đòn nào cũng được diễn
   const used = useRef({ me: 0, ult: 0, foe: 0 }); // mỗi bên đã ra bao nhiêu đòn, để lần lượt đổi chiêu (BTL-23)
   const counted = useRef(0); // trận đã ghi thành tích
@@ -148,9 +113,6 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   }, []);
   const held = useRef(false); // lịch sử trình duyệt đang có một mục riêng cho trận này
 
-  const play = useCallback((kind: Parameters<typeof sound>[0]) => {
-    if (!mutedRef.current) sound(kind);
-  }, []);
   const update = useCallback((b: BattleState) => {
     live.current = b;
     setBattle(b);
@@ -201,9 +163,13 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   useEffect(() => {
     if (view !== 'count') return;
     play('count');
-    const t = window.setTimeout(() => (count > 1 ? setCount(count - 1) : setView('fight')), COUNT_MS);
+    const t = window.setTimeout(() => {
+      if (count > 1) return setCount(count - 1);
+      play('go');
+      setView('fight');
+    }, COUNT_MS);
     return () => window.clearTimeout(t);
-  }, [view, count, play]);
+  }, [view, count]);
 
   const show = useCallback(
     (by: Fx['by'], hit: Hit) => {
@@ -212,9 +178,9 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       const foul = by === 'me' && hit.blocked ? foeMove(foe, look, n.foe++) : undefined;
       const move = by === 'foe' ? foeMove(foe, look, n.foe++) : hit.special ? moveOf(setup.fighter, true, n.ult++) : armed(moveOf(setup.fighter, false, n.me++), worn);
       setFx({ id: ++fxCount.current, by, hit, move, foul });
-      play(by === 'foe' ? 'hurt' : hit.special ? 'special' : hit.blocked ? 'block' : 'slash');
+      playStrike({ by, element: move.element, special: hit.special, blocked: hit.blocked, solid, ko: live.current !== null && (live.current.hp <= 0 || live.current.foeHp <= 0) });
     },
-    [play, foe, setup.fighter, stage, worn],
+    [foe, setup.fighter, stage, worn, solid],
   );
 
   // Trận mở từ nút bấm có một mục lịch sử riêng, để Back dừng lại ở trang này mà hỏi (MAP-38, MAP-39).
@@ -267,6 +233,20 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     return () => window.clearInterval(t);
   }, [asking, battle?.round, update, show]);
 
+  // Tiếng báo trước (SND-06): quái vật tụ lực, ba giây cuối, boss nổi giận sau khi đòn vừa rồi diễn xong.
+  const windup = asking && battle?.foeMove === 'windup';
+  useEffect(() => {
+    if (windup) play('windup');
+  }, [windup]);
+  const secs = asking && battle ? Math.ceil((limitMs(battle) - battle.elapsed) / 1000) : 0;
+  useEffect(() => {
+    if (secs >= 1 && secs <= 3) play('tick');
+  }, [secs]);
+  const rage = view === 'fight' && battle !== null && battle.status === 'play' && raging(battle);
+  useEffect(() => {
+    if (rage) play('rage', FX_MS);
+  }, [rage]);
+
   const choose = useCallback(
     (i: number) => {
       const b = live.current;
@@ -290,8 +270,8 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     setLeaving(false);
     setView('result');
     window.scrollTo(0, 0);
-    if (b.status === 'won') play('win');
-  }, [update, play, setLeaving]);
+    play(b.status === 'won' ? 'win' : b.status === 'lost' ? 'lose' : 'draw');
+  }, [update, setLeaving]);
 
   // Trận xong thì ghi thành tích đúng một lần, ngay cả khi bé đóng trang trước màn kết quả.
   useEffect(() => {
@@ -397,11 +377,6 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       playerName={me.name ?? 'You'}
       fx={fx}
       count={view === 'count' ? count : null}
-      muted={muted}
-      onMute={() => {
-        mutedRef.current = !muted;
-        setMuted(!muted);
-      }}
       onChoose={choose}
       onNext={advance}
     />
@@ -412,9 +387,12 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-3xl flex-col gap-4 px-5 py-5">
-      <a href="/" className="flex min-h-11 items-center self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
+      <div className="flex items-center justify-between">
+        <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
+          ← Kids Lab
+        </a>
+        <SoundButton />
+      </div>
       {children}
     </main>
   );
@@ -711,8 +689,6 @@ function FightScreen({
   playerName,
   fx,
   count,
-  muted,
-  onMute,
   onChoose,
   onNext,
 }: Look3D & {
@@ -724,8 +700,6 @@ function FightScreen({
   playerName: string;
   fx: Fx | null;
   count: number | null;
-  muted: boolean;
-  onMute: () => void;
   onChoose: (i: number) => void;
   onNext: () => void;
 }) {
@@ -766,9 +740,7 @@ function FightScreen({
           {stage > 0 && <span className="block text-white">{stageTitle(stage)}</span>}
           Round {battle.round + 1} of {battle.questions.length}
         </h1>
-        <button type="button" aria-pressed={muted} onClick={onMute} className="min-h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac aria-pressed:bg-lilac aria-pressed:text-night">
-          Mute
-        </button>
+        <SoundButton className="border-lilac px-4 text-lilac aria-pressed:bg-lilac aria-pressed:text-night">Mute</SoundButton>
       </div>
       <div className="btl-bars flex items-end gap-3">
         <Health name={playerName} hp={battle.hp} max={maxHp(battle)} side="me" />

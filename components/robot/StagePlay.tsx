@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Shell, { Split, Left, Right } from '../GameShell.tsx';
 import Chest from '../Chest.tsx';
+import { play } from '../sound.tsx';
 import Board, { place } from './Board.tsx';
 import Program, { ICON } from './Program.tsx';
 import RobotIcon from './RobotArt.tsx';
@@ -62,9 +63,17 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
     return () => window.clearTimeout(t);
   }, [run, at, pace]);
 
+  // Mỗi bước của robot một tiếng (SND-09).
+  useEffect(() => {
+    if (!run || at < 1) return;
+    const [a, b] = [run.frames[at - 1], run.frames[at]];
+    play(b.gems.length > a.gems.length ? 'gem' : (b.event ?? (b.dir !== a.dir ? 'turn' : 'step')));
+  }, [run, at]);
+
   // Robot vừa dừng: chấm điểm đúng một lần cho mỗi lần chạy.
   useEffect(() => {
     if (!run || at < run.frames.length - 1 || win) return;
+    play(run.won ? 'fanfare' : 'wrong', 250);
     if (!run.won) return setFails((n) => n + 1);
     const goals = goalsOf(stage, draft.tokens, run);
     const old = save.stars[stage.index];
@@ -87,6 +96,7 @@ export default function StagePlay({ stage, save, profileId, onSolved, onStage, o
   };
   const edit = (next: Draft) => {
     if (next === draft) return;
+    play('tap');
     setDraft(next);
     reset();
   };

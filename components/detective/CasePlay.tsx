@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Shell, { Split, Left, Right } from '../GameShell.tsx';
 import Chest from '../Chest.tsx';
+import { play } from '../sound.tsx';
 import CaseBoard from './CaseBoard.tsx';
 import {
   CASE_COUNT, RANKS, emptyBoard, goalsOf, hintFor, proofFor, rankOf, recordStars, tap, toAttempt,
@@ -74,6 +75,7 @@ export default function CasePlay({ kase, latest, profileId, onSolved, onCase, on
 
   const onMark = (at: Cell) => {
     setBoard(tap(board, at));
+    play('tap');
     setHint(null);
   };
   const askHint = () => {
@@ -85,6 +87,7 @@ export default function CasePlay({ kase, latest, profileId, onSolved, onCase, on
     if (chosen === null || !all || win) return;
     setHint(null);
     setChosen(null);
+    play(chosen === kase.culprit ? 'fanfare' : 'wrong');
     if (chosen !== kase.culprit) {
       setCleared([...cleared, chosen]);
       setAlibi(chosen);
@@ -179,7 +182,11 @@ export default function CasePlay({ kase, latest, profileId, onSolved, onCase, on
                       type="button"
                       aria-label={`${c.spot.name}, ${on ? 'clue found' : 'look here'}`}
                       aria-disabled={on || undefined}
-                      onClick={() => !on && setFound([...found, i])}
+                      onClick={() => {
+                        if (on) return;
+                        setFound([...found, i]);
+                        play('flip');
+                      }}
                       className={`flex min-h-16 items-center justify-center rounded-2xl text-4xl short:min-h-12 short:text-3xl lg:min-h-24 lg:text-5xl ${on ? 'bg-mint' : 'case-spot bg-white'}`}
                     >
                       <span aria-hidden="true">{on ? '🔎' : c.spot.icon}</span>

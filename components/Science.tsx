@@ -13,6 +13,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
+import { useMuted } from './sound.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -73,7 +74,7 @@ export default function Science() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [play, setPlay] = useState<Play | null>(null);
   const [done, setDone] = useState<Done | null>(null);
-  const [muted, setMuted] = useState(false);
+  const muted = useMuted();
   const [canSpeak, setCanSpeak] = useState(false);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -325,11 +326,6 @@ export default function Science() {
         <button type="button" disabled={!canHelp(play.state)} onClick={() => setPlay({ ...play, state: help5050(play.state) })} className={`${btn} min-w-11 border-sky text-sky disabled:border-night-3 disabled:text-night-3`}>
           50:50
         </button>
-        {canSpeak && (
-          <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)} className={`${btn} ml-auto ${muted ? 'border-sun bg-sun text-night' : 'border-lilac text-lilac'}`}>
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
-          </button>
-        )}
       </div>
 
       <p data-testid="science-question" className="rounded-2xl bg-white p-4 text-xl font-extrabold text-night">

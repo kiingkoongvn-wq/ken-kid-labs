@@ -72,6 +72,8 @@ test('SND-05: thua trận có tiếng ko và lose', async ({ page }) => {
   await open(page, FIGHT, { clock: true });
   for (let i = 0; i < 15 && !(await page.getByTestId('btl-result').isVisible()); i++) {
     await strike(page, false);
+    await hears(page, 'whoosh', i + 1);
+    await page.clock.fastForward(2500); // xem hết đòn rồi mới có nút (BTL-20)
     await page.getByRole('button', { name: /^(Next|See result)$/ }).click();
   }
   await expect(page.getByTestId('btl-result')).toBeVisible();
@@ -177,19 +179,29 @@ test('SND-08: Math, Daily, Reading và câu thưởng Code Quest trả lời xon
 });
 
 test('SND-09: Memory: lật thẻ, ghép đúng, ghép sai có tiếng khác nhau; xong ván có fanfare', async ({ page }) => {
-  const { deal } = await import('../../lib/game/memory.ts');
-  await open(page, '/memory?theme=animals&tier=1&seed=5');
-  const { cards } = deal('animals', 1, 5);
+  await open(page, '/memory?theme=planets&tier=1&seed=5'); // animals ghép với câu đố nên chữ không trùng
   const grid = page.getByTestId('memory-grid').getByRole('button');
-  const mate = (i) => cards.findIndex((c, k) => k !== i && c.pair === cards[i].pair);
-  const other = cards.findIndex((c, k) => k > 0 && c.pair !== cards[0].pair);
-  await grid.nth(0).click();
-  await hears(page, 'flip');
-  await grid.nth(other).click();
-  await hears(page, 'miss');
-  await expect(grid.nth(0)).toHaveAccessibleName(/hidden/, { timeout: 4000 });
-  for (const i of cards.keys()) if (mate(i) > i) { await grid.nth(i).click(); await grid.nth(mate(i)).click(); }
-  await hears(page, 'match', cards.length / 2);
+  const total = await grid.count();
+  const word = async (i) => ((await grid.nth(i).getAttribute('aria-label')) ?? (await grid.nth(i).innerText())).replace('Picture: ', '').trim();
+  const words = [];
+  let [flips, misses, matches] = [0, 0, 0];
+  const two = async (a, b) => {
+    await grid.nth(a).click();
+    await hears(page, 'flip', ++flips);
+    words[a] = await word(a);
+    await grid.nth(b).click();
+    words[b] = await word(b);
+    if (words[a] === words[b]) return hears(page, 'match', ++matches);
+    await hears(page, 'miss', ++misses);
+    await expect(grid.nth(a)).toHaveAttribute('aria-label', /hidden/, { timeout: 4000 });
+  };
+  for (let i = 0; i < total; i += 2) await two(i, i + 1);
+  expect(misses).toBeGreaterThan(0);
+  for (let i = 0; i < total; i++) {
+    const k = words.findIndex((w, n) => n > i && w === words[i]);
+    if (k > 0 && !(await grid.nth(i).getAttribute('aria-disabled'))) await two(i, k);
+  }
+  expect(matches).toBe(total / 2);
   await hears(page, 'fanfare');
 });
 
@@ -257,7 +269,7 @@ test('SND-09, SND-10: Quái Vật Tiếng Việt: sai và đúng có tiếng, th
 });
 
 // ---------- nút Mute ----------
-const SCREENS = ['/battle', '/battle/map', '/battle/duel', FIGHT, '/science', '/science?topic=life&tier=1&seed=8', '/math?seed=3', '/reading?topic=space&level=1&seed=3', '/daily', '/memory?theme=animals&tier=1&seed=5', '/code', '/code?stage=1-1', '/code?tier=1&seed=3', '/logic', '/logic?case=1-1', '/logic?tier=1&seed=4'];
+const SCREENS = ['/battle', '/battle/map', '/battle/gear', '/battle/duel', FIGHT, '/science', '/science?topic=life&tier=1&seed=8', '/math?seed=3', '/reading?topic=space&level=1&seed=3', '/daily', '/memory?theme=animals&tier=1&seed=5', '/code', '/code?stage=1-1', '/code?tier=1&seed=3', '/logic', '/logic?case=1-1', '/logic?tier=1&seed=4'];
 test('SND-10: màn nào cũng có đúng một nút Mute đủ to, mặc định có tiếng, không cuộn ngang ở 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await open(page, SCREENS[0]);
@@ -265,8 +277,8 @@ test('SND-10: màn nào cũng có đúng một nút Mute đủ to, mặc định
     await page.goto(url);
     await expect(mute(page), url).toHaveCount(1);
     await expect(mute(page), url).toHaveAttribute('aria-pressed', 'false');
-    const box = await mute(page).boundingBox();
-    expect(Math.min(box.width, box.height), url).toBeGreaterThanOrEqual(43.5);
+    // Trang vẽ lại khi biết hồ sơ, nên đo tới khi ổn định.
+    await expect.poll(async () => { const box = await mute(page).boundingBox(); return box ? Math.min(box.width, box.height) : 0; }, { message: url }).toBeGreaterThanOrEqual(43.5);
     expect(await hasHScroll(page), url).toBe(false);
   }
 });

@@ -1,16 +1,20 @@
-// Khung chung của mọi game (specs/giao-dien.md): hàng đầu có liên kết về sảnh và thông tin câu hỏi; `wide` cho màn dùng hết bề ngang.
+// Khung chung của mọi game (specs/giao-dien.md): hàng đầu có liên kết về sảnh, thông tin câu hỏi và nút Mute; `wide` cho màn dùng hết bề ngang.
 // Màn rộng (máy tính, điện thoại xoay ngang) chia hai cột: Left là đề bài, Right là chỗ trả lời, Below nằm dưới đề bài.
 // Điện thoại dọc xếp lần lượt Left, Right, Below.
 import type { ReactNode } from 'react';
+import { SoundButton } from './sound.tsx';
 
 export default function GameShell({ children, top, wide = false }: { children: ReactNode; top?: ReactNode; wide?: boolean }) {
   return (
     <main className={`mx-auto flex min-h-dvh flex-col gap-3 px-4 py-3 sm:px-5 low:py-2 short:gap-2 short:py-2 ${wide ? 'max-w-2xl wide:max-w-6xl' : 'max-w-xl'}`}>
-      <div className="flex min-h-11 items-center gap-4">
+      <div className="flex min-h-11 items-center gap-2 min-[400px]:gap-4">
         <a href="/" className="inline-flex min-h-11 shrink-0 items-center text-lg font-extrabold text-sun">
           ← Kids Lab
         </a>
         {top}
+        <span className="ml-auto shrink-0">
+          <SoundButton />
+        </span>
       </div>
       {children}
     </main>

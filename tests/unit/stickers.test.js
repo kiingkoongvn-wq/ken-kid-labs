@@ -122,7 +122,7 @@ describe('STK-06, STK-11: kiểm nguồn', () => {
     const player = read('components/sound.tsx') + read('lib/game/sound.ts');
     expect(player).toMatch(/AudioContext/);
     expect(player).toMatch(/try\s*{/);
-    expect(player).not.toMatch(/new Audio\(|<audio|\.mp3|\.wav|\.ogg|fetch\s*\(|XMLHttpRequest|https?:\/\//);
+    expect(player).not.toMatch(/new Audio\(|<audio|\.mp3|\.wav\b|\.ogg|fetch\s*\(|XMLHttpRequest|https?:\/\//);
     expect(src).not.toMatch(/new Audio\(|<audio|\.mp3|\.wav|\.ogg|fetch\s*\(|XMLHttpRequest|https?:\/\//);
     expect(src).not.toMatch(/dangerouslySetInnerHTML|innerHTML|eval\(/);
     expect(src).toMatch(/role="status"/);

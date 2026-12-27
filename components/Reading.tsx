@@ -13,6 +13,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
+import { useMuted } from './sound.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -67,7 +68,7 @@ export default function Reading() {
   const [play, setPlay] = useState<Play | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [showText, setShowText] = useState(true);
-  const [muted, setMuted] = useState(false);
+  const muted = useMuted();
   const [canSpeak, setCanSpeak] = useState(false);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -310,11 +311,6 @@ export default function Reading() {
         {quiz && (
           <button type="button" aria-expanded={showText} onClick={() => setShowText((v) => !v)} className={`${btn} border-sky text-sky`}>
             {showText ? 'Hide text' : 'Show text'}
-          </button>
-        )}
-        {canSpeak && (
-          <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)} className={`${btn} ml-auto ${muted ? 'border-sun bg-sun text-night' : 'border-lilac text-lilac'}`}>
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
           </button>
         )}
       </div>

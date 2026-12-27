@@ -7,6 +7,7 @@ import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
+import { play, useMuted } from './sound.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
 import {
@@ -54,7 +55,7 @@ export default function MemoryMatch() {
   const [game, setGame] = useState<Game | null>(null);
   const [fact, setFact] = useState('');
   const [done, setDone] = useState<Result | null>(null);
-  const [muted, setMuted] = useState(false);
+  const muted = useMuted();
   // Lần lật gần nhất: ghép được cặp (correct) hay hai thẻ khác nhau (wrong); null là chưa có (CMP-10, CMP-11).
   const [mood, setMood] = useState<{ kind: 'correct' | 'wrong'; n: number } | null>(null);
   const mutedRef = useRef(false);
@@ -167,6 +168,7 @@ export default function MemoryMatch() {
     if (next === game.state) return;
     setGame({ ...game, state: next });
     const card = next.cards[i];
+    play(next.status[i] === 'matched' ? 'match' : next.status.filter((x) => x === 'up').length >= 2 ? 'miss' : 'flip');
     if (card.kind === 'text') speak(card.label);
     if (next.status[i] === 'matched') setMood({ kind: 'correct', n: next.turns });
     else if (next.status.filter((x) => x === 'up').length >= 2) setMood({ kind: 'wrong', n: next.turns });
@@ -228,19 +230,9 @@ export default function MemoryMatch() {
     <Shell wide top={<p className="font-bold text-lilac">Turns: {state.turns}</p>}>
       <Split>
       <Left>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-extrabold">
-          {info.name} <span className="text-base font-bold text-lilac">· Tier {dealt.tier}</span>
-        </h1>
-        <button
-          type="button"
-          aria-pressed={muted}
-          onClick={() => setMuted((m) => !m)}
-          className={`h-11 shrink-0 rounded-full border-2 px-4 font-bold ${muted ? 'border-sun bg-sun text-night' : 'border-lilac text-lilac'}`}
-        >
-          <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
-        </button>
-      </div>
+      <h1 className="text-2xl font-extrabold">
+        {info.name} <span className="text-base font-bold text-lilac">· Tier {dealt.tier}</span>
+      </h1>
       <Companion character={who} expression={mood?.kind === 'correct' ? 'cheer' : 'thinking'} line={pickLine(who, mood?.kind ?? 'start', mood?.n ?? 0)} />
 
       </Left>

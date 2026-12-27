@@ -2,6 +2,7 @@
 // Màn chúc mừng chung (CMP-18..24): điểm, sao, "Personal best!" và hoa giấy CSS. Chỉ thêm vào màn kết quả cũ của game.
 import { useEffect, useRef, useState } from 'react';
 import Companion from './Companion.tsx';
+import { play } from './sound.tsx';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { recordScore, scoreOf, type Result } from '@/lib/game/celebration.ts';
 
@@ -25,6 +26,7 @@ export default function Celebration({ game, profileId, result, reveal = false }:
   useEffect(() => {
     if (saved.current) return;
     saved.current = true;
+    play('fanfare', 350); // sau tiếng của câu hay cặp thẻ cuối
     if (!profileId) return; // chưa biết hồ sơ thì không ghi kỷ lục vào khóa chung
     setIsBest(recordScore(profileId, game, score).isBest);
   }, [profileId, game, score]);
