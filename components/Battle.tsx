@@ -7,6 +7,7 @@ import { mapGrade } from '@/lib/game/kid-levels.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
 import { SoundButton, play, playStrike } from './sound.tsx';
+import { RESULT_SOUND } from '@/lib/game/sound.ts';
 import { ACTORS, armed, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
 import Fighter from './battle/Fighter.tsx';
 import Monster from './battle/Monster.tsx';
@@ -270,7 +271,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     setLeaving(false);
     setView('result');
     window.scrollTo(0, 0);
-    play(b.status === 'won' ? 'win' : b.status === 'lost' ? 'lose' : 'draw');
+    play(RESULT_SOUND[b.status]);
   }, [update, setLeaving]);
 
   // Trận xong thì ghi thành tích đúng một lần, ngay cả khi bé đóng trang trước màn kết quả.

@@ -64,7 +64,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
   lịch ôn từng dạng; sticker đã mở (mã sticker, số lần); tiến độ Quái Vật Tiếng Việt (biệt danh dũng sĩ bé tự đặt, màu khăn,
   sao, xu, thẻ, mã các câu vừa trượt).
 - Ghi thêm từ migration 0011 (`specs/luu-db.md`): tiến độ mọi trò (tầng, sao, kỷ lục, chuỗi ngày, đoạn đã đọc), từng trận Brain Battle và từng câu
-  trong trận. Migration 0013 thêm số chặng của bản đồ vào từng trận; số sao từng chặng, vật phẩm và đồ đang đeo nằm trong tiến độ (`specs/ban-do.md`). `localStorage` chỉ là bản sao để chơi khi mất mạng. Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
+  trong trận. Migration 0013 thêm số chặng của bản đồ vào từng trận; số sao từng chặng, vật phẩm và đồ đang đeo nằm trong tiến độ (`specs/ban-do.md`). `localStorage` chỉ là bản sao để chơi khi mất mạng, cùng lựa chọn tắt tiếng của máy (`kl_sound`, không gắn với bé nào). Mỗi máy có một mã ngẫu nhiên 8 ký tự, chỉ để cộng số trận từ nhiều máy.
 - Đăng nhập Google chỉ hỏi email để biết vào nhà nào, không lưu email hay mã tài khoản Google. Bảng `kid_homes` chỉ có số nhà, mã PIN bố mẹ đã băm
   và dấu mã hóa của email (nhà tự tạo). Trang `/privacy` nói điều này bằng tiếng Việt và tiếng Anh.
 - Nhật ký truy cập (`specs/nhat-ky-truy-cap.md`): bảng `kid_access` ghi địa chỉ IP, trình duyệt và giờ mở hồ sơ của từng bé để kiểm tra khi cần. Gộp theo ngày,

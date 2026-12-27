@@ -121,3 +121,6 @@ export function strikeSounds({ by, element, special, blocked, solid, ko }: Strik
   if (ko) cues.push({ name: 'ko', at: last + 250 });
   return cues;
 }
+
+// Tiếng khi hết trận, cho Brain Battle và đấu 2 người.
+export const RESULT_SOUND = { won: 'win', lost: 'lose', draw: 'draw' } as const satisfies Record<string, SoundName>;

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.ts';
 import { enter } from './saveSync.ts';
 import { SoundButton, play, playStrike } from './sound.tsx';
+import { RESULT_SOUND } from '@/lib/game/sound.ts';
 import { Arena, Health, Shell } from './Battle.tsx';
 import { FIGHTERS, FIGHTER_IDS, moveOf, type FighterId, type MonsterId } from './battle/cast.ts';
 import { ModeTabs } from './battle/MapScreen.tsx';
@@ -122,6 +123,7 @@ export default function Duel() {
       if (r.status === 404) {
         setNote('This room is closed.');
         setRoom(null);
+        setState(null); // không để đòn cũ kêu lại ở sảnh (SND-07)
       } else if (r.ok && r.data) setState(r.data as unknown as State);
     },
     [room],
@@ -154,7 +156,7 @@ export default function Duel() {
   }, [struck]);
   const result = state?.phase === 'over' ? state.result : null;
   useEffect(() => {
-    if (result) play(result === 'won' ? 'win' : result === 'lost' ? 'lose' : 'draw', 1500); // sau đòn cuối
+    if (result) play(RESULT_SOUND[result], 1500); // sau đòn cuối
   }, [result]);
 
   const go = async (body: Record<string, unknown>) => {

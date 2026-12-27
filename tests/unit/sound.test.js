@@ -1,6 +1,6 @@
 // SND-01..04, SND-11 (specs/am-thanh.md): bảng tiếng, nhịp tiếng của đòn đánh, và bộ phát tiếng với Web Audio giả.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ELEMENTS, SOUNDS, schedule, strikeSounds } from '@/lib/game/sound.ts';
+import { ELEMENTS, RESULT_SOUND, SOUNDS, schedule, strikeSounds } from '@/lib/game/sound.ts';
 import { FIGHTERS, MONSTERS } from '@/components/battle/cast.ts';
 import { fakeAudio } from '../helpers/audio.js';
 
@@ -139,4 +139,9 @@ describe('SND-04, SND-11: bộ phát tiếng', () => {
     play('correct');
     expect(log.voices).toEqual([]);
   });
+});
+
+it('SND-05: thắng, thua, hòa có ba tiếng riêng', () => {
+  expect(RESULT_SOUND).toEqual({ won: 'win', lost: 'lose', draw: 'draw' });
+  for (const name of Object.values(RESULT_SOUND)) expect(SOUNDS[name]).toBeDefined();
 });

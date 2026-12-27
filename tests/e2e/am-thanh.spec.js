@@ -35,6 +35,8 @@ const mute = (page) => page.getByRole('button', { name: /^(Mute|Tắt tiếng)$/
 // ---------- Brain Battle ----------
 const FIGHT = '/battle?subject=science&level=1&fighter=ren&seed=5&view=2d';
 async function strike(page, right) {
+  // Câu phải hiện rồi mới tua: tua sớm hơn thì cú bấm rơi vào 0,3 giây chống bấm nhầm (BTL-14) và bị bỏ qua.
+  await expect(page.getByTestId('btl-question')).toBeVisible();
   await page.clock.runFor(400);
   const q = science.get(await page.getByTestId('btl-question').innerText());
   const texts = await page.getByTestId('btl-choices').locator('[data-choice]').allInnerTexts();
@@ -86,18 +88,17 @@ test('SND-06: ba giây cuối có tick, quái vật tụ lực có windup, trả
   await expect(page.getByTestId('btl-question')).toBeVisible();
   for (let i = 0; i < 200 && (await count(page, 'tick')) < 2; i++) await page.clock.runFor(200);
   expect(await count(page, 'tick')).toBe(2);
-  await strike(page, true);
-  await page.clock.runFor(1000);
-  expect(await count(page, 'tick')).toBeLessThanOrEqual(3);
-  const after = await count(page, 'tick');
-  await page.clock.runFor(200);
-  expect(await count(page, 'tick')).toBe(after);
-  for (let i = 0; i < 200 && (await count(page, 'windup')) < 1; i++) {
+  await strike(page, false); // sai thì trang đứng chờ bé đọc, đồng hồ có trôi cũng không được kêu nữa
+  await expect(page.getByRole('button', { name: 'Next' })).toBeAttached();
+  const after = [await count(page, 'tick'), await count(page, 'windup')];
+  await page.clock.runFor(4000);
+  expect([await count(page, 'tick'), await count(page, 'windup')]).toEqual(after);
+  for (let i = 0; i < 200 && (await count(page, 'windup')) <= after[1]; i++) {
     const next = page.getByRole('button', { name: 'Next' });
     if (await next.isVisible()) await next.click();
     await page.clock.runFor(500);
   }
-  expect(await count(page, 'windup')).toBeGreaterThan(0);
+  expect(await count(page, 'windup')).toBeGreaterThan(after[1]);
 });
 
 test('SND-07: đấu 2 người: đếm ngược, mỗi câu một đòn dù hỏi máy chủ nhiều lần, kết quả, nút Mute', async ({ page }) => {
@@ -132,6 +133,27 @@ test('SND-07: đấu 2 người: đếm ngược, mỗi câu một đòn dù h�
   await hears(page, 'hurt');
   state = { ...state, phase: 'over', result: 'won' };
   await hears(page, 'win');
+});
+
+test('SND-07: đấu 2 người hòa có tiếng draw; phòng đóng giữa chừng thì về sảnh, không kêu lại đòn cũ', async ({ page }) => {
+  const blow = (x) => ({ picked: 0, correct: true, taken: 0, special: false, blocked: false, ...x });
+  const question = { subject: 'math', prompt: '2 + 1 = ?', choices: ['3', '4', '5', '6'], answer: 0, why: [] };
+  const reveal = { phase: 'reveal', side: 'guest', you: { name: 'Ken', fighter: 'ren' }, foe: { name: 'Swift Tiger 42', fighter: 'yuki' }, round: 3, left: 2500, hp: { host: 80, guest: 80 }, answered: { you: true, foe: true }, question, last: { you: blow(), foe: blow({ picked: 1, correct: false, taken: 20 }) }, result: null, left_early: false };
+  let reply = { json: reveal };
+  await open(page, 'about:blank');
+  await page.route('**/api/duel**', (route) => {
+    if (route.request().method() === 'POST') return route.fulfill({ json: { room: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' } });
+    return route.fulfill(route.request().url().includes('room=') ? reply : { json: { rooms: [], board: [], wins: 0 } });
+  });
+  await page.goto('/battle/duel?view=2d');
+  await btn(page, 'Make a room').click();
+  await expect.poll(() => hits(page)).toBe(1);
+  reply = { status: 404, json: { error: 'x' } };
+  await expect(page.getByText('This room is closed.')).toBeVisible();
+  expect(await hits(page)).toBe(1);
+  reply = { json: { ...reveal, phase: 'over', result: 'draw' } };
+  await btn(page, 'Make a room').click();
+  await hears(page, 'draw');
 });
 
 // ---------- các game khác ----------
@@ -211,6 +233,7 @@ test('SND-09: Code Quest: robot đi, quay, đụng tường; chưa tới rương
   await btn(page, 'Run').click();
   await hears(page, 'wrong');
   await hears(page, 'turn', 2);
+  await hears(page, 'bump');
   await page.goto('/code?stage=1-1');
   for (let i = 0; i < 4; i++) await btn(page, 'Add move').click();
   await btn(page, 'Run').click();
@@ -218,6 +241,14 @@ test('SND-09: Code Quest: robot đi, quay, đụng tường; chưa tới rương
   const all = await heard(page);
   expect(all.filter((n) => n === 'step' || n === 'gem')).toHaveLength(4);
   expect(all).not.toContain('wrong');
+});
+
+test('SND-09: Code Quest: trượt trên băng có slide, nhặt đá quý có gem', async ({ page }) => {
+  await open(page, '/code?stage=2-5');
+  for (let i = 0; i < 2; i++) await btn(page, 'Add move').click();
+  await btn(page, 'Run').click();
+  await hears(page, 'wrong');
+  expect((await heard(page)).filter((n) => ['step', 'slide', 'gem'].includes(n))).toEqual(['step', 'slide', 'slide', 'slide', 'gem']);
 });
 
 test('SND-09: Logic Lab: tìm thẻ, đánh dấu, chỉ nhầm rồi chỉ đúng đều có tiếng', async ({ page }) => {
