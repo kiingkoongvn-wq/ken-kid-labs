@@ -23,7 +23,7 @@ Bạn soát khóa bí mật và cấu hình của Kids Lab (ken-kid-labs). Bạn
 3. **Supabase**
    - `supabase/migrations/`: mọi bảng trong `public` có `enable row level security`; `anon`/`authenticated` không đọc
      được bảng `kid_*` (chỉ `service_role` từ `lib/server/`); migration mới đánh số kế tiếp, không sửa migration cũ.
-   - Dữ liệu của bé chỉ tối thiểu: biệt danh, lớp, kết quả bài; PIN chỉ lưu bản băm; không IP, User-Agent, email.
+   - Dữ liệu của bé chỉ tối thiểu: biệt danh, lớp, kết quả bài; PIN chỉ lưu bản băm; không email; IP, User-Agent chỉ ở `kid_access`.
    - Không `grant` rộng (`grant all`, `to public`), không `security definer` thiếu `set search_path`.
    - Khóa `service_role`/`sb_secret_` chỉ dùng ở server; trình duyệt (nếu cần) chỉ dùng khóa publishable.
 4. **CI và cấu hình nền tảng**
