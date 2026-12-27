@@ -275,7 +275,13 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** cho chữ xuống dòng ở bất kỳ đâu cùng với độ rộng tối thiểu của cột bên cạnh. Chỉ đo trang có cuộn ngang hay không, không xem ảnh trước khi gửi review.
 - **Chặn bằng:** AUD-08 đòi cột IP có độ rộng tối thiểu và khung cuộn có tên, có `tabindex`. Bảng mới thì thử bằng giá trị dài nhất (IPv6) và nhìn ảnh ở 360 px.
 
-## BH-36: Chỉ soi màn hình lúc đứng yên và lúc còn trống
+## BH-36: Nút đi tiếp chỉ được đo ở một trạng thái
+
+- **Chuyện gì:** toán tiểu học trả lời đúng mà có khung động viên thì nút Next tụt khỏi màn hình điện thoại (soát giao diện thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** lặp lại BH-31. Trang chỉ cuộn một lần lúc bé trả lời, còn khung động viên do component cha chèn vào sau một nhịp; test chỉ đo sau câu sai.
+- **Chặn bằng:** LVL-07 đo nút Next sau câu sai, "Comeback!" và chuỗi 3 ở 360×640 và 390×844. Màn chơi mới thì đo cả hai nhánh đúng và sai, có đủ khung động viên.
+
+## BH-37: Chỉ soi màn hình lúc đứng yên và lúc còn trống
 
 - **Chuyện gì:** soát giao diện Code Quest mới thấy khi robot đang chạy thì khung lệnh dài không vào được bằng bàn phím, và
   trên điện thoại nhỏ khung lệnh bị hàng nút che khi đã ghép nhiều khối. Gợi ý một màn cũng chỉ sai hướng (chưa lên trang thật).

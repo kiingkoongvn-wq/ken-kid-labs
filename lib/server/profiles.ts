@@ -6,6 +6,7 @@ import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPi
 import { verifyPin, PIN_RE } from './pin.ts';
 import { safeEqual } from './crypto.ts';
 import { FAMILY_HOME } from './homes.ts';
+import { cleanKidLevels } from '../game/kid-levels.ts';
 import { logAccess, type Later } from './access-log.ts';
 
 export { signFamily, signKid, readKid, readFamily } from './session.ts';
@@ -156,11 +157,13 @@ export async function handleMe(request: Request, env: Env, later?: Later) {
   const cfg = supabaseConfig(env);
   if (!id || !cfg) return fail(401, 'Chưa đăng nhập.');
   try {
-    const rows = await sbJson<ProfileRow[]>(cfg, `kid_profiles?id=eq.${id}&select=${PUBLIC_COLS}`);
+    const rows = await sbJson<(ProfileRow & { levels?: unknown })[]>(cfg, `kid_profiles?id=eq.${id}&select=${PUBLIC_COLS},levels`);
     // Hồ sơ đã bị xóa: xóa luôn cookie.
     if (!rows?.[0]) return fail(401, 'Chưa đăng nhập.', { 'Set-Cookie': cookie('kl_kid', '', { maxAge: 0 }) });
     logAccess(request, cfg, id, later);
-    return json(200, toPublic(rows[0]));
+    // LVL-04: level bố mẹ đã đặt; trò để Tự động thì không có.
+    const levels = cleanKidLevels(rows[0].levels);
+    return json(200, { ...toPublic(rows[0]), ...(Object.keys(levels).length ? { levels } : {}) });
   } catch {
     return upstream();
   }

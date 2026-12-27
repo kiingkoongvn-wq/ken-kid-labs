@@ -29,7 +29,7 @@ const numeric = (p) => (p.kind === 'root' ? p.solution.coef * Math.sqrt(p.soluti
 
 describe('danh sách mẫu và kế hoạch', () => {
   it('MHA-12: hai mẫu mới ở cuối ba danh sách, chỉ tầng 2–4; mẫu cũ 1–3; có tên và nhãn tầng 4', () => {
-    expect(TEMPLATES.slice(-2)).toEqual(NEW);
+    expect(TEMPLATES.slice(19, 21)).toEqual(NEW); // Sửa 12/2026 (LVL-05): dạng tiểu học đứng sau
     expect(LESSON_ORDER.slice(-2)).toEqual(NEW);
     expect(PRIORITY_TEMPLATES.slice(-2)).toEqual(NEW);
     for (const t of TEMPLATES) expect(tierRange(t)).toEqual(NEW.includes(t) ? [2, 4] : [1, 3]);

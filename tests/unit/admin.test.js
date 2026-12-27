@@ -90,7 +90,7 @@ describe('tạo hồ sơ', () => {
       { name: '', grade: '7', color: 'mint', pin: '2468' },
       { name: 'x'.repeat(21), grade: '7', color: 'mint', pin: '2468' },
       { name: 'Ken\u0007', grade: '7', color: 'mint', pin: '2468' },
-      { name: 'Ken', grade: '6', color: 'mint', pin: '2468' },
+      { name: 'Ken', grade: '10', color: 'mint', pin: '2468' },
       { name: 'Ken', grade: '7', color: 'black', pin: '2468' },
       { name: 'Ken', grade: '7', color: 'mint', pin: '123' },
       { name: 'Ken', grade: '7', color: 'mint', pin: '1234567' },

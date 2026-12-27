@@ -69,7 +69,7 @@ export function starsFor(status: string, correct: number, answered: number): num
 export const totalStars = (stars: readonly number[]) => stars.reduce((a, b) => a + b, 0);
 
 // Vùng của lớp trong hồ sơ và các vùng thấp hơn mở sẵn; vùng cao hơn cần qua trận cuối vùng trước.
-const regionOpen = (stars: readonly number[], region: number, grade: number) => region <= Math.min(grade, 8) - 4 || (stars[region * STEPS - 1] ?? 0) >= NEED;
+const regionOpen = (stars: readonly number[], region: number, grade: number) => region <= Math.max(4, Math.min(grade, 8)) - 4 || (stars[region * STEPS - 1] ?? 0) >= NEED;
 
 export function isOpen(stars: readonly number[], n: number, grade: number): boolean {
   if (!isStage(n)) return false;
@@ -78,8 +78,9 @@ export function isOpen(stars: readonly number[], n: number, grade: number): bool
 }
 
 // Chặng nên chơi tiếp: chặng chưa đủ sao đầu tiên của vùng cao nhất bé đã chơi; xong vùng đó thì sang vùng sau.
-export function currentStage(stars: readonly number[], grade: number): number {
-  const last = stars.reduce((m, s, i) => (s > 0 ? i : m), 0);
+// from: vùng (theo lớp 4–8) bố mẹ đã đặt thì bắt đầu tìm từ đó (LVL-10).
+export function currentStage(stars: readonly number[], grade: number, from?: number): number {
+  const last = from ? (Math.min(from, 8) - 4) * STEPS : stars.reduce((m, s, i) => (s > 0 ? i : m), 0);
   for (let n = Math.floor(last / STEPS) * STEPS + 1; n <= STAGES; n++) if ((stars[n - 1] ?? 0) < NEED && isOpen(stars, n, grade)) return n;
   return last + 1;
 }

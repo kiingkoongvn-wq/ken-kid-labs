@@ -286,8 +286,8 @@ describe('SKL-07..10: giao diện admin', () => {
     expect(ken).toMatch(/Xem tiến bộ/);
     expect(ken).toMatch(/Đổi PIN/);
     expect(ken).toContain(`href="/admin?kid=${KID_ID}"`);
-    const det = /<details\b[\s\S]*?<\/details>/.exec(ken);
-    expect(det, 'details xóa').not.toBeNull();
+    const det = (ken.match(/<details\b[\s\S]*?<\/details>/g) || []).filter((d) => !d.includes('Sửa tên, lớp, level…'));
+    expect(det, 'details xóa').toHaveLength(1);
     expect(det[0]).toMatch(/<summary[^>]*>\s*Xóa hồ sơ…/);
     expect(det[0]).toMatch(/xóa luôn mọi kết quả học/);
     expect(det[0]).toContain('name="action" value="delete"');

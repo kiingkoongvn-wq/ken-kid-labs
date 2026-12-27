@@ -8,6 +8,7 @@ import LevelToast from './LevelToast.tsx';
 import HubArt, { type ArtName } from './HubArt.tsx';
 import { dailyKey, loadDaily } from '@/lib/game/daily.ts';
 import { addDays } from '@/lib/game/schedule.ts';
+import { GRADE_JP, mathGrade } from '@/lib/game/kid-levels.ts';
 
 type View = { name: 'loading' } | { name: 'code'; google: boolean; familyCode: boolean } | { name: 'pick'; profiles: Profile[]; noPin: boolean; google: boolean; error?: string } | { name: 'pin'; profiles: Profile[]; google: boolean; who: Profile } | { name: 'hub'; me: Profile; due: number | null };
 
@@ -20,7 +21,9 @@ export default function Home() {
     await import('./saveSync.ts').then((m) => m.syncSave(me.id)).catch(() => {});
     setView({ name: 'hub', me, due: null });
     const r = await api.reviews().catch(() => null);
-    const due = Array.isArray(r?.data?.due) ? (r!.data!.due as unknown[]).length : 0;
+    const skills = Array.isArray(r?.data?.due) ? (r!.data!.due as { skill: string }[]).map((x) => x.skill) : [];
+    // LVL-06: chỉ đếm bài sẽ gặp trong Math Dojo.
+    const due = skills.length ? (await import('@/lib/game/plan.ts')).dueFor(skills, mathGrade(me)).length : 0;
     setView({ name: 'hub', me, due });
   }, []);
 
@@ -283,6 +286,12 @@ const GAMES: Card[] = [
   // QVT-20: game chính tả tiếng Việt, chữ trên thẻ bằng tiếng Việt.
   { href: '/quai-vat', art: 'spelling', title: 'Quái Vật Tiếng Việt', sub: 'Chính tả', text: 'Cầm Bút Thần, chọn chữ viết đúng', color: '#ff8a3d', edge: '#c2541a', lang: 'vi' },
 ];
+// LVL-11: thẻ Math Dojo theo level toán của bé; lớp 7–9 chưa đặt level thì như cũ.
+function mathCard(me: Profile): Partial<Card> {
+  const g = mathGrade(me);
+  if (g === null || g === 7) return {};
+  return { sub: `${g <= 6 ? '算数' : '数学'}道場・${GRADE_JP[g]}`, text: g <= 6 ? 'Numbers, shapes and word problems' : 'Letters, functions and roots, step by step' };
+}
 const SHELF: { href: string; art: ArtName; title: string; sub: string }[] = [
   { href: '/history', art: 'history', title: 'My History', sub: 'あそんだ記録' },
   { href: '/progress', art: 'progress', title: 'My Progress', sub: 'がんばりきろく' },
@@ -328,6 +337,7 @@ function GameCard({ card, badge }: { card: Card; badge?: Badge }) {
 }
 
 function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch: () => void }) {
+  const math = mathCard(me); // LVL-11
   const [badge, setBadge] = useState<Badge>(null);
   useEffect(() => setBadge(dailyBadge(me.id)), [me.id]);
   return (
@@ -357,7 +367,7 @@ function Hub({ me, due, onSwitch }: { me: Profile; due: number | null; onSwitch:
 
       <nav aria-label="Games" className="grid flex-1 wide:max-h-[44rem] auto-rows-fr grid-cols-2 gap-x-3 gap-y-3.5 grid-rows-[auto] wide:grid-cols-3 wide:grid-rows-none wide:gap-x-4 low:gap-y-3 short:gap-x-3 short:gap-y-2.5">
         {GAMES.map((g) => (
-          <GameCard key={g.href} card={g} badge={g.href === '/daily' ? badge : null} />
+          <GameCard key={g.href} card={g.href === '/math' ? { ...g, ...math } : g} badge={g.href === '/daily' ? badge : null} />
         ))}
       </nav>
 

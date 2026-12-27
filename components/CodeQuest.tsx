@@ -199,6 +199,7 @@ export default function CodeQuest() {
       <CodeHome
         save={saved}
         progress={progress}
+        level={me?.levels?.code}
         onStage={(s) => {
           setStage(s);
           setView('stage');

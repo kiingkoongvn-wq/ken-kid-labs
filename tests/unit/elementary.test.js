@@ -23,6 +23,28 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 const lcm = (a, b) => (a * b) / gcd(a, b);
 const fact = (n) => (n < 2 ? 1 : n * fact(n - 1));
 const RULES = [
+  // LVL-05: 小1–小3.
+  [/^Mia has (\d+) apples\. She gets (\d+) more\. How many now\? \(文章題\)$/, (a, b) => a + b],
+  [/^Mia has (\d+) apples\. She eats (\d+)\. How many are left\? \(文章題\)$/, (a, b) => a - b],
+  [/^Mia has (\d+) apples\. Ben has (\d+)\. How many more does Mia have\? \(文章題\)$/, (a, b) => a - b],
+  [/^(\d+) cm = \? mm \(長さ\)$/, (a) => a * 10],
+  [/^(\d+) m = \? cm \(長さ\)$/, (a) => a * 100],
+  [/^(\d+) m (\d+) cm = \? cm \(長さ\)$/, (a, b) => a * 100 + b],
+  [/^(\d+) minutes = 1 hour \? minutes \(時間\)$/, (a) => a - 60],
+  [/^(\d+) cm = \? m \(長さ\)$/, (a) => a / 100],
+  [/^(\d+) km = \? m \(長さ\)$/, (a) => a * 1000],
+  [/^(\d+) hours? (\d+) minutes = \? minutes \(時間\)$/, (a, b) => a * 60 + b],
+  [/^How many minutes is it from (\d+):(\d+) to (\d+):(\d+)\? \(時間\)$/, (a, b, c, d) => c * 60 + d - a * 60 - b],
+  [/^What number is (\d+) hundreds, (\d+) tens and (\d+) ones\? \(1000までの数\)$/, (a, b, c) => a * 100 + b * 10 + c],
+  [/^How many tens make (\d+)\? \(1000までの数\)$/, (a) => a / 10],
+  [/^What number is (\d+) less than (\d+)\? \(1000までの数\)$/, (a, b) => b - a],
+  [/^(\d+) kg = \? g \(重さ\)$/, (a) => a * 1000],
+  [/^(\d+) km (\d+) m = \? m \(長さ\)$/, (a, b) => a * 1000 + b],
+  [/^(\d+) kg − (\d+) g = \? g \(重さ\)$/, (a, b) => a * 1000 - b],
+  [/^□ \+ (\d+) = (\d+)\. What is □\? \(□を使った式\)$/, (a, b) => b - a],
+  [/^□ − (\d+) = (\d+)\. What is □\? \(□を使った式\)$/, (a, b) => a + b],
+  [/^□ × (\d+) = (\d+)\. What is □\? \(□を使った式\)$/, (a, b) => b / a],
+  [/^(\d+) × \? = (\d+) \(九九\)$/, (a, b) => b / a],
   [/^Find the remainder \(あまり\): (\d+) ÷ (\d+)$/, (a, b) => a % b],
   [/^Round (\d+) to the nearest (ten|hundred|thousand)\. \(四捨五入\)$/, (n, p) => { const u = { ten: 10, hundred: 100, thousand: 1000 }[p]; return Math.floor((n + u / 2) / u) * u; }],
   [/^A rectangle is (\d+) cm by (\d+) cm\. What is its area \(面積\)\?$/, (a, b) => a * b],
@@ -62,8 +84,10 @@ const RULES = [
   [/^How many ways can you pick 2 (?:people|colors|fruits|cards) from (\d+)\? \(場合の数\)$/, (n) => (n * (n - 1)) / 2],
 ];
 function solve(prompt) {
-  const expr = prompt.match(/^(.+) = \? \((?:わり算|小数|分数|計算の順序)\)$/);
-  if (expr) return calc(expr[1]);
+  const expr = prompt.match(/^(.+) = \? \((?:わり算|小数|分数|計算の順序|たし算|ひき算|3つの数|九九|たし算の筆算|ひき算の筆算|かけ算の筆算)\)$/);
+  if (expr) return calc(expr[1].replace(/,/g, ''));
+  const row = prompt.match(/^What comes next\? ([\d, ]+), \? \(数のならび\)$/);
+  if (row) { const n = row[1].split(', ').map(Number); expect(new Set(n.slice(1).map((x, i) => x - n[i])).size).toBe(1); return 2 * n.at(-1) - n.at(-2); }
   const mean = prompt.match(/^Find the mean of (.+)\. \(平均\)$/);
   if (mean) { const xs = mean[1].split(/, | and /).map(Number); return xs.reduce((a, b) => a + b) / xs.length; }
   const cards = prompt.match(/^How many 2-digit numbers can you make from the cards ([\d, ]+)\? \(場合の数\)$/);
@@ -75,13 +99,17 @@ function solve(prompt) {
   throw new Error(`đề lạ: ${prompt}`);
 }
 
-describe('MAP-08: Toán 小4–小6', () => {
+const GRADES = [1, 2, 3, 4, 5, 6];
+const codeOf = (skill) => (skill[1] > '3' ? 'MAP-08' : 'LVL-05');
+
+describe('MAP-08, LVL-05: Toán 小1–小6', () => {
   it('MAP-08: mỗi lớp có đủ dạng, mỗi dạng có tên', () => {
     expect([4, 5, 6].map((g) => MATH_SKILLS[g].length)).toEqual([7, 8, 6]);
-    for (const g of [4, 5, 6]) for (const s of MATH_SKILLS[g]) { expect(s).toMatch(new RegExp(`^g${g}_[a-z]+$`)); expect(ELEMENTARY_NAMES[s]).toBeTruthy(); }
+    for (const g of GRADES) expect(MATH_SKILLS[g].length).toBeGreaterThanOrEqual(5); // LVL-05
+    for (const g of GRADES) for (const s of MATH_SKILLS[g]) { expect(s).toMatch(new RegExp(`^g${g}_[a-z]+$`)); expect(ELEMENTARY_NAMES[s]).toBeTruthy(); }
   });
-  for (const skill of [4, 5, 6].flatMap((g) => MATH_SKILLS[g]))
-    it(`MAP-08: ${skill} đúng ở cả ba mức, lựa chọn khác giá trị, không số âm`, () => {
+  for (const skill of GRADES.flatMap((g) => MATH_SKILLS[g]))
+    it(`${codeOf(skill)}: ${skill} đúng ở cả ba mức, lựa chọn khác giá trị, không số âm`, () => {
       const at = new Set();
       for (const level of [1, 2, 3]) {
         const prompts = new Set();
@@ -104,9 +132,9 @@ describe('MAP-08: Toán 小4–小6', () => {
       }
       expect(at).toEqual(new Set([0, 1, 2, 3]));
     });
-  it('MAP-08: không đoán được đáp án chỉ vì là số lớn nhất hay nhỏ nhất', () => {
+  it('MAP-08, LVL-05: không đoán được đáp án chỉ vì là số lớn nhất hay nhỏ nhất', () => {
     const easy = [];
-    for (const s of [4, 5, 6].flatMap((g) => MATH_SKILLS[g]))
+    for (const s of GRADES.flatMap((g) => MATH_SKILLS[g]))
       for (const level of [1, 2, 3]) {
         let [low, high] = [0, 0];
         for (let seed = 1; seed <= 400; seed++) {

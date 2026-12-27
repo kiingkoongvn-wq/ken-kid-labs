@@ -179,7 +179,7 @@ describe('tầng 5 trên máy chủ và ở admin', () => {
   });
   it('MHA-11: migration 0010 chỉ nới ràng buộc tier thành 1–5', () => {
     const dir = new URL('../../supabase/migrations/', import.meta.url);
-    expect(readdirSync(dir).sort().slice(-9)).toEqual(['0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql', '0013_adventure_map.sql', '0014_homes.sql', '0015_open_signup.sql', '0016_companion_names.sql', '0017_duel.sql', '0018_access_log.sql']); // Sửa 12/2026: DAU-11 thêm 0017; GGL-24 thêm 0015, SAV-01 thêm 0011, BTL-28 thêm 0012, MAP-11 thêm 0013
+    expect(readdirSync(dir).sort().slice(9)).toEqual(['0010_tier_five.sql', '0011_save_all.sql', '0012_battle_subjects.sql', '0013_adventure_map.sql', '0014_homes.sql', '0015_open_signup.sql', '0016_companion_names.sql', '0017_duel.sql', '0018_access_log.sql', '0019_kid_levels.sql']); // Sửa 12/2026: DAU-11 thêm 0017; GGL-24 thêm 0015, SAV-01 thêm 0011, BTL-28 thêm 0012, MAP-11 thêm 0013
     const sql = readFileSync(new URL('0010_tier_five.sql', dir), 'utf8').replace(/--.*$/gm, '').split(';').map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
     expect(sql).toEqual([
       'alter table public.kid_attempts drop constraint if exists kid_attempts_tier_check',

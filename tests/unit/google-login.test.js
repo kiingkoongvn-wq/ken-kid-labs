@@ -460,7 +460,7 @@ describe('trang bố mẹ', () => {
     expect(html).toContain('&lt;b&gt;Út&lt;/b&gt;');
     expect(html).not.toContain('<b>Út');
     const n = db.kid_profiles.length;
-    for (const bad of [{ name: '' }, { name: 'x'.repeat(21) }, { grade: '6' }, { color: 'red' }]) expect((await post({ action: 'create', name: 'Út', grade: '8', color: 'pink', pin: '1357', ...bad }, cookie)).status).toBe(400);
+    for (const bad of [{ name: '' }, { name: 'x'.repeat(21) }, { grade: '0' }, { color: 'red' }]) expect((await post({ action: 'create', name: 'Út', grade: '8', color: 'pink', pin: '1357', ...bad }, cookie)).status).toBe(400);
     expect(db.kid_profiles).toHaveLength(n);
     while (db.kid_profiles.filter((k) => k.home === 2).length < 10) db.kid_profiles.push({ ...row, id: crypto.randomUUID() });
     const full = await post({ action: 'create', name: 'Mười Một', grade: '8', color: 'pink', pin: '1357' }, cookie);

@@ -1,6 +1,7 @@
 'use client';
 // Trang đầu của Code Quest (RBT-14, RBT-21): 4 vùng × 8 màn, trang phục robot, và màn thưởng "đoán robot dừng ở đâu" (cách chơi cũ, CQ-16).
 import Shell from '../GameShell.tsx';
+import YourLevel, { MINE } from '../YourLevel.tsx';
 import RobotIcon from './RobotArt.tsx';
 import { SKINS, STAGES, canWear, nextStage, totalOf, type RobotSave, type Stage } from '@/lib/game/robot.ts';
 import { WORLDS } from '@/lib/game/robotStages.ts';
@@ -11,9 +12,9 @@ const TIER_NAME: Record<Tier, string> = { 1: 'Basic', 2: 'Loop', 3: 'Condition',
 const EDGE = ['border-mint', 'border-orange', 'border-sky', 'border-grape'];
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 
-type Props = { save: RobotSave; progress: Progress | null; onStage: (s: Stage) => void; onTier: (t: Tier) => void; onWear: (skin: number) => void };
+type Props = { save: RobotSave; progress: Progress | null; level?: number; onStage: (s: Stage) => void; onTier: (t: Tier) => void; onWear: (skin: number) => void };
 
-export default function CodeHome({ save, progress, onStage, onTier, onWear }: Props) {
+export default function CodeHome({ save, progress, level, onStage, onTier, onWear }: Props) {
   const next = nextStage(save.stars);
   return (
     <Shell wide>
@@ -44,11 +45,12 @@ export default function CodeHome({ save, progress, onStage, onTier, onWear }: Pr
         {WORLDS.map((w, i) => {
           const tier = (i + 1) as Tier;
           const open = isTierOpen(tier, progress?.unlocked ?? 1);
+          const mine = level === tier; // LVL-08
           return (
-            <section key={w.name} aria-labelledby={`world-${tier}`} className={`flex flex-col gap-2 rounded-3xl border-t-8 bg-night-2 p-3 ${EDGE[i]}`}>
+            <section key={w.name} aria-labelledby={`world-${tier}`} className={`flex flex-col gap-2 rounded-3xl border-t-8 bg-night-2 p-3 ${EDGE[i]} ${mine ? MINE : ''}`}>
               <div>
                 <h2 id={`world-${tier}`} className="text-xl font-extrabold">
-                  {tier}. {w.name}
+                  {tier}. {w.name} {mine && <YourLevel />}
                 </h2>
                 <p className="font-bold text-lilac">
                   {w.skill} · <span className="ja">{w.ja}</span>
