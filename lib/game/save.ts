@@ -13,6 +13,7 @@ import { WINDOW, type Mark } from './tier.ts';
 import { loadRecord, saveRecord, type BattleRecord } from './battle.ts';
 import { cleanMap, loadMap, saveMap, type SavedMap } from './adventure.ts';
 import { SLOTS } from './gear.ts';
+import { cleanRobot, loadRobot, saveRobot, type RobotSave } from './robot.ts';
 import { addDays } from './schedule.ts';
 
 export type Counts = { wins: number; losses: number; draws: number };
@@ -29,6 +30,7 @@ export type Save = {
   math: { learned: Template[]; warmup: string | null; marks: Record<Template, MathMark> };
   battle: { devices: Record<string, Counts>; streak: number; best: number };
   map: SavedMap; // sao từng chặng, vật phẩm và đồ đang đeo (MAP-10, MAP-29)
+  robot: RobotSave; // Code Quest: sao từng màn và trang phục robot (RBT-11)
   warmup: number | null; // kỷ lục 百ます, mili giây
 };
 type Storage = { getItem(k: string): string | null; setItem(k: string, v: string): void };
@@ -91,6 +93,7 @@ export function cleanSave(raw: unknown): Save {
     },
     battle: { devices: cleanDevices(battle.devices), streak: count(battle.streak), best: count(battle.best) },
     map: cleanMap(obj(r.map)),
+    robot: cleanRobot(r.robot),
     warmup: count(r.warmup, MAX_WARMUP) || null,
   };
 }
@@ -159,6 +162,10 @@ export function mergeSave(server: Save, local: Save, base: Save | null = null): 
       items: server.map.items.map((n, i) => Math.max(n, local.map.items[i])),
       worn: fromKeys(SLOTS, (k) => pick(server.map.worn[k], local.map.worn[k], b.map.worn[k], (_, l) => l)),
     },
+    robot: {
+      stars: server.robot.stars.map((s, i) => Math.max(s, local.robot.stars[i])),
+      skin: pick(server.robot.skin, local.robot.skin, b.robot.skin, (_, l) => l),
+    },
     warmup: times.length ? Math.min(...times) : null,
   };
 }
@@ -172,6 +179,7 @@ export function settleBase(base: Save | null, local: Save, merged: Save): Save {
     memory: fromKeys(THEMES, (t) => next(b.memory[t], local.memory[t], merged.memory[t])),
     math: { ...merged.math, marks: fromKeys(TEMPLATES, (t) => next(b.math.marks[t], local.math.marks[t], merged.math.marks[t])) },
     map: { ...merged.map, worn: fromKeys(SLOTS, (k) => next(b.map.worn[k], local.map.worn[k], merged.map.worn[k])) },
+    robot: { ...merged.robot, skin: next(b.robot.skin, local.robot.skin, merged.robot.skin) },
     battle: { ...merged.battle, streak: next(b.battle.streak, local.battle.streak, merged.battle.streak) },
   };
 }
@@ -238,6 +246,7 @@ export function readLocal(storage: Storage, id: string): LocalSave {
     math: { learned: math.learned, warmup: math.warmup, marks: fromKeys(TEMPLATES, (t) => ({ tier: obj(math.tiers)[t], history: obj(math.history)[t] })) },
     battle: { devices: { [meta.device]: meta.own }, streak: record.streak, best: record.best },
     map: loadMap(storage, id),
+    robot: loadRobot(storage, id),
     warmup: loadWarmup(storage, id),
   });
   return { save, base: meta.base, meta };
@@ -266,6 +275,7 @@ export function writeLocal(storage: Storage, id: string, before: LocalSave, merg
   }
   if (merged.warmup !== null && old.warmup !== merged.warmup) saveWarmup(storage, id, merged.warmup);
   if (!same(old.map, merged.map)) saveMap(storage, id, { ...loadMap(storage, id), ...merged.map });
+  if (!same(old.robot, merged.robot)) saveRobot(storage, id, merged.robot);
   const total = battleTotals(merged);
   if (!same(loadRecord(storage, id), total)) saveRecord(storage, id, total);
   const seen = { wins: total.wins, losses: total.losses, draws: total.draws };

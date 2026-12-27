@@ -48,6 +48,7 @@ Bé đi qua 5 vùng từ 小4 tới 中2. Mỗi vùng có 10 chặng rồi trậ
 | MAP-36 | "Boss power up!" không đè lên tên chiêu, lời báo "Incoming!" hay dòng combo, ở máy tính và điện thoại. Lỗi đã gặp: hiện cùng lúc với tên tuyệt chiêu nên không đọc được chữ nào. | e2e |
 | MAP-37 | Ở bảng chặng bản 2D, đầu của mọi quái vật và boss nằm trọn trong khung hình. Lỗi đã gặp: từ 小6 trở lên và mọi boss bị cắt mất đầu. | e2e |
 | MAP-38 | Bấm Back của trình duyệt giữa trận (bản đồ và Quick Fight) thì trận chưa mất: trang hỏi "Leave this fight?" với "Keep fighting" và "Leave". Đồng hồ vẫn chạy khi đang hỏi, để không dùng Back lấy thêm giờ. "Leave" về màn chọn của chính chế độ đó. Đang hỏi mà bấm Back lần nữa thì coi như "Leave", vẫn ở trong trò. Trận vừa phân thắng bại thì không hỏi: Back bị bỏ qua để bé xem được kết quả và vật phẩm. Ở màn kết quả, Back cũng về màn chọn; bấm "Back to map" dồn dập không rời trang. Lỗi đã gặp: Back rời hẳn trang, mất trận đang đánh. Trận mở thẳng bằng link có `stage` hay `seed` thì Back như thường. | e2e |
+| MAP-39 | Đang hỏi "Leave this fight?" mà bấm Esc rồi Back ngay (hai việc trong cùng một nhịp) thì trận vẫn còn và trang hỏi lại, không coi là "Leave". Lỗi đã gặp: trình duyệt đóng hộp trước khi trang biết, Back lọt vào giữa thì mất trận. | e2e |
 
 ## Quy ước cho test
 
