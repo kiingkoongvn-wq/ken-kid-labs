@@ -1,6 +1,7 @@
 // "My Gear" (specs/ban-do.md, MAP-32): chiến binh đang mặc đồ, phần cộng thêm và đủ 15 vật phẩm.
 // Luật nhận, đeo và cộng ở lib/game/gear.ts; ở đây chỉ vẽ.
 import type { ReactNode } from 'react';
+import { SoundButton } from '../sound.tsx';
 import { ACTORS, BOSS_IDS, FIGHTER_IDS, type ActorId, type FighterId } from './cast.ts';
 import { ItemIcon } from './ItemArt.tsx';
 import { ITEMS, PER_BOSS, SLOTS, bonusOf, itemOf, ownedCount, owns, type Item, type ItemId, type Slot, type Worn } from '@/lib/game/gear.ts';
@@ -16,9 +17,12 @@ export default function GearScreen({ items, worn, fighter, onFighter, onWear, he
   const have = ownedCount(items);
   return (
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-3 px-4 py-4">
-      <a href={`/battle/map?fighter=${fighter}`} className="flex min-h-11 items-center self-start text-lg font-extrabold text-sun">
-        ← Map
-      </a>
+      <div className="flex items-center justify-between">
+        <a href={`/battle/map?fighter=${fighter}`} className="flex min-h-11 items-center text-lg font-extrabold text-sun">
+          ← Map
+        </a>
+        <SoundButton music="map" />
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h1 className="text-3xl font-extrabold sm:text-4xl">
           My Gear <span className="ja text-lg text-sun">装備</span>

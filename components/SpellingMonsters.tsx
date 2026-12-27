@@ -5,6 +5,7 @@
 // dạng Ghép chữ / Ghép câu (QVT-30); rương sticker khi chuỗi đúng đạt 5, 10, … (QVT-23).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
+import { SoundButton, play as playSound } from './sound.tsx';
 import { Split, Left, Right } from './GameShell.tsx';
 import Chest from './Chest.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
@@ -581,6 +582,7 @@ function BattleScreen({
           <h1 className="text-center text-lg font-extrabold text-[#7A2E0E]">
             Chương {m.chapter} · {m.land}
           </h1>
+          <SoundButton music="map" label="Tắt tiếng" className="border-[#141A33] bg-white aria-pressed:bg-[#FFE6A3]" />
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <Hearts n={battle.hearts} />
@@ -897,6 +899,7 @@ export default function SpellingMonsters() {
       save(p);
       setWin({ stars, coins: reward.coins, newCard: reward.newCard, potion: reward.potion, correct: battle.correct, answered: battle.answered, best: battle.bestStreak });
       setView('win');
+      playSound('fanfare');
     } else if (battle.status === 'rest') {
       setView('rest');
     }
@@ -921,6 +924,11 @@ export default function SpellingMonsters() {
           ? 'Đúng 5 câu liền! Nhận Khiên Chữ!'
           : PRAISE[r.battle.turn % PRAISE.length]
       : q.why;
+    // Đúng: tiếng báo đúng rồi đòn trúng quái; sai: quái đánh trúng hoặc Khiên Chữ đỡ (SND-09).
+    if (r.outcome.correct) {
+      playSound('correct');
+      playSound(r.outcome.combo ? 'boom' : 'bump', 200);
+    } else playSound(r.outcome.shieldUsed ? 'block' : 'hurt');
     setBattle(r.battle);
     setFx((n) => n + 1);
     setFeedback({ qid, options, chosen: choice, outcome: r.outcome, line, chest });

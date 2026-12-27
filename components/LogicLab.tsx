@@ -12,6 +12,7 @@ import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import Chest from './Chest.tsx';
+import { play as playSound } from './sound.tsx';
 import { isChestHard } from '@/lib/game/stickers.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -125,6 +126,7 @@ export default function LogicLab() {
     if (!play || state === play.state) return;
     setPlay({ ...play, state });
     const res = result(state);
+    if (!res) playSound(checkCount(state) > checkCount(play.state) ? 'wrong' : 'tap'); // xong thì đã có tiếng chúc mừng
     if (!res || result(play.state) || !me || !progress) return;
     const attempt = toAttempt(state);
     if (attempt) queue?.add([attempt]);

@@ -296,3 +296,12 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** test chứng minh lời giải bằng luật có sẵn trong đầu người viết; test bàn phím tự đặt focus nên không thấy focus rơi.
 - **Chặn bằng:** DET-20 (luật luôn hiện ở cả hai màn) và DET-18 (kiểm focus đang ở đâu sau mỗi lần nút vừa bấm biến mất).
   Game suy luận mới thì liệt kê mọi luật bộ giải dùng và kiểm từng luật có trên màn hình.
+
+## BH-39: Test bấm trước khi trang sẵn sàng, đỏ lúc có lúc không
+
+- **Chuyện gì:** test "thua trận" của SND-05 xanh khi chạy riêng, đỏ khi chạy cả bộ. Sau đó cả trăm test đỏ cùng lúc vì máy chủ thử
+  của lượt trước còn chạy ở cổng 4321 trong khi `.next` đã build lại (chưa lên trang thật).
+- **Nguyên nhân gốc:** test tua đồng hồ giả trước khi câu hỏi hiện, nên cú bấm rơi vào 0,3 giây chống bấm nhầm và bị bỏ qua. Lượt e2e
+  chạy nền không tắt máy chủ con khi xong, còn Playwright dùng lại máy chủ đang mở.
+- **Chặn bằng:** `strike()` trong `tests/e2e/am-thanh.spec.js` chờ câu hiện rồi mới tua, và SND-05..07 được chạy lặp 4 lần. Đỏ hàng loạt ở
+  chỗ không sửa thì xem trước có `next-server` cũ nào do mình mở còn chạy không.

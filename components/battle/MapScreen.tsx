@@ -1,6 +1,7 @@
 // Màn bản đồ của Brain Battle (specs/ban-do.md, MAP-12, MAP-14): năm vùng, đường đi 11 điểm, bảng chặng và nút đánh.
 // Luật mở khóa và chấm sao ở lib/game/adventure.ts; ở đây chỉ vẽ.
 import { useRef, useState, type ReactNode } from 'react';
+import { SoundButton } from '../sound.tsx';
 import { ACTORS, FIGHTER_IDS, stageMonster, type ActorId, type FighterId } from './cast.ts';
 import { foeName, lookOf, type FoeLook } from './looks.ts';
 import MapScene from './MapScene.tsx';
@@ -85,9 +86,12 @@ export default function MapScreen({ stars, items, extra, grade, from, fighter, o
   const total = stars.reduce((a, b) => a + b, 0);
   return (
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-3 px-4 py-4">
-      <a href="/" className="flex min-h-11 items-center self-start text-lg font-extrabold text-sun">
-        ← Kids Lab
-      </a>
+      <div className="flex items-center justify-between">
+        <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
+          ← Kids Lab
+        </a>
+        <SoundButton music="map" />
+      </div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h1 className="text-3xl font-extrabold sm:text-4xl">
           Adventure Map <span className="ja text-lg text-sun">冒険マップ</span>

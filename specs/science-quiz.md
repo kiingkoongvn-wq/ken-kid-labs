@@ -97,8 +97,8 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
 - 50:50 chỉ loại 1 lựa chọn ở câu có 3 lựa chọn (loại 2 thì chỉ còn đáp án đúng). Dùng 50:50 không đổi số sao; chỉ ghi
   `hint_used` ở kết quả.
 - Tiến độ Science Quiz không ôn ngắt quãng trong giai đoạn này.
-- Khác Memory Match: Science Quiz không tự đọc, chỉ đọc khi bé bấm "Read aloud". Trạng thái Mute không lưu qua các lần
-  mở trang.
+- Khác Memory Match: Science Quiz không tự đọc, chỉ đọc khi bé bấm "Read aloud". Nút Mute nằm ở hàng đầu, dùng chung cho mọi game
+  và được nhớ (Sửa 12/2026, SND-11).
 
 ## Quy ước cho test
 

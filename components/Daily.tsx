@@ -11,6 +11,7 @@ import Companion from './Companion.tsx';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
+import { play } from './sound.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -312,6 +313,7 @@ function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer
             onPick={(i) => {
               if (picked !== null) return;
               setPicked(i);
+              play(i === q.answer ? 'streak' : 'wrong');
               onAnswer(i === q.answer, bossAttempt(q, i, Date.now() - shownAt.current));
             }}
           />

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './api.ts';
 import { enter } from './saveSync.ts';
+import { SoundButton, play, playStrike } from './sound.tsx';
+import { RESULT_SOUND } from '@/lib/game/sound.ts';
 import { Arena, Health, Shell } from './Battle.tsx';
 import { FIGHTERS, FIGHTER_IDS, moveOf, type FighterId, type MonsterId } from './battle/cast.ts';
 import { ModeTabs } from './battle/MapScreen.tsx';
@@ -51,6 +53,22 @@ function Why({ q }: { q: NonNullable<State['question']> }) {
       {q.why?.map((w) => <p key={w}>{w}</p>)}
     </div>
   );
+}
+
+// Đòn của câu vừa xong: cả hai đúng thì diễn đòn của bé nhanh hơn (bé kia đỡ).
+function strikeOf(state: State) {
+  const blow = state.last;
+  if (!blow) return null;
+  const byMe = blow.foe.taken > 0;
+  const hurt = byMe ? blow.foe : blow.you;
+  if (hurt.taken <= 0) return null;
+  const special = (byMe ? blow.you : blow.foe).special;
+  return {
+    id: state.round + 1,
+    by: byMe ? ('me' as const) : ('foe' as const),
+    hit: { damage: blow.foe.taken, taken: blow.you.taken, special, blocked: hurt.blocked },
+    move: moveOf(byMe ? state.you.fighter : state.foe.fighter, special, state.round),
+  };
 }
 
 // Hỏi lại đều đặn; lượt trước chưa xong thì không chồng lượt mới.
@@ -105,6 +123,7 @@ export default function Duel() {
       if (r.status === 404) {
         setNote('This room is closed.');
         setRoom(null);
+        setState(null); // không để đòn cũ kêu lại ở sảnh (SND-07)
       } else if (r.ok && r.data) setState(r.data as unknown as State);
     },
     [room],
@@ -117,6 +136,28 @@ export default function Duel() {
     setRefused('');
     if (panel.current) panel.current.scrollTop = 0;
   }, [room, round]);
+
+  // Tiếng (SND-07): trang hỏi máy chủ mỗi giây nên chỉ kêu khi có gì mới.
+  const count = state?.phase === 'countdown' ? Math.min(3, Math.ceil(state.left / 1000)) : null;
+  useEffect(() => {
+    if (count) play('count');
+  }, [count]);
+  const started = state?.phase === 'ask' && round === 0;
+  useEffect(() => {
+    if (started) play('go');
+  }, [started]);
+  const struck = state?.last ? `${room}:${round}` : '';
+  useEffect(() => {
+    if (!struck || !state) return;
+    const s = strikeOf(state);
+    if (s) playStrike({ by: s.by, element: s.move.element, special: s.hit.special, blocked: s.hit.blocked, solid, ko: Math.min(state.hp.host, state.hp.guest) <= 0 });
+    else play('wrong');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [struck]);
+  const result = state?.phase === 'over' ? state.result : null;
+  useEffect(() => {
+    if (result) play(RESULT_SOUND[result], 1500); // sau đòn cuối
+  }, [result]);
 
   const go = async (body: Record<string, unknown>) => {
     if (busy.current) return;
@@ -194,17 +235,7 @@ export default function Duel() {
   const [mine, theirs] = [state.hp[state.side], state.hp[foeSide]];
   const q = state.question;
   const blow = state.last;
-  // Đòn của câu vừa xong: cả hai đúng thì diễn đòn của bé nhanh hơn (bé kia đỡ).
-  const byMe = blow ? blow.foe.taken > 0 : false;
-  const hurt = blow ? (byMe ? blow.foe : blow.you) : null;
-  const fx = blow && hurt && hurt.taken > 0
-    ? {
-        id: state.round + 1,
-        by: byMe ? ('me' as const) : ('foe' as const),
-        hit: { damage: blow.foe.taken, taken: blow.you.taken, special: (byMe ? blow.you : blow.foe).special, blocked: hurt.blocked },
-        move: moveOf(byMe ? state.you.fighter : state.foe.fighter, (byMe ? blow.you : blow.foe).special, state.round),
-      }
-    : null;
+  const fx = strikeOf(state);
   // Chỉ những gì cảnh đấu cần để vẽ (máu hai bên); luật nằm ở máy chủ.
   const view = { hp: mine, foeHp: theirs, foeMove: 'done', phase: state.phase === 'ask' ? 'ask' : 'reveal', rules: { foeMax: MAX_HP, rage: false } } as unknown as Battle;
   return (
@@ -212,14 +243,15 @@ export default function Duel() {
       <div className="btl-left flex flex-col gap-2">
         <div className="btl-head flex items-center justify-between gap-2">
           <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">← Kids Lab</a>
-          <span className="font-extrabold text-lilac">2 Players <span className="ja">二人</span></span>
-          {state.phase === 'over' ? <span /> : <button type="button" onClick={leave} className="min-h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">Leave</button>}
+          <span className="mr-auto font-extrabold text-lilac max-[399px]:sr-only">2 Players <span className="ja">二人</span></span>
+          <SoundButton music={state.phase === 'over' ? null : 'battle'} className="ml-auto border-lilac text-lilac aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-night" />
+          {state.phase !== 'over' && <button type="button" onClick={leave} className="min-h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">Leave</button>}
         </div>
         <div className="btl-bars flex items-end gap-3">
           <Health name={state.you.name} hp={mine} max={MAX_HP} side="me" />
           <Health name={state.foe.name} hp={theirs} max={MAX_HP} side="foe" />
         </div>
-        <Arena solid={solid} onFlat={flatten} battle={view} setup={{ fighter: state.you.fighter, subject: 'mix', level }} foe={state.foe.fighter as unknown as MonsterId} stage={0} worn={BARE} fx={fx} count={state.phase === 'countdown' ? Math.min(3, Math.ceil(state.left / 1000)) : null} />
+        <Arena solid={solid} onFlat={flatten} battle={view} setup={{ fighter: state.you.fighter, subject: 'mix', level }} foe={state.foe.fighter as unknown as MonsterId} stage={0} worn={BARE} fx={fx} count={count} />
       </div>
       <div ref={panel} className="btl-panel" tabIndex={0} role="region" aria-label="Question">
       {state.phase === 'over' ? (

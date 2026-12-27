@@ -117,8 +117,12 @@ describe('STK-04: sưu tầm', () => {
 describe('STK-06, STK-11: kiểm nguồn', () => {
   it('STK-06: Chest dùng Web Audio có bảo vệ, không tệp âm thanh hay tải ngoài; tôn trọng giảm chuyển động', () => {
     const src = read('components/Chest.tsx');
-    expect(src).toMatch(/AudioContext/);
-    expect(src).toMatch(/try\s*{/);
+    expect(src).toMatch(/play\('rare'\)|play\([^)]*'rare'/);
+    // Sửa 12/2026 (SND-11): Web Audio nằm ở bộ phát tiếng dùng chung.
+    const player = read('components/sound.tsx') + read('lib/game/sound.ts');
+    expect(player).toMatch(/AudioContext/);
+    expect(player).toMatch(/try\s*{/);
+    expect(player).not.toMatch(/new Audio\(|<audio|\.mp3|\.wav\b|\.ogg|fetch\s*\(|XMLHttpRequest|https?:\/\//);
     expect(src).not.toMatch(/new Audio\(|<audio|\.mp3|\.wav|\.ogg|fetch\s*\(|XMLHttpRequest|https?:\/\//);
     expect(src).not.toMatch(/dangerouslySetInnerHTML|innerHTML|eval\(/);
     expect(src).toMatch(/role="status"/);

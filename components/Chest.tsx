@@ -2,41 +2,15 @@
 // Rương bí mật sau câu khó hoặc chuỗi đúng 5, 10, … (STK-05, STK-06, STK-12): ba rương, bé chạm một cái để mở, nhận một sticker.
 // Sửa 12/2026 (STK-17): ghi localStorage ngay rồi gửi POST /api/stickers { add }; mạng lỗi thì sticker vẫn ở máy.
 // lang="vi" cho Quái Vật Tiếng Việt (QVT-23).
-// Hình trang trí aria-hidden; chữ kết quả nằm trong vùng role="status". Tiếng "ting" tạo bằng Web Audio, hỏng thì im lặng.
+// Hình trang trí aria-hidden; chữ kết quả nằm trong vùng role="status". Tiếng "ting" do sound.tsx phát, hỏng thì im lặng.
 import { useEffect, useRef, useState } from 'react';
 import { CompanionArt } from './Companion.tsx';
 import CompanionName from './CompanionName.tsx';
 import { api } from './api.ts';
+import { play } from './sound.tsx';
 import { addSticker, loadStickers, rollSticker, saveStickers, type Sticker } from '@/lib/game/stickers.ts';
 
 type Opened = { index: number; sticker: Sticker; isNew: boolean; count: number };
-
-// Tiếng mở rương: vài nốt ngắn, nốt cao hơn nếu sticker hiếm. Không tệp âm thanh, không mạng.
-function chime(rare: boolean) {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const notes = rare ? [660, 880, 1100, 1320] : [660, 880];
-    notes.forEach((f, i) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      const t = ctx.currentTime + i * 0.11;
-      o.type = 'triangle';
-      o.frequency.value = f;
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
-      o.connect(g);
-      g.connect(ctx.destination);
-      o.start(t);
-      o.stop(t + 0.28);
-    });
-    window.setTimeout(() => void ctx.close().catch(() => {}), 1200);
-  } catch {
-    // Không có Web Audio hoặc trình duyệt chặn: im lặng.
-  }
-}
 
 const TEXT = {
   en: { aria: 'Secret chests', pick: 'Pick a chest!', chest: (i: number) => `Chest ${i}`, got: (n: string) => `You got ${n}!`, rare: 'Rare ✨', common: 'Common', fresh: 'New sticker!' },
@@ -96,7 +70,7 @@ export default function Chest({ show, still = false, keyId, profileId, lang = 'e
     saveStickers(window.localStorage, profileId, r.collection);
     void api.stickerAdd(sticker.id).catch(() => null);
     setOpened({ index, sticker, isNew: r.isNew, count: r.count });
-    chime(sticker.rarity === 'rare');
+    play(sticker.rarity === 'rare' ? 'rare' : 'chest');
   };
 
   return (

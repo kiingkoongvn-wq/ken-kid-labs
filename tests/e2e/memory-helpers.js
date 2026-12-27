@@ -5,7 +5,7 @@
 //   `tier` chỉ dùng cho ván đó (không ghi đè tầng đã lưu); thiếu `tier` thì dùng tầng đã lưu; thiếu `seed` thì ngẫu nhiên.
 // - Lưới thẻ có `data-testid="memory-grid"`, mỗi thẻ là một `<button>` trong lưới theo thứ tự Card 1, 2, …
 // - Hai thẻ ngửa khác cặp tự úp lại sau một khoảng ngắn (≤ 2 giây), không cần bấm gì.
-// - Nút tắt tiếng tên "Mute", có `aria-pressed` ("false" lúc đầu: mặc định có tiếng; không nhớ qua lần mở trang).
+// - Nút tắt tiếng tên "Mute", có `aria-pressed` ("false" lúc đầu: mặc định có tiếng; máy nhớ lựa chọn, SND-11).
 // - Kết thúc ván hiện "<N> turns" và "<S> stars" (hoặc "1 star").
 // - Tầng lưu trong localStorage khóa `kl_memory_<profileId>`, giá trị JSON { <theme>: { tier, ones } }.
 import { readFileSync } from 'node:fs';

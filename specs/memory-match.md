@@ -73,7 +73,7 @@ Rèn trí nhớ làm việc và sự tập trung bằng trò lật thẻ tìm c�
 
 Đã quyết (giai đoạn 2):
 
-- Trạng thái tắt tiếng không lưu qua các lần mở trang; mặc định có tiếng.
+- ~~Trạng thái tắt tiếng không lưu qua các lần mở trang~~ (Sửa 12/2026: máy nhớ, dùng chung mọi game, xem SND-11); mặc định có tiếng.
 - Đọc to chữ khi lật thẻ chữ lên (`word` ở tầng 1, 2; `clue` ở tầng 3) và đọc `fact` khi ghép đúng (MEM-14).
 - Thẻ hình ở tầng 3 giữ tên truy cập "Picture: <word>".
 - Không hiện đồng hồ chạy trong ván; thời gian chỉ báo ở cuối.

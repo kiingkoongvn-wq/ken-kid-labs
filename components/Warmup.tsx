@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { makeGrid, gridScore, updateBest } from '@/lib/game/hyakumasu.ts';
 import { loadWarmup, saveWarmup } from '@/lib/game/save.ts';
 import { fmt } from '@/lib/game/templates.ts';
+import { play } from './sound.tsx';
 import { Split, Left, Right } from './GameShell.tsx';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 
@@ -24,6 +25,7 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
     const best = updateBest(loadWarmup(window.localStorage, profileId), { timeMs, correct });
     if (best !== null) saveWarmup(window.localStorage, profileId, best);
     setResult({ correct, timeMs, best });
+    play('fanfare');
   };
 
   const key = (k: KeyName | 'Backspace' | 'Enter') => {

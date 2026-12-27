@@ -13,6 +13,7 @@ import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
 import BoostBurst, { useBoost } from './Boost.tsx';
 import Chest from './Chest.tsx';
+import { useMuted } from './sound.tsx';
 import { earnsChest } from '@/lib/game/stickers.ts';
 import { isHard } from '@/lib/game/boost.ts';
 import { companionFor, pickLine } from '@/lib/game/companions.ts';
@@ -67,7 +68,7 @@ export default function Reading() {
   const [play, setPlay] = useState<Play | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [showText, setShowText] = useState(true);
-  const [muted, setMuted] = useState(false);
+  const muted = useMuted();
   const [canSpeak, setCanSpeak] = useState(false);
   const shownAt = useRef(Date.now());
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -183,10 +184,10 @@ export default function Reading() {
   const boostFb = play && view === 'quiz' ? feedback(play.state) : null;
   const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('reading', play.level) : false);
 
-  if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
+  if (view === 'loading') return <Shell music={null}><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
     return (
-      <Shell>
+      <Shell music={null}>
         <h1 className="text-3xl font-extrabold">STEM Reading</h1>
         <p className="text-lilac">Please choose your player first.</p>
         <a href="/" className="mt-4 inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night">
@@ -197,7 +198,7 @@ export default function Reading() {
 
   if (view === 'pick' || !play || !progress)
     return (
-      <Shell wide>
+      <Shell music={null} wide>
         <h1 className="text-3xl font-extrabold">
           STEM Reading <span className="ja block text-lg text-sun">科学の読解</span>
         </h1>
@@ -246,7 +247,7 @@ export default function Reading() {
   if (view === 'result' && done) {
     const { result, unlocked } = done;
     return (
-      <Shell>
+      <Shell music={null}>
         <Celebration game="reading" profileId={me?.id ?? ''} result={{ correct: result.correct, total: 4, stars: result.stars }} />
         <section data-testid="reading-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
           <h1 className="text-2xl font-extrabold">
@@ -294,7 +295,7 @@ export default function Reading() {
     </section>
   );
   return (
-    <Shell wide top={quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}>
+    <Shell music={null} wide top={quiz && <p className="font-bold text-lilac">{`Question ${cur.number} of ${cur.of}`}</p>}>
       <Split>
       <Left>
       <h1 className="text-2xl font-extrabold">
@@ -310,11 +311,6 @@ export default function Reading() {
         {quiz && (
           <button type="button" aria-expanded={showText} onClick={() => setShowText((v) => !v)} className={`${btn} border-sky text-sky`}>
             {showText ? 'Hide text' : 'Show text'}
-          </button>
-        )}
-        {canSpeak && (
-          <button type="button" aria-pressed={muted} onClick={() => setMuted((m) => !m)} className={`${btn} ml-auto ${muted ? 'border-sun bg-sun text-night' : 'border-lilac text-lilac'}`}>
-            <span aria-hidden="true">{muted ? '🔇' : '🔊'} </span>Mute
           </button>
         )}
       </div>

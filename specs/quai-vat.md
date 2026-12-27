@@ -17,7 +17,7 @@ một trái tim, Sẻ Dấu giải thích một câu ngắn và từ sai đượ
 
 - ~~Ghi kết quả lên Supabase~~ (Sửa 12/2026: tiến độ và từng câu trả lời được lưu trên Supabase, xem QVT-24..27).
   Báo cáo riêng cho bố mẹ ở `/admin` (từ bé hay sai, biểu đồ theo ngày có cột Quái Vật) vẫn làm sau.
-- Tự điều chỉnh cấp độ, đồng hồ, thưởng tốc độ, âm thanh, dạng Nghe và chọn, quái vật thưởng (mục 11 kịch bản),
+- Tự điều chỉnh cấp độ, đồng hồ, thưởng tốc độ, ~~âm thanh~~ (Sửa 12/2026: đã có, xem SND-09), dạng Nghe và chọn, quái vật thưởng (mục 11 kịch bản),
   quái vật nói câu đùa khi bấm trên bản đồ, quái vật ngủ gật khi bé nghĩ lâu.
 - Thêm câu hỏi qua trang admin hay lưu câu hỏi trên Supabase: câu hỏi chỉ viết trong repo (`content/spelling.json`), dựng sẵn lúc build.
 
