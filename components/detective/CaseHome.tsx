@@ -1,6 +1,7 @@
 'use client';
 // Sổ tay vụ án, trang đầu của Logic Lab (DET-14): 4 tập × 8 vụ, cấp bậc thám tử, và câu đố lưới cũ làm phần thưởng (LGL-16).
 import Shell from '../GameShell.tsx';
+import YourLevel, { MINE } from '../YourLevel.tsx';
 import { RANKS, idOf, nextCase, rankOf, storyOf, totalOf, type CaseSave } from '@/lib/game/cases.ts';
 import { BOOKS } from '@/lib/game/caseList.ts';
 import { isTierOpen, type Tier } from '@/lib/game/tiers.ts';
@@ -9,9 +10,9 @@ import type { Progress } from '@/lib/game/logiclab.ts';
 const EDGE = ['border-mint', 'border-orange', 'border-sky', 'border-grape'];
 const starsText = (n: number) => (n === 1 ? '1 star' : `${n} stars`);
 
-type Props = { save: CaseSave; progress: Progress | null; onCase: (index: number) => void; onTier: (t: Tier) => void };
+type Props = { save: CaseSave; progress: Progress | null; level?: number; onCase: (index: number) => void; onTier: (t: Tier) => void };
 
-export default function CaseHome({ save, progress, onCase, onTier }: Props) {
+export default function CaseHome({ save, progress, level, onCase, onTier }: Props) {
   const next = nextCase(save.stars);
   const rank = rankOf(save.stars);
   const total = totalOf(save.stars);
@@ -51,11 +52,12 @@ export default function CaseHome({ save, progress, onCase, onTier }: Props) {
         {BOOKS.map((b, i) => {
           const tier = (i + 1) as Tier;
           const open = isTierOpen(tier, progress?.unlocked ?? 1);
+          const mine = level === tier; // LVL-08
           return (
-            <section key={b.name} aria-labelledby={`book-${tier}`} className={`flex flex-col gap-2 rounded-3xl border-t-8 bg-night-2 p-3 ${EDGE[i]}`}>
+            <section key={b.name} aria-labelledby={`book-${tier}`} className={`flex flex-col gap-2 rounded-3xl border-t-8 bg-night-2 p-3 ${EDGE[i]} ${mine ? MINE : ''}`}>
               <div>
                 <h2 id={`book-${tier}`} className="text-xl font-extrabold">
-                  {tier}. {b.name}
+                  {tier}. {b.name} {mine && <YourLevel />}
                 </h2>
                 <p className="font-bold text-lilac">
                   {b.skill} · <span className="ja">{b.ja}</span>

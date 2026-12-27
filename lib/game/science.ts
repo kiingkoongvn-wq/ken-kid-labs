@@ -2,7 +2,7 @@
 // Logic thuần, không đụng DOM: mọi hàm trả state mới, thao tác bị bỏ qua thì trả đúng state cũ.
 import content from '../../content/science.json';
 import content5 from '../../content/science-5.json';
-import { rng, type Rng } from './rng.ts';
+import { rng, type Rng, shuffle } from './rng.ts';
 
 export const TOPICS = ['life', 'matter', 'earth_space', 'body', 'energy'] as const;
 export type Topic = (typeof TOPICS)[number];
@@ -29,14 +29,7 @@ export const bankOf = (topic: Topic, tier: SciTier): RawQuestion[] => (tier === 
 const STATION_SIZE = 10;
 const MAX_MS = 3600000;
 
-export function shuffle<T>(r: Rng, xs: readonly T[]): T[] {
-  const a = xs.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(r.next() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+export { shuffle };
 
 // Dựng một câu với thứ tự lựa chọn xáo theo r (dùng cả cho Daily, DLY-05).
 export function makeQuestion(topic: Topic, tier: SciTier, q: number, r: Rng): Question {

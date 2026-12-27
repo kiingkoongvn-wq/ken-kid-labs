@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
+import YourLevel, { MINE } from './YourLevel.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -212,19 +213,21 @@ export default function Reading() {
                 </span>
                 {TOPIC_INFO[t].name} <span className="ja text-sm text-lilac">{TOPIC_INFO[t].ja}</span>
               </h2>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-3">
                 {LEVELS.map((level) => {
                   const open = isTierOpen(level, p.unlocked);
+                  const mine = me?.levels?.reading === level; // LVL-08
                   return (
                     <button
                       key={level}
                       type="button"
                       disabled={!open}
                       onClick={() => begin(t, level, randomSeed(), progress?.read ?? [])}
-                      className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sky px-1 py-2 font-extrabold text-night shadow-[0_4px_0_#2f86c9] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+                      className={`flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sky px-1 py-2 font-extrabold text-night shadow-[0_4px_0_#2f86c9] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none ${mine ? MINE : ''}`}
                     >
                       <span className="text-lg">{LEVEL_NAME[level]}</span>{' '}
-                      <span className="text-sm font-bold">{open ? starsText(p.stars[level - 1]) : 'Locked'}</span>
+                      <span className="text-sm font-bold">{open ? starsText(p.stars[level - 1]) : 'Locked'}</span>{' '}
+                      {mine && <YourLevel />}
                     </button>
                   );
                 })}

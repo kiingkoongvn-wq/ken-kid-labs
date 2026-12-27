@@ -19,7 +19,7 @@ const lastLine = (p) => p.steps[p.steps.length - 1];
 
 describe('CHU-01: danh sách mẫu', () => {
   it('CHU-01: expr.xy rồi func.linear nằm cuối, 17 mẫu cũ giữ nguyên vị trí', () => {
-    expect([...TEMPLATES]).toEqual([...OLD17, ...NEW, ...S2]);
+    expect([...TEMPLATES].slice(0, 21)).toEqual([...OLD17, ...NEW, ...S2]); // Sửa 12/2026 (LVL-05): dạng tiểu học đứng sau
   });
   it('CHU-01: TEMPLATE_INFO có tên tiếng Anh và thuật ngữ Nhật', () => {
     expect(TEMPLATE_INFO['expr.xy'].en.length).toBeGreaterThan(5);

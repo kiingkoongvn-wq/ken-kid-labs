@@ -7,6 +7,7 @@ import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
+import ScienceChoices from './ScienceChoices.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps, type Helps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
@@ -18,6 +19,7 @@ import { companionFor, pickLine } from '@/lib/game/companions.ts';
 import { generate, isTemplate, TEMPLATE_INFO, TIER_NAME, answerText, fmt, linText, tierRange, type Problem, type Template, type Tier } from '@/lib/game/templates.ts';
 import { checkValue, checkStep1, checkStep2, checkLinear, linearAnswer, checkRoot, rootAnswer, ERROR_MESSAGES, type Check } from '@/lib/game/answer.ts';
 import { planSession, insertRetry, skipItem, warmupNeeded, type PlanItem } from '@/lib/game/plan.ts';
+import { mathGrade } from '@/lib/game/kid-levels.ts';
 import { tokyoToday } from '@/lib/game/schedule.ts';
 import { recordMark, type Mark } from '@/lib/game/tier.ts';
 import { createQueue } from '@/lib/game/queue.ts';
@@ -78,9 +80,11 @@ export default function MathDojo() {
       const rv = await api.reviews().catch(() => null);
       const due = Array.isArray(rv?.data?.due) ? (rv!.data!.due as { skill: string }[]).map((d) => d.skill) : [];
       const local = loadLocal(profile.id);
+      const grade = mathGrade(profile); // LVL-06
       setSeed(sd);
-      setItems(planSession({ due, learned: local.learned, tiers: local.tiers, seed: sd, focus: isTemplate(skill) ? skill : undefined }));
-      setState(warmupNeeded(local.warmup, tokyoToday()) ? 'warmup' : 'lesson');
+      setItems(planSession({ due, learned: local.learned, tiers: local.tiers, seed: sd, focus: isTemplate(skill) ? skill : undefined, grade }));
+      // 百ます có số âm nên không dành cho level lớp 1–6 (LVL-07).
+      setState((grade === null || grade > 6) && warmupNeeded(local.warmup, tokyoToday()) ? 'warmup' : 'lesson');
     })();
   }, []);
 
@@ -193,13 +197,26 @@ function Heading({ template, tier, label }: { template: Template; tier: Tier; la
   );
 }
 
+// Thuật ngữ Nhật ở cuối đề tiểu học, ví dụ "(ひき算の筆算)", xuống dòng riêng, chữ nhỏ: phép tính không bị ngắt giữa chừng.
+const splitPrompt = (text: string) => text.match(/^(.+?) (\([^()]*[\u3040-\u30ff\u4e00-\u9fff][^()]*\))$/)?.slice(1) ?? [text];
+const promptSize = (text: string) => (splitPrompt(text)[0].length > 30 ? 'text-xl' : 'text-3xl');
+function Prompt({ text }: { text: string }) {
+  const [main, tag] = splitPrompt(text);
+  return (
+    <>
+      {main}
+      {tag && <span className="ja block text-base font-bold"> {tag}</span>}
+    </>
+  );
+}
+
 function Example({ item, onNext }: { item: PlanItem; onNext: () => void }) {
   const p = useMemo(() => generate(item.template, item.tier, item.seed), [item]);
   return (
     <Split>
       <Left>
       <Heading template={item.template} tier={item.tier} label={<><span className="ja">例題</span> Worked example</>} />
-      <p className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>{p.prompt}</p>
+      <p className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night ${promptSize(p.prompt)}`}><Prompt text={p.prompt} /></p>
       </Left>
       <Right>
       <ol className="flex flex-col gap-2 rounded-2xl bg-night-2 p-4 text-xl">
@@ -249,6 +266,21 @@ function ProblemView({
   const isEq = p.kind === 'equation';
   const isLin = p.kind === 'linear';
   const isRoot = p.kind === 'root';
+  const isChoice = p.kind === 'choice';
+  const [picked, setPicked] = useState<number | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+  // Lời giải làm trang dài ra: nút Next vẫn phải thấy được trên điện thoại (GDN-12).
+  useEffect(() => {
+    if (picked === null) return;
+    // Khung động viên hiện sau một nhịp và đẩy nút xuống, nên kiểm lại vài lần như Chest.tsx.
+    const show = () => nextRef.current?.scrollIntoView({ block: 'nearest' });
+    const frame = requestAnimationFrame(show);
+    const timers = [150, 450].map((ms) => setTimeout(show, ms));
+    return () => {
+      cancelAnimationFrame(frame);
+      timers.forEach(clearTimeout);
+    };
+  }, [picked]);
   const rootConst = p.kind === 'root' && p.solution.constant !== 0;
   const [step, setStep] = useState<1 | 2>(1);
   const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '', rcoef: '', rad: '', rconst: '' });
@@ -278,8 +310,20 @@ function ProblemView({
     started.current = Date.now();
   };
 
+  // Bài tiểu học: bấm lựa chọn là chấm ngay (LVL-07).
+  const pick = (i: number) => {
+    if (p.kind !== 'choice' || feedback) return;
+    const res: Check = { correct: i === p.answer, error: i === p.answer ? null : 'other' };
+    record(null, p.choices[i], res);
+    setPicked(i);
+    setFeedback({ ...res, reveal: answerText(p) });
+    onJudged(`${index}:1`, res.correct);
+    setFinished(true);
+    onFinish(attempts.current, res.correct);
+  };
+
   const check = () => {
-    if (feedback) return;
+    if (feedback || isChoice) return;
     let res: Check;
     let reveal: string | undefined;
     if (isLin) {
@@ -337,7 +381,7 @@ function ProblemView({
 
   const key = (k: KeyName | 'Backspace' | 'Enter') => {
     if (k === 'Enter') return feedback ? next() : check();
-    if (feedback) return;
+    if (feedback || isChoice) return;
     setVals((v) => ({ ...v, [active]: applyKey(v[active], k) }));
   };
   useKeyboard(key, true, p.template === 'neg.mix');
@@ -354,68 +398,72 @@ function ProblemView({
       <Heading template={p.template} tier={item.tier} label={<><span className="ja">類題</span> {item.retry ? 'Try a similar one' : 'Practice'}</>} />
       <HelpCompanion helps={helps} game="math" character={who} stage={stage} expression={feedback ? (feedback.correct ? 'cheer' : 'thinking') : 'thinking'} line={pickLine(who, mood, index + step)} answered={!!feedback} questionKey={`${index}:${step}`} skip={{ used: skip.used, canSkip: step === 1, onSkip: skip.onSkip }} />
       {boostSlot}
-      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night tabular-nums ${p.prompt.length > 30 ? 'text-xl' : 'text-3xl'}`}>
-        {p.prompt}
+      <p data-testid="prompt" className={`rounded-2xl bg-white p-4 text-center low:p-3 short:p-3 font-extrabold text-night tabular-nums ${promptSize(p.prompt)}`}>
+        <Prompt text={p.prompt} />
       </p>
       </Left>
       <Right>
 
-      <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl short:p-2 font-extrabold">
-        {isLin && (
-          <>
-            <span className="w-full text-base font-bold text-lilac">
-              Write the answer as □x + □
-            </span>
-            <span>=</span>
-            <AnswerInput label="Coefficient of x" value={vals.lcoef} active={active === 'lcoef'} onSelect={() => setActive('lcoef')} width="w-20" />
-            <span>x +</span>
-            <AnswerInput label="Constant term" value={vals.lconst} active={active === 'lconst'} onSelect={() => setActive('lconst')} width="w-24" />
-          </>
-        )}
-        {isRoot && (
-          <>
-            <span className="w-full text-base font-bold text-lilac">
-              Write the answer as {rootConst ? '□√□ + □' : '□√□'}, with the smallest number inside √ (√2 = 1√2)
-            </span>
-            <span>=</span>
-            <AnswerInput label="Number in front of the root" value={vals.rcoef} active={active === 'rcoef'} onSelect={() => setActive('rcoef')} width="w-16" />
-            <span>√</span>
-            <AnswerInput label="Number inside the root" value={vals.rad} active={active === 'rad'} onSelect={() => setActive('rad')} width="w-16" />
-            {rootConst && (
-              <>
-                <span>+</span>
-                <AnswerInput label="Whole number" value={vals.rconst} active={active === 'rconst'} onSelect={() => setActive('rconst')} width="w-16" />
-              </>
-            )}
-          </>
-        )}
-        {!isEq && !isLin && !isRoot && (
-          <>
-            <span>{p.template.startsWith('prop.') ? 'y =' : '='}</span>
-            <AnswerInput label="Answer" value={vals.value} active onSelect={() => setActive('value')} width="w-32" />
-          </>
-        )}
-        {isEq && step === 1 && (
-          <>
-            <span className="w-full text-base font-bold text-lilac">
-              Step 1 · <span className="ja">移項</span>: make it □x = □
-            </span>
-            <AnswerInput label="Coefficient of x" value={vals.coef} active={active === 'coef'} onSelect={() => setActive('coef')} width="w-20" />
-            <span>x =</span>
-            <AnswerInput label="Number on the right" value={vals.rhs} active={active === 'rhs'} onSelect={() => setActive('rhs')} width="w-24" />
-          </>
-        )}
-        {isEq && step === 2 && (
-          <>
-            <span className="w-full text-base font-bold text-lilac">
-              Step 2 · {stepLine}, so divide: x = □
-            </span>
-            <span>x =</span>
-            <AnswerInput label="Value of x" value={vals.x} active onSelect={() => setActive('x')} width="w-28" />
-          </>
-        )}
-        <DeleteButton onClick={() => key('Backspace')} />
-      </div>
+      {p.kind === 'choice' ? (
+        <ScienceChoices testId="math-choices" compact={p.choices.every((c) => c.length <= 9)} choices={p.choices} answer={p.answer} picked={picked} onPick={pick} />
+      ) : (
+        <div data-testid="answer-box" className="flex flex-wrap items-center gap-2 rounded-2xl bg-night-2 p-3 text-2xl short:p-2 font-extrabold">
+          {isLin && (
+            <>
+              <span className="w-full text-base font-bold text-lilac">
+                Write the answer as □x + □
+              </span>
+              <span>=</span>
+              <AnswerInput label="Coefficient of x" value={vals.lcoef} active={active === 'lcoef'} onSelect={() => setActive('lcoef')} width="w-20" />
+              <span>x +</span>
+              <AnswerInput label="Constant term" value={vals.lconst} active={active === 'lconst'} onSelect={() => setActive('lconst')} width="w-24" />
+            </>
+          )}
+          {isRoot && (
+            <>
+              <span className="w-full text-base font-bold text-lilac">
+                Write the answer as {rootConst ? '□√□ + □' : '□√□'}, with the smallest number inside √ (√2 = 1√2)
+              </span>
+              <span>=</span>
+              <AnswerInput label="Number in front of the root" value={vals.rcoef} active={active === 'rcoef'} onSelect={() => setActive('rcoef')} width="w-16" />
+              <span>√</span>
+              <AnswerInput label="Number inside the root" value={vals.rad} active={active === 'rad'} onSelect={() => setActive('rad')} width="w-16" />
+              {rootConst && (
+                <>
+                  <span>+</span>
+                  <AnswerInput label="Whole number" value={vals.rconst} active={active === 'rconst'} onSelect={() => setActive('rconst')} width="w-16" />
+                </>
+              )}
+            </>
+          )}
+          {!isEq && !isLin && !isRoot && (
+            <>
+              <span>{p.template.startsWith('prop.') ? 'y =' : '='}</span>
+              <AnswerInput label="Answer" value={vals.value} active onSelect={() => setActive('value')} width="w-32" />
+            </>
+          )}
+          {isEq && step === 1 && (
+            <>
+              <span className="w-full text-base font-bold text-lilac">
+                Step 1 · <span className="ja">移項</span>: make it □x = □
+              </span>
+              <AnswerInput label="Coefficient of x" value={vals.coef} active={active === 'coef'} onSelect={() => setActive('coef')} width="w-20" />
+              <span>x =</span>
+              <AnswerInput label="Number on the right" value={vals.rhs} active={active === 'rhs'} onSelect={() => setActive('rhs')} width="w-24" />
+            </>
+          )}
+          {isEq && step === 2 && (
+            <>
+              <span className="w-full text-base font-bold text-lilac">
+                Step 2 · {stepLine}, so divide: x = □
+              </span>
+              <span>x =</span>
+              <AnswerInput label="Value of x" value={vals.x} active onSelect={() => setActive('x')} width="w-28" />
+            </>
+          )}
+          <DeleteButton onClick={() => key('Backspace')} />
+        </div>
+      )}
 
       {feedback && (
         <div role="status" className={`rounded-2xl p-3 text-lg font-bold ${feedback.correct ? 'bg-mint/20 text-mint' : 'bg-pink/15 text-pink'}`}>
@@ -425,23 +473,30 @@ function ProblemView({
             </p>
           ) : (
             <>
-              <p>{msg?.en}</p>
-              <p className="ja">{msg?.ja}</p>
+              <p>{isChoice ? 'Not quite. Here is how:' : msg?.en}</p>
+              <p className="ja">{isChoice ? 'とき方を見てみよう' : msg?.ja}</p>
               {feedback.reveal && <p className="mt-1 text-white">Answer: {feedback.reveal}</p>}
+              {p.kind === 'choice' && (
+                <div data-testid="math-why" className="mt-1 text-white">
+                  {p.steps.map((s, i) => (
+                    <p key={i}>{s}</p>
+                  ))}
+                </div>
+              )}
             </>
           )}
         </div>
       )}
 
       {/* Đã kiểm tra thì bàn phím nhường chỗ cho lời giải thích và nút Next (GDN-05). */}
-      {!feedback && <Keypad onKey={key} fraction={!isRoot} decimal={p.template === 'neg.mix'} />}
+      {!feedback && !isChoice && <Keypad onKey={key} fraction={!isRoot} decimal={p.template === 'neg.mix'} />}
 
       {feedback && chestSlot}
       {feedback ? (
-        <button type="button" onClick={next} className="h-14 rounded-full low:h-12 short:h-11 bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button ref={nextRef} type="button" onClick={next} className="scroll-mb-4 h-14 rounded-full low:h-12 short:h-11 bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next
         </button>
-      ) : (
+      ) : isChoice ? null : (
         <button type="button" onClick={check} className="h-14 rounded-full low:h-12 short:h-11 bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Check this step
         </button>

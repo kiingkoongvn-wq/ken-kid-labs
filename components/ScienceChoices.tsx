@@ -8,6 +8,7 @@ export default function ScienceChoices({
   gone = [],
   onPick,
   testId = 'science-choices',
+  compact = false,
 }: {
   choices: string[];
   answer: number;
@@ -15,10 +16,11 @@ export default function ScienceChoices({
   gone?: number[];
   onPick: (i: number) => void;
   testId?: string; // STEM Reading dùng lại lưới này với data-testid riêng
+  compact?: boolean; // đáp án là số ngắn (toán tiểu học): lưới 2×2, chữ to
 }) {
   const answered = picked !== null;
   return (
-    <div data-testid={testId} className="flex flex-col gap-2">
+    <div data-testid={testId} className={compact ? 'grid grid-cols-2 gap-3' : 'flex flex-col gap-2'}>
       {choices.map((c, i) => {
         const right = answered && i === answer;
         const wrong = answered && i === picked && i !== answer;
@@ -29,7 +31,7 @@ export default function ScienceChoices({
             type="button"
             disabled={answered || gone.includes(i)}
             onClick={() => onPick(i)}
-            className={`min-h-14 w-full rounded-2xl px-4 py-2 text-left text-lg font-extrabold shadow-[0_4px_0_rgba(0,0,0,.35)] [overflow-wrap:anywhere] ${look}`}
+            className={`min-h-14 w-full rounded-2xl px-4 py-2 font-extrabold ${compact ? 'text-center text-2xl' : 'text-left text-lg'} shadow-[0_4px_0_rgba(0,0,0,.35)] [overflow-wrap:anywhere] ${look}`}
           >
             {right && <span className="mr-2">✓</span>}
             {wrong && <span className="mr-2">✗</span>}

@@ -2,9 +2,10 @@
 // và hai dạng 中2: 式の値 với x, y và 一次関数 (CHU-01..04).
 // Đề sinh từ (mẫu, tầng, seed) nên tái tạo được; lời giải mẫu viết theo cách trình bày của sách giáo khoa Nhật.
 import { rng, nonZero, type Rng } from './rng.ts';
+import { ELEMENTARY_NAMES, MATH_SKILLS, elementaryMath, type ElementarySkill } from './elementary.ts';
 
 // Mẫu mới thêm vào cuối: vị trí trong mảng là một phần của seed, đổi thứ tự sẽ đổi đề của mẫu cũ.
-export const TEMPLATES = [
+const JUNIOR = [
   'neg.add',
   'neg.sub',
   'neg.mul',
@@ -29,7 +30,12 @@ export const TEMPLATES = [
   'neg.mix',
   'sqrt.simplify',
 ] as const;
-export type Template = (typeof TEMPLATES)[number];
+type Junior = (typeof JUNIOR)[number];
+// Dạng tiểu học 小1–小6 (LVL-05) đứng sau các dạng 中学.
+export const ELEMENTARY: readonly ElementarySkill[] = Object.values(MATH_SKILLS).flat();
+export type Template = Junior | ElementarySkill;
+export const TEMPLATES: readonly Template[] = [...JUNIOR, ...ELEMENTARY];
+const isElementary = (t: Template): t is ElementarySkill => (ELEMENTARY as readonly string[]).includes(t);
 export type Tier = 1 | 2 | 3 | 4;
 // Mẫu của mùa 1 chỉ có ba tầng.
 type BaseTier = 1 | 2 | 3;
@@ -51,10 +57,12 @@ export type EquationProblem = {
 export type LinearProblem = { template: Template; kind: 'linear'; prompt: string; steps: string[]; solution: { coef: number; constant: number }; params: Params };
 // 平方根 dạng coef√rad + constant, nhập vào khung □√□ + □ (MHA-17).
 export type RootProblem = { template: Template; kind: 'root'; prompt: string; steps: string[]; solution: { coef: number; rad: number; constant: number }; params: Params };
-export type Problem = (ValueProblem | EquationProblem | LinearProblem | RootProblem) & { tier?: Tier; seed?: number };
+// Bài tiểu học (LVL-07): chọn một trong bốn; answer là vị trí của lựa chọn đúng.
+export type ChoiceProblem = { template: ElementarySkill; kind: 'choice'; prompt: string; steps: string[]; choices: string[]; answer: number; params: Params };
+export type Problem = (ValueProblem | EquationProblem | LinearProblem | RootProblem | ChoiceProblem) & { tier?: Tier; seed?: number };
 
 // Tên dạng hiển thị: tiếng Anh kèm thuật ngữ Nhật.
-export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
+const JUNIOR_INFO: Record<Junior, { en: string; ja: string }> = {
   'neg.add': { en: 'Adding positive and negative numbers', ja: '正負の数の加法' },
   'neg.sub': { en: 'Subtracting positive and negative numbers', ja: '正負の数の減法' },
   'neg.mul': { en: 'Multiplying signed numbers', ja: '正負の数の乗法' },
@@ -77,6 +85,12 @@ export const TEMPLATE_INFO: Record<Template, { en: string; ja: string }> = {
   'neg.mix': { en: 'Signed numbers challenge', ja: '正負の数の総合問題' },
   'sqrt.simplify': { en: 'Square roots challenge', ja: '平方根の計算（√を簡単にする）' },
 };
+// "Rounding がい数" → tên tiếng Anh và thuật ngữ Nhật.
+const split = (name: string) => {
+  const at = name.search(/[^\x20-\x7e]|3つ|1000ま/);
+  return { en: name.slice(0, at).trim(), ja: name.slice(at) };
+};
+export const TEMPLATE_INFO = { ...JUNIOR_INFO, ...Object.fromEntries(ELEMENTARY.map((t) => [t, split(ELEMENTARY_NAMES[t])])) } as Record<Template, { en: string; ja: string }>;
 
 // Khoảng tầng của từng mẫu (MHA-12).
 const SEASON2: readonly Template[] = ['neg.mix', 'sqrt.simplify'];
@@ -130,6 +144,7 @@ const rootText = ({ coef, rad, constant }: { coef: number; rad: number; constant
 export function answerText(p: Problem): string {
   if (p.kind === 'value') return p.text ?? fmt(p.answer);
   if (p.kind === 'root') return rootText(p.solution);
+  if (p.kind === 'choice') return p.choices[p.answer];
   return p.kind === 'linear' ? linText(p.solution.coef, p.solution.constant) : `x = ${fmt(p.solution.x)}`;
 }
 
@@ -146,7 +161,7 @@ function addSteps(a: number, b: number, lead: string): string[] {
 }
 
 // ---------- dựng đề từ tham số ----------
-export function makeProblem(template: Template, params: Params): Problem {
+export function makeProblem(template: Junior, params: Params): Problem {
   const { a = 0, b = 0, c = 0, d = 0 } = params;
   switch (template) {
     case 'neg.add': {
@@ -549,7 +564,7 @@ function sqrtSimplifyParams(tier: Tier, r: Rng): Params {
   return form === 5 ? { form, a, b } : { form, a, b, s: r.next() < 0.5 ? 1 : -1 };
 }
 
-function paramsFor(template: Template, level: Tier, r: Rng): Params {
+function paramsFor(template: Junior, level: Tier, r: Rng): Params {
   if (template === 'neg.mix') return negMixParams(level, r);
   if (template === 'sqrt.simplify') return sqrtSimplifyParams(level, r);
   const tier = Math.min(level, 3) as BaseTier;
@@ -763,7 +778,11 @@ function paramsFor(template: Template, level: Tier, r: Rng): Params {
 
 export function generate(template: Template, tier: Tier, seed: number): Problem {
   const r = rng(seed * 31 + TEMPLATES.indexOf(template) * 7919 + tier);
+  if (isElementary(template)) {
+    const { prompt, choices, answer, why } = elementaryMath(template, Math.min(tier, 3) as BaseTier, r);
+    return { template, kind: 'choice', prompt, choices, answer, steps: why, params: {}, tier, seed };
+  }
   return { ...makeProblem(template, paramsFor(template, tier, r)), tier, seed };
 }
 
-export const isTemplate = (t: unknown): t is Template => typeof t === 'string' && (TEMPLATES as readonly string[]).includes(t);
+export const isTemplate = (t: unknown): t is Template => (TEMPLATES as readonly unknown[]).includes(t);

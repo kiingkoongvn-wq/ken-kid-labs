@@ -13,7 +13,7 @@ export default function Privacy() {
         <h1 className="text-3xl font-extrabold">Quyền riêng tư</h1>
         <p>Kids Lab là trang luyện toán và trí nhớ cho trẻ, do một gia đình tự làm và quản lý. Không có quảng cáo, không bán hay chia sẻ dữ liệu.</p>
         <p>
-          <strong>Ghi:</strong> biệt danh, lớp, màu của bé, mã PIN bố mẹ và của bé (chỉ lưu dạng đã băm), kết quả bài làm, tiến độ các trò chơi, một mã ngẫu nhiên cho mỗi máy, số dòng đã ghi mỗi ngày và kết quả các trận đấu 2 người. Đừng dùng họ tên thật làm biệt danh.
+          <strong>Ghi:</strong> biệt danh, lớp, level từng trò, màu của bé, mã PIN bố mẹ và của bé (chỉ lưu dạng đã băm), kết quả bài làm, tiến độ các trò chơi, một mã ngẫu nhiên cho mỗi máy, số dòng đã ghi mỗi ngày và kết quả các trận đấu 2 người. Đừng dùng họ tên thật làm biệt danh.
         </p>
         <p>
           <strong>Đăng nhập Google:</strong> chỉ hỏi địa chỉ email. Kids Lab không lưu email, tên hay ảnh; chỉ lưu một dấu mã hóa để lần sau nhận ra đúng nhà.

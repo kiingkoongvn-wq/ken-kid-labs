@@ -165,7 +165,7 @@ export default function LogicLab() {
       />
     );
 
-  if (view === 'pick' || !play || !progress) return <CaseHome save={cases} progress={progress} onCase={openCase} onTier={(tier) => begin(tier, randomSeed())} />;
+  if (view === 'pick' || !play || !progress) return <CaseHome save={cases} progress={progress} level={me?.levels?.logic} onCase={openCase} onTier={(tier) => begin(tier, randomSeed())} />;
 
   const { state } = play;
   const { puzzle } = state;

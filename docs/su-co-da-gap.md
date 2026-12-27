@@ -217,7 +217,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** đang đấu mà bấm hay vuốt Back thì rời hẳn trang, mất trận (đã lên trang thật).
 - **Nguyên nhân gốc:** bản đồ, trận đấu và kết quả là các màn trong cùng một địa chỉ, trình duyệt không biết. Test chỉ đi bằng nút trong trang.
 - **Còn sót, 27/12:** bấm Esc rồi Back ngay thì vẫn mất trận: trình duyệt tự đóng hộp hỏi trước, trang biết sau (MAP-38 lúc đỏ lúc xanh trên CI, là lỗi thật).
-- **Chặn bằng:** MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
+- **Chặn bằng:** MAP-39 cho Esc và Back trong cùng một nhịp. MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
 
 ## BH-27: Vùng sau dễ hơn vùng trước, boss đánh nhẹ hơn quái vật đầu game
 
@@ -275,7 +275,13 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** cho chữ xuống dòng ở bất kỳ đâu cùng với độ rộng tối thiểu của cột bên cạnh. Chỉ đo trang có cuộn ngang hay không, không xem ảnh trước khi gửi review.
 - **Chặn bằng:** AUD-08 đòi cột IP có độ rộng tối thiểu và khung cuộn có tên, có `tabindex`. Bảng mới thì thử bằng giá trị dài nhất (IPv6) và nhìn ảnh ở 360 px.
 
-## BH-36: Chỉ soi màn hình lúc đứng yên và lúc còn trống
+## BH-36: Nút đi tiếp chỉ được đo ở một trạng thái
+
+- **Chuyện gì:** toán tiểu học trả lời đúng mà có khung động viên thì nút Next tụt khỏi màn hình điện thoại (soát giao diện thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** lặp lại BH-31. Trang chỉ cuộn một lần lúc bé trả lời, còn khung động viên do component cha chèn vào sau một nhịp; test chỉ đo sau câu sai.
+- **Chặn bằng:** LVL-07 đo nút Next sau câu sai, "Comeback!" và chuỗi 3 ở 360×640 và 390×844. Màn chơi mới thì đo cả hai nhánh đúng và sai, có đủ khung động viên.
+
+## BH-37: Chỉ soi màn hình lúc đứng yên và lúc còn trống
 
 - **Chuyện gì:** soát giao diện Code Quest mới thấy khi robot đang chạy thì khung lệnh dài không vào được bằng bàn phím, và
   trên điện thoại nhỏ khung lệnh bị hàng nút che khi đã ghép nhiều khối. Gợi ý một màn cũng chỉ sai hướng (chưa lên trang thật).
@@ -283,7 +289,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** RBT-20 đo khung lệnh và khối đang chạy ở mọi cỡ màn hình sau khi ghép khối, RBT-19 chạy axe cả lúc robot đang đi.
   Màn có nhiều trạng thái (đang chạy, thắng, thua) thì soi từng trạng thái; gợi ý thì làm theo đúng từng chữ trước khi giao.
 
-## BH-37: Luật chơi chỉ nằm trong spec, bé không được biết
+## BH-38: Luật chơi chỉ nằm trong spec, bé không được biết
 
 - **Chuyện gì:** Logic Lab thám tử dựa vào luật "mỗi bạn một thứ khác nhau" nhưng màn hình không nói. Bé không biết luật thì 11 vụ có
   nhiều đáp án. Bàn phím cũng mất chỗ đứng sau khi chỉ nhầm. Các lần soát trước khi mở pull request bắt được.

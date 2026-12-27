@@ -391,3 +391,23 @@ test('MAP-38: Back khi vừa K.O. vẫn tới màn kết quả; bấm Back hay "
   await expect(fight).toBeVisible();
   expect(page.url()).toBe(url);
 });
+
+test('MAP-39: đang hỏi mà Esc rồi Back trong cùng một nhịp thì trận vẫn còn, trang hỏi lại', async ({ page }) => {
+  await open(page, { path: '/battle/map?view=2d' });
+  await page.getByRole('button', { name: /^Fight!/ }).click();
+  for (let i = 0; i < 3; i++) await page.clock.runFor(900);
+  const question = page.getByTestId('btl-question');
+  const ask = page.getByRole('dialog', { name: 'Leave this fight?' });
+  await expect(question).toBeVisible();
+  await page.goBack();
+  await expect(ask).toBeVisible();
+  // requestClose() là việc trình duyệt làm khi bấm Esc; popstate tới ngay sau, trước mọi lần vẽ lại.
+  await page.evaluate(() => {
+    document.querySelector('dialog').requestClose();
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await page.evaluate(() => new Promise((ok) => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }));
+  await page.clock.runFor(100);
+  await expect(question).toBeVisible();
+  await expect(ask).toBeVisible();
+});

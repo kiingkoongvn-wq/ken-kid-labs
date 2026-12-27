@@ -18,7 +18,7 @@ const S2 = ['neg.mix', 'sqrt.simplify']; // Sửa 12/2026 (MHA-12): hai mẫu m�
 describe('SQR-01: danh sách mẫu', () => {
   it('SQR-01: 3 mẫu mới nằm cuối, 14 mẫu cũ giữ nguyên vị trí', () => {
     // Sửa 12/2026 (CHU-01): sau ba mẫu 平方根 còn hai mẫu 中2.
-    expect([...TEMPLATES]).toEqual([...OLD, ...NEW, ...C2, ...S2]);
+    expect([...TEMPLATES].slice(0, 21)).toEqual([...OLD, ...NEW, ...C2, ...S2]); // Sửa 12/2026 (LVL-05): dạng tiểu học đứng sau
   });
   it('SQR-01: TEMPLATE_INFO có tên tiếng Anh và thuật ngữ Nhật chứa 平方根', () => {
     for (const t of NEW) {
