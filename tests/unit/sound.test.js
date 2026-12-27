@@ -215,6 +215,7 @@ describe('SND-14: bật, tắt nhạc nền', () => {
       expect(grows(log), key).toBe(true);
     }
     stop();
+    expect(vi.getTimerCount()).toBe(0);
     expect(log.gains.some((g) => g.gain.value === 0)).toBe(true);
     expect(grows(log)).toBe(false);
   });

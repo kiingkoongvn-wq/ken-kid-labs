@@ -33,7 +33,7 @@ tiếng đó: dồn dập trong trận, êm lúc bé đang nghĩ.
 | SND-10 | Mọi màn của các game trên có nút "Mute" ("Tắt tiếng" ở trận Quái Vật Tiếng Việt), cao rộng ít nhất 44 px, có `aria-pressed`, trang không cuộn ngang ở 360 px. Mặc định có tiếng. | e2e |
 | SND-11 | Bật Mute thì tắt mọi tiếng, cả tiếng đang kêu, giọng đọc và nhạc nền; máy nhớ lựa chọn đó cho mọi game và lần mở sau (khóa `kl_sound`, chỉ có giá trị `off`; bật tiếng lại thì xóa khóa). | unit, e2e |
 | SND-12 | Có bốn bản nhạc tự viết trong `lib/game/music.ts`: `battle`, `boss` (cùng giai điệu, nhanh hơn), `map`, `calm`. Mỗi vòng dài ít nhất 12 giây, lặp không hụt nhịp; mỗi nốt to không quá 0,12 (nhỏ hơn tiếng đúng, sai); không tệp nhạc, không request. | unit |
-| SND-13 | Nhạc theo màn: trận Brain Battle và đấu 2 người `battle`, boss nổi giận `boss`; chọn chiến binh, bản đồ, trang bị, phòng chờ, kết quả và trận Quái Vật `map`; các game khác `calm`. Trận ngã ngũ thì nhạc dừng cho tiếng K.O., thắng, thua. Reading không có nhạc để bé tập trung đọc. | e2e |
+| SND-13 | Nhạc theo màn: trận Brain Battle và đấu 2 người `battle`, boss nổi giận `boss`; chọn chiến binh, bản đồ, trang bị, phòng chờ, kết quả và trận Quái Vật `map`; các game khác `calm`. Trận ngã ngũ thì nhạc dừng cho tiếng K.O., thắng, thua; màn kết quả đấu 2 người cũng không nhạc. Reading không có nhạc để bé tập trung đọc. | e2e |
 | SND-14 | Nhạc chỉ bắt đầu sau khi bé chạm vào trang; im khi bật Mute, khi chuyển sang thẻ khác hay khi trang đang đọc to; rời màn thì dừng, không bao giờ có hai bản cùng lúc. | unit, e2e |
 
 ## Bảo mật và dữ liệu cá nhân
