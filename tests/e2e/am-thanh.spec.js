@@ -150,6 +150,7 @@ test('SND-07: đấu 2 người hòa có tiếng draw; phòng đóng giữa ch�
   await expect.poll(() => hits(page)).toBe(1);
   reply = { status: 404, json: { error: 'x' } };
   await expect(page.getByText('This room is closed.')).toBeVisible();
+  await page.waitForTimeout(300); // tiếng kêu lại (nếu có) nằm trong effect sau lần vẽ này
   expect(await hits(page)).toBe(1);
   reply = { json: { ...reveal, phase: 'over', result: 'draw' } };
   await btn(page, 'Make a room').click();

@@ -741,7 +741,7 @@ function FightScreen({
           {stage > 0 && <span className="block text-white">{stageTitle(stage)}</span>}
           Round {battle.round + 1} of {battle.questions.length}
         </h1>
-        <SoundButton className="border-lilac px-4 text-lilac aria-pressed:bg-lilac aria-pressed:text-night">Mute</SoundButton>
+        <SoundButton />
       </div>
       <div className="btl-bars flex items-end gap-3">
         <Health name={playerName} hp={battle.hp} max={maxHp(battle)} side="me" />
