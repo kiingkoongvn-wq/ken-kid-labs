@@ -3,6 +3,7 @@
 // Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Xong trận thì gửi trận và từng câu qua hàng đợi (SAV-13).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api, type Profile } from './api.ts';
+import { mapGrade } from '@/lib/game/kid-levels.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
 import { ACTORS, armed, FIGHTERS, FIGHTER_IDS, isFighter, isMonster, moveOf, pickMonster, stageMonster, type ActorId, type Element, type FighterId, type MonsterId, type Move } from './battle/cast.ts';
@@ -181,7 +182,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       if (adventure) {
         const [n, fighter, seed] = [Number(q.get('stage')), q.get('fighter'), Number(q.get('seed'))];
         if (isFighter(fighter)) setSetup((x) => ({ ...x, fighter }));
-        if (!gear && isFighter(fighter) && isOpen(progress.stars, n, profile.grade)) begin({ subject: 'mix', level: 1, fighter }, Number.isInteger(seed) && seed > 0 ? seed : randomSeed(), progress, true, n);
+        if (!gear && isFighter(fighter) && isOpen(progress.stars, n, mapGrade(profile))) begin({ subject: 'mix', level: 1, fighter }, Number.isInteger(seed) && seed > 0 ? seed : randomSeed(), progress, true, n);
         else setView('pick');
         return;
       }
@@ -368,12 +369,12 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const pickFighter = (fighter: FighterId) => setSetup({ ...setup, fighter });
   if (gear) return <GearScreen items={map.items} worn={map.worn} fighter={setup.fighter} onFighter={pickFighter} onWear={putOn} hero={hero} />;
   if (adventure && (view === 'pick' || !battle))
-    return <MapScreen stars={map.stars} items={map.items} extra={(n) => extraMs(map, n) > 0} grade={me.grade} fighter={setup.fighter} onFighter={pickFighter} onFight={enterStage} hero={hero} />;
+    return <MapScreen stars={map.stars} items={map.items} extra={(n) => extraMs(map, n) > 0} grade={mapGrade(me)} from={me.levels?.battle} fighter={setup.fighter} onFighter={pickFighter} onFight={enterStage} hero={hero} />;
   if (view === 'pick' || !battle) return <PickScreen hero={hero} solid={solid} setup={setup} record={record} onChange={setSetup} onFight={quick} />;
   if (view === 'result')
     return (
       <ResultScreen
-        won={stage ? { n: stage, stars: earned.stars, item: earned.item, items: map.items, worn: map.worn, onWear: putOn, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, me.grade) ? () => enterStage(stage + 1) : null } : null}
+        won={stage ? { n: stage, stars: earned.stars, item: earned.item, items: map.items, worn: map.worn, onWear: putOn, best: map.stars[stage - 1], next: stage < STAGES && isOpen(map.stars, stage + 1, mapGrade(me)) ? () => enterStage(stage + 1) : null } : null}
         hero={hero} battle={battle} setup={setup} foe={foe} record={record} profileId={me.id} match={match} onAgain={() => (stage ? enterStage(stage) : quick())} onPick={leave} />
     );
   return (

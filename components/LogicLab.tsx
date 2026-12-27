@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
+import YourLevel, { MINE } from './YourLevel.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
 import Celebration from './Celebration.tsx';
@@ -133,16 +134,18 @@ export default function LogicLab() {
         <div className="grid gap-3 wide:grid-cols-2">
           {TIERS.map((tier) => {
             const open = isTierOpen(tier, progress?.unlocked ?? 1);
+            const mine = me?.levels?.logic === tier; // LVL-08
             return (
               <button
                 key={tier}
                 type="button"
                 disabled={!open}
                 onClick={() => begin(tier, randomSeed())}
-                className="flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none"
+                className={`flex min-h-16 flex-col items-center justify-center rounded-2xl bg-sun px-3 py-2 font-extrabold text-night shadow-[0_4px_0_#c99a00] disabled:bg-night-3 disabled:text-lilac disabled:shadow-none ${mine ? MINE : ''}`}
               >
                 <span className="text-xl">Tier {tier}{tier === 4 ? ' · Expert' : ''}</span>{' '}
-                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>
+                <span className="text-sm font-bold">{open ? starsText(progress?.stars[tier - 1] ?? 0) : 'Locked'}</span>{' '}
+                {mine && <YourLevel />}
               </button>
             );
           })}

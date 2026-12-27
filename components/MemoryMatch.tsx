@@ -102,7 +102,8 @@ export default function MemoryMatch() {
       setMe(profile);
       setTiers(readTiers(profile.id));
       if (!isTheme(theme)) return setView('pick');
-      if (!override) begin(theme, loadTier(storage(), profile.id, theme).tier, seed, true);
+      const fixed = profile.levels?.memory as MemTier | undefined;
+      if (!override) begin(theme, fixed ?? loadTier(storage(), profile.id, theme).tier, seed, !fixed);
     })();
   }, [begin]);
 
@@ -179,6 +180,8 @@ export default function MemoryMatch() {
     if (isDone(next)) finish(game, next);
   };
 
+  // LVL-09: bố mẹ đã đặt level thì mọi chủ đề chơi đúng tầng đó, không tự lên xuống.
+  const fixed = me?.levels?.memory as MemTier | undefined;
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
     return (
@@ -202,7 +205,7 @@ export default function MemoryMatch() {
             <button
               key={t}
               type="button"
-              onClick={() => begin(t, tiers[t]?.tier ?? 1, randomSeed(), true)}
+              onClick={() => begin(t, fixed ?? tiers[t]?.tier ?? 1, randomSeed(), !fixed)}
               className="flex flex-col items-start rounded-3xl bg-night-2 p-4 text-left shadow-[0_4px_0_rgba(0,0,0,.35)]"
             >
               <span aria-hidden="true" className="text-3xl">
@@ -210,7 +213,7 @@ export default function MemoryMatch() {
               </span>
               <span className="text-xl font-extrabold">{THEME_INFO[t].name}</span>
               <span className="ja text-sm text-lilac">{THEME_INFO[t].ja}</span>
-              <span className="mt-1 rounded-full bg-night-3 px-3 py-0.5 text-sm font-bold">Tier {tiers[t]?.tier ?? 1}</span>
+              <span className="mt-1 rounded-full bg-night-3 px-3 py-0.5 text-sm font-bold">Tier {fixed ?? tiers[t]?.tier ?? 1}</span>
             </button>
           ))}
         </div>
@@ -294,7 +297,7 @@ export default function MemoryMatch() {
           <div className="mt-2 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => begin(dealt.theme, (me ? loadTier(storage(), me.id, dealt.theme).tier : dealt.tier) as MemTier, randomSeed(), true)}
+              onClick={() => begin(dealt.theme, fixed ?? ((me ? loadTier(storage(), me.id, dealt.theme).tier : dealt.tier) as MemTier), randomSeed(), !fixed)}
               className="h-12 rounded-full bg-sun px-5 text-lg font-extrabold text-night shadow-[0_4px_0_#c99a00]"
             >
               Play again

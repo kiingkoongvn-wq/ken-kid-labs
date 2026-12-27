@@ -20,6 +20,7 @@ import { loadBattles } from './battles.ts';
 import { loadWeakSpots } from './history.ts';
 import { RETENTION_DAYS, deviceName, loadAccess, type AccessRow } from './access-log.ts';
 import type { BattleItem, WeakSpot } from '../game/history.ts';
+import { GRADES, GRADE_JP, LEVEL_GAMES, cleanKidLevels, type KidLevels } from '../game/kid-levels.ts';
 import { SKILL_GAMES, MIN_SKILL_QUESTIONS, type Skills } from '../game/skills.ts';
 
 export const MIN_ADMIN_PASSWORD = 12;
@@ -43,7 +44,7 @@ export const MAX_ICON_BODY = 300000;
 const ICONS_PATH = '/admin?view=icons';
 
 type Ctx = { request: Request; env: Env };
-type Row = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null; home?: number };
+type Row = { id: string; display_name: string; grade: number; color: string; failed_attempts: number | null; locked_until: string | null; home?: number; levels?: unknown };
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -126,6 +127,7 @@ details.del summary{cursor:pointer;min-height:44px;display:flex;align-items:cent
 .add{border:2px dashed #64748b;background:#fff}
 .add .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}.add .fields label{margin:.4rem 0}.add .fields input,.add .fields select{width:100%}
 .add .wide{grid-column:1/-1}
+.levels{margin:.75rem 0}.levels .fields,.add .levels .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:0 1rem}.levels select{width:100%}.levels label{font-size:.95rem}
 .empty{border:2px dashed #64748b;background:#fff;border-radius:14px;padding:1.25rem;margin:0}
 .login{max-width:26rem;margin:8vh auto 0}
 .login .brand{margin-bottom:1rem}.login input{width:100%}.login button{width:100%;margin-top:.5rem}
@@ -158,7 +160,7 @@ td{text-align:right}thead th:not(:first-child){text-align:right}.access td,.acce
 .preview.has{border-style:solid;border-color:var(--ink);background:#fff}
 .preview img{display:block;border-radius:8px;object-fit:contain}
 @media (max-width:760px){.skills-grid{grid-template-columns:1fr}.slots{grid-template-columns:1fr}}
-@media (max-width:600px){body{background-size:20px 20px}main{padding:1rem .75rem 2.5rem}h1{font-size:1.5rem}.top-in{padding:.4rem .75rem}.panel{padding:1rem;border-radius:14px}.kids{grid-template-columns:1fr}.add .fields{grid-template-columns:1fr}.actions{flex-direction:column;align-items:stretch}form.inline{display:flex;width:100%}form.inline label{flex:1 1 100%}.pin input{width:100%}input,select,button,.btn{width:100%;justify-content:center}.stats{grid-template-columns:1fr 1fr;gap:.5rem}.tile{padding:.6rem .75rem}.tile-k{font-size:.8rem}.tile-v{font-size:1.5rem}.col span:nth-of-type(n+2){display:none}.col:nth-child(even) span{visibility:hidden}.col{font-size:.68rem}.chart{gap:2px}td,th{padding:.45rem .4rem;font-size:.875rem}caption{padding:.5rem}.games li{grid-template-columns:6.5rem 1fr 3.25rem;gap:.5rem;font-size:.9rem}nav{width:100%}nav ul{width:100%}nav li{flex:1}nav a{width:100%;justify-content:center}}
+@media (max-width:600px){body{background-size:20px 20px}main{padding:1rem .75rem 2.5rem}h1{font-size:1.5rem}.top-in{padding:.4rem .75rem}.panel{padding:1rem;border-radius:14px}.kids{grid-template-columns:1fr}.add .fields,.levels .fields,.add .levels .fields{grid-template-columns:1fr}.actions{flex-direction:column;align-items:stretch}form.inline{display:flex;width:100%}form.inline label{flex:1 1 100%}.pin input{width:100%}input,select,button,.btn{width:100%;justify-content:center}.stats{grid-template-columns:1fr 1fr;gap:.5rem}.tile{padding:.6rem .75rem}.tile-k{font-size:.8rem}.tile-v{font-size:1.5rem}.col span:nth-of-type(n+2){display:none}.col:nth-child(even) span{visibility:hidden}.col{font-size:.68rem}.chart{gap:2px}td,th{padding:.45rem .4rem;font-size:.875rem}caption{padding:.5rem}.games li{grid-template-columns:6.5rem 1fr 3.25rem;gap:.5rem;font-size:.9rem}nav{width:100%}nav ul{width:100%}nav li{flex:1}nav a{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}`;
 
 type Nav = 'home' | 'icons' | null;
@@ -199,7 +201,25 @@ const bad = (msg: string, back = '/admin') =>
 const upstream = (back = '/admin') =>
   page(502, `<div class="panel"><h1>Chưa lưu được</h1><p class="msg" role="alert">Không kết nối được cơ sở dữ liệu. Thử lại sau nhé.</p><p><a class="btn ghost" href="${back}">Quay lại</a></p></div>`, {}, navOf(back));
 
-export const GRADE_JP: Record<string, string> = { '7': '中1', '8': '中2', '9': '中3' };
+export { GRADE_JP };
+
+// ---------- ô chọn lớp và level từng trò, dùng chung cho /admin và /bo-me (LVL-02, LVL-03) ----------
+const option = (value: number | string, label: string, on: boolean) => `<option value="${value}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+// now bỏ trống ở form tạo mới: bắt bố mẹ chọn, không để sẵn lớp 1 dễ bấm nhầm.
+export const gradeSelect = (now?: number) => `<label>Lớp <select name="grade"${now ? '' : ' required'}>${now ? '' : '<option value="">Chọn lớp</option>'}${GRADES.map((g) => option(g, `Lớp ${g} (${GRADE_JP[g]})`, g === now)).join('')}</select></label>`;
+export function levelFields(raw?: unknown) {
+  const now = cleanKidLevels(raw);
+  const fields = LEVEL_GAMES.map((g) => `<label>${esc(g.name)} <select name="level_${g.id}">${option('', 'Tự động', false)}${g.options.map(([n, label]) => option(n, label, n === now[g.id])).join('')}</select></label>`).join('');
+  return `<fieldset class="levels"><legend>Level từng trò</legend><p class="hint">Chọn riêng từng trò, không cần theo lớp. Để “Tự động” thì toán và bản đồ theo lớp của bé.</p><div class="fields">${fields}</div></fieldset>`;
+}
+// Các level đã đặt, hiện trên thẻ của bé.
+export function levelChips(raw: unknown) {
+  const now = cleanKidLevels(raw);
+  return LEVEL_GAMES.flatMap((g) => g.options.filter(([n]) => n === now[g.id]).map(([, label]) => `<li class="chip">${esc(`${g.short}: ${label}`)}</li>`)).join('');
+}
+export const editKidForm = (path: string, k: { id: string; display_name: string; grade: number; levels?: unknown }) =>
+  `<details class="del edit"><summary>Sửa tên, lớp, level…</summary>
+<form method="post" action="${path}"><input type="hidden" name="action" value="edit"><input type="hidden" name="id" value="${esc(k.id)}"><label>Biệt danh <input name="name" maxlength="20" value="${esc(k.display_name)}" required></label>${gradeSelect(k.grade)}${levelFields(k.levels)}<button type="submit">Lưu thay đổi</button></form></details>`;
 
 function dashboard(rows: Row[]) {
   const colorOptions = COLORS.map((c) => `<option value="${c}">${c}</option>`).join('');
@@ -217,11 +237,12 @@ function dashboard(rows: Row[]) {
     const jp = Object.hasOwn(GRADE_JP, String(r.grade)) ? ` (${esc(GRADE_JP[String(r.grade)])})` : '';
     return `<article class="card kid" aria-labelledby="kid-${esc(r.id)}">
 <div class="kid-head"><span class="seal ${color}" aria-hidden="true">${initial}</span><div><h2 id="kid-${esc(r.id)}">${esc(r.display_name)}</h2>
-<ul class="tags"><li class="chip">Nhà ${esc(r.home ?? FAMILY_HOME)}</li><li class="chip">Lớp ${esc(r.grade)}${jp}</li><li class="chip"><span class="dot ${color}" aria-hidden="true"></span>màu ${esc(r.color)}</li></ul></div></div>
+<ul class="tags"><li class="chip">Nhà ${esc(r.home ?? FAMILY_HOME)}</li><li class="chip">Lớp ${esc(r.grade)}${jp}</li><li class="chip"><span class="dot ${color}" aria-hidden="true"></span>màu ${esc(r.color)}</li>${levelChips(r.levels)}</ul></div></div>
 ${status}
 <div class="actions"><a class="btn ghost" href="/admin?kid=${esc(r.id)}">Xem tiến bộ</a>
 <form class="inline pin" method="post" action="/admin"><input type="hidden" name="action" value="reset_pin"><input type="hidden" name="id" value="${esc(r.id)}">
 <label>PIN mới <span class="hint">4–6 chữ số</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" size="6" required></label><button type="submit">Đổi PIN</button></form></div>
+${editKidForm('/admin', r)}
 <details class="del"><summary>Xóa hồ sơ…</summary><p class="warn">Xóa hồ sơ là xóa luôn mọi kết quả học của bé. Không khôi phục được.</p>
 <form method="post" action="/admin"><input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="${esc(r.id)}">
 <button class="danger" type="submit">Xóa hồ sơ và kết quả</button></form></details></article>`;
@@ -231,10 +252,10 @@ ${status}
     : '<p class="muted">Chưa có hồ sơ nào. Thêm hồ sơ đầu tiên ở bên dưới.</p>';
   const add = `<form class="card add" method="post" action="/admin"><h2>Thêm hồ sơ</h2><input type="hidden" name="action" value="create">
 <div class="fields"><label class="wide">Biệt danh (1–20 ký tự) <input name="name" maxlength="20" required></label>
-<label>Lớp <select name="grade"><option value="7">中1 (lớp 7)</option><option value="8">中2 (lớp 8)</option><option value="9">中3 (lớp 9)</option></select></label>
+${gradeSelect()}
 <label>Màu <select name="color">${colorOptions}</select></label>
 <label>PIN <span class="hint">PIN 4–6 chữ số, bé dùng để vào chơi</span><input name="pin" inputmode="numeric" pattern="[0-9]{4,6}" required></label>
-<label>Nhà số <span class="hint">nhà 1 là nhà của mã gia đình</span><input name="home" type="number" min="1" max="${MAX_HOME}" value="${FAMILY_HOME}" required></label></div>
+<label>Nhà số <span class="hint">nhà 1 là nhà của mã gia đình</span><input name="home" type="number" min="1" max="${MAX_HOME}" value="${FAMILY_HOME}" required></label></div>${levelFields()}
 <div class="actions"><button type="submit">Tạo hồ sơ</button></div></form>`;
   const parentPin = `<form class="card" method="post" action="/admin"><h2>Mã PIN bố mẹ</h2><input type="hidden" name="action" value="reset_parent_pin">
 <p class="muted">Dùng khi một nhà quên mã PIN 6 chữ số của trang Bố mẹ. Đặt mã mới cũng mở khóa trang đó.</p>
@@ -474,7 +495,7 @@ export async function handleAdminGet({ request, env }: Ctx) {
       const [meta, names] = await Promise.all([listMeta(env), listNames(env)]);
       return iconsPage(meta, names);
     }
-    const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until,home&order=home.asc,created_at.asc&limit=200');
+    const rows = await sbJson<Row[]>(cfg, 'kid_profiles?select=id,display_name,grade,color,failed_attempts,locked_until,home,levels&order=home.asc,created_at.asc&limit=200');
     return dashboard(rows || []);
   } catch {
     return upstream(url.searchParams.getAll('view').join() === 'icons' ? ICONS_PATH : '/admin');
@@ -495,11 +516,28 @@ export function readKidFields(form: URLSearchParams, full: boolean) {
   const color = form.get('color') || '';
   const pin = form.get('pin') || '';
   if (name.length < 1 || [...name].length > 20 || CONTROL.test(name)) return 'Biệt danh cần 1–20 ký tự.';
-  if (!/^[789]$/.test(grade)) return 'Lớp phải là 7, 8 hoặc 9.';
+  if (!/^[1-9]$/.test(grade)) return 'Lớp phải từ 1 đến 9.';
   if (full && !(COLORS as readonly string[]).includes(color)) return 'Màu không hợp lệ.';
   if (full && !PIN_RE.test(pin)) return 'PIN cần 4–6 chữ số.';
-  return { name, grade: Number(grade), color, pin };
+  const levels = readLevels(form);
+  if (typeof levels === 'string') return levels;
+  return { name, grade: Number(grade), color, pin, ...(levels ? { levels } : {}) };
 }
+
+// Form không có ô level nào (trang cũ còn mở) thì trả undefined để giữ nguyên level đang lưu (LVL-03).
+function readLevels(form: URLSearchParams): KidLevels | string | undefined {
+  if (!LEVEL_GAMES.some((g) => form.has(`level_${g.id}`))) return undefined;
+  const out: KidLevels = {};
+  for (const g of LEVEL_GAMES) {
+    const v = form.get(`level_${g.id}`) ?? '';
+    if (v === '') continue;
+    const hit = g.options.find(([n]) => String(n) === v);
+    if (!hit) return `Level của ${g.short} không hợp lệ.`;
+    out[g.id] = hit[0];
+  }
+  return out;
+}
+export const kidEdit = ({ name, grade, levels }: { name: string; grade: number; levels?: KidLevels }) => ({ display_name: name, grade, ...(levels ? { levels } : {}) });
 
 export async function handleAdminPost({ request, env }: Ctx) {
   const delay = slowDown();
@@ -534,7 +572,7 @@ export async function handleAdminPost({ request, env }: Ctx) {
     if (action === 'create') {
       const fields = readKidFields(form, true);
       if (typeof fields === 'string') return bad(fields);
-      const row: Record<string, unknown> = { display_name: fields.name, grade: fields.grade, color: fields.color, pin_hash: await hashPin(fields.pin) };
+      const row: Record<string, unknown> = { display_name: fields.name, grade: fields.grade, color: fields.color, pin_hash: await hashPin(fields.pin), ...(fields.levels ? { levels: fields.levels } : {}) };
       if (form.has('home')) {
         const home = parseHome(form.get('home'));
         if (!home || home > MAX_HOME) return bad(BAD_HOME);
@@ -594,6 +632,12 @@ export async function handleAdminPost({ request, env }: Ctx) {
       const body = { pin_hash: await hashPin(pin), failed_attempts: 0, locked_until: null };
       await sbJson(cfg, `kid_profiles?id=eq.${id.toLowerCase()}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(body) });
       return redirect();
+    }
+    if (action === 'edit') {
+      const fields = readKidFields(form, false);
+      if (typeof fields === 'string') return bad(fields);
+      const hit = await sbJson<unknown[]>(cfg, `kid_profiles?id=eq.${id.toLowerCase()}&select=id`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(kidEdit(fields)) });
+      return hit?.length ? redirect() : page(404, '<div class="panel"><h1>Không tìm thấy hồ sơ</h1><p class="msg" role="alert">Hồ sơ này không còn nữa.</p><p><a class="btn ghost" href="/admin">Quay lại</a></p></div>', {}, 'home');
     }
     if (action === 'delete') {
       await sbJson(cfg, `kid_profiles?id=eq.${id.toLowerCase()}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });

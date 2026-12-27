@@ -1,5 +1,7 @@
 // Gọi API của chính Kids Lab từ trình duyệt. Không gửi mã hồ sơ: máy chủ lấy từ cookie.
-export type Profile = { id: string; name: string; grade: number; color: string };
+import type { KidLevels } from '@/lib/game/kid-levels.ts';
+// levels: chỉ có ở /api/me, khi bố mẹ đã đặt level (LVL-04).
+export type Profile = { id: string; name: string; grade: number; color: string; levels?: KidLevels };
 
 async function call(path: string, init?: RequestInit) {
   const res = await fetch(path, {
