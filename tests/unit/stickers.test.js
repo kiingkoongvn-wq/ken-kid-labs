@@ -131,9 +131,9 @@ describe('STK-06, STK-11: kiểm nguồn', () => {
 
   // Sửa 12/2026 (STK-15..17): sticker lưu cả trên máy chủ qua /api/stickers và migration 0009; phía trình duyệt vẫn không gọi
   // Supabase hay fetch trực tiếp (chỉ qua components/api.ts), không biến môi trường.
-  it('STK-11: phía trình duyệt không gọi Supabase hay fetch trực tiếp; API sticker chỉ có ở /api/stickers; migration cuối là 0017', () => {
+  it('STK-11: phía trình duyệt không gọi Supabase hay fetch trực tiếp; API sticker chỉ có ở /api/stickers; migration cuối là 0019', () => {
     expect(existsSync(new URL('app/api/stickers/route.ts', ROOT))).toBe(true);
     for (const f of ['lib/game/stickers.ts', 'components/Chest.tsx', 'components/StickerBook.tsx']) expect(read(f), f).not.toMatch(/fetch\s*\(|process\.env|supabase|sbJson/i);
-    expect(readdirSync(new URL('supabase/migrations/', ROOT)).sort().at(-1)).toBe('0017_kid_levels.sql'); // Sửa 12/2026 (MHA-11, SAV-01, BTL-28, MAP-11, GGL-19, GGL-24)
+    expect(readdirSync(new URL('supabase/migrations/', ROOT)).sort().at(-1)).toBe('0019_kid_levels.sql'); // Sửa 12/2026 (DAU-11, MHA-11, SAV-01, BTL-28, MAP-11, GGL-19, GGL-24)
   });
 });

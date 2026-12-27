@@ -28,6 +28,7 @@ export default function Parents() {
             Mỗi bài làm: dạng bài, mức độ (số từ 1 đến 5: tầng Expert của Science Quiz, Logic Lab và Code Quest ghi là 4, tầng 5 “Chuyên gia” của Science Quiz ghi là 5, mức B3 của STEM Reading ghi là 3), câu trả lời, đúng hay sai, mã lỗi, thời gian làm, có dùng thẻ gợi ý hay không. Đây là kết quả học dùng để lên lịch ôn và phân tích
             sau này.
           </li>
+          <li>Đấu 2 người trong Brain Battle: hai hồ sơ trong trận, chiến binh, môn, mức, các lựa chọn đã bấm và lúc bấm, người thắng, máu còn lại. Bé nhà khác chỉ thấy biệt hiệu do máy đặt.</li>
           <li>Lịch ôn của từng dạng bài (mức nhớ và ngày ôn tiếp theo).</li>
           <li>
             Mỗi ván Memory Match (lật thẻ tìm cặp): chủ đề, tầng, số cặp, số lượt, số sao, thời gian chơi và đạt hay chưa; không ghi chữ nào của

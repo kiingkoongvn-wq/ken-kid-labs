@@ -34,6 +34,8 @@ export const api = {
     const ids = items.some((x) => x.cid) ? items.map((x) => x.cid ?? crypto.randomUUID()) : undefined;
     return call('/api/attempts', { method: 'POST', body: JSON.stringify({ id, attempts, ids }) });
   },
+  duel: (room?: string) => call(room ? `/api/duel?room=${room}` : '/api/duel'), // DAU-05
+  duelDo: (body: Record<string, unknown>) => call('/api/duel', { method: 'POST', body: JSON.stringify(body) }),
   battles: (id: string, battles: unknown[]) => call('/api/battles', { method: 'POST', body: JSON.stringify({ id, battles }) }), // SAV-09
   history: () => call('/api/history'), // SAV-15
   saveGet: () => call('/api/save'), // SAV-07

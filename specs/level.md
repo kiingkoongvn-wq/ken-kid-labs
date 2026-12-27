@@ -4,7 +4,7 @@
 - **Trạng thái:** đã duyệt (yêu cầu của chủ dự án 26/12/2026)
 - **File liên quan:** `lib/game/kid-levels.ts`, `lib/game/elementary.ts`, `lib/game/templates.ts`, `lib/game/plan.ts`,
   `lib/server/admin.ts`, `lib/server/family-page.ts`, `lib/server/profiles.ts`, `components/MathDojo.tsx`,
-  `supabase/migrations/0017_kid_levels.sql`
+  `supabase/migrations/0019_kid_levels.sql`
 
 ## Mục tiêu
 
@@ -34,7 +34,7 @@ Mỗi môn có cách gọi level riêng: Toán theo lớp, Khoa học theo Easy�
 
 | Mã | Khi … thì … | Kiểm bằng |
 |---|---|---|
-| LVL-01 | Migration `0017_kid_levels.sql` nới `kid_profiles.grade` thành 1–9 và thêm cột `levels` (jsonb, object, mặc định `{}`, tối đa 300 ký tự). Không xóa hay sửa dữ liệu cũ, không đổi quyền hay RLS; bản web đang chạy vẫn dùng được. | unit |
+| LVL-01 | Migration `0019_kid_levels.sql` nới `kid_profiles.grade` thành 1–9 và thêm cột `levels` (jsonb, object, mặc định `{}`, tối đa 300 ký tự). Không xóa hay sửa dữ liệu cũ, không đổi quyền hay RLS; bản web đang chạy vẫn dùng được. | unit |
 | LVL-02 | Khi tạo hồ sơ ở `/bo-me` hay `/admin` thì chọn được lớp 1–9 (không chọn sẵn lớp nào) và level của từng trò trong bảng trên; để "Tự động" thì trò đó không được ghi. Lớp và level độc lập (lớp 3, toán lớp 6 ghi được). Lớp ngoài 1–9, level không có trong bảng thì 400 và không ghi gì. | unit |
 | LVL-03 | Khi sửa hồ sơ đã có ở `/bo-me` hay `/admin` thì đổi được tên, lớp và level; form hiện đúng giá trị đang lưu; chọn lại "Tự động" thì bỏ level của trò đó. Form gửi thiếu hẳn phần level (trang cũ còn mở) thì level đang có được giữ nguyên. Thẻ của bé hiện các level đã đặt. | unit |
 | LVL-04 | `GET /api/me` có thêm `levels` khi bố mẹ đã đặt level (chỉ trò và level hợp lệ; dữ liệu lạ trong cơ sở dữ liệu bị bỏ); chưa đặt thì phản hồi như cũ. `GET /api/profiles` không trả level. | unit |

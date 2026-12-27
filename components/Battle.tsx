@@ -529,7 +529,7 @@ function LeaveFight({ onStay, onLeave }: { onStay: () => void; onLeave: () => vo
   );
 }
 
-function Health({ name, hp, max, side }: { name: string; hp: number; max: number; side: 'me' | 'foe' }) {
+export function Health({ name, hp, max, side }: { name: string; hp: number; max: number; side: 'me' | 'foe' }) {
   const low = hp <= max * 0.3;
   return (
     <div className="min-w-0 flex-1">
@@ -577,7 +577,7 @@ function Guard() {
   );
 }
 
-function Arena({ solid, onFlat, battle, setup, foe, stage, worn, fx, count }: Look3D & { worn: Worn; battle: BattleState; setup: Setup; foe: MonsterId; stage: number; fx: Fx | null; count: number | null }) {
+export function Arena({ solid, onFlat, battle, setup, foe, stage, worn, fx, count }: Look3D & { worn: Worn; battle: BattleState; setup: Setup; foe: MonsterId; stage: number; fx: Fx | null; count: number | null }) {
   const rage = raging(battle);
   const look = useMemo(() => (stage ? lookOf(stage, rage) : PLAIN), [stage, rage]);
   const [spent, setSpent] = useState(0); // đòn đã diễn xong

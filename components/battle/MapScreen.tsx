@@ -29,7 +29,7 @@ export function Stars({ n, title }: { n: number; title: string }) {
   );
 }
 
-export function ModeTabs({ now }: { now: 'quick' | 'map' }) {
+export function ModeTabs({ now }: { now: 'quick' | 'map' | 'duel' }) {
   const tab = (id: typeof now, href: string, name: string, ja: string) => (
     <a href={href} aria-current={now === id ? 'page' : undefined} className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 text-center font-extrabold leading-tight ${now === id ? 'bg-lilac text-night' : 'text-lilac'}`}>
       <span>
@@ -38,9 +38,10 @@ export function ModeTabs({ now }: { now: 'quick' | 'map' }) {
     </a>
   );
   return (
-    <nav aria-label="Game mode" className="grid grid-cols-2 gap-1 rounded-2xl border-2 border-night-3 bg-night-2 p-1 text-lg">
+    <nav aria-label="Game mode" className="grid grid-cols-3 gap-1 rounded-2xl border-2 border-night-3 bg-night-2 p-1 text-base sm:text-lg">
       {tab('map', '/battle/map', 'Adventure Map', '冒険')}
       {tab('quick', '/battle', 'Quick Fight', '対戦')}
+      {tab('duel', '/battle/duel', '2 Players', '二人')}
     </nav>
   );
 }

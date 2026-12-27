@@ -43,12 +43,12 @@ const PAGES = [['/admin', admin], ['/bo-me', family]];
 const writes = (f, method) => f.mock.calls.filter(([u, i]) => u.includes('kid_profiles') && i?.method === method);
 const NEW = { action: 'create', name: 'Út', grade: '3', color: 'pink', pin: '2468' };
 
-describe('LVL-01: migration 0017', () => {
+describe('LVL-01: migration 0019', () => {
   it('LVL-01: chỉ nới lớp và thêm cột levels; không đụng dữ liệu, quyền hay RLS', () => {
     const dir = new URL('../../supabase/migrations/', import.meta.url);
     const files = readdirSync(dir).sort();
-    expect(files[files.indexOf('0017_kid_levels.sql') - 1]).toMatch(/^0016_/);
-    const sql = readFileSync(new URL('0017_kid_levels.sql', dir), 'utf8').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
+    expect(files[files.indexOf('0019_kid_levels.sql') - 1]).toMatch(/^0018_/);
+    const sql = readFileSync(new URL('0019_kid_levels.sql', dir), 'utf8').replace(/--.*$/gm, '').toLowerCase().replace(/\s+/g, ' ');
     expect(sql).toContain('check (grade between 1 and 9)');
     expect(sql).toMatch(/add column (if not exists )?levels jsonb not null default '{}'::jsonb/);
     expect(sql).toContain("jsonb_typeof(levels) = 'object'");

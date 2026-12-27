@@ -15,7 +15,7 @@ hình, tên, chữ và mã nguồn ở đây tự làm, không chép hình của
 
 ## Ngoài phạm vi
 
-- Đấu với người khác, qua mạng hay chung máy (chủ dự án chọn chỉ đấu với máy); bảng xếp hạng.
+- Đấu với người khác chung máy. (Sửa 12/2026: đấu 2 người qua mạng và bảng xếp hạng làm ở [duel.md](duel.md), theo yêu cầu mới của chủ dự án.)
 - Soạn câu hỏi mới: dùng ngân hàng Science tầng 1–3, sáu mẫu số âm của Math Dojo, từ vựng của Memory Match và STEM Reading, câu
   chính tả của Quái Vật Tiếng Việt. Dạng xếp chữ (build, order) và dạng chọn cả câu (sentence, đề nào cũng giống nhau) không dùng.
 
