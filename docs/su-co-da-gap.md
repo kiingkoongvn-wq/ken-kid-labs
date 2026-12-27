@@ -262,7 +262,13 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
 - **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.
 
-## BH-34: Chỉ soi màn hình lúc đứng yên và lúc còn trống
+## BH-34: Câu trả lời sát giờ bị mất ở đấu 2 người
+
+- **Chuyện gì:** bé bấm lúc còn 1 giây thì câu đã đóng, màn hình vẫn ghi đang chờ bạn; khác mức thì một bé còn đồng hồ mà câu không được tính (soát thấy, chưa lên trang thật).
+- **Nguyên nhân gốc:** cửa sổ ân hạn đặt ở chỗ nhận nhưng câu lại đóng đúng giờ; phía máy bé không xem kết quả POST; test chỉ thử hai bé cùng mức, trả lời đúng giờ.
+- **Chặn bằng:** DAU-01, DAU-04 thử câu trả lời ở giờ + 0,3 giây và hai mức khác nhau. Trò nhiều máy thì thử cả lúc mạng trễ và lúc hai bên khác cấu hình.
+
+## BH-35: Chỉ soi màn hình lúc đứng yên và lúc còn trống
 
 - **Chuyện gì:** soát giao diện Code Quest mới thấy khi robot đang chạy thì khung lệnh dài không vào được bằng bàn phím, và
   trên điện thoại nhỏ khung lệnh bị hàng nút che khi đã ghép nhiều khối. Gợi ý một màn cũng chỉ sai hướng (chưa lên trang thật).
