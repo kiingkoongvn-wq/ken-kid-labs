@@ -392,7 +392,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
           ← Kids Lab
         </a>
-        <SoundButton />
+        <SoundButton music="map" />
       </div>
       {children}
     </main>
@@ -741,7 +741,7 @@ function FightScreen({
           {stage > 0 && <span className="block text-white">{stageTitle(stage)}</span>}
           Round {battle.round + 1} of {battle.questions.length}
         </h1>
-        <SoundButton />
+        <SoundButton music={battle.status !== 'play' ? null : raging(battle) ? 'boss' : 'battle'} />
       </div>
       <div className="btl-bars flex items-end gap-3">
         <Health name={playerName} hp={battle.hp} max={maxHp(battle)} side="me" />

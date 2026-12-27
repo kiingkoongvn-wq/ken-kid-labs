@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures.js';
 import AxeBuilder from '@axe-core/playwright';
 import { mockApi, KEN } from './api-mock.js';
+import { fakeAudio } from '../helpers/audio.js';
+
+const { beatsAt } = await import('../../lib/game/music.ts');
 
 const KEY = `kl_map_${KEN.id}`;
 const ALL = Array.from({ length: 55 }, (_, i) => i + 1);
@@ -241,9 +244,10 @@ test('MAP-18, MAP-21, MAP-23: bản 2D có đủ năm cấp quái vật và năm
   expect(seen.size).toBe(10);
 });
 
-test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé', async ({ page }) => {
+test('MAP-22, MAP-23, SND-13: boss còn nửa máu thì đổi dạng, báo cho bé và nhạc dồn dập hơn', async ({ page }) => {
   const path = '/battle/map?stage=11&fighter=ren&seed=2&view=2d';
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(`{ const { Ctx, log } = (${fakeAudio.toString()})(); window.AudioContext = Ctx; window.__audio = log; }`);
   await open(page, { path, map: Object.fromEntries(ALL.map((n) => [n, 2])) });
   const known = await learn(page, path);
   await page.goto(path);
@@ -266,6 +270,10 @@ test('MAP-22, MAP-23: boss còn nửa máu thì đổi dạng và báo cho bé',
   await expect(banner).toHaveCount(0);
   await page.clock.runFor(1700);
   await expect(banner).toBeVisible();
+  const opening = (name) => Array.from({ length: 8 }, (_, n) => beatsAt(name, n)).flat().map((b) => b.hz).join();
+  const played = (await page.evaluate(() => window.__audio.music)).join();
+  expect(played.startsWith(opening('battle'))).toBe(true);
+  expect(played).toContain(opening('boss'));
   const clash = await banner.evaluate((el) => {
     const a = el.getBoundingClientRect();
     return [...document.querySelectorAll('.btl-top, .btl-cutin, .btl-head > *')].filter((x) => {

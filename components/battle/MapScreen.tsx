@@ -90,7 +90,7 @@ export default function MapScreen({ stars, items, extra, grade, from, fighter, o
         <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">
           ← Kids Lab
         </a>
-        <SoundButton />
+        <SoundButton music="map" />
       </div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h1 className="text-3xl font-extrabold sm:text-4xl">

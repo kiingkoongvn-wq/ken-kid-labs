@@ -2,9 +2,10 @@
 // Màn rộng (máy tính, điện thoại xoay ngang) chia hai cột: Left là đề bài, Right là chỗ trả lời, Below nằm dưới đề bài.
 // Điện thoại dọc xếp lần lượt Left, Right, Below.
 import type { ReactNode } from 'react';
+import type { TuneName } from '@/lib/game/music.ts';
 import { SoundButton } from './sound.tsx';
 
-export default function GameShell({ children, top, wide = false }: { children: ReactNode; top?: ReactNode; wide?: boolean }) {
+export default function GameShell({ children, top, wide = false, music = 'calm' }: { music?: TuneName | null; children: ReactNode; top?: ReactNode; wide?: boolean }) {
   return (
     <main className={`mx-auto flex min-h-dvh flex-col gap-3 px-4 py-3 sm:px-5 low:py-2 short:gap-2 short:py-2 ${wide ? 'max-w-2xl wide:max-w-6xl' : 'max-w-xl'}`}>
       <div className="flex min-h-11 items-center gap-2 min-[400px]:gap-4">
@@ -13,7 +14,7 @@ export default function GameShell({ children, top, wide = false }: { children: R
         </a>
         {top}
         <span className="ml-auto shrink-0">
-          <SoundButton />
+          <SoundButton music={music} />
         </span>
       </div>
       {children}

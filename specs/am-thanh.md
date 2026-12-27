@@ -2,17 +2,18 @@
 
 - **Mã tiền tố:** `SND`
 - **Trạng thái:** đã làm xong
-- **File liên quan:** `lib/game/sound.ts` (công thức tiếng), `components/sound.tsx` (phát tiếng, nút Mute), `components/Battle.tsx`,
+- **File liên quan:** `lib/game/sound.ts` (công thức tiếng), `lib/game/music.ts` (nhạc nền), `components/sound.tsx` (phát tiếng, nút Mute), `components/Battle.tsx`,
   `components/Duel.tsx`, `components/Boost.tsx`, `components/Celebration.tsx`, `components/Chest.tsx` và từng game
 
 ## Mục tiêu
 
 Mỗi việc bé làm có tiếng đáp lại, để chơi vui và thấy rõ đúng hay sai. Brain Battle được làm kỹ nhất: mỗi nguyên tố một tiếng đòn,
-tuyệt chiêu, khiên đỡ, trúng đòn, K.O., thắng, thua, và tiếng báo khi quái vật sắp đánh hay sắp hết giờ.
+tuyệt chiêu, khiên đỡ, trúng đòn, K.O., thắng, thua, và tiếng báo khi quái vật sắp đánh hay sắp hết giờ. Nhạc nền nhỏ hơn hẳn các
+tiếng đó: dồn dập trong trận, êm lúc bé đang nghĩ.
 
 ## Ngoài phạm vi
 
-- Nhạc nền, giọng đọc mới, tệp âm thanh, thư viện âm thanh (CMP-31).
+- Giọng đọc mới, tệp âm thanh, thư viện âm thanh (CMP-31).
 - Tiếng ở sảnh, trang bố mẹ, trang tiến độ và lịch sử; tiếng cho từng phím số.
 - Luật chơi, điểm và dữ liệu gửi lên máy chủ: không đổi.
 
@@ -30,7 +31,10 @@ tuyệt chiêu, khiên đỡ, trúng đòn, K.O., thắng, thua, và tiếng bá
 | SND-08 | Science, Math, Reading, Daily, câu thưởng của Code Quest: trả lời đúng có `correct`, sai có `wrong`, đạt mốc động viên có `streak`, nhân vật mới có `levelup`; mỗi câu chỉ một tiếng. Câu boss của Daily đúng thì kêu `streak` cho oai hơn. Màn chúc mừng có `fanfare`. | e2e |
 | SND-09 | Memory: lật thẻ, ghép đúng, ghép sai có ba tiếng khác nhau. Code Quest: robot đi, quay, trượt, nhặt đá quý, đụng tường có tiếng, tới rương có `fanfare`, chưa tới có `wrong`. Logic Lab: tìm được thẻ, đánh dấu, chỉ đúng, chỉ nhầm có tiếng. Quái Vật Tiếng Việt: đúng, sai, khiên đỡ, thắng có tiếng. | e2e |
 | SND-10 | Mọi màn của các game trên có nút "Mute" ("Tắt tiếng" ở trận Quái Vật Tiếng Việt), cao rộng ít nhất 44 px, có `aria-pressed`, trang không cuộn ngang ở 360 px. Mặc định có tiếng. | e2e |
-| SND-11 | Bật Mute thì tắt mọi tiếng, cả tiếng đang kêu và giọng đọc; máy nhớ lựa chọn đó cho mọi game và lần mở sau (khóa `kl_sound`, chỉ có giá trị `off`; bật tiếng lại thì xóa khóa). | unit, e2e |
+| SND-11 | Bật Mute thì tắt mọi tiếng, cả tiếng đang kêu, giọng đọc và nhạc nền; máy nhớ lựa chọn đó cho mọi game và lần mở sau (khóa `kl_sound`, chỉ có giá trị `off`; bật tiếng lại thì xóa khóa). | unit, e2e |
+| SND-12 | Có bốn bản nhạc tự viết trong `lib/game/music.ts`: `battle`, `boss` (cùng giai điệu, nhanh hơn), `map`, `calm`. Mỗi vòng dài ít nhất 12 giây, lặp không hụt nhịp; mỗi nốt to không quá 0,12 (nhỏ hơn tiếng đúng, sai); không tệp nhạc, không request. | unit |
+| SND-13 | Nhạc theo màn: trận Brain Battle và đấu 2 người `battle`, boss nổi giận `boss`; chọn chiến binh, bản đồ, trang bị, phòng chờ, kết quả và trận Quái Vật `map`; các game khác `calm`. Trận ngã ngũ thì nhạc dừng cho tiếng K.O., thắng, thua. Reading không có nhạc để bé tập trung đọc. | e2e |
+| SND-14 | Nhạc chỉ bắt đầu sau khi bé chạm vào trang; im khi bật Mute, khi chuyển sang thẻ khác hay khi trang đang đọc to; rời màn thì dừng, không bao giờ có hai bản cùng lúc. | unit, e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 

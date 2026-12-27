@@ -244,7 +244,7 @@ export default function Duel() {
         <div className="btl-head flex items-center justify-between gap-2">
           <a href="/" className="flex min-h-11 items-center text-lg font-extrabold text-sun">← Kids Lab</a>
           <span className="mr-auto font-extrabold text-lilac max-[399px]:sr-only">2 Players <span className="ja">二人</span></span>
-          <SoundButton className="ml-auto border-lilac text-lilac aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-night" />
+          <SoundButton music={state.phase === 'over' ? null : 'battle'} className="ml-auto border-lilac text-lilac aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-night" />
           {state.phase !== 'over' && <button type="button" onClick={leave} className="min-h-11 rounded-full border-2 border-lilac px-4 font-bold text-lilac">Leave</button>}
         </div>
         <div className="btl-bars flex items-end gap-3">

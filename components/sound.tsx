@@ -1,6 +1,7 @@
 'use client';
 // Phát tiếng và nút Mute dùng chung cho mọi game (specs/am-thanh.md). Trình duyệt không cho thì im lặng, game vẫn chạy.
 import { useEffect, useSyncExternalStore } from 'react';
+import { TUNES, beatsAt, playBeats, type TuneName } from '@/lib/game/music.ts';
 import { SOUNDS, schedule, strikeSounds, type SoundName, type StrikeInfo } from '@/lib/game/sound.ts';
 
 const KEY = 'kl_sound'; // chỉ có khi đã tắt tiếng: 'off' (SND-11)
@@ -88,6 +89,42 @@ export function play(name: SoundName, delay = 0) {
 }
 export const playStrike = (s: StrikeInfo) => strikeSounds(s).forEach((c) => play(c.name, c.at));
 
+// ---------- nhạc nền (SND-12..14) ----------
+const PUMP_MS = 100;
+const AHEAD = 0.3; // giây: xếp trước chừng này để máy bận vẽ 3D vẫn không hụt nhịp
+// Chạy một bản nhạc tới khi gọi hàm trả về. Chưa ai chạm vào trang thì chờ, không tự tạo AudioContext.
+export function startMusic(name: TuneName): () => void {
+  const { step, wait } = TUNES[name];
+  let bus: GainNode | null = null;
+  let n = 0;
+  let next = 0;
+  const pump = () => {
+    try {
+      if (!ctx || !master || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      if (!bus) {
+        bus = ctx.createGain();
+        bus.connect(master);
+        next = now + wait;
+      }
+      if (isMuted() || document.hidden || window.speechSynthesis?.speaking) {
+        next = Math.max(next, now);
+        return;
+      }
+      if (next < now) next = now; // thẻ vừa ngủ dậy: chơi tiếp, không dồn nốt cũ
+      for (; next < now + AHEAD; next += step) playBeats(ctx, bus, beatsAt(name, n++), next);
+    } catch {
+      // Web Audio lỗi giữa chừng: im lặng.
+    }
+  };
+  const timer = window.setInterval(pump, PUMP_MS);
+  return () => {
+    window.clearInterval(timer);
+    if (bus) bus.gain.value = 0;
+    bus?.disconnect();
+  };
+}
+
 function subscribe(f: () => void) {
   listeners.add(f);
   return () => void listeners.delete(f);
@@ -95,7 +132,8 @@ function subscribe(f: () => void) {
 export const useMuted = () => useSyncExternalStore(subscribe, isMuted, () => false);
 
 // Safari chỉ mở khóa tiếng ngay trong cú chạm, nên mở ở mọi cú chạm khi trang có nút này.
-export function SoundButton({ label = 'Mute', className = 'border-lilac text-lilac aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-night', children }: { label?: string; className?: string; children?: React.ReactNode }) {
+// music: nhạc nền của màn đang có nút này; null là không nhạc.
+export function SoundButton({ music, label = 'Mute', className = 'border-lilac text-lilac aria-pressed:border-sun aria-pressed:bg-sun aria-pressed:text-night', children }: { music: TuneName | null; label?: string; className?: string; children?: React.ReactNode }) {
   const off = useMuted();
   useEffect(() => {
     window.addEventListener('click', unlock, true);
@@ -105,6 +143,7 @@ export function SoundButton({ label = 'Mute', className = 'border-lilac text-lil
       window.removeEventListener('keydown', unlock, true);
     };
   }, []);
+  useEffect(() => (music ? startMusic(music) : undefined), [music]);
   return (
     <button type="button" aria-label={label} aria-pressed={off} onClick={() => setMuted(!off)} className={`flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-2 font-bold ${className}`}>
       {children ?? <span aria-hidden="true">{off ? '🔇' : '🔊'}</span>}

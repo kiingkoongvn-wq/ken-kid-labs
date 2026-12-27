@@ -21,7 +21,7 @@ export default function GearScreen({ items, worn, fighter, onFighter, onWear, he
         <a href={`/battle/map?fighter=${fighter}`} className="flex min-h-11 items-center text-lg font-extrabold text-sun">
           ← Map
         </a>
-        <SoundButton />
+        <SoundButton music="map" />
       </div>
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <h1 className="text-3xl font-extrabold sm:text-4xl">

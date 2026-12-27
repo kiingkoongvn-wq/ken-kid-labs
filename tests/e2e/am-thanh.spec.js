@@ -6,6 +6,7 @@ import { fakeAudio } from '../helpers/audio.js';
 import { hasHScroll } from './science-helpers.js';
 
 const { SOUNDS } = await import('../../lib/game/sound.ts');
+const { beatsAt } = await import('../../lib/game/music.ts');
 const MARKS = Object.entries(SOUNDS).map(([name, voices]) => [name, voices.map((v) => v.from)]).sort((a, b) => b[1].length - a[1].length);
 const science = new Map(Object.values(JSON.parse(readFileSync(new URL('../../content/science.json', import.meta.url), 'utf8'))).flatMap((t) => Object.values(t).flat()).map((q) => [q.question, q]));
 
@@ -338,4 +339,59 @@ test('SND-01, SND-11: Mute ở trận đấu tắt hết tiếng, còn nhớ khi
   expect(await page.evaluate(() => localStorage.getItem('kl_sound'))).toBeNull();
   expect(files).toEqual([]);
   expect(external).toEqual([]);
+});
+
+// ---------- nhạc nền ----------
+const START = 6; // số nốt đầu đủ để biết đang chơi bản nào
+const opening = (name) => {
+  const out = [];
+  for (let n = 0; out.length < START; n++) out.push(...beatsAt(name, n).map((b) => b.hz));
+  return out.slice(0, START);
+};
+const music = (page) => page.evaluate(() => window.__audio.music);
+const clearMusic = (page) => page.evaluate(() => void (window.__audio.music.length = 0));
+async function hearsTune(page, name) {
+  await expect.poll(async () => (await music(page)).length, { message: name, timeout: 10000 }).toBeGreaterThanOrEqual(START);
+  expect((await music(page)).slice(0, START), name).toEqual(opening(name));
+}
+
+test('SND-13, SND-14: mỗi game một bản nhạc, chỉ vào sau cú chạm đầu; Reading không nhạc; Mute thì im', async ({ page }) => {
+  await open(page, '/science?topic=life&tier=1&seed=8');
+  for (const [url, tune] of [['/science?topic=life&tier=1&seed=8', 'calm'], ['/logic?case=1-1', 'calm'], ['/battle/map', 'map'], ['/battle/duel', 'map'], [FIGHT, 'battle']]) {
+    await page.goto(url);
+    await expect(mute(page), url).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(await music(page), url).toEqual([]);
+    await page.keyboard.press('Shift');
+    await hearsTune(page, tune);
+  }
+  await mute(page).click();
+  await page.waitForTimeout(200);
+  await clearMusic(page);
+  await page.waitForTimeout(700);
+  expect(await music(page)).toEqual([]);
+  await mute(page).click();
+  await expect.poll(async () => (await music(page)).length).toBeGreaterThan(0);
+  await page.goto('/reading?topic=space&level=1&seed=3');
+  await btn(page, 'Start questions').click();
+  await page.waitForTimeout(700);
+  expect(await music(page)).toEqual([]);
+});
+
+test('SND-13: trận ngã ngũ thì nhạc dừng, sang màn kết quả là nhạc của màn chọn', async ({ page }) => {
+  await open(page, FIGHT, { clock: true });
+  for (let i = 0; i < 15; i++) {
+    await strike(page, false);
+    await hears(page, 'whoosh', i + 1);
+    await page.clock.fastForward(2500);
+    if (await page.getByRole('button', { name: 'See result' }).isVisible()) break;
+    await btn(page, 'Next').click();
+  }
+  await expect(btn(page, 'See result')).toBeVisible();
+  await clearMusic(page);
+  await page.clock.runFor(1500);
+  expect(await music(page)).toEqual([]);
+  await btn(page, 'See result').click();
+  await page.clock.runFor(4000);
+  await hearsTune(page, 'map');
 });

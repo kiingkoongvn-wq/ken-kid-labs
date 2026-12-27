@@ -582,7 +582,7 @@ function BattleScreen({
           <h1 className="text-center text-lg font-extrabold text-[#7A2E0E]">
             Chương {m.chapter} · {m.land}
           </h1>
-          <SoundButton label="Tắt tiếng" className="border-[#141A33] bg-white aria-pressed:bg-[#FFE6A3]" />
+          <SoundButton music="map" label="Tắt tiếng" className="border-[#141A33] bg-white aria-pressed:bg-[#FFE6A3]" />
         </div>
         <div className="flex flex-wrap justify-between gap-2">
           <Hearts n={battle.hearts} />

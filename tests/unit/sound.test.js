@@ -1,6 +1,7 @@
 // SND-01..04, SND-11 (specs/am-thanh.md): bảng tiếng, nhịp tiếng của đòn đánh, và bộ phát tiếng với Web Audio giả.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ELEMENTS, RESULT_SOUND, SOUNDS, schedule, strikeSounds } from '@/lib/game/sound.ts';
+import { STEPS, TUNES, beatsAt, hz, lengthOf } from '@/lib/game/music.ts';
 import { FIGHTERS, MONSTERS } from '@/components/battle/cast.ts';
 import { fakeAudio } from '../helpers/audio.js';
 
@@ -144,4 +145,77 @@ describe('SND-04, SND-11: bộ phát tiếng', () => {
 it('SND-05: thắng, thua, hòa có ba tiếng riêng', () => {
   expect(RESULT_SOUND).toEqual({ won: 'win', lost: 'lose', draw: 'draw' });
   for (const name of Object.values(RESULT_SOUND)) expect(SOUNDS[name]).toBeDefined();
+});
+
+describe('SND-12: bản nhạc nền', () => {
+  it('SND-12: bốn bản, mỗi vòng từ 12 giây, đủ ô nhịp, nốt nhỏ và trong dải nghe được, lặp đúng vòng', () => {
+    expect(hz('A4')).toBe(440);
+    expect(Object.keys(TUNES)).toEqual(['battle', 'boss', 'map', 'calm']);
+    for (const [name, t] of Object.entries(TUNES)) {
+      const total = lengthOf(t);
+      expect(total * t.step, name).toBeGreaterThanOrEqual(12);
+      expect(t.chords, name).toHaveLength(t.lead.length);
+      for (const bar of [...t.lead, t.back]) expect(bar.split(' '), `${name}: ${bar}`).toHaveLength(STEPS);
+      for (let n = 0; n < total; n++) {
+        const beats = beatsAt(name, n);
+        expect(beatsAt(name, n + total)).toEqual(beats);
+        for (const b of beats) {
+          expect(b.hz).toBeGreaterThanOrEqual(20);
+          expect(b.hz).toBeLessThanOrEqual(12000);
+          expect(b.gain).toBeLessThanOrEqual(0.12);
+          expect(b.len).toBeGreaterThan(0.01);
+        }
+      }
+    }
+    expect(TUNES.boss.step).toBeLessThan(TUNES.battle.step);
+    expect(new Set([TUNES.battle, TUNES.map, TUNES.calm].map((t) => t.lead.join())).size).toBe(3);
+  });
+});
+
+describe('SND-14: bật, tắt nhạc nền', () => {
+  let doc;
+  let speech;
+  beforeEach(() => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    doc = { hidden: false };
+    speech = { speaking: false };
+    vi.stubGlobal('document', doc);
+    vi.stubGlobal('navigator', { userActivation: { hasBeenActive: true } });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  async function setup() {
+    const { Ctx, log } = fakeAudio();
+    vi.stubGlobal('window', { AudioContext: Ctx, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, speechSynthesis: speech, setInterval, clearInterval });
+    return { ...(await import('@/components/sound.tsx')), log };
+  }
+  const grows = (log, ms = 1000) => {
+    const before = log.music.length;
+    vi.advanceTimersByTime(ms);
+    return log.music.length > before;
+  };
+  it('SND-14: chờ có AudioContext mới chơi, Mute, thẻ ẩn, đang đọc to thì im, dừng là hết', async () => {
+    const { startMusic, play, setMuted, log } = await setup();
+    const stop = startMusic('battle');
+    expect(grows(log)).toBe(false);
+    expect(log.made).toBe(0);
+    play('tap'); // cú chạm đầu tiên mở khóa
+    expect(grows(log)).toBe(true);
+    setMuted(true);
+    expect(grows(log)).toBe(false);
+    setMuted(false);
+    expect(grows(log)).toBe(true);
+    for (const [o, key] of [[doc, 'hidden'], [speech, 'speaking']]) {
+      o[key] = true;
+      expect(grows(log), key).toBe(false);
+      o[key] = false;
+      expect(grows(log), key).toBe(true);
+    }
+    stop();
+    expect(log.gains.some((g) => g.gain.value === 0)).toBe(true);
+    expect(grows(log)).toBe(false);
+  });
 });
