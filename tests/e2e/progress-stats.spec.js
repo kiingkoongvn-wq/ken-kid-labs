@@ -394,7 +394,7 @@ test('STA-30: /parents nói biểu đồ tiến bộ tính từ kết quả đã
   expect(block).toMatch(/trang quản lý/);
   expect(block).toMatch(/đăng nhập/);
   // Các dòng cũ giữ nguyên (HUB-02).
-  for (const s of ['không ghi ip', 'xóa', 'kết quả']) expect(all, s).toContain(s);
+  for (const s of ['nhật ký truy cập', 'xóa', 'kết quả']) expect(all, s).toContain(s);
   await expect(page.getByRole('heading', { level: 2, name: 'Ghi những gì' })).toBeVisible();
   const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
   expect(hrefs.filter((h) => !/^\/(?!\/)|^#/.test(h))).toEqual([]);

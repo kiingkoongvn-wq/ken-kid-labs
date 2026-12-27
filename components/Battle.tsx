@@ -1,7 +1,7 @@
 'use client';
 // Brain Battle (specs/battle.md, BTL-09..25): chọn chiến binh, môn, mức → đếm ngược → đấu 1–1 với máy → kết quả.
 // Luật nằm ở lib/game/battle.ts; ở đây chỉ có đồng hồ, hoạt ảnh và tiếng. Xong trận thì gửi trận và từng câu qua hàng đợi (SAV-13).
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter, pushSave } from './saveSync.ts';
 import Chest from './Chest.tsx';
@@ -138,7 +138,13 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const fxCount = useRef(0); // số thứ tự đòn, không lặp lại để đòn nào cũng được diễn
   const used = useRef({ me: 0, ult: 0, foe: 0 }); // mỗi bên đã ra bao nhiêu đòn, để lần lượt đổi chiêu (BTL-23)
   const counted = useRef(0); // trận đã ghi thành tích
-  const [leaving, setLeaving] = useState(false); // đang hỏi có thoát trận không
+  const [leaving, setLeavingState] = useState(false); // đang hỏi có thoát trận không
+  // Bản đọc ngay của `leaving`: Back tới liền sau "Keep fighting" thì không chờ React vẽ lại (MAP-38).
+  const leavingNow = useRef(false);
+  const setLeaving = useCallback((on: boolean) => {
+    leavingNow.current = on;
+    setLeavingState(on);
+  }, []);
   const held = useRef(false); // lịch sử trình duyệt đang có một mục riêng cho trận này
 
   const play = useCallback((kind: Parameters<typeof sound>[0]) => {
@@ -219,7 +225,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
   const toPick = useCallback(() => {
     setLeaving(false);
     setView('pick');
-  }, []);
+  }, [setLeaving]);
   // Về màn chọn từ trong trang thì trả lại mục lịch sử đó, để lần Back sau không bị dư một nhịp.
   const going = useRef(false); // đang chờ popstate, để bấm dồn không lùi hai nhịp
   const leave = useCallback(() => {
@@ -236,13 +242,13 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
       going.current = false;
       if (!fighting) return toPick();
       if (live.current?.status !== 'play') return hold(); // trận vừa xong: để bé xem kết quả
-      if (leaving) return toPick();
+      if (leavingNow.current) return toPick();
       hold();
       setLeaving(true);
     };
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
-  }, [fighting, leaving, hold, toPick]);
+  }, [fighting, hold, toPick, setLeaving]);
 
   // Đồng hồ: chỉ cộng thời gian thật đã trôi, mỗi nhịp tối đa 0,25 giây (BTL-14).
   const asking = view === 'fight' && battle?.phase === 'ask';
@@ -284,7 +290,7 @@ export default function Battle({ adventure = false, gear = false }: { adventure?
     setView('result');
     window.scrollTo(0, 0);
     if (b.status === 'won') play('win');
-  }, [update, play]);
+  }, [update, play, setLeaving]);
 
   // Trận xong thì ghi thành tích đúng một lần, ngay cả khi bé đóng trang trước màn kết quả.
   useEffect(() => {
@@ -510,8 +516,13 @@ function PickScreen({ hero, solid, setup, record, onChange, onFight }: { hero: S
 function LeaveFight({ onStay, onLeave }: { onStay: () => void; onLeave: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   useEffect(() => box.current?.showModal(), []);
+  // Esc: tự đóng qua state, vì trình duyệt đóng hộp trước rồi mới báo `close`, Back lọt vào giữa thì mất trận (MAP-38).
+  const stay = (e: SyntheticEvent) => {
+    e.preventDefault();
+    onStay();
+  };
   return (
-    <dialog ref={box} aria-labelledby="btl-leave" onClose={onStay} className="m-auto w-[min(92vw,24rem)] rounded-3xl border-4 border-lilac bg-night-2 p-5 text-center text-white backdrop:bg-black/60">
+    <dialog ref={box} aria-labelledby="btl-leave" onCancel={stay} onClose={onStay} className="m-auto w-[min(92vw,24rem)] rounded-3xl border-4 border-lilac bg-night-2 p-5 text-center text-white backdrop:bg-black/60">
       <h2 id="btl-leave" className="text-2xl font-extrabold">
         Leave this fight?
       </h2>

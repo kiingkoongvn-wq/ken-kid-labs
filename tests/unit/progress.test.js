@@ -437,9 +437,9 @@ describe('ghi kết quả', () => {
     expect(sent).not.toMatch(/"(ip|user_agent|headers)"/);
   });
 
-  it('PRG-04: chỉ worker/rate-limit đọc CF-Connecting-IP, lib/server không đọc', () => {
+  it('PRG-04: trong lib/server chỉ access-log.ts đọc CF-Connecting-IP', () => {
     const dir = new URL('../../lib/server/', import.meta.url);
-    for (const f of readdirSync(dir)) expect(readFileSync(new URL(f, dir), 'utf8'), f).not.toMatch(/CF-Connecting-IP|x-forwarded-for|user-agent/i);
+    for (const f of readdirSync(dir).filter((x) => x !== 'access-log.ts')) expect(readFileSync(new URL(f, dir), 'utf8'), f).not.toMatch(/CF-Connecting-IP|x-forwarded-for|user-agent/i);
   });
 
   it('PRG-06: cập nhật kid_reviews theo lịch ôn, áp lần lượt, chỉ cho hồ sơ trong cookie', async () => {

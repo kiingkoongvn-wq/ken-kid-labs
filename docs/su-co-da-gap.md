@@ -216,6 +216,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** đang đấu mà bấm hay vuốt Back thì rời hẳn trang, mất trận (đã lên trang thật).
 - **Nguyên nhân gốc:** bản đồ, trận đấu và kết quả là các màn trong cùng một địa chỉ, trình duyệt không biết. Test chỉ đi bằng nút trong trang.
+- **Còn sót, 27/12:** bấm Esc rồi Back ngay thì vẫn mất trận: trình duyệt tự đóng hộp hỏi trước, trang biết sau (MAP-38 lúc đỏ lúc xanh trên CI, là lỗi thật).
 - **Chặn bằng:** MAP-38 thử Back giữa trận, lúc vừa K.O. (bản sửa đầu tiên bỏ sót, review thấy), bấm dồn hai lần và ở màn kết quả. Màn nào bé có thể mất công đang làm thì phải thử cả nút Back.
 
 ## BH-27: Vùng sau dễ hơn vùng trước, boss đánh nhẹ hơn quái vật đầu game
@@ -268,7 +269,13 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** cửa sổ ân hạn đặt ở chỗ nhận nhưng câu lại đóng đúng giờ; phía máy bé không xem kết quả POST; test chỉ thử hai bé cùng mức, trả lời đúng giờ.
 - **Chặn bằng:** DAU-01, DAU-04 thử câu trả lời ở giờ + 0,3 giây và hai mức khác nhau. Trò nhiều máy thì thử cả lúc mạng trễ và lúc hai bên khác cấu hình.
 
-## BH-35: Chỉ soi màn hình lúc đứng yên và lúc còn trống
+## BH-35: Cột địa chỉ IP bị ép còn 35 px trên điện thoại
+
+- **Chuyện gì:** soát giao diện thấy bảng nhật ký ở `/admin` làm địa chỉ IP vỡ thành nhiều dòng ở 360 px, khung cuộn không vào được bằng bàn phím (chưa lên trang thật).
+- **Nguyên nhân gốc:** cho chữ xuống dòng ở bất kỳ đâu cùng với độ rộng tối thiểu của cột bên cạnh. Chỉ đo trang có cuộn ngang hay không, không xem ảnh trước khi gửi review.
+- **Chặn bằng:** AUD-08 đòi cột IP có độ rộng tối thiểu và khung cuộn có tên, có `tabindex`. Bảng mới thì thử bằng giá trị dài nhất (IPv6) và nhìn ảnh ở 360 px.
+
+## BH-36: Chỉ soi màn hình lúc đứng yên và lúc còn trống
 
 - **Chuyện gì:** soát giao diện Code Quest mới thấy khi robot đang chạy thì khung lệnh dài không vào được bằng bàn phím, và
   trên điện thoại nhỏ khung lệnh bị hàng nút che khi đã ghép nhiều khối. Gợi ý một màn cũng chỉ sai hướng (chưa lên trang thật).
@@ -276,7 +283,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** RBT-20 đo khung lệnh và khối đang chạy ở mọi cỡ màn hình sau khi ghép khối, RBT-19 chạy axe cả lúc robot đang đi.
   Màn có nhiều trạng thái (đang chạy, thắng, thua) thì soi từng trạng thái; gợi ý thì làm theo đúng từng chữ trước khi giao.
 
-## BH-36: Luật chơi chỉ nằm trong spec, bé không được biết
+## BH-37: Luật chơi chỉ nằm trong spec, bé không được biết
 
 - **Chuyện gì:** Logic Lab thám tử dựa vào luật "mỗi bạn một thứ khác nhau" nhưng màn hình không nói. Bé không biết luật thì 11 vụ có
   nhiều đáp án. Bàn phím cũng mất chỗ đứng sau khi chỉ nhầm. Các lần soát trước khi mở pull request bắt được.

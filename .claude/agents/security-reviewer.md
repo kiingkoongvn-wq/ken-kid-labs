@@ -22,10 +22,10 @@ và đề xuất cách sửa cùng test cần thêm. Kids Lab là Next.js (App R
    - **A07** Xác thực: cookie `HttpOnly; Secure; SameSite`, phiên hết hạn, đăng xuất xóa cookie, không lộ việc mật khẩu sai hay đúng qua thời gian phản hồi.
    - **A08** Toàn vẹn dữ liệu và phần mềm: CSRF (Origin/Sec-Fetch-Site), không `eval`/deserialize dữ liệu lạ, script bên thứ ba có cần SRI.
    - **A09** Log và cảnh báo: có log lỗi đủ để điều tra nhưng **không** log mật khẩu, khóa, cookie, IP, PIN hay dữ liệu của bé
-     (`worker/` đọc IP để giới hạn đăng nhập: chỉ dùng trong bộ nhớ, không log, không lưu).
+     (`worker/` đọc IP để giới hạn đăng nhập: chỉ dùng trong bộ nhớ, không log, không lưu; `lib/server/access-log.ts` lưu IP theo spec AUD).
    - **A10** Xử lý ngoại lệ: lỗi Supabase/mạng thì trả lỗi an toàn (fail closed), không trả trang admin rỗng như đã đăng nhập.
 3. Phần riêng (xem checklist): Supabase/RLS, route handler, cookie và phiên, CSRF, XSS, khóa bí mật, header,
-   dữ liệu của trẻ theo APPI (Nhật) và GDPR: chỉ tối thiểu (biệt danh, lớp, kết quả bài), không IP, User-Agent, email;
+   dữ liệu của trẻ theo APPI (Nhật) và GDPR: chỉ tối thiểu (biệt danh, lớp, kết quả bài), không email; IP, User-Agent chỉ ở bảng `kid_access` (`specs/nhat-ky-truy-cap.md`);
    PIN băm, `FAMILY_CODE` và `SESSION_SECRET` chỉ ở `lib/server/`; bé này không đọc/ghi được dữ liệu của bé khác.
 4. Kiểm bằng lệnh, không đoán:
    - `npm test` (gồm `data-protection.test.js`, `security-pipeline.test.js`, `security-headers.test.js`).
