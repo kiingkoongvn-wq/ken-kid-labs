@@ -280,7 +280,7 @@ const GAMES: Card[] = [
   { href: '/battle', art: 'battle', title: 'Brain Battle', sub: '対戦', text: 'Answer fast and knock out the monster', color: '#ff6b81', edge: '#b3324a' },
   { href: '/memory', art: 'memory', title: 'Memory Match', sub: '記憶ゲーム', text: 'Flip cards, find pairs, learn science words', color: '#3ee0b0', edge: '#1f9e7a' },
   { href: '/science', art: 'science', title: 'Science Quiz', sub: '理科クイズ', text: 'Life, matter, Earth, body and energy', color: '#5ab8ff', edge: '#2f86c9' },
-  { href: '/logic', art: 'logic', title: 'Logic Lab', sub: '論理パズル', text: 'Read the clues and work out who has what', color: '#b388ff', edge: '#7d55d6' },
+  { href: '/logic', art: 'logic', title: 'Logic Lab', sub: '論理パズル', text: 'Find clues and solve the case', color: '#b388ff', edge: '#7d55d6' },
   { href: '/code', art: 'code', title: 'Code Quest', sub: 'プログラミング', text: 'Lead your robot to the treasure', color: '#ff7a6b', edge: '#c9473a' },
   { href: '/reading', art: 'reading', title: 'STEM Reading', sub: '科学の読解', text: 'Short science stories with 4 questions', color: '#ff5fa2', edge: '#c2457a' },
   // QVT-20: game chính tả tiếng Việt, chữ trên thẻ bằng tiếng Việt.

@@ -1358,3 +1358,49 @@ body {
     transform: translateY(-0.5px);
   }
 }
+
+/* Logic Lab, thám tử phá án (specs/tham-tu.md): căn phòng có tường và sàn, đồ vật chưa lục thì lắc nhẹ mời bé chạm.
+   Khung thẻ manh mối cao vừa phải để bảng luôn còn chỗ bên dưới; ô đang điền không trôi xuống dưới khung thẻ (DET-19). */
+.case-room {
+  background: linear-gradient(#ffe9b8 0 62%, #d9a566 62%);
+}
+.case-spot {
+  animation: case-spot 2.4s ease-in-out infinite;
+}
+.case-spot:nth-child(2n) {
+  animation-delay: 0.8s;
+}
+.case-spot:nth-child(3n) {
+  animation-delay: 1.5s;
+}
+@keyframes case-spot {
+  0%,
+  80%,
+  100% {
+    rotate: 0deg;
+  }
+  86% {
+    rotate: -4deg;
+  }
+  94% {
+    rotate: 4deg;
+  }
+}
+.case-cards {
+  max-height: 26svh;
+}
+.case-cell,
+.case-row,
+.case-grid {
+  scroll-margin-block: calc(26svh + 5.5rem) 1rem;
+}
+@media (min-width: 900px), ((min-width: 640px) and (max-height: 500px)) {
+  .case-cards {
+    max-height: calc(100svh - 4.5rem);
+  }
+  .case-cell,
+  .case-row,
+  .case-grid {
+    scroll-margin-block: 1rem;
+  }
+}

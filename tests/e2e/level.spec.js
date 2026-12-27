@@ -51,10 +51,10 @@ test('LVL-07: bé lớp 3 đặt toán lớp 6 thì học bài lớp 6; bé lớ
 
 test('LVL-08: Science, Reading, Logic, Code đánh dấu đúng tầng bố mẹ đặt, tầng khác vẫn bấm được', async ({ page }) => {
   await mockApi(page, kid(7, { science: 3, reading: 2, logic: 2, code: 4 }));
-  for (const [path, name, count] of [['/science', /^Hard/, 5], ['/reading', /^B2/, 5], ['/logic', /^Tier 2/, 1], ['/code', /^4\. /, 1]]) {
+  for (const [path, name, count] of [['/science', /^Hard/, 5], ['/reading', /^B2/, 5], ['/logic', /^2\. /, 1], ['/code', /^4\. /, 1]]) {
     await page.goto(path);
-    // Code Quest mới đánh dấu cả vùng (4 vùng là 4 tầng), các trò khác đánh dấu nút chọn tầng.
-    const mine = page.getByRole(path === '/code' ? 'region' : 'button', { name: /Your level/ });
+    // Code Quest và Logic Lab mới đánh dấu cả vùng, cả tập (số n là tầng n), các trò khác đánh dấu nút chọn tầng.
+    const mine = page.getByRole(['/code', '/logic'].includes(path) ? 'region' : 'button', { name: /Your level/ });
     await expect(mine, path).toHaveCount(count);
     for (const t of await mine.allInnerTexts()) expect(t.trim(), path).toMatch(name);
     // Trang phục robot chưa mở (nút aria-pressed) không phải tầng.
