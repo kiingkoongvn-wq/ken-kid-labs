@@ -260,7 +260,7 @@ describe('quyền trong database (supabase/migrations)', () => {
 
   it('PRG-10: khóa ngoại xóa theo hồ sơ; ràng buộc độ dài khớp API', () => {
     // Sửa 12/2026: 0009 thêm kid_stickers và kid_spelling, cũng xóa theo hồ sơ (STK-15, QVT-24): 2 → 4; 0011 thêm kid_progress và kid_battles (SAV-01): 4 → 6.
-    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(7); // AUD-05: kid_access
+    expect((sql.match(/references public\.kid_profiles\s*\(id\)\s*on delete cascade/g) || []).length).toBe(10); // Sửa 12/2026: DAU-11 thêm 3 khóa ngoại ở 0017: 6 → 9; AUD-05 thêm một ở 0018: 10
     for (const c of [
       'check (char_length(display_name) between 1 and 20)',
       'check (grade between 7 and 9)',
@@ -280,7 +280,7 @@ describe('quyền trong database (supabase/migrations)', () => {
     expect(readFileSync(new URL('0007_expert_tier.sql', dir), 'utf8').toLowerCase()).toContain('check (tier between 1 and 4)');
     expect(sql).toContain('primary key (profile_id, skill)');
     // Sửa 12/2026 (AUD-05): chỉ nhật ký truy cập có IP và trình duyệt; không bảng nào có email hay ngày sinh.
-    const others = files.filter((f) => f !== '0017_access_log.sql').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n').toLowerCase();
+    const others = files.filter((f) => f !== '0018_access_log.sql').map((f) => readFileSync(new URL(f, dir), 'utf8')).join('\n').toLowerCase();
     expect(others).not.toMatch(/\b(ip|user_agent)\b\s+(text|inet)/);
     expect(sql).not.toMatch(/\b(email|birthday)\b\s+(text|varchar|citext|inet|date)/);
   });

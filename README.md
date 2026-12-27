@@ -32,7 +32,7 @@ Supabase riêng. Quy trình làm việc: `CLAUDE.md`. Đặc tả: `specs/`.
    tạo mất liên kết với email (bố mẹ đăng nhập lại sẽ được nhà mới).
    Đặt tên nhân vật: chạy thêm `supabase/migrations/0016_companion_names.sql` **trước** khi deploy bản này; chưa chạy thì trang icon ở
    `/admin` báo lỗi và game dùng tên mặc định.
-   Nhật ký truy cập: chạy thêm `supabase/migrations/0017_access_log.sql` **trước** khi deploy bản này; chưa chạy thì bé vẫn chơi được nhưng
+   Nhật ký truy cập: chạy thêm `supabase/migrations/0018_access_log.sql` **trước** khi deploy bản này; chưa chạy thì bé vẫn chơi được nhưng
    không có nhật ký.
 2. **Cloudflare:** Workers & Pages > Create > Import repository `ken-kid-labs`. Build command `npm run cf:build`,
    deploy command `npx wrangler deploy`.

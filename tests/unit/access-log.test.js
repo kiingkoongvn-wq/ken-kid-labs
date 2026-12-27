@@ -147,7 +147,7 @@ describe('ghi nhật ký', () => {
 });
 
 describe('migration', () => {
-  const sql = read('supabase/migrations/0017_access_log.sql').replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
+  const sql = read('supabase/migrations/0018_access_log.sql').replace(/--.*$/gm, '').replace(/\s+/g, ' ').toLowerCase();
   it('AUD-05: bảng mới bật RLS, chỉ service_role, xóa theo hồ sơ, không đụng bảng cũ', () => {
     expect(sql).toContain('create table public.kid_access');
     expect(sql).toContain('references public.kid_profiles (id) on delete cascade');

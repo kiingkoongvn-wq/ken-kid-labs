@@ -1,9 +1,9 @@
 # Spec: Nhật ký truy cập (IP và trình duyệt) để kiểm tra khi cần
 
 - **Mã tiền tố:** `AUD`
-- **Trạng thái:** nháp (chủ dự án yêu cầu 27/12/2026: "ghi lại IP và trình duyệt của bé để audit khi cần")
+- **Trạng thái:** đã duyệt (chủ dự án yêu cầu 27/12/2026: "ghi lại IP và trình duyệt của bé để audit khi cần")
 - **File liên quan:** `lib/server/access-log.ts`, `lib/server/profiles.ts`, `lib/server/admin.ts`, `app/api/me/route.ts`,
-  `app/api/session/login/route.ts`, `app/privacy/page.tsx`, `app/parents/page.tsx`, `supabase/migrations/0017_access_log.sql`
+  `app/api/session/login/route.ts`, `app/privacy/page.tsx`, `app/parents/page.tsx`, `supabase/migrations/0018_access_log.sql`
 
 ## Mục tiêu
 
@@ -43,6 +43,6 @@ lúc nào. Trước bản này Kids Lab cam kết không ghi IP; nay cam kết �
 - Thông báo: `/privacy` nói rõ trước khi ghi và trang đầu có liên kết tới đó. Mục đích chỉ là an toàn cho hồ sơ của bé, nên bản này
   không thêm ô đồng ý riêng. Đây là nhận định của người viết code, chưa có người làm luật xem.
 
-## Câu hỏi còn mở
+## Đã chốt
 
-- Ghi mọi nhà hay chỉ nhà 1–99: đã hỏi chủ dự án, đang làm theo "mọi nhà".
+- Ghi mọi nhà, kể cả nhà tự đăng ký (chủ dự án chọn 27/12/2026).
