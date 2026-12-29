@@ -52,5 +52,6 @@ giả vì bản build cũ hay thiếu Chromium, và mỗi PR có đủ mục ki�
 
 ## Câu hỏi còn mở
 
-- Khi có GitHub Pro: đặt check "Build và test" và "Kiểm trước merge" là bắt buộc trong branch protection.
+- Repo đã công khai nên bật được: đặt check "Build và test" và "Kiểm trước merge" là bắt buộc trong ruleset của `main`
+  (các bước ở `docs/chan-deploy-khi-test-do.md`, chủ dự án bấm trên GitHub).
 - Có nên bỏ e2e trên push vào `main` (đã chạy ở PR) để tiết kiệm phút CI của gói Free không.
