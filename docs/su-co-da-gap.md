@@ -305,3 +305,12 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   chạy nền không tắt máy chủ con khi xong, còn Playwright dùng lại máy chủ đang mở.
 - **Chặn bằng:** `strike()` trong `tests/e2e/am-thanh.spec.js` chờ câu hiện rồi mới tua, và SND-05..07 được chạy lặp 4 lần. Đỏ hàng loạt ở
   chỗ không sửa thì xem trước có `next-server` cũ nào do mình mở còn chạy không.
+
+## BH-40: Sửa lỗi gửi mã PIN cùng lúc ở trang bố mẹ nhưng bỏ sót đăng nhập của bé
+
+- **Chuyện gì:** gửi 12 mã PIN của bé cùng lúc thì cả 12 mã đều được kiểm, dù giới hạn là 5. Trang thật đăng nhập bằng Google nên bé không
+  nhập PIN, chưa ai bị ảnh hưởng. Cùng lỗi với BH-28.
+- **Nguyên nhân gốc:** BH-28 chỉ sửa đúng chỗ review thấy, không tìm bộ đếm khác viết cùng kiểu. Lời dặn "bộ đếm nào cũng phải ghi trước, kiểm
+  sau" không có gì kiểm.
+- **Chặn bằng:** một hàm dùng chung `lib/server/pin-try.ts`; PRF-23 gửi 12 mã song song nhiều đợt; BHC-11 đỏ khi có chỗ khác tự đếm. Sửa lỗi xong
+  thì tìm mọi chỗ viết cùng kiểu trước khi đóng việc.

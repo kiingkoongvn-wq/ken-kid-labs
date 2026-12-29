@@ -61,13 +61,14 @@ describe('đăng nhập bằng PIN', () => {
 
   it('PRF-03: PIN đúng thì đặt cookie phiên bé và đặt lại số lần sai', async () => {
     const row = await profileRow({ failed_attempts: 3 });
-    const f = mockFetch((url, init) => (init.method === 'PATCH' ? new Response(null, { status: 204 }) : jsonRes([row])));
+    const f = mockFetch((url, init) => (init.method === 'PATCH' ? jsonRes([{ pin_hash: row.pin_hash }]) : jsonRes([row])));
     const res = await login('2468');
     expect(res.status).toBe(200);
     const c = setCookies(res);
     expect(c).toMatch(/^kl_kid=/m);
     for (const attr of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/', `Max-Age=${30 * 86400}`]) expect(c).toContain(attr);
-    const patch = f.mock.calls.find(([, init]) => init.method === 'PATCH');
+    // PRF-23: lượt ghi đầu là giữ chỗ, lượt cuối đặt lại số lần sai.
+    const patch = f.mock.calls.findLast(([, init]) => init.method === 'PATCH');
     expect(decodeURIComponent(patch[0])).toContain(`id=eq.${KID_ID}`);
     expect(JSON.parse(patch[1].body)).toEqual({ failed_attempts: 0, locked_until: null });
     expect(await readKid(req('/api/me', { cookie: cookieFrom(res, 'kl_kid') }), FAKE_ENV)).toBe(KID_ID);
@@ -85,7 +86,7 @@ describe('đăng nhập bằng PIN', () => {
     const row = await profileRow({ failed_attempts: 4 });
     const cookie = await familyCookie(); // ký trước, để hẹn giờ làm chậm được tạo sau khi bật giờ giả
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    const f = mockFetch((url, init) => (init.method === 'PATCH' ? new Response(null, { status: 204 }) : jsonRes([row])));
+    const f = mockFetch((url, init) => (init.method === 'PATCH' ? jsonRes([{ pin_hash: row.pin_hash }]) : jsonRes([row])));
     const p = login('1111', cookie);
     await vi.runAllTimersAsync();
     const res = await p;
@@ -103,12 +104,90 @@ describe('đăng nhập bằng PIN', () => {
     const row = await profileRow();
     const cookie = await familyCookie();
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    const f = mockFetch((url, init) => (init.method === 'PATCH' ? new Response(null, { status: 204 }) : jsonRes([row])));
+    const f = mockFetch((url, init) => (init.method === 'PATCH' ? jsonRes([{ pin_hash: row.pin_hash }]) : jsonRes([row])));
     const p = login('1111', cookie);
     await vi.runAllTimersAsync();
     await p;
     vi.useRealTimers();
     expect(JSON.parse(f.mock.calls.find(([, init]) => init.method === 'PATCH')[1].body)).toEqual({ failed_attempts: 1, locked_until: null });
+  });
+
+  it('PRF-23: không giữ được chỗ thì 409 và không vào được, kể cả khi mã đúng', async () => {
+    const row = await profileRow({ failed_attempts: 2 });
+    const f = mockFetch(() => jsonRes([row]));
+    f.mockImplementation(async (url, init = {}) => (init.method === 'PATCH' ? jsonRes([]) : jsonRes([row])));
+    const res = await login('2468');
+    expect(res.status).toBe(409);
+    expect(setCookies(res)).not.toContain('kl_kid=');
+    const patches = f.mock.calls.filter(([, init]) => init?.method === 'PATCH');
+    expect(patches).toHaveLength(1);
+    for (const k of ['failed_attempts=eq.2', 'locked_until=is.null']) expect(patches[0][0]).toContain(k);
+    for (const [url] of f.mock.calls) expect(decodeURIComponent(url)).not.toContain('pbkdf2'); // URL có thể nằm trong log
+  });
+
+  // Cơ sở dữ liệu giả hiểu điều kiện trong lệnh ghi như PostgREST: so hạn khóa theo thời điểm, không khớp thì không ghi gì.
+  const fakeRow = (row, before = () => {}) =>
+    mockFetch((url, init) => {
+      if (init.method !== 'PATCH') return jsonRes([{ ...row }]);
+      const body = JSON.parse(init.body);
+      before(body);
+      const q = new URL(url).searchParams;
+      const same = (k, v) => (v === 'is.null' ? row[k] === null : k === 'locked_until' ? row[k] !== null && Date.parse(v.slice(3)) === Date.parse(row[k]) : v === `eq.${row[k]}`);
+      const hit = ['failed_attempts', 'locked_until'].every((k) => !q.has(k) || same(k, q.get(k)));
+      if (hit) Object.assign(row, body);
+      return jsonRes(hit ? [{ pin_hash: row.pin_hash }] : []);
+    });
+
+  it('PRF-23: khóa đã hết hạn, giờ có múi giờ như Postgres trả về, thì PIN đúng vào được và đặt lại số đếm', async () => {
+    const row = await profileRow({ failed_attempts: 2, locked_until: '2026-01-01T00:00:00.123456+00:00' });
+    const f = fakeRow(row);
+    expect((await login('2468')).status).toBe(200);
+    expect(f.mock.calls.find(([, init]) => init.method === 'PATCH')[0]).toContain('%2B00%3A00');
+    expect(row).toMatchObject({ failed_attempts: 0, locked_until: null });
+  });
+
+  it('PRF-23: lượt khác vừa làm khóa trong lúc đang kiểm PIN đúng thì khóa đó còn nguyên', async () => {
+    const row = await profileRow({ failed_attempts: 1 });
+    const lock = new Date(Date.now() + 15 * 60000).toISOString();
+    fakeRow(row, (body) => {
+      if (body.failed_attempts === 0) Object.assign(row, { failed_attempts: 5, locked_until: lock });
+    });
+    expect((await login('2468')).status).toBe(200);
+    expect(row).toMatchObject({ failed_attempts: 5, locked_until: lock });
+  });
+
+  it('PRF-23: PIN vừa được đổi thì kiểm theo mã mới, mã cũ không vào được', async () => {
+    const old = await profileRow();
+    const cookie = await familyCookie();
+    const fresh = await hashPin('9753');
+    mockFetch((url, init) => jsonRes([init.method === 'PATCH' ? { pin_hash: fresh } : old]));
+    expect((await login('2468', cookie)).status).toBe(401);
+    expect((await login('9753', cookie)).status).toBe(200);
+  });
+
+  it('PRF-23: gửi nhiều mã cùng lúc, nhiều đợt, chỉ được kiểm 5 mã rồi khóa', async () => {
+    const row = await profileRow();
+    const cookie = await familyCookie();
+    fakeRow(row);
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    let tried = 0;
+    for (let i = 0; i < 8; i++) {
+      const wave = Promise.all(Array.from({ length: 12 }, (_, n) => login(String(1000 + i * 12 + n), cookie)));
+      // Kiểm mã băm mất thời gian thật, nên đẩy đồng hồ giả tới khi cả đợt xong.
+      let done = false;
+      wave.finally(() => (done = true));
+      while (!done) {
+        await new Promise((r) => setImmediate(r));
+        await vi.runAllTimersAsync();
+      }
+      const all = await wave;
+      expect(all.every((r) => [401, 409, 423].includes(r.status))).toBe(true);
+      tried += all.filter((r) => r.status === 401).length;
+    }
+    vi.useRealTimers();
+    expect(tried).toBe(5);
+    expect(Date.parse(row.locked_until)).toBeGreaterThan(Date.now());
+    expect((await login('2468', cookie)).status).toBe(423);
   });
 
   it('PRF-04: đang khóa thì 423 kể cả PIN đúng', async () => {

@@ -219,3 +219,19 @@ describe('hook nhắc bài học', () => {
     }
   });
 });
+
+describe('một chỗ duy nhất đếm lượt nhập mã PIN', () => {
+  it('BHC-11: ngoài pin-try.ts, lib/server chỉ đặt lại bộ đếm chứ không tự tăng hay tự khóa', () => {
+    const dir = join(ROOT, 'lib/server');
+    const sai = [];
+    for (const f of readdirSync(dir, { recursive: true }).filter((x) => x.endsWith('.ts') && x !== 'pin-try.ts')) {
+      const code = readFileSync(join(dir, f), 'utf8');
+      // Có giá trị (`tên: x`, `'tên': x`, `.tên = x`): khai báo kiểu và đặt lại về đầu là hợp lệ.
+      for (const m of code.matchAll(/\b(?:failed_attempts|locked_until)['"]?\]?\s*(?::|=(?!=))\s*([^,;}\n]+)/g))
+        if (!/^(0|null|number \| null|string \| null)$/.test(m[1].trim())) sai.push(`${f}: ${m[0]}`);
+      // Viết tắt trong object hay phép tách: { ..., locked_until }.
+      for (const m of code.matchAll(/[{,]\s*(?:failed_attempts|locked_until)\s*[,}][^'`]*$/gm)) if (/[{}]/.test(m[0])) sai.push(`${f}: ${m[0]}`);
+    }
+    expect(sai).toEqual([]);
+  });
+});

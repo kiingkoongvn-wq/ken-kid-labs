@@ -4,15 +4,13 @@ import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
 import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPin, googleLoginReady } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
+import { claimTry, LOCK_MINUTES, MAX_FAILED } from './pin-try.ts';
 import { safeEqual } from './crypto.ts';
 import { FAMILY_HOME } from './homes.ts';
 import { cleanKidLevels } from '../game/kid-levels.ts';
 import { logAccess, type Later } from './access-log.ts';
 
 export { signFamily, signKid, readKid, readFamily } from './session.ts';
-
-export const MAX_FAILED = 5;
-export const LOCK_MINUTES = 15;
 
 type ProfileRow = { id: string; display_name: string; grade: number; color: string };
 const PUBLIC_COLS = 'id,display_name,grade,color';
@@ -79,7 +77,7 @@ export async function handleProfiles(request: Request, env: Env) {
   }
 }
 
-type LoginRow = { id: string; pin_hash: string; failed_attempts: number | null; locked_until: string | null };
+type LoginRow = { id: string; failed_attempts: number | null; locked_until: string | null };
 
 // POST /api/session/login { profileId, pin }
 export async function handleLogin(request: Request, env: Env, later?: Later) {
@@ -120,24 +118,20 @@ export async function handleLogin(request: Request, env: Env, later?: Later) {
     }
   }
   try {
-    const rows = await sbJson<LoginRow[]>(cfg, `${own}&select=id,pin_hash,failed_attempts,locked_until`);
+    const rows = await sbJson<LoginRow[]>(cfg, `${own}&select=id,failed_attempts,locked_until`);
     const row = rows?.[0];
     if (!row) {
       await delay;
       return fail(401, 'PIN chưa đúng.');
     }
-    if (row.locked_until && Date.parse(row.locked_until) > Date.now()) {
-      return fail(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
-    }
-    const patch = (data: Record<string, unknown>) =>
-      sbJson(cfg, own, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
-    if (await verifyPin(String(pin), row.pin_hash)) {
-      await patch({ failed_attempts: 0, locked_until: null });
+    // PRF-23: giữ chỗ trước khi kiểm, để nhiều mã gửi cùng lúc cũng chỉ thử được MAX_FAILED lần.
+    const slot = await claimTry(cfg, own, row, MAX_FAILED);
+    if (slot.state === 'locked') return fail(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
+    if (slot.state !== 'ok') return fail(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
+    if (await verifyPin(String(pin), slot.pin_hash)) {
+      await slot.clear();
       return await enter();
     }
-    const failed = (row.failed_attempts ?? 0) + 1;
-    const locked_until = failed >= MAX_FAILED ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : null;
-    await patch({ failed_attempts: failed, locked_until });
     await delay;
     return fail(401, 'PIN chưa đúng.');
   } catch {

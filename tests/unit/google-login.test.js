@@ -405,7 +405,10 @@ describe('trang bố mẹ', () => {
     expect(Date.parse(db.kid_homes[0].locked_until)).toBeGreaterThan(Date.now());
     expect((await post({ action: 'unlock', pin: PIN }, home)).status).toBe(423);
     const claims = db.writes.filter((w) => w.table === 'kid_homes' && w.method === 'PATCH');
-    for (const w of claims) for (const k of ['failed_attempts=eq.', 'pin_hash=eq.', 'locked_until=']) expect(w.url).toContain(k);
+    for (const w of claims) {
+      for (const k of ['failed_attempts=eq.', 'locked_until=']) expect(w.url).toContain(k);
+      expect(decodeURIComponent(w.url)).not.toContain('pbkdf2'); // URL có thể nằm trong log
+    }
   });
 
   it('GGL-12: bé đăng nhập, nhập mã gia đình hay đăng nhập Google lại thì trang bố mẹ khóa', async () => {

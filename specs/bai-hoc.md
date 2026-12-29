@@ -31,6 +31,7 @@ tự động, không cần chủ dự án nhớ.
 | BHC-08 | Hook `SessionStart` in danh sách tiêu đề bài học (`BH-NN: …`) từ `docs/su-co-da-gap.md`, tối đa 30 dòng. (Sửa 12/2026: sổ đã quá 28 bài, nên in 28 bài mới nhất và một dòng nói còn bao nhiêu bài cũ hơn.) | unit |
 | BHC-09 | Hook luôn thoát mã 0 và không in gì khi đầu vào hỏng (không phải JSON) hoặc thiếu `docs/su-co-da-gap.md`; đầu ra không bao giờ chứa giá trị biến môi trường (thử với `SUPABASE_SECRET_KEY=sb_secret_fake`). | unit |
 | BHC-10 | Tiêu đề bài học đưa vào ngữ cảnh đầu phiên là dữ liệu, không phải chỉ dẫn: lời dẫn nói rõ điều đó, mỗi dòng in ra tối đa 120 ký tự, ký tự điều khiển (`\u0000`, `\u001b`…), ký tự định hướng và ký tự rộng 0 (`\u202e`, `\u200b`, `\ufeff`…) bị bỏ (chống prompt injection qua `docs/su-co-da-gap.md`). | unit |
+| BHC-11 | Chỉ `lib/server/pin-try.ts` được tăng `failed_attempts` hay đặt hạn khóa; chỗ khác trong `lib/server/` chỉ được đặt lại về 0 và `null`. Chặn BH-28 và BH-40 quay lại khi có thêm một bộ đếm mã PIN. | unit |
 
 Sửa 12/2026 (xem `cong-cu.md`): agent `rut-kinh-nghiem` gộp vào skill cùng tên, vì phiên chính đã có sẵn ngữ cảnh của lỗi.
 
