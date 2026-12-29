@@ -359,4 +359,4 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** review thấy bản sửa mới bỏ khoảng trắng khi so mã gia đình nhưng đo độ dài trên giá trị gốc, nên Secret chỉ có dấu cách thì mã rỗng vào được (chưa merge). Check kết quả review cũng nhận "ĐẠT một phần".
 - **Nguyên nhân gốc:** sửa một nửa của một cặp kiểm và so; test chỉ thử giá trị tốt. Bộ kiểm chữ tự do chỉ thử vài câu sai dễ thấy.
-- **Chặn bằng:** API-09 thử mã rỗng và quá ngắn, PFL-18 thử các câu nửa vời. Làm sạch dữ liệu thì làm trước mọi bước kiểm, rồi chỉ dùng giá trị đã sạch.
+- **Chặn bằng:** API-09 thử mã rỗng và quá ngắn, PFL-18 thử các câu nửa vời và xuống dòng kiểu Windows của web GitHub. Làm sạch dữ liệu thì làm trước mọi bước kiểm, rồi chỉ dùng giá trị đã sạch.

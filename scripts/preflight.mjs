@@ -115,22 +115,23 @@ export function checkPlan(changes, body, author) {
 }
 
 // PFL-18: kết quả của từng agent bắt buộc nằm trong mô tả PR, dạng "`tên-agent`: ĐẠT".
-// Chỉ nhận dòng gạch đầu dòng bắt đầu bằng tên agent; chữ ĐẠT đứng một mình hoặc kèm ghi chú trong ngoặc.
+// Dòng nào bắt đầu bằng tên agent (sau gạch đầu dòng, số thứ tự hay ô tick) và có dấu hai chấm là một kết quả; mọi kết quả phải ĐẠT.
+// Chữ ĐẠT đứng một mình hoặc kèm ghi chú trong ngoặc. GitHub trên web lưu xuống dòng kiểu \r\n.
 export function checkReviews(body, required, changes = []) {
-  const lines = String(body ?? '').normalize('NFC').replace(/<!--[\s\S]*?(-->|$)/g, '').replaceAll('**', '').split('\n');
+  const lines = String(body ?? '').normalize('NFC').replace(/<!--[\s\S]*?(-->|$)/g, '').replaceAll('**', '').split(/\r?\n/);
   const passed = (agent, said) =>
     /^(✅\s*)?ĐẠT[.\s]*(\([^()]*\)[.\s]*)?$/iu.test(said) ||
-    (agent === 'security-reviewer' && !touches(changes, KID_DATA) && smallReason(said.match(/^không cần\s*:(.*)/iu)?.[1]));
+    (agent === 'security-reviewer' && !touches(changes, KID_DATA) && !touches(changes, /^(scripts\/|lib\/security-headers\.ts$)/) && smallReason(said.match(/^không cần\s*:(.*)/iu)?.[1]));
   return required.flatMap((agent) => {
-    const said = lines.map((l) => l.match(new RegExp(`^\\s*[-*]\\s+\`?${agent}\`?(?![\\w-])\\s*(?:\\([^()]*\\))?\\s*(.*)$`, 'u'))?.[1]).filter((x) => x !== undefined);
-    if (said.length && said.every((x) => x.startsWith(':') && passed(agent, x.slice(1).trim()))) return [];
+    const said = lines.map((l) => l.match(new RegExp(`^\\s*(?:(?:[-*+]|\\d+[.)])\\s+)?(?:\\[[ xX]\\]\\s*)?\`?${agent}\`?(?![\\w-])([^:]*:.*)$`, 'u'))?.[1]).filter((x) => x !== undefined);
+    if (said.length && said.every((x) => /^\s*(\((?![^)]*(chưa|không))[^()]*\))?\s*:/iu.test(x) && passed(agent, x.slice(x.indexOf(':') + 1).trim()))) return [];
     return [`Mô tả PR thiếu kết quả của \`${agent}\`: chạy agent rồi ghi "- \`${agent}\`: ĐẠT", ghi chú thì để trong ngoặc. CHƯA ĐẠT thì sửa và cho soát lại.`];
   });
 }
 
 const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPath && re.test(c.oldPath)));
 // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
-const KID_DATA = /^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/api\.ts$)/;
+const KID_DATA = /^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/(api|saveSync)\.ts$)/;
 const CODE = /^(app|lib|components|worker|scripts)\//;
 
 // PFL-05: các bẫy đã gặp, chỉ cảnh báo.

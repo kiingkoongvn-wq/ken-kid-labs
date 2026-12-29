@@ -17,7 +17,7 @@ Từ nay mỗi API phải khai báo câu trả lời trong `tests/helpers/api.js
 | API-06 | Bé tạo 5 phòng đấu cùng lúc thì chỉ còn nhiều nhất một phòng chờ; cùng một câu trả lời gửi 6 lần chỉ ghi một dòng | st |
 | API-07 | Sticker cộng 6 lần cùng lúc không lỗi; máy bé gửi bản gộp sau đó thì máy chủ có đủ số (STK-16, STK-17) | st |
 | API-08 | Hai máy gửi tiến độ Quái Vật Tiếng Việt cùng lúc không lỗi; máy nào gửi lại thì máy chủ có đủ cả hai | st |
-| API-10 | Một email mới quay về từ Google 4 lần cùng lúc chỉ tạo một nhà, cả 4 lần ra cùng số nhà | st |
+| API-10 | Hàm tìm nhà của một email Google mới được gọi 4 lần cùng lúc thì chỉ tạo một nhà, cả 4 lần ra cùng số nhà | st |
 | API-09 | Biến môi trường trong `lib/server/`, `app/`, `worker/` chỉ được đọc qua `secretText` hay `rawSecret` của `lib/server/env.ts`. `secretText` bỏ khoảng trắng, xuống dòng ở hai đầu và ký tự ẩn ở mọi chỗ. Trừ `LOGIN_LIMITER`, là binding chứ không phải chữ | it |
 
 ## Ghi chú

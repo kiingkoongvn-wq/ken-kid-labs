@@ -135,10 +135,14 @@ describe('kết quả review trong mô tả PR', () => {
       expect(checkReviews(`- \`reviewer\`: ${bad}\n- \`security-reviewer\`: ĐẠT`, need), bad).toHaveLength(1);
     expect(checkReviews(`<!-- ${ok} -->`, need)).toHaveLength(2);
     expect(checkReviews('- `reviewer` chưa chạy: ĐẠT', ['reviewer'])).toHaveLength(1);
+    // Sửa mô tả trên web GitHub thì xuống dòng là \r\n
+    expect(checkReviews('Kết quả\r\n- `reviewer`: ĐẠT\r\n- `ui-reviewer`: ĐẠT (2 ảnh)\r\n', ['reviewer', 'ui-reviewer'])).toEqual([]);
+    for (const line of ['- `reviewer`: CHƯA ĐẠT\r', '1. `reviewer`: CHƯA ĐẠT', '+ `reviewer`: CHƯA ĐẠT', '- [ ] `reviewer`: CHƯA ĐẠT', '`reviewer`: CHƯA ĐẠT', '- `reviewer` (chưa chạy): ĐẠT', '- `reviewer` lần 1: CHƯA ĐẠT'])
+      expect(checkReviews(`${line}\n- \`reviewer\`: ĐẠT`, ['reviewer']), line).toHaveLength(1);
     // Hai dòng cho một agent: dòng nào chưa đạt cũng chặn.
     expect(checkReviews(`${ok}\n- \`reviewer\`: CHƯA ĐẠT`, need)).toHaveLength(1);
     expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi CSS của nút', ['security-reviewer'])).toEqual([]);
-    for (const f of ['lib/server/pin.ts', 'supabase/x.sql', 'worker/app.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'app/bo-me/route.ts'])
+    for (const f of ['lib/server/pin.ts', 'supabase/x.sql', 'worker/app.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'app/bo-me/route.ts', 'components/saveSync.ts', 'scripts/preflight.mjs', 'lib/security-headers.ts'])
       expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi chữ trên trang', ['security-reviewer'], [M(f)]), f).toHaveLength(1);
     expect(checkReviews('- `security-reviewer`: không cần', ['security-reviewer'])).toHaveLength(1);
   });
