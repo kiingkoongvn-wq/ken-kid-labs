@@ -219,3 +219,17 @@ describe('hook nhắc bài học', () => {
     }
   });
 });
+
+describe('một chỗ duy nhất đếm lượt nhập mã PIN', () => {
+  it('BHC-11: ngoài pin-try.ts, lib/server chỉ đặt lại bộ đếm chứ không tự tăng hay tự khóa', () => {
+    const dir = join(ROOT, 'lib/server');
+    const sai = [];
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.ts') && x !== 'pin-try.ts'))
+      for (const m of readFileSync(join(dir, f), 'utf8').matchAll(/\b(failed_attempts|locked_until)\b\s*:\s*([^,;}\n]+)/g)) {
+        const gia = m[2].trim();
+        // Khai báo kiểu và đặt lại về đầu là hợp lệ; chuỗi select không có dấu hai chấm.
+        if (!/^(0|null|number \| null|string \| null)$/.test(gia)) sai.push(`${f}: ${m[0]}`);
+      }
+    expect(sai).toEqual([]);
+  });
+});
