@@ -88,6 +88,7 @@ export default function Daily() {
   useEffect(() => {
     if (fb) nextRef.current?.focus();
   }, [fb]);
+  useKeepInView(nextRef, fb);
 
   const q = deck[index];
   const numeric = view === 'play' && !!q && q.type !== 'science' && !fb;

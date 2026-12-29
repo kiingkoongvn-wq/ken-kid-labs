@@ -270,13 +270,13 @@ function ProblemView({
   const isChoice = p.kind === 'choice';
   const [picked, setPicked] = useState<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
-  // Lời giải làm trang dài ra: nút Next vẫn phải thấy được trên điện thoại (GDN-12).
-  useKeepInView(nextRef, picked);
   const rootConst = p.kind === 'root' && p.solution.constant !== 0;
   const [step, setStep] = useState<1 | 2>(1);
   const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '', rcoef: '', rad: '', rconst: '' });
   const [active, setActive] = useState<Field>(isEq ? 'coef' : isLin ? 'lcoef' : isRoot ? 'rcoef' : 'value');
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  // Lời giải và khung động viên làm trang dài ra: nút Next vẫn phải thấy được, cả bài chọn lẫn bài gõ phím (GDN-12, GDN-15).
+  useKeepInView(nextRef, feedback);
   const [finished, setFinished] = useState(false);
   const attempts = useRef<Attempt[]>([]);
   const started = useRef(Date.now());

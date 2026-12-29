@@ -349,7 +349,7 @@ export default function Science() {
       {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
       <Chest show={!!fb?.ok && earnsChest('science', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {fb && (
-        <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button ref={nextRef} type="button" onClick={onNext} className="scroll-mb-4 h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next
         </button>
       )}

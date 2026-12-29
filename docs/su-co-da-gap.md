@@ -352,7 +352,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** trên điện thoại 360 × 640, nút "Next square" của phần khởi động nằm dưới mép màn hình, và nhập PIN 6 số thì trang cuộn ngang (đang có trên trang thật, bộ bấm loạn tìm ra).
 - **Nguyên nhân gốc:** test bố cục liệt kê tay từng màn. Phần khởi động chỉ đo có chia cột hay không; PIN chỉ thử 4 số.
-- **Cùng lượt đó:** Science trên điện thoại nhỏ lặp lại BH-36, khung "Comeback!" đẩy nút Next khỏi màn; bản sửa trước chỉ sửa ở Math. Nay hai trò dùng chung `components/useKeepInView.ts` (GDN-15).
+- **Cùng lượt đó:** khung động viên đẩy nút Next khỏi màn nhỏ ở Science, Math gõ phím và Daily, lặp lại BH-36: bản sửa trước chỉ sửa bài chọn đáp án của Math. Sửa một trò thì tìm mọi trò có cùng khung. Nay năm trò dùng chung `components/useKeepInView.ts`, test GDN-15 chạy cả năm.
 - **Chặn bằng:** GDN-14, PRF-24, và PHA-01..05 đi qua mọi trang trong `app/`, trang mới tự bị đòi thêm vào danh sách.
 
 ## BH-45: Đổi cách đọc khóa thì mã rỗng lại vào được

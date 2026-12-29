@@ -1,8 +1,10 @@
 // Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..15).
+import { readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
 import { mockApi, KEN } from './api-mock.js';
 import { sessionOf, cellAt } from './code-helpers.js';
+import { findScience, typeNumber, WRONG_NUMBER } from './daily-helpers.js';
 import { openPuzzle, fill } from './logic-helpers.js';
 import { playAll } from './memory-helpers.js';
 
@@ -31,6 +33,13 @@ const PLAY = {
   'quai-vat': ['/quai-vat?monster=tai-tay&seed=3'],
   warmup: ['/math?seed=5'],
 };
+// Bài gõ phím một ô, không nằm trong PLAY vì chỉ GDN-15 cần.
+const MATH_KEY = ['/math?skill=neg.add&seed=5', lesson];
+// Đổi dạng bài thì màn giới thiệu hiện lại.
+const skipLesson = async (page) => {
+  await btn(page, 'Got it').or(page.getByTestId('prompt')).first().waitFor();
+  if (await btn(page, 'Got it').count()) await btn(page, 'Got it').click();
+};
 const PICK = ['/science', '/reading', '/logic', '/code', '/memory', '/stickers', '/quai-vat'];
 
 async function open(page, url, { warmup = false } = {}) {
@@ -47,7 +56,7 @@ async function open(page, url, { warmup = false } = {}) {
 }
 async function play(page, game, view) {
   await page.setViewportSize(view);
-  const [url, act] = PLAY[game];
+  const [url, act] = game === 'mathKey' ? MATH_KEY : PLAY[game];
   await open(page, url, { warmup: game === 'warmup' });
   if (act) await act(page);
   await expect(right(page)).toBeVisible();
@@ -288,14 +297,62 @@ for (const view of [SMALL, PHONE, LAPTOP])
     }
   });
 
+// GDN-15: trả lời một câu, đúng hoặc sai. Trả đáp số máy hiện ra khi sai, để lượt sau trả lời đúng.
+const ANSWER = {
+  math: async (page, right, known) => {
+    await page.keyboard.type(right ? known.replace('−', '-') : '99');
+    await btn(page, 'Check this step').click();
+    if (!right) return (await page.getByRole('status').innerText()).match(/Answer: .*?([-−]?\d+)\s*$/m)[1];
+  },
+  daily: async (page, right, known) => {
+    if (await page.getByTestId('science-choices').count()) {
+      const { item } = findScience((await page.getByTestId('daily-question').innerText()).trim());
+      return void (await btn(page, item.choices[right ? item.answer : (item.answer + 1) % item.choices.length]).click());
+    }
+    await typeNumber(page, right ? known : WRONG_NUMBER);
+    await btn(page, 'Submit').click();
+    if (!right) return (await page.locator('main').innerText()).match(/Answer:\s*([-−]?\d+)/)[1].replace('−', '-');
+  },
+  science: async (page, right) => {
+    const text = (await page.getByTestId('science-question').innerText()).trim();
+    const item = contentOf('science').life['2'].find((x) => x.question === text);
+    await btn(page, item.choices[right ? item.answer : (item.answer + 1) % item.choices.length]).click();
+  },
+  reading: async (page, right) => {
+    const text = (await page.getByTestId('reading-question').innerText()).trim();
+    const q = contentOf('reading').space['2'].flatMap((x) => x.questions).find((x) => text.includes(x.question));
+    await btn(page, q.choices[right ? q.answer : (q.answer + 1) % q.choices.length]).click();
+  },
+  code: async (page, right) => {
+    const [first, second] = await sessionOf(3, 3);
+    const cell = right ? second.result.final : first.puzzle.start; // ô xuất phát luôn là đáp án sai
+    await cellAt(page, cell.x, cell.y).click();
+    await btn(page, 'Check').click();
+  },
+};
+const contentOf = (name) => JSON.parse(readFileSync(new URL(`../../content/${name}.json`, import.meta.url), 'utf8'));
+
 for (const view of [SMALL, PHONE])
-  test(`GDN-15: Science trên ${label(view)} có khung động viên vẫn thấy nút Next`, async ({ page }) => {
-    await play(page, 'science', view);
-    await page.getByRole('button', { name: 'Hydrogen' }).click();
-    await onScreen(page, btn(page, 'Next'), 'nút Next sau câu sai');
-    await btn(page, 'Next').click();
-    await page.getByRole('button', { name: 'To make food for the plant' }).click();
-    await expect(page.getByText('Comeback!')).toBeVisible();
-    await page.waitForTimeout(600); // khung hiện xong, trang không cuộn nữa
-    await onScreen(page, btn(page, 'Next'), 'nút Next cạnh khung Comeback');
-  });
+  for (const game of Object.keys(ANSWER))
+    test(`GDN-15: ${game} trên ${label(view)}, sai rồi đúng, khung động viên không đẩy nút Next khỏi màn`, async ({ page }) => {
+      const go = () => play(page, game === 'math' ? 'mathKey' : game, view);
+      // Lượt đầu sai cả hai câu để biết đáp số của câu 2.
+      let known;
+      if (game === 'math' || game === 'daily') {
+        await go();
+        await ANSWER[game](page, false);
+        await btn(page, 'Next').click();
+        if (game === 'math') await skipLesson(page);
+        known = await ANSWER[game](page, false);
+      }
+      await go();
+      await ANSWER[game](page, false);
+      await page.waitForTimeout(600); // khung hiện xong, trang không cuộn nữa
+      await onScreen(page, btn(page, 'Next'), 'nút Next sau câu sai');
+      await btn(page, 'Next').click();
+      if (game === 'math') await skipLesson(page);
+      await ANSWER[game](page, true, known);
+      await expect(page.getByTestId('boost')).toBeVisible();
+      await page.waitForTimeout(600);
+      await onScreen(page, btn(page, 'Next'), 'nút Next cạnh khung động viên');
+    });
