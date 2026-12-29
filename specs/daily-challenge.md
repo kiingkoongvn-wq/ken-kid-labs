@@ -94,7 +94,7 @@ lần mỗi ngày, được 1–3 sao, và giữ chuỗi ngày chơi liên tiế
 - `/daily?date=YYYY-MM-DD` (DLY-17).
 - Bản ghi ở khóa `kl_daily_<profileId>` (DLY-10); hàng đợi kết quả dùng `kl_queue_<profileId>` có sẵn.
 - Nút: "Start", "Next", "Finish"; vùng kết quả có `data-testid="daily-result"`.
-- API của `lib/game/daily.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/unit/daily-game.test.js`): `dailyKey`, `buildDaily`,
+- API của `lib/game/daily.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/it/daily-game.test.js`): `dailyKey`, `buildDaily`,
   `canPlay`, `streakAfter`, `finishDaily`, `loadDaily`, `saveDaily`, `toAttempts`; `lib/game/logic.ts` (chú thích đầu
   `tests/unit/daily-logic.test.js`): `KINDS`, `generateLogic`. `buildDaily` trả mỗi câu kèm `n`, `type` (`math`, `science`,
   `logic`) và các trường để hiển thị và tính kết quả; `toAttempts(deck, answers)` nhận `answers[i] = { given, correct, time_ms }`

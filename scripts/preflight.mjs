@@ -121,7 +121,7 @@ const CODE = /^(app|lib|components|worker|scripts)\//;
 export function collectWarnings(changes) {
   const w = [];
   if (changes.some((c) => c.status === 'A' && isMigration(c.path))) {
-    w.push('Thêm migration: STA-37 (tests/unit/progress-stats.test.js) giữ danh sách migration cố định và EXP-42 kiểm hash cấu hình. Sửa spec (ghi "Sửa 12/2026, xem ...") rồi mới sửa test.');
+    w.push('Thêm migration: STA-37 (tests/it/progress-stats.test.js) giữ danh sách migration cố định và EXP-42 kiểm hash cấu hình. Sửa spec (ghi "Sửa 12/2026, xem ...") rồi mới sửa test.');
   }
   if (touches(changes, /^specs\//) && !touches(changes, /^tests\//)) w.push('Đổi specs/ mà không đổi tests/: mỗi tiêu chí mới cần test mang mã của nó (spec-coverage).');
   if (touches(changes, /^(app|lib|components|worker)\//) && !touches(changes, /^specs\//)) w.push('Đổi code mà không đổi specs/: quy trình là spec → test đỏ → code (chỉ bỏ qua khi sửa chữ/CSS).');

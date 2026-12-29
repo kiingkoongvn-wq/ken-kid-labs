@@ -23,7 +23,7 @@ sai chính tả trong game dạy chính tả) là lỗi bé thấy trực tiếp
 ## Cách kiểm
 
 1. Đọc từng mục đổi. Với toán, chạy thử hàm tạo đề bằng script nhỏ qua Vitest hoặc `node`
-   (ví dụ `npx vitest run tests/unit/math-chu2.test.js`), so đáp án với tính tay ở ít nhất 5 seed.
+   (ví dụ `npx vitest run tests/it/math-chu2.test.js`), so đáp án với tính tay ở ít nhất 5 seed.
 2. Với chữ Nhật và tiếng Việt, đọc kỹ từng ký tự; nghi ngờ thì ghi "cần chủ dự án xem" thay vì đoán.
 3. Chạy `npm test` để chắc test nội dung (hash khóa EXP-05/EXP-20, số câu) vẫn xanh.
 

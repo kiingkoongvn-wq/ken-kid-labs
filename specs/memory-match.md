@@ -86,4 +86,4 @@ Rèn trí nhớ làm việc và sự tập trung bằng trò lật thẻ tìm c�
   kết thúc ván hiện "<N> turns" và "<S> stars".
 - Tầng lưu ở khóa `localStorage` `kl_memory_<profileId>`, giá trị JSON `{ <theme>: { tier, ones } }`.
 - `content/memory.json`: khóa cấp trên là 5 chủ đề, mỗi chủ đề là mảng `{ id, word, emoji, fact, clue }`.
-- API của `lib/game/memory.ts`: xem chú thích đầu `tests/unit/memory-game.test.js`.
+- API của `lib/game/memory.ts`: xem chú thích đầu `tests/it/memory-game.test.js`.

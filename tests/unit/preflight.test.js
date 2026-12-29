@@ -96,7 +96,7 @@ describe('cảnh báo bẫy cũ', () => {
   it('PFL-05: đổi spec mà không đổi test, đổi code mà không đổi spec thì cảnh báo', () => {
     expect(collectWarnings([M('specs/sqrt.md')]).join()).toMatch(/tests\//);
     expect(collectWarnings([M('lib/game/sqrt.ts')]).join()).toMatch(/specs\//);
-    expect(collectWarnings([M('lib/game/sqrt.ts'), M('specs/sqrt.md'), M('tests/unit/sqrt-math.test.js')])).toEqual([]);
+    expect(collectWarnings([M('lib/game/sqrt.ts'), M('specs/sqrt.md'), M('tests/it/sqrt-math.test.js')])).toEqual([]);
     expect(collectWarnings([M('README.md')])).toEqual([]);
   });
 });

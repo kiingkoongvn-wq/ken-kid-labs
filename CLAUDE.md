@@ -57,6 +57,7 @@ Tiêu chí bảo mật: `docs/checklist-bao-mat.md`.
 
 ```bash
 npm test                    # unit test; một mã: npx vitest run -t "PRF-04"
+npm run test:st             # test hệ thống, cần Docker; npm run san-tap mở sân tập để thử tay
 npm run lint                # kiểm tra kiểu TypeScript
 npm run dev                 # localhost:3000, không chạy worker/ (không giới hạn đăng nhập)
 npm run test:e2e:local      # Playwright, tự build lại và chọn Chromium; thêm "-- tests/e2e/x.spec.js" để chạy một file
@@ -73,8 +74,10 @@ npm run ci:thoi-gian        # thời gian job CI so với timeout
 
 ## Test
 
-- `tests/unit/` gọi trực tiếp logic và route handler, `fetch` bị giả lập. `tests/e2e/` chạy trên bản build với `/api/*`
+- `tests/unit/` kiểm logic thuần, `tests/it/` gọi route handler và `lib/server/` với `fetch` giả lập (HTH-01). `tests/e2e/` chạy trên bản build với `/api/*`
   giả lập, cả desktop và điện thoại. `tests/cf/` kiểm bản build Cloudflare.
+- `tests/st/` chạy server và Postgres thật trong Docker, hồ sơ giả; GitHub chạy mỗi đêm. Đổi `supabase/` hay cách ghi dữ liệu thì
+  tự chạy trước khi mở PR.
 - Mỗi mã tiêu chí trong `specs/` phải có test mang mã đó, nếu không `tests/unit/spec-coverage.test.js` đỏ.
 
 ## Đọc code bằng codegraph

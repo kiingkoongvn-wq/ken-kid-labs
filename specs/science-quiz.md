@@ -107,7 +107,7 @@ cuối trạm. Được từ 6 câu đúng thì mở tầng kế tiếp của ch
   `{ id, question, choices, answer, explanation }` (`answer` là chỉ số trong `choices` gốc).
 - Tiến độ lưu ở khóa `kl_science_<profileId>` (SCI-11); hàng đợi kết quả dùng khóa `kl_queue_<profileId>` có sẵn.
 - Nút: "Read aloud", "Mute", "50:50", "Next"; lưới lựa chọn có `data-testid="science-choices"`.
-- API của `lib/game/science.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/unit/science-game.test.js`): `TOPICS`, `buildStation`,
+- API của `lib/game/science.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/it/science-game.test.js`): `TOPICS`, `buildStation`,
   `start`, `current`, `feedback`, `answer`, `next`, `isDone`, `help5050`, `eliminated`, `canHelp`, `finish`, `loadProgress`,
   `saveProgress`, `afterStation`, `toAttempts` (số nhiều: trả mảng kết quả của cả trạm; thay cho `toAttempt` trong bản nháp).
 - Giao diện (chốt khi viết test, giai đoạn 3a): mỗi chủ đề ở màn chọn là khối `data-testid="topic-<id>"` với `id` là `life`,
