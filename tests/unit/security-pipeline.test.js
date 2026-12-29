@@ -22,7 +22,10 @@ export function workflowProblems(text) {
   const problems = [];
   const code = text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
   if (!/^permissions:\s*\n\s+contents: read\s*$/m.test(code)) problems.push('thiếu permissions: contents: read ở mức trên cùng');
-  if (/^\s*[\w-]+:\s*write\s*$/m.test(code) || /write-all/.test(code)) problems.push('xin quyền ghi');
+  // SCP-11: chỉ workflow CodeQL được xin security-events: write, và chỉ ở mức job (thụt vào từ 6 dấu cách).
+  const codeql = /uses:\s*github\/codeql-action\/analyze@/.test(code);
+  const checked = codeql ? code.replace(/^ {6,}security-events:\s*write\s*$/gm, '') : code;
+  if (/^\s*[\w-]+:\s*write\s*$/m.test(checked) || /write-all/.test(checked)) problems.push('xin quyền ghi');
   if (code.includes('pull_request_target')) problems.push('dùng pull_request_target');
   for (const [, ref] of code.matchAll(/uses:\s*[\w.-]+\/[\w./-]+@(\S+)/g)) {
     if (!/^(v\d+(\.\d+){0,2}|[0-9a-f]{40})$/.test(ref)) problems.push(`action không ghim phiên bản: @${ref}`);
@@ -113,6 +116,29 @@ describe('CI bảo mật', () => {
     expect(workflowProblems(ok.replace('pull_request:', 'pull_request_target:'))).not.toEqual([]);
     expect(workflowProblems(ok.replace('@v4', '@main'))).not.toEqual([]);
     expect(workflowProblems(ok.replace('permissions:\n  contents: read\n', ''))).not.toEqual([]);
+  });
+
+  it('SCP-08: security-events: write chỉ được phép ở job của workflow CodeQL', () => {
+    const top = 'permissions:\n  contents: read\n';
+    const job = '    permissions:\n      contents: read\n      security-events: write\n';
+    const codeql = '      - uses: github/codeql-action/analyze@v4\n';
+    expect(workflowProblems(top + job + codeql)).toEqual([]);
+    expect(workflowProblems(top + job)).not.toEqual([]);
+    expect(workflowProblems(top + '  security-events: write\n' + codeql)).not.toEqual([]);
+    expect(workflowProblems(top + job + '      contents: write\n' + codeql)).not.toEqual([]);
+  });
+
+  it('SCP-11: CodeQL chạy trên PR, main và hằng tuần, quét TypeScript và workflow', () => {
+    expect(exists('.github/workflows/codeql.yml')).toBe(true);
+    const text = read('.github/workflows/codeql.yml');
+    expect(text).toMatch(/^  pull_request:/m);
+    expect(text).toMatch(/push:\s*\n\s*branches:\s*\[main\]/);
+    expect(text).toMatch(/schedule:\s*\n\s*- cron:/);
+    expect(text).toMatch(/language:\s*\[javascript-typescript, actions\]/);
+    expect(text).toMatch(/github\/codeql-action\/init@v\d/);
+    expect(text).toMatch(/github\/codeql-action\/analyze@v\d/);
+    expect(text).toMatch(/^ {6}security-events: write$/m);
+    expect(text).not.toMatch(/continue-on-error:\s*true/);
   });
 });
 
