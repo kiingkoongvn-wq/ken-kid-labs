@@ -25,6 +25,7 @@ function load(file) {
 // { duyet: link } | { viecNho: lý do } | null
 export function readPlan(cwd) {
   const { file, branch } = place(cwd);
+  if (branch === 'HEAD') return null; // không đứng ở nhánh nào
   const all = load(file);
   const p = Object.hasOwn(all, branch) ? all[branch] : null;
   return p && (planLink(p.duyet) || smallReason(p.viecNho)) ? p : null;
@@ -49,6 +50,7 @@ function main(argv) {
   const plan = parsePlanArgs(argv);
   const cwd = process.cwd();
   const { file, branch } = place(cwd);
+  if (plan && branch === 'HEAD') throw new Error('Không đứng ở nhánh nào. Tạo nhánh cho việc này trước.');
   if (plan) writeFileSync(file, `${JSON.stringify({ ...load(file), [branch]: plan }, null, 2)}\n`);
   const now = readPlan(cwd);
   console.log(now ? `${branch}: ${planLine(now)}` : `${branch}: chưa ghi kế hoạch.`);

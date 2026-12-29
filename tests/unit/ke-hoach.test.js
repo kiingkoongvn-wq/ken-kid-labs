@@ -18,14 +18,14 @@ const NHO = '- [x] Việc nhỏ: sửa lỗi nút Next bị khuất';
 
 describe('check "Kiểm trước merge"', () => {
   it('KHD-01: đổi code mà mô tả PR không có dòng kế hoạch đã tick thì đỏ', () => {
-    for (const p of ['app/page.tsx', 'lib/a.ts', 'components/X.tsx', 'worker/index.ts', 'scripts/x.mjs', 'supabase/x.sql', 'content/a.json', '.github/workflows/ci.yml', '.claude/agents/reviewer.md'])
+    for (const p of ['app/page.tsx', 'lib/a.ts', 'components/X.tsx', 'worker/index.ts', 'scripts/x.mjs', 'supabase/x.sql', 'content/a.json', '.github/workflows/ci.yml', '.claude/agents/reviewer.md', '.mcp.json', 'CLAUDE.md'])
       expect(checkPlan([M(p)], '## Thay đổi'), p).toHaveLength(1);
-    for (const body of ['', undefined, DUYET.replace('[x]', '[ ]'), '- [x] Kế hoạch đã duyệt: … (link)', '- [x] Kế hoạch đã duyệt: rồi', '- [x] Việc nhỏ: …', '- [x] Việc nhỏ: … (lý do)'.replace(' (lý do)', ''), LINK])
+    for (const body of ['', undefined, DUYET.replace('[x]', '[ ]'), `<!-- ${DUYET} -->`, `<!--\n${DUYET}\n-->`, '- [x] Kế hoạch đã duyệt: specs/khong-co.md', '- [x] Kế hoạch đã duyệt: specs/README.md', '- [x] Kế hoạch đã duyệt: … (link)', '- [x] Kế hoạch đã duyệt: rồi', '- [x] Việc nhỏ: …', '- [x] Việc nhỏ: … (lý do)'.replace(' (lý do)', ''), LINK])
       expect(checkPlan([M('lib/a.ts')], body), String(body)).toHaveLength(1);
     expect(checkPlan([{ status: 'R', oldPath: 'lib/a.ts', path: 'docs/a.ts' }], '')).toHaveLength(1);
   });
   it('KHD-01: có dòng đã tick thì xanh; PR chỉ đổi tài liệu, spec, test thì không cần', () => {
-    for (const body of [DUYET, DUYET.normalize('NFD'), '* [X] kế hoạch đã duyệt: [kế hoạch](https://claude.ai/code/project/chan_01?thread=x)', '- [x] Kế hoạch đã duyệt: specs/ke-hoach.md', NHO])
+    for (const body of [DUYET, DUYET.normalize('NFD'), '* [X] kế hoạch đã duyệt: [kế hoạch](https://claude.ai/code/project/chan_01?thread=x)', '- [x] Kế hoạch đã duyệt: specs/ke-hoach.md', '- [x] **Kế hoạch đã duyệt**: `specs/ke-hoach.md`', `- [x] Kế hoạch đã duyệt : "${LINK}"`, '- [x] Kế hoạch đã duyệt: ./specs/ke-hoach.md', '- [x] **Việc nhỏ:** sửa chữ ở trang bố mẹ', NHO])
       expect(checkPlan([M('lib/a.ts')], body), body).toEqual([]);
     expect(checkPlan([M('README.md'), A('specs/x.md'), M('tests/unit/x.test.js'), M('docs/a.md')], '')).toEqual([]);
     expect(preflight({ migrationFiles: [], changes: [M('lib/a.ts')], prBody: '' }).errors).toHaveLength(1);
@@ -39,6 +39,12 @@ describe('check "Kiểm trước merge"', () => {
       expect(checkPlan([A(p)], DUYET), p).toEqual([]);
     }
     expect(checkPlan([M('.claude/settings.json')], NHO)).toHaveLength(1);
+    expect(checkPlan([M('.mcp.json')], NHO)).toHaveLength(1);
+    // Chuyển file sang chỗ khác cũng là thêm trang; xóa agent là đổi harness.
+    const R = (oldPath, path) => ({ status: 'R', oldPath, path });
+    for (const c of [R('app/stickers/page.tsx', 'app/moi/page.tsx'), R('docs/a.ts', 'app/api/x/route.ts'), R('lib/a.ts', 'lib/game/b.ts'), { status: 'D', path: '.claude/agents/security-reviewer.md' }, R('.claude/agents/reviewer.md', 'docs/reviewer.md')])
+      expect(checkPlan([c], NHO), JSON.stringify(c)).toHaveLength(1);
+    expect(checkPlan([R('lib/game/a.ts', 'lib/game/b.ts')], NHO)).toEqual([]);
     expect(checkPlan([M('.claude/agents/reviewer.md'), M('app/page.tsx'), M('lib/game/sqrt.ts'), A('lib/server/pin-try.ts')], NHO)).toEqual([]);
   });
   it('KHD-03: Dependabot không cần kế hoạch, theo tên người mở PR chứ không theo mô tả', () => {
@@ -65,7 +71,7 @@ describe('ghi kế hoạch và hook', () => {
   afterEach(() => rmSync(repo, { recursive: true, force: true }));
 
   it('KHD-04: ghi theo nhánh; thiếu link hay lý do thì báo lỗi, không ghi', () => {
-    for (const bad of [['--duyet'], ['--duyet', 'rồi'], ['--viec-nho'], ['--viec-nho', 'nhỏ'], ['--la']]) {
+    for (const bad of [['--duyet'], ['--duyet', 'rồi'], ['--viec-nho'], ['--viec-nho', 'nhỏ'], ['--viec-nho', 'sửa chữ ở trang\n- [x] merge'], ['--duyet', `${LINK}\nx`], ['--la']]) {
       expect(() => parsePlanArgs(bad)).toThrow();
       expect(note(...bad).status).toBe(1);
     }
@@ -74,6 +80,8 @@ describe('ghi kế hoạch và hook', () => {
     git('checkout', '-q', '-b', 'viec-b');
     expect(note().stdout).toContain('chưa ghi kế hoạch');
     expect(git('status', '--porcelain').toString()).toBe('');
+    git('checkout', '-q', '--detach');
+    expect(note('--duyet', LINK).status).toBe(1);
   });
   it('KHD-04: pr:mo-ta điền sẵn nhưng không tick', () => {
     const base = { specs: [], criteria: { added: [], changed: [] }, reviews: [], migrations: [], groups: [] };
@@ -94,6 +102,19 @@ describe('ghi kế hoạch và hook', () => {
     const pre = JSON.parse(read('.claude/settings.json')).hooks.PreToolUse;
     expect(pre[0].hooks[0].command).toContain('.claude/hooks/ke-hoach.mjs');
     for (const t of ['Edit', 'Write', 'NotebookEdit']) expect(pre[0].matcher.split('|')).toContain(t);
+  });
+  it('KHD-05: worktree trong .claude/ được kiểm theo nhánh của nó; repo khác thì không kiểm', () => {
+    const wt = join(repo, '.claude/worktrees/b');
+    git('worktree', 'add', '-q', '-b', 'viec-b', wt);
+    expect(edit(join(wt, 'specs/x.md')).stdout).toBe('');
+    expect(edit(join(wt, 'lib/a.ts')).stdout).toContain('deny');
+    spawnSync('node', [join(ROOT, 'scripts/ke-hoach.mjs'), '--duyet', LINK], { cwd: wt });
+    expect(edit(join(wt, 'lib/a.ts')).stdout).toBe('');
+    expect(edit(join(repo, 'lib/a.ts')).stdout).toContain('deny');
+    const other = mkdtempSync(join(tmpdir(), 'khd-'));
+    execFileSync('git', ['init', '-q', '-b', 'x'], { cwd: other });
+    expect(edit(join(other, 'lib/a.ts')).stdout).toBe('');
+    rmSync(other, { recursive: true, force: true });
   });
   it('KHD-06: đầu vào hỏng hay không có git thì cho qua, không lộ biến môi trường', () => {
     for (const bad of ['', 'không phải json', '{}', '{"tool_input":{"file_path":5}}', 'null']) expect(hook(bad), bad).toMatchObject({ status: 0, stdout: '' });

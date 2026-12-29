@@ -3,10 +3,9 @@
 // thì không cho sửa code. Chỉ đọc stdin, git và .git/ke-hoach.json; không ghi file, không gọi mạng.
 // Đây là nhắc để khỏi quên, không phải khóa: Claude tự ghi được file đó. Chốt thật là chủ dự án nói "merge".
 // Hook hỏng thì cho qua (thoát 0, im lặng), để không làm kẹt phiên làm việc.
-import { readFileSync, realpathSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-import { needsPlan } from '../../scripts/preflight.mjs';
-import { readPlan } from '../../scripts/ke-hoach.mjs';
 
 // File mới chưa có trên đĩa: giải liên kết của thư mục gần nhất đã có.
 function real(p) {
@@ -17,13 +16,26 @@ function real(p) {
   }
 }
 
+// Gốc git của chính file đó, để worktree nằm trong .claude/worktrees/ được kiểm theo nhánh của nó.
+function gitRoot(p) {
+  let d = dirname(p);
+  while (!existsSync(d)) d = dirname(d);
+  return real(execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: d, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+}
+const commonDir = (cwd) => real(resolve(cwd, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()));
+
 try {
+  const { needsPlan } = await import('../../scripts/preflight.mjs');
+  const { readPlan } = await import('../../scripts/ke-hoach.mjs');
   const input = JSON.parse(readFileSync(0, 'utf8'));
-  const root = real(process.env.CLAUDE_PROJECT_DIR || process.cwd());
+  const project = real(process.env.CLAUDE_PROJECT_DIR || process.cwd());
   const target = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
   if (typeof target === 'string') {
-    const path = relative(root, real(resolve(root, target))).split(sep).join('/');
-    if (needsPlan(path) && !readPlan(root)) {
+    const file = real(resolve(project, target));
+    const root = gitRoot(file);
+    const path = relative(root, file).split(sep).join('/');
+    // Chỉ kiểm repo này (và worktree của nó), không kiểm repo khác.
+    if (commonDir(root) === commonDir(project) && needsPlan(path) && !readPlan(root)) {
       process.stdout.write(
         JSON.stringify({
           hookSpecificOutput: {
