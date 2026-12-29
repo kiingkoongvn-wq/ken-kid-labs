@@ -26,7 +26,7 @@ Bốn mức:
 | HTH-04 | Đóng sân tập thì container và mạng của nó bị xóa hết, kể cả khi bấm Ctrl+C lúc đang mở dở; không động tới container khác | st |
 | HTH-05 | Sau mọi migration, bảng nào cũng bật RLS và `anon`, `authenticated` không có quyền nào | st |
 | HTH-06 | Bé đăng nhập, ghi kết quả, đọc lại được lịch sử và thống kê | st |
-| HTH-07 | Chưa đăng nhập thì mọi API trong `app/api/` (trừ `session/`) trả 401, API mới tự được kiểm; bé không vào được hồ sơ nhà khác, không ghi được vào hồ sơ bé khác | st |
+| HTH-07 | (Chưa đăng nhập: xem API-04.) Bé không vào được hồ sơ nhà khác, không ghi được vào hồ sơ bé khác | st |
 | HTH-08 | 12 mã PIN sai gửi cùng lúc: chỉ 5 mã được kiểm, rồi hồ sơ bị khóa (PRF-23) | st |
 | HTH-09 | Cùng một kết quả gửi 6 lần cùng lúc chỉ ghi một dòng | st |
 | HTH-10 | Nhiều máy lưu tiến độ cùng số bản thì đúng một máy được, các máy khác nhận 409 | st |

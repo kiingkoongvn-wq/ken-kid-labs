@@ -230,7 +230,7 @@ function PinPad({ who, onBack, onDone }: { who: Profile; onBack: () => void; onD
         </button>
         <h1 className="text-3xl font-extrabold [overflow-wrap:anywhere]">Hi {who.name}, enter your PIN</h1>
         <div className="flex items-center gap-3 rounded-2xl bg-night-2 p-3">
-          <span role="img" aria-label={`${pin.length} digits entered`} className="flex gap-2 text-3xl tracking-widest short:gap-1 short:text-2xl">
+          <span role="img" aria-label={`${pin.length} digits entered`} className="flex gap-1 text-2xl tracking-widest sm:gap-2 sm:text-3xl short:gap-1 short:text-2xl">
             {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
               <span key={i} aria-hidden="true" className={i < pin.length ? 'text-sun' : 'text-night-3'}>
                 ●

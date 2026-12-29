@@ -17,9 +17,12 @@ Giữ một trong hai dòng và tick. Việc nhỏ là sửa chữ, CSS hay lỗ
 
 ## Review bảo mật
 
-- `security-reviewer`: ĐẠT / CHƯA ĐẠT
-- `secrets-and-config-auditor` (nếu đổi cấu hình, `supabase/`, workflow): ĐẠT / CHƯA ĐẠT / không cần
-- `dependency-auditor` (nếu đổi `package.json`): ĐẠT / CHƯA ĐẠT / không cần
+Check "Kiểm trước merge" đỏ tới khi mỗi agent mà `npm run preflight` in ra có dòng `ĐẠT`. Xóa dòng của agent không cần.
+
+- `reviewer`: ĐẠT / CHƯA ĐẠT
+- `security-reviewer`: ĐẠT / CHƯA ĐẠT (chỉ đổi chữ hay CSS thì ghi `không cần: <lý do>`)
+- `secrets-and-config-auditor`: ĐẠT / CHƯA ĐẠT
+- `dependency-auditor`: ĐẠT / CHƯA ĐẠT
 
 ## Trước khi merge
 

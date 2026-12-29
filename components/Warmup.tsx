@@ -71,10 +71,11 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
         <Split>
           <Left>
           <p className="text-lilac">Add the row number and the column number. 行と列の数をたそう。</p>
-          <div className="overflow-x-auto rounded-2xl bg-white p-1 text-night">
+          {/* Màn thấp thì chỉ lưới cuộn, để bàn phím và nút Next vẫn trên màn hình (GDN-14). */}
+          <div role="region" aria-label="Hundred-square grid" tabIndex={0} className="max-h-[max(8rem,calc(100svh-31rem))] low:max-h-[max(8rem,calc(100svh-30.5rem))] overflow-auto rounded-2xl bg-white p-1 pt-0 text-night wide:max-h-none!">
             <table className="w-full border-collapse text-center text-sm tabular-nums">
               <caption className="sr-only">Hundred-square addition grid</caption>
-              <thead>
+              <thead className="sticky top-0 z-10 bg-white">
                 <tr>
                   <th scope="col" className="p-1 text-pink">
                     +
@@ -99,7 +100,7 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
                           key={j}
                           id={`hm-${idx}`}
                           aria-current={idx === cell ? 'true' : undefined}
-                          className={`h-7 min-w-7 lg:h-9 border border-lilac ${idx === cell ? 'bg-sun font-extrabold' : ''}`}
+                          className={`h-7 min-w-7 scroll-mt-9 lg:h-9 border border-lilac ${idx === cell ? 'bg-sun font-extrabold' : ''}`}
                         >
                           {answers[i][j]}
                         </td>
@@ -120,12 +121,14 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
             <DeleteButton onClick={() => key('Backspace')} />
           </div>
           <Keypad onKey={key} operators={false} />
-          <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky short:h-11 text-xl font-extrabold text-night">
-            − negative
-          </button>
-          <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] low:h-12 short:h-11">
-            Next square ({cell + 1}/100)
-          </button>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky short:h-11 text-base font-extrabold text-night shrink-0 px-3">
+              − negative
+            </button>
+            <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] flex-1 low:h-12 low:text-base short:h-11">
+              Next square ({cell + 1}/100)
+            </button>
+          </div>
           </Right>
         </Split>
       )}

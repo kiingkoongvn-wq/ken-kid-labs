@@ -114,6 +114,18 @@ export function checkPlan(changes, body, author) {
   return big.length ? [`PR ghi là việc nhỏ nhưng ${big.join(', ')}: cần dòng đã tick "- [x] Kế hoạch đã duyệt: <link>".`] : [];
 }
 
+// PFL-18: kết quả của từng agent bắt buộc nằm trong mô tả PR, dạng "`tên-agent`: ĐẠT".
+export function checkReviews(body, required) {
+  const lines = String(body ?? '').normalize('NFC').replace(/<!--[\s\S]*?(-->|$)/g, '').split('\n');
+  const passed = (agent, said) =>
+    (/^ĐẠT(?![\p{L}])/iu.test(said) && !/^ĐẠT\s*\//iu.test(said)) || (agent === 'security-reviewer' && smallReason(said.match(/^không cần\s*:(.*)/iu)?.[1]));
+  return required.flatMap((agent) => {
+    const said = lines.filter((l) => l.includes(`\`${agent}\``)).map((l) => l.slice(l.indexOf(`\`${agent}\``) + agent.length + 2).replace(/^[^:]*:/, '').replace(/\*/g, '').trim());
+    if (said.length && said.every((x) => passed(agent, x))) return [];
+    return [`Mô tả PR thiếu kết quả của \`${agent}\`: chạy agent rồi ghi "- \`${agent}\`: ĐẠT". CHƯA ĐẠT thì sửa và cho soát lại.`];
+  });
+}
+
 const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPath && re.test(c.oldPath)));
 const CODE = /^(app|lib|components|worker|scripts)\//;
 
@@ -177,8 +189,11 @@ export function preflight({ migrationFiles, changes, prBody, prAuthor }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
+  const reviews = [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)];
   if (prBody !== undefined) errors.push(...checkPlan(changes, prBody, prAuthor));
-  return { errors, warnings, reviews: [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
+  // Dependabot tự viết mô tả PR của nó; kết quả agent ghi ở bình luận.
+  if (prBody !== undefined && prAuthor !== 'dependabot[bot]') errors.push(...checkReviews(prBody, reviews));
+  return { errors, warnings, reviews, newMigrations: mig.newMigrations };
 }
 
 // ---------- dòng lệnh ----------

@@ -1,5 +1,6 @@
 // Mã gia đình, danh sách hồ sơ, đăng nhập bằng PIN, đăng xuất, /api/me (PRF-01..10).
 import 'server-only';
+import { secretText } from './env.ts';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
 import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPin, googleLoginReady } from './session.ts';
@@ -43,7 +44,7 @@ export async function handleFamily(request: Request, env: Env) {
   const body = await readJsonObject(request);
   const code = body?.code;
   if (typeof code !== 'string' || code.length < 1 || code.length > 100) return fail(400, 'Dữ liệu không hợp lệ.');
-  if (!(await safeEqual(code.trim(), String(env.FAMILY_CODE)))) {
+  if (!(await safeEqual(code.trim(), secretText(env, 'FAMILY_CODE')))) {
     await delay;
     return fail(401, 'Mã gia đình chưa đúng.');
   }

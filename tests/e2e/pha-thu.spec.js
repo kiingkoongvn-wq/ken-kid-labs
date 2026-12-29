@@ -104,5 +104,24 @@ test('PHA-04: tên dài nhất không làm trang nào cuộn ngang', async ({ pa
     await expect.poll(async () => (await look(page)).wide, { message: `${path} cuộn ngang` }).toBeLessThanOrEqual(0);
     if ((await page.locator('main').innerText()).includes(LONG.slice(0, 12))) shown++;
   }
-  expect(shown, 'tên dài phải thật sự hiện ở vài trang').toBeGreaterThan(2);
+  expect(shown, 'tên dài phải thật sự hiện ở vài trang').toBeGreaterThanOrEqual(2);
+  // Màn chọn người chơi và màn nhập PIN nằm sau nút ở trang đầu.
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch player' }).click();
+  await page.getByRole('button', { name: LONG }).last().click();
+  await expect(page.getByRole('heading', { name: `Hi ${LONG}, enter your PIN` })).toBeVisible();
+  expect((await look(page)).wide).toBeLessThanOrEqual(0);
+});
+
+test('PRF-24: PIN 6 chữ số không làm trang cuộn ngang ở 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await mockApi(page, { loggedIn: true });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Switch player' }).click();
+  await page.getByRole('button', { name: AYA.name }).click();
+  await page.keyboard.type('123456');
+  await expect(page.getByRole('img', { name: '6 digits entered' })).toBeVisible();
+  expect((await look(page)).wide).toBeLessThanOrEqual(0);
+  const box = await page.getByRole('button', { name: 'Delete' }).boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
 });

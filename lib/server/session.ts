@@ -4,6 +4,7 @@
 // chỉ dùng được khi kl_home cùng nhà còn hiệu lực, nên bỏ email khỏi danh sách là máy đó và bé trên máy đó mất phiên.
 import 'server-only';
 import { hmac, safeEqual } from './crypto.ts';
+import { rawSecret } from './env.ts';
 import { getCookie, MAX_AGE, UUID_RE } from './http.ts';
 import { FAMILY_HOME, googleReady, parseHome, tagAllowed } from './homes.ts';
 import { supabaseConfig, type Env } from './supabase.ts';
@@ -13,10 +14,10 @@ export const MIN_FAMILY_CODE = 8;
 
 // Khóa phiên đủ dài và mã gia đình đủ dài; thiếu thì API đăng nhập trả 503.
 export function sessionReady(env: Env) {
-  return String(env.SESSION_SECRET || '').length >= MIN_SECRET && String(env.FAMILY_CODE || '').length >= MIN_FAMILY_CODE;
+  return rawSecret(env, 'SESSION_SECRET').length >= MIN_SECRET && rawSecret(env, 'FAMILY_CODE').length >= MIN_FAMILY_CODE;
 }
 export const secretOf = (env: Env) => {
-  const s = String(env.SESSION_SECRET || '');
+  const s = rawSecret(env, 'SESSION_SECRET');
   return s.length >= MIN_SECRET ? s : null;
 };
 
@@ -26,7 +27,7 @@ export async function signFamily(env: Env, now = Date.now()) {
 }
 
 // Chế độ thử nhanh (PRF-16..20): chỉ đúng chuỗi "1" mới bật.
-export const skipPin = (env: Env) => env.SKIP_PIN === '1';
+export const skipPin = (env: Env) => rawSecret(env, 'SKIP_PIN') === '1';
 // Có đăng nhập Google thì phải đăng nhập mới chơi: mã gia đình tắt và bé không nhập PIN (GGL-32, GGL-33).
 export const noKidPin = (env: Env) => skipPin(env) || googleLoginReady(env);
 

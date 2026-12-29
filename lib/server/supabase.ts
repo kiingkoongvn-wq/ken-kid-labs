@@ -1,14 +1,14 @@
 // Gọi Supabase REST API (PostgREST) từ phía máy chủ. Khóa bí mật chỉ dùng ở đây, không bao giờ xuống trình duyệt.
 import 'server-only';
+import { secretText, type Env } from './env.ts';
 
-export type Env = Record<string, string | undefined>;
+export type { Env };
 export type SupabaseConfig = { url: string; key: string };
 
 export function supabaseConfig(env: Env): SupabaseConfig | null {
-  // Bỏ khoảng trắng và ký tự ẩn: khóa dán từ trình duyệt hay dính xuống dòng.
-  const clean = (v: unknown) => String(v || '').replace(/[\s​-‍﻿]+/g, '');
-  const url = clean(env.SUPABASE_URL).replace(/\/+$/, '');
-  const key = clean(env.SUPABASE_SECRET_KEY);
+  // Địa chỉ và khóa không bao giờ có khoảng trắng: bỏ cả khoảng trắng ở giữa.
+  const url = secretText(env, 'SUPABASE_URL').replace(/\s+/g, '').replace(/\/+$/, '');
+  const key = secretText(env, 'SUPABASE_SECRET_KEY').replace(/\s+/g, '');
   return url && key ? { url, key } : null;
 }
 
