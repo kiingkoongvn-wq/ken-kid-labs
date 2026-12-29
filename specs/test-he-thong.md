@@ -22,11 +22,11 @@ Bốn mức:
 |---|---|---|
 | HTH-01 | File test có import `lib/server/`, `app/` hay `worker/` nằm ở `tests/it/`, còn lại ở `tests/unit/`; `npm test` chạy cả hai | unit |
 | HTH-02 | Sân tập chỉ nghe và chỉ nối trong máy này; mọi khóa là giá trị giả cố định, biến trong `.env*` bị đặt rỗng; hồ sơ là hồ sơ giả | unit + st |
-| HTH-03 | Ảnh Docker của sân tập ghim phiên bản; Postgres cùng bản lớn với Supabase | unit |
-| HTH-04 | Đóng sân tập thì container và mạng của nó bị xóa hết, không động tới container khác | st |
+| HTH-03 | Ảnh Docker của sân tập ghim theo digest; Postgres là bản 17 như project Supabase thật (17.12 ngày 29/12/2026). Supabase nâng bản lớn thì sửa cả ở đây | unit |
+| HTH-04 | Đóng sân tập thì container và mạng của nó bị xóa hết, kể cả khi bấm Ctrl+C lúc đang mở dở; không động tới container khác | st |
 | HTH-05 | Sau mọi migration, bảng nào cũng bật RLS và `anon`, `authenticated` không có quyền nào | st |
 | HTH-06 | Bé đăng nhập, ghi kết quả, đọc lại được lịch sử và thống kê | st |
-| HTH-07 | Chưa đăng nhập thì mọi API trả 401; bé không vào được hồ sơ nhà khác, không ghi được vào hồ sơ bé khác | st |
+| HTH-07 | Chưa đăng nhập thì mọi API trong `app/api/` (trừ `session/`) trả 401, API mới tự được kiểm; bé không vào được hồ sơ nhà khác, không ghi được vào hồ sơ bé khác | st |
 | HTH-08 | 12 mã PIN sai gửi cùng lúc: chỉ 5 mã được kiểm, rồi hồ sơ bị khóa (PRF-23) | st |
 | HTH-09 | Cùng một kết quả gửi 6 lần cùng lúc chỉ ghi một dòng | st |
 | HTH-10 | Nhiều máy lưu tiến độ cùng số bản thì đúng một máy được, các máy khác nhận 409 | st |
@@ -40,4 +40,5 @@ Bốn mức:
 
 - ST không chạy trên mọi PR và không chặn merge. PR đụng `supabase/` hay cách ghi dữ liệu thì chạy `npm run test:st` hoặc tick ô ST.
 - Đăng nhập Google chưa nằm trong ST: sân tập chỉ dùng mã gia đình và PIN.
+- Sân tập chạy `next start`, không chạy `worker/`: giới hạn số lần đăng nhập theo IP do `tests/cf/` kiểm.
 - Sân tập không giống hẳn Supabase: không có Auth, Storage, và PostgREST có thể khác bản.

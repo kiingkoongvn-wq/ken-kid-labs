@@ -39,9 +39,9 @@ describe('sân tập', () => {
     expect(text).toContain("'127.0.0.1::3000'");
   });
 
-  it('HTH-03: ảnh Docker ghim phiên bản', () => {
-    expect(IMAGES.db).toMatch(/^postgres:\d+(\.\d+)?-alpine$/);
-    expect(IMAGES.rest).toMatch(/^postgrest\/postgrest:v\d+\.\d+/);
+  it('HTH-03: ảnh Docker ghim theo digest, Postgres 17 như Supabase', () => {
+    expect(IMAGES.db).toMatch(/^postgres:17-alpine@sha256:[0-9a-f]{64}$/);
+    expect(IMAGES.rest).toMatch(/^postgrest\/postgrest:v\d+\.\d+@sha256:[0-9a-f]{64}$/);
   });
 });
 

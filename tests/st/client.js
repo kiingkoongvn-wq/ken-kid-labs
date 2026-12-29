@@ -6,7 +6,7 @@ export { ARENA_ENV, KIDS };
 export const arena = () => inject('arena');
 
 export async function sql(text) {
-  const out = await (await fetch(arena().sqlUrl, { method: 'POST', body: text })).json();
+  const out = await (await fetch(arena().sqlUrl, { method: 'POST', headers: { 'x-sql-token': arena().sqlToken }, body: text })).json();
   if (out.error) throw new Error(out.error);
   return out.rows;
 }

@@ -16,8 +16,11 @@ import { dotenvKeys, safeEnv } from './chup-man-hinh.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const MIGRATIONS = join(ROOT, 'supabase/migrations');
-// Ghim phiên bản: Postgres cùng bản lớn với Supabase.
-export const IMAGES = { db: 'postgres:16-alpine', rest: 'postgrest/postgrest:v14.2' };
+// Ghim theo digest. Postgres 17 cùng bản lớn với project Supabase thật (17.12, xem ngày 29/12/2026).
+export const IMAGES = {
+  db: 'postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325',
+  rest: 'postgrest/postgrest:v14.2@sha256:b2ea09cbdb66198476d536d575d30e1f685f137625931112102fe402b1b3e552',
+};
 
 // Mọi giá trị là giả, chỉ dùng trong sân tập.
 export const ARENA_ENV = Object.freeze({
@@ -97,22 +100,25 @@ export async function startArena({ log = () => {}, app = true } = {}) {
   const password = randomBytes(12).toString('hex');
   const secret = randomBytes(32).toString('hex');
   const closers = [];
-  const stop = async () => {
-    for (const c of closers.splice(0).reverse()) {
-      try {
-        await c();
-      } catch {
-        // dọn được phần nào hay phần đó
-      }
-    }
+  // Xóa theo tên, kể cả khi bị ngắt giữa lúc Docker đang tạo. Chạy được trong sự kiện 'exit' vì không chờ gì.
+  const wipe = () => {
+    spawnSync('docker', ['rm', '-f', '-v', `${name}-rest`, `${name}-db`], { stdio: 'ignore' });
+    spawnSync('docker', ['network', 'rm', name], { stdio: 'ignore' });
   };
+  process.once('exit', wipe);
+  const stop = async () => {
+    for (const c of closers.splice(0).reverse()) await c();
+    wipe();
+    process.removeListener('exit', wipe);
+  };
+  // Biến trong .env* của máy bị đặt rỗng, nên không khóa thật nào tới được sân tập, kể cả lúc build.
+  const blank = readdirSync(ROOT).filter((f) => f.startsWith('.env')).flatMap((f) => dotenvKeys(readFileSync(join(ROOT, f), 'utf8')));
+  const clean = safeEnv(process.env, blank);
   try {
-    if (app && buildIfStale(process.env)) throw new Error('Build Next.js lỗi.');
+    if (app && buildIfStale(clean)) throw new Error('Build Next.js lỗi.');
     docker(['network', 'create', name]);
-    closers.push(() => docker(['network', 'rm', name]));
     log('Mở Postgres…');
     docker(['run', '-d', '--rm', '--name', `${name}-db`, '--network', name, '-e', `POSTGRES_PASSWORD=${password}`, IMAGES.db]);
-    closers.push(() => docker(['rm', '-f', '-v', `${name}-db`]));
     // Qua TCP: lúc khởi tạo, Postgres chỉ mở socket nội bộ rồi khởi động lại.
     await until('Postgres', () => spawnSync('docker', ['exec', `${name}-db`, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']).status === 0);
     const sql = (text) => docker(['exec', '-i', `${name}-db`, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAt'], text).split('\n').filter(Boolean);
@@ -130,7 +136,6 @@ export async function startArena({ log = () => {}, app = true } = {}) {
     docker(['run', '-d', '--rm', '--name', `${name}-rest`, '--network', name, '-p', '127.0.0.1::3000',
       '-e', `PGRST_DB_URI=postgres://authenticator:${password}@${name}-db:5432/postgres`, '-e', 'PGRST_DB_SCHEMAS=public',
       '-e', 'PGRST_DB_ANON_ROLE=anon', '-e', `PGRST_JWT_SECRET=${secret}`, IMAGES.rest]);
-    closers.push(() => docker(['rm', '-f', `${name}-rest`]));
     const gate = gateway(Number(docker(['port', `${name}-rest`, '3000']).split('\n')[0].split(':').pop()), secret);
     const api = `http://127.0.0.1:${await listen(gate)}`;
     closers.push(() => new Promise((r) => { gate.closeAllConnections(); gate.close(r); }));
@@ -142,13 +147,14 @@ export async function startArena({ log = () => {}, app = true } = {}) {
       const port = await freePort();
       // next start hiểu địa chỉ của mình là localhost, và kiểm Origin so với nó (PRF-08).
       url = `http://localhost:${port}`;
-      // Biến trong .env* của máy bị đặt rỗng, nên không khóa thật nào tới được sân tập.
-      const blank = readdirSync(ROOT).filter((f) => f.startsWith('.env')).flatMap((f) => dotenvKeys(readFileSync(join(ROOT, f), 'utf8')));
       const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
-        cwd: ROOT, env: { ...safeEnv(process.env, blank), ...ARENA_ENV, SUPABASE_URL: api }, stdio: ['ignore', 'ignore', 'inherit'],
+        cwd: ROOT, env: { ...clean, ...ARENA_ENV, SUPABASE_URL: api }, stdio: ['ignore', 'ignore', 'inherit'],
       });
       closers.push(() => new Promise((r) => { if (server.exitCode !== null) r(); else { server.once('exit', r); server.kill(); } }));
-      await until('Kids Lab', () => fetch(url).then((r) => r.ok, () => false));
+      await until('Kids Lab', () => {
+        if (server.exitCode !== null) throw new Error('Kids Lab tự tắt lúc đang mở.');
+        return fetch(url).then((r) => r.ok, () => false);
+      });
     }
     return { url, api, sql, stop };
   } catch (e) {
@@ -158,20 +164,19 @@ export async function startArena({ log = () => {}, app = true } = {}) {
 }
 
 async function main() {
-  const arena = await startArena({ log: (m) => console.log(m) });
+  // Bắt Ctrl+C trước khi mở: thoát lúc nào thì sự kiện 'exit' trong startArena cũng dọn.
+  let arena;
+  const end = async () => {
+    await arena?.stop();
+    process.exit(arena ? 0 : 130);
+  };
+  process.once('SIGINT', end);
+  process.once('SIGTERM', end);
+  arena = await startArena({ log: (m) => console.log(m) });
   // Agent phá thử đọc file này để biết địa chỉ và tài khoản.
   mkdirSync(join(ROOT, 'test-results'), { recursive: true });
   writeFileSync(join(ROOT, 'test-results/san-tap.json'), JSON.stringify({ url: arena.url, api: arena.api, db: `kl-san-tap-${process.pid}-db`, familyCode: ARENA_ENV.FAMILY_CODE, adminPassword: ARENA_ENV.ADMIN_PASSWORD, kids: KIDS }, null, 2));
   console.log(`Sân tập: ${arena.url}\nTài khoản giả và địa chỉ: test-results/san-tap.json\nCtrl+C để dọn.`);
-  let done = false;
-  const end = async () => {
-    if (done) return;
-    done = true;
-    await arena.stop();
-    process.exit(0);
-  };
-  process.on('SIGINT', end);
-  process.on('SIGTERM', end);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])

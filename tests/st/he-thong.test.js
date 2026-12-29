@@ -1,11 +1,16 @@
 // Test hệ thống: server và cơ sở dữ liệu thật (specs/test-he-thong.md, HTH-02, HTH-04..12).
 import { describe, it, expect, beforeEach } from 'vitest';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { startArena } from '../../scripts/san-tap.mjs';
 import { arena, client, login, sql, ARENA_ENV, KIDS } from './client.js';
 
 const { ken, aya, bo } = KIDS;
+// Mọi API trong app/api, đọc từ thư mục để API mới tự được kiểm.
+const apiRoutes = () =>
+  readdirSync('app/api', { recursive: true }).filter((f) => f.endsWith('route.ts')).flatMap((f) =>
+    [...readFileSync(`app/api/${f}`, 'utf8').matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => ({ method: m[1], path: `/api/${f.replace(/\/route\.ts$/, '').replace('[name]', 'ren').replace('[stage]', '1')}` })));
 const attempt = (over = {}) => ({ game: 'science', skill: 'life', template: 'life.1', tier: 1, params: {}, answer: 'a', correct: true, time_ms: 900, ...over });
 const post = (body) => ({ method: 'POST', body });
 const many = (n, fn) => Promise.all(Array.from({ length: n }, (_, i) => fn(i)));
@@ -19,16 +24,23 @@ describe('sân tập', () => {
     const names = await sql('select display_name from kid_profiles');
     expect(names).toEqual(expect.arrayContaining([ken, aya, bo].map((k) => k.name)));
     expect(names).toHaveLength(3);
+    expect((await fetch(arena().sqlUrl, { method: 'POST', body: 'select 1' })).status).toBe(403);
   });
 
   it('HTH-04: đóng sân thì container và mạng của nó mất hết, sân khác còn nguyên', async () => {
     const docker = (...a) => execFileSync('docker', a, { encoding: 'utf8' }).split('\n').filter(Boolean).sort();
     const all = () => [docker('ps', '-a', '--format', '{{.Names}}'), docker('network', 'ls', '--format', '{{.Name}}')].map((l) => l.filter((n) => n.startsWith('kl-san-tap-')));
     const before = all();
-    expect(before[0]).toHaveLength(2);
     const second = await startArena({ app: false });
-    expect(all()[0]).toHaveLength(4);
+    expect(all()[0]).toHaveLength(before[0].length + 2);
     await second.stop();
+    expect(all()).toEqual(before);
+    // Ctrl+C lúc đang mở dở.
+    const half = spawn(process.execPath, ['scripts/san-tap.mjs']);
+    await new Promise((ok) => half.stdout.on('data', (d) => /PostgREST/.test(d) && ok()));
+    expect(all()[0].length).toBeGreaterThan(before[0].length);
+    half.kill('SIGINT');
+    await new Promise((ok) => half.once('exit', ok));
     expect(all()).toEqual(before);
   }, 60_000);
 });
@@ -58,7 +70,9 @@ describe('luồng của bé', () => {
 
   it('HTH-07: không đăng nhập thì không đọc được gì; bé không vào được hồ sơ nhà khác; ghi luôn vào đúng bé trong cookie', async () => {
     const stranger = client();
-    for (const p of ['/api/me', '/api/profiles', '/api/history', '/api/stats', '/api/levels', '/api/reviews', '/api/stickers', '/api/spelling', '/api/save', '/api/duel']) expect((await stranger.call(p)).status, p).toBe(401);
+    const apis = apiRoutes().filter((r) => !r.path.startsWith('/api/session/'));
+    expect(apis.length).toBeGreaterThan(14);
+    for (const { path, method } of apis) expect((await stranger.call(path, method === 'GET' ? {} : { method, body: {} })).status, `${method} ${path}`).toBe(401);
     const c = await login(ken);
     expect((await c.call('/api/session/login', post({ profileId: bo.id, pin: bo.pin }))).status).toBe(401);
     expect(JSON.stringify((await c.call('/api/profiles')).data)).not.toContain('Bo');
