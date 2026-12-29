@@ -33,10 +33,14 @@ describe('đọc biến môi trường', () => {
     expect(bad).toEqual([]);
   });
 
-  it('API-09: mã gia đình và mật khẩu admin dán dính xuống dòng vẫn đăng nhập được', async () => {
+  it('API-09: mã gia đình và mật khẩu admin dán dính xuống dòng vẫn đăng nhập được; mã rỗng hay quá ngắn thì 503', async () => {
     mockFetch();
     const env = { ...FAKE_ENV, FAMILY_CODE: `${FAKE_ENV.FAMILY_CODE}\n`, ADMIN_PASSWORD: `${FAKE_ENV.ADMIN_PASSWORD}\r\n` };
     expect((await handleFamily(req('/api/session/family', { method: 'POST', body: { code: FAKE_ENV.FAMILY_CODE } }), env)).status).toBe(200);
+    for (const bad of [' '.repeat(9), `12${'\n'.repeat(8)}`, `${FAKE_ENV.FAMILY_CODE.slice(0, 7)} `]) {
+      const res = await handleFamily(req('/api/session/family', { method: 'POST', body: { code: bad.trim() || ' ' } }), { ...env, FAMILY_CODE: bad });
+      expect(res.status, JSON.stringify(bad)).toBe(503);
+    }
     const form = new Request(`${ORIGIN}/admin`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ action: 'login', password: FAKE_ENV.ADMIN_PASSWORD }) });
     const res = await handleAdminPost({ request: form, env });
     expect(res.headers.get('Set-Cookie')).toMatch(/^kl_admin=\d/);

@@ -101,7 +101,7 @@ describe('nhiều lượt cùng lúc', () => {
     expect(await sql(`select count(*) from kid_attempts where client_id = '${id}'`)).toEqual(['1']);
   });
 
-  it('HTH-10: hai máy lưu tiến độ cùng số bản thì đúng một máy được, máy kia nhận 409', async () => {
+  it('HTH-10: nhiều máy lưu tiến độ cùng lúc với cùng số bản thì đúng một máy được, máy kia nhận 409', async () => {
     const c = await login(aya);
     for (const rev of [0, 1]) {
       const res = await many(5, () => c.call('/api/save', { method: 'PUT', body: { id: aya.id, rev, save: {} } }));

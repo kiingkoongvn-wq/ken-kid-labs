@@ -32,7 +32,8 @@ describe('sổ khai báo API', () => {
       if (!k.startsWith('GET ') && !a.ghi) expect(a.auth, k).toBe('open');
       if (!a.ghi) continue;
       expect(a.tran?.length, `${k}: thiếu trần lượng ghi`).toBeGreaterThan(5);
-      expect(tests, `${k}: không có test ${a.dongThoi}`).toMatch(new RegExp(`it(\\.each\\(.*\\))?\\(['"\`][^'"\`\\n]*${a.dongThoi}\\b`));
+      if (a.khongDem) expect(a.khongDem.length, k).toBeGreaterThan(20);
+      else expect(tests, `${k}: không có test gửi cùng lúc ${a.dongThoi}`).toMatch(new RegExp(`it\\(['"\`]${a.dongThoi}: [^\\n]*(cùng lúc|song song)`));
     }
   });
 });

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
+import { useKeepInView } from './useKeepInView.ts';
 import { Keypad, AnswerInput, DeleteButton, useKeyboard, applyKey, type KeyName } from './Keypad.tsx';
 import Warmup from './Warmup.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
@@ -270,17 +271,7 @@ function ProblemView({
   const [picked, setPicked] = useState<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   // Lời giải làm trang dài ra: nút Next vẫn phải thấy được trên điện thoại (GDN-12).
-  useEffect(() => {
-    if (picked === null) return;
-    // Khung động viên hiện sau một nhịp và đẩy nút xuống, nên kiểm lại vài lần như Chest.tsx.
-    const show = () => nextRef.current?.scrollIntoView({ block: 'nearest' });
-    const frame = requestAnimationFrame(show);
-    const timers = [150, 450].map((ms) => setTimeout(show, ms));
-    return () => {
-      cancelAnimationFrame(frame);
-      timers.forEach(clearTimeout);
-    };
-  }, [picked]);
+  useKeepInView(nextRef, picked);
   const rootConst = p.kind === 'root' && p.solution.constant !== 0;
   const [step, setStep] = useState<1 | 2>(1);
   const [vals, setVals] = useState<Record<Field, string>>({ value: '', coef: '', rhs: '', x: '', lcoef: '', lconst: '', rcoef: '', rad: '', rconst: '' });

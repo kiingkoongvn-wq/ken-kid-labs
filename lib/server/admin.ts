@@ -556,7 +556,7 @@ export async function handleAdminPost({ request, env }: Ctx) {
   const action = form.get('action');
 
   if (action === 'login') {
-    if (!(await safeEqual(form.get('password') || '', password))) {
+    if (!(await safeEqual(secretText({ password: form.get('password') ?? '' }, 'password'), password))) {
       await delay;
       return loginPage('Sai mật khẩu.');
     }

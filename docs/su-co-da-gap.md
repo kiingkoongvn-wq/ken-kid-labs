@@ -352,4 +352,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** trên điện thoại 360 × 640, nút "Next square" của phần khởi động nằm dưới mép màn hình, và nhập PIN 6 số thì trang cuộn ngang (đang có trên trang thật, bộ bấm loạn tìm ra).
 - **Nguyên nhân gốc:** test bố cục liệt kê tay từng màn. Phần khởi động chỉ đo có chia cột hay không; PIN chỉ thử 4 số.
+- **Cùng lượt đó:** Science trên điện thoại nhỏ lặp lại BH-36, khung "Comeback!" đẩy nút Next khỏi màn; bản sửa trước chỉ sửa ở Math. Nay hai trò dùng chung `components/useKeepInView.ts` (GDN-15).
 - **Chặn bằng:** GDN-14, PRF-24, và PHA-01..05 đi qua mọi trang trong `app/`, trang mới tự bị đòi thêm vào danh sách.
+
+## BH-45: Đổi cách đọc khóa thì mã rỗng lại vào được
+
+- **Chuyện gì:** review thấy bản sửa mới bỏ khoảng trắng khi so mã gia đình nhưng đo độ dài trên giá trị gốc, nên Secret chỉ có dấu cách thì mã rỗng vào được (chưa merge). Check kết quả review cũng nhận "ĐẠT một phần".
+- **Nguyên nhân gốc:** sửa một nửa của một cặp kiểm và so; test chỉ thử giá trị tốt. Bộ kiểm chữ tự do chỉ thử vài câu sai dễ thấy.
+- **Chặn bằng:** API-09 thử mã rỗng và quá ngắn, PFL-18 thử các câu nửa vời. Làm sạch dữ liệu thì làm trước mọi bước kiểm, rồi chỉ dùng giá trị đã sạch.

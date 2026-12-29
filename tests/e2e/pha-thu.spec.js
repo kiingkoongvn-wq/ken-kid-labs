@@ -80,6 +80,7 @@ for (const game of PAGES)
       await expect.poll(async () => (await look(page)).hidden, { message: say('PHA-02: nút đi tiếp nằm ngoài màn hình') }).toEqual([]);
       expect(crashes, say('PHA-01: lỗi JavaScript')).toEqual([]);
     }
+    expect(crashes, say('PHA-01: lỗi JavaScript')).toEqual([]); // cả khi bước cuối rời trang
     expect(external, 'PHA-01: không gọi ra ngoài').toEqual([]);
   });
 
@@ -99,7 +100,8 @@ test('PHA-04: tên dài nhất không làm trang nào cuộn ngang', async ({ pa
   await page.emulateMedia({ reducedMotion: 'reduce' });
   let shown = 0;
   for (const path of PAGES) {
-    await page.goto(path);
+    // Đợi trang nhận xong hồ sơ rồi mới đo, nếu không thì tên dài chưa hiện.
+    await page.goto(path, { waitUntil: 'networkidle' });
     await expect(page.locator('main button, main a').first()).toBeVisible();
     await expect.poll(async () => (await look(page)).wide, { message: `${path} cuộn ngang` }).toBeLessThanOrEqual(0);
     if ((await page.locator('main').innerText()).includes(LONG.slice(0, 12))) shown++;

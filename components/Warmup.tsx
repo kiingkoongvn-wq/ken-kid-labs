@@ -122,7 +122,7 @@ export default function Warmup({ seed, profileId, onDone }: { seed: number; prof
           </div>
           <Keypad onKey={key} operators={false} />
           <div className="flex gap-2">
-            <button type="button" onClick={() => key('-')} className="h-12 rounded-2xl bg-sky short:h-11 text-base font-extrabold text-night shrink-0 px-3">
+            <button type="button" onClick={() => key('-')} className="h-14 rounded-2xl bg-sky low:h-12 short:h-11 text-base font-extrabold text-night shrink-0 px-3">
               − negative
             </button>
             <button type="button" onClick={next} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00] flex-1 low:h-12 low:text-base short:h-11">

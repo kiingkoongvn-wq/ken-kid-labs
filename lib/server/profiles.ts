@@ -3,7 +3,7 @@ import 'server-only';
 import { secretText } from './env.ts';
 import { supabaseConfig, sbJson, UpstreamError, type Env } from './supabase.ts';
 import { json, fail, isCrossSite, readJsonObject, cookie, dropCookie, slowDown, UUID_RE } from './http.ts';
-import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPin, googleLoginReady } from './session.ts';
+import { sessionReady, signFamily, signKid, signHome, readHome, readKid, noKidPin, googleLoginReady, MIN_FAMILY_CODE } from './session.ts';
 import { verifyPin, PIN_RE } from './pin.ts';
 import { claimTry, LOCK_MINUTES, MAX_FAILED } from './pin-try.ts';
 import { safeEqual } from './crypto.ts';
@@ -40,11 +40,13 @@ export async function handleFamily(request: Request, env: Env) {
   const delay = slowDown();
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
   if (googleLoginReady(env)) return fail(403, 'Hãy đăng nhập bằng Google.');
-  if (!sessionReady(env) || !supabaseConfig(env)) return fail(503, NOT_READY);
+  // Đo sau khi bỏ khoảng trắng: Secret chỉ có dấu cách hay quá ngắn thì không ai vào được bằng nó (API-09).
+  const family = secretText(env, 'FAMILY_CODE');
+  if (family.length < MIN_FAMILY_CODE || !sessionReady(env) || !supabaseConfig(env)) return fail(503, NOT_READY);
   const body = await readJsonObject(request);
   const code = body?.code;
   if (typeof code !== 'string' || code.length < 1 || code.length > 100) return fail(400, 'Dữ liệu không hợp lệ.');
-  if (!(await safeEqual(code.trim(), secretText(env, 'FAMILY_CODE')))) {
+  if (!(await safeEqual(code.trim(), family))) {
     await delay;
     return fail(401, 'Mã gia đình chưa đúng.');
   }

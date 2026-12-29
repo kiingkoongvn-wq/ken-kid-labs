@@ -1,4 +1,4 @@
-// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..14).
+// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..15).
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
 import { mockApi, KEN } from './api-mock.js';
@@ -286,4 +286,16 @@ for (const view of [SMALL, PHONE, LAPTOP])
       expect(head.y + head.height).toBeLessThanOrEqual(cell.y + 1);
       await onScreen(page, page.locator('thead'), 'hàng số trên cùng');
     }
+  });
+
+for (const view of [SMALL, PHONE])
+  test(`GDN-15: Science trên ${label(view)} có khung động viên vẫn thấy nút Next`, async ({ page }) => {
+    await play(page, 'science', view);
+    await page.getByRole('button', { name: 'Hydrogen' }).click();
+    await onScreen(page, btn(page, 'Next'), 'nút Next sau câu sai');
+    await btn(page, 'Next').click();
+    await page.getByRole('button', { name: 'To make food for the plant' }).click();
+    await expect(page.getByText('Comeback!')).toBeVisible();
+    await page.waitForTimeout(600); // khung hiện xong, trang không cuộn nữa
+    await onScreen(page, btn(page, 'Next'), 'nút Next cạnh khung Comeback');
   });

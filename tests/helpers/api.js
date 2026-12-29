@@ -1,10 +1,10 @@
 // Sổ khai báo API (specs/api.md, API-01..04). Thêm route thì thêm dòng ở đây, test sẽ hỏi đủ ba câu:
 //   auth: ai gọi được. 'kid' = bé đã đăng nhập, 'home' = máy đã vào nhà, 'page' = trang tự hiện khung đăng nhập, 'open' = ai cũng được (nêu vì sao)
 //   login: true khi nhận mã, PIN hay mật khẩu: worker phải đếm lượt theo IP
-//   ghi: true khi ghi dữ liệu: phải có `tran` (trần lượng ghi) và `dongThoi` (mã test gửi cùng lúc)
+//   ghi: true khi ghi dữ liệu: phải có `tran` (trần lượng ghi) và `dongThoi` (mã test gửi cùng lúc), hoặc `khongDem` (vì sao không cần)
 export const API = {
   'GET /admin': { auth: 'page' },
-  'POST /admin': { auth: 'page', login: true, ghi: true, tran: 'chỉ chủ blog vào được', dongThoi: 'PRF-14' },
+  'POST /admin': { auth: 'page', login: true, ghi: true, tran: 'chỉ chủ dự án vào được', khongDem: 'một người dùng, bấm hai lần thì thấy hai hồ sơ và xóa được một' },
   'GET /bo-me': { auth: 'page' },
   'POST /bo-me': { auth: 'page', login: true, ghi: true, tran: 'số hồ sơ mỗi nhà (GGL-25), số nhà tự tạo MAX_AUTO', dongThoi: 'GGL-12' },
   'GET /api/me': { auth: 'kid' },
@@ -29,5 +29,5 @@ export const API = {
   'POST /api/session/login': { auth: 'home', login: true, ghi: true, tran: 'chỉ sửa bộ đếm của hồ sơ có sẵn', dongThoi: 'HTH-08' },
   'POST /api/session/logout': { auth: 'open', vi: 'chỉ xóa cookie của chính máy đó' },
   'GET /api/session/google': { auth: 'open', vi: 'chỉ chuyển tới trang đăng nhập của Google' },
-  'GET /api/session/google/callback': { auth: 'open', vi: 'Google đưa quay về, có state kiểm', login: true },
+  'GET /api/session/google/callback': { auth: 'open', vi: 'Google đưa quay về, có state kiểm', login: true, ghi: true, tran: 'MAX_AUTO nhà tự tạo', dongThoi: 'API-10' },
 };

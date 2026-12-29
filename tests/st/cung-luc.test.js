@@ -1,9 +1,10 @@
-// Gửi trùng và gửi cùng lúc vào mọi API ghi dữ liệu, trên cơ sở dữ liệu thật (specs/api.md, API-04..08).
+// Gửi trùng và gửi cùng lúc vào mọi API ghi dữ liệu, trên cơ sở dữ liệu thật (specs/api.md, API-04..08, API-10).
 // Không thêm hồ sơ và không đụng /api/save, /api/attempts: he-thong.test.js dùng chung sân tập và đếm các bảng đó.
 import { describe, it, expect, beforeEach } from 'vitest';
 import { randomUUID } from 'node:crypto';
+import { ownHome } from '../../lib/server/homes.ts';
 import { API } from '../helpers/api.js';
-import { client, login, sql, KIDS } from './client.js';
+import { arena, client, login, sql, ARENA_ENV, KIDS } from './client.js';
 
 const { ken, aya } = KIDS;
 const post = (body) => ({ method: 'POST', body });
@@ -25,7 +26,7 @@ describe('chưa đăng nhập', () => {
 });
 
 describe('gửi cùng lúc', () => {
-  it('API-05: cùng một trận gửi 6 lần chỉ ghi một dòng', async () => {
+  it('API-05: cùng một trận gửi 6 lần cùng lúc chỉ ghi một dòng', async () => {
     const c = await login(ken);
     const battle = { id: randomUUID(), subject: 'math', level: 1, fighter: 'ren', foe: 'yuki', result: 'won', hp: 80, foe_hp: 0, rounds: 5, correct: 4, best_streak: 3, played_at: new Date().toISOString() };
     expect(statuses(await many(6, () => c.call('/api/battles', post({ id: ken.id, battles: [battle] }))))).toEqual(Array(6).fill(200));
@@ -65,5 +66,12 @@ describe('gửi cùng lúc', () => {
     await put(a, 'nong-noc');
     await put(b, 'sau-xu');
     expect((await a.call('/api/spelling')).data.progress.stars).toEqual({ 'nong-noc': 3, 'sau-xu': 3 });
+  });
+  it('API-10: một email mới quay về từ Google 4 lần cùng lúc chỉ tạo một nhà', async () => {
+    const cfg = { url: arena().api, key: ARENA_ENV.SUPABASE_SECRET_KEY };
+    const homes = await many(4, () => ownHome(cfg, 'dau-gia-cua-test'));
+    expect(new Set(homes).size).toBe(1);
+    expect(await sql("select count(*) from kid_homes where owner_tag = 'dau-gia-cua-test'")).toEqual(['1']);
+    await sql("delete from kid_homes where owner_tag = 'dau-gia-cua-test'"); // HTH-12 tự tạo nhà 100
   });
 });

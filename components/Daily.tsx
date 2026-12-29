@@ -2,6 +2,7 @@
 // Daily Challenge (DLY-13..19): 5 câu giống nhau cho mọi bé trong ngày (2 toán, 2 khoa học, 1 dãy số), chơi một lần mỗi ngày.
 // Kết quả vào hàng đợi rồi gửi /api/attempts một lần sau câu 5. Chuỗi ngày và kết quả hôm nay lưu trong localStorage và đồng bộ với máy chủ (saveSync.ts).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useKeepInView } from './useKeepInView.ts';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
@@ -274,9 +275,7 @@ function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer
   const shownAt = useRef(Date.now());
   const ok = picked === q.answer;
   const note = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (picked !== null) note.current?.scrollIntoView({ block: 'nearest' });
-  }, [picked]);
+  useKeepInView(note, picked);
   return (
     <section data-testid="daily-boss" className="flex flex-col gap-3 rounded-3xl border-4 border-sun bg-night-2 p-4">
       <h2 className="text-2xl font-extrabold">

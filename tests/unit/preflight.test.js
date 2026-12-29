@@ -129,14 +129,17 @@ describe('kết quả review trong mô tả PR', () => {
     const ok = '- `reviewer`: ĐẠT\n- `security-reviewer`: ĐẠT (lần đầu CHƯA ĐẠT, đã sửa)';
     expect(checkReviews(ok, need)).toEqual([]);
     expect(checkReviews(ok.normalize('NFD'), need)).toEqual([]);
-    expect(checkReviews('- **`reviewer`**: **ĐẠT**\n* `security-reviewer` (diff nhỏ): ĐẠT', need)).toEqual([]);
+    expect(checkReviews('- **`reviewer`**: **ĐẠT**\n* `security-reviewer` (diff nhỏ): ✅ ĐẠT.\n\nXem ghi chú của `reviewer` ở dưới.', need)).toEqual([]);
     expect(checkReviews('- `security-reviewer`: ĐẠT', need).join()).toMatch(/`reviewer`/);
-    for (const bad of ['CHƯA ĐẠT', 'CHƯA CHẠY', 'ĐẠT / CHƯA ĐẠT', 'chưa ĐẠT', '', 'xong', 'không cần: chỉ đổi chữ trên trang'])
+    for (const bad of ['CHƯA ĐẠT', 'CHƯA CHẠY', 'ĐẠT / CHƯA ĐẠT', 'chưa ĐẠT', 'ĐẠT hay CHƯA ĐẠT', 'ĐẠT | CHƯA ĐẠT', 'ĐẠT một phần, còn 2 lỗi', 'ĐẠT, nhưng CHƯA ĐẠT phần 2', '', 'xong', 'không cần: chỉ đổi chữ trên trang'])
       expect(checkReviews(`- \`reviewer\`: ${bad}\n- \`security-reviewer\`: ĐẠT`, need), bad).toHaveLength(1);
     expect(checkReviews(`<!-- ${ok} -->`, need)).toHaveLength(2);
+    expect(checkReviews('- `reviewer` chưa chạy: ĐẠT', ['reviewer'])).toHaveLength(1);
     // Hai dòng cho một agent: dòng nào chưa đạt cũng chặn.
     expect(checkReviews(`${ok}\n- \`reviewer\`: CHƯA ĐẠT`, need)).toHaveLength(1);
     expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi CSS của nút', ['security-reviewer'])).toEqual([]);
+    for (const f of ['lib/server/pin.ts', 'supabase/x.sql', 'worker/app.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'app/bo-me/route.ts'])
+      expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi chữ trên trang', ['security-reviewer'], [M(f)]), f).toHaveLength(1);
     expect(checkReviews('- `security-reviewer`: không cần', ['security-reviewer'])).toHaveLength(1);
   });
 

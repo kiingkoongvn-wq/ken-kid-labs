@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import { useKeepInView } from './useKeepInView.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
 import YourLevel, { MINE } from './YourLevel.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
@@ -202,6 +203,8 @@ export default function Science() {
   }, [helps.used]);
   const boostFb = play && view === 'play' ? feedback(play.state) : null;
   const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('science', play.tier) : false);
+
+  useKeepInView(nextRef, boostFb ? `${round}:${play?.state.pos}` : null);
 
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
