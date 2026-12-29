@@ -1,7 +1,7 @@
 # Kiểm bảo mật tự động trên mỗi pull request, mỗi commit vào main và hằng tuần (specs/security-pipeline.md).
 # - npm audit: chặn lỗ hổng thư viện mức high/critical.
 # - gitleaks: quét khóa lộ trên toàn bộ lịch sử git, cấu hình ở .gitleaks.toml.
-# CodeQL không có ở đây: repo riêng tư trên gói GitHub Free không bật được code scanning (cần GitHub Code Security).
+# CodeQL ở file riêng codeql.yml vì cần thêm quyền security-events: write.
 name: Bảo mật
 
 on:

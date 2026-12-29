@@ -1,0 +1,43 @@
+# CodeQL: tìm lỗi bảo mật trong code (XSS, chèn lệnh, lộ dữ liệu…) và trong chính các workflow (specs/security-pipeline.md, SCP-11).
+# Kết quả nằm ở tab Security > Code scanning. Miễn phí vì repo công khai; nếu chuyển lại riêng tư thì workflow này sẽ lỗi.
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 0 * * 1' # thứ Hai 9:00 giờ Nhật
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Quyền ghi duy nhất trong mọi workflow: gửi kết quả vào tab Security.
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
