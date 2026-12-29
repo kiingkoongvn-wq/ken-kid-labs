@@ -7,7 +7,7 @@ import { hmac, safeEqual } from './crypto.ts';
 import { hashPin, verifyPin, PIN_RE } from './pin.ts';
 import { AUTO_FROM, googleReady } from './homes.ts';
 import { readGoogleHome, secretOf } from './session.ts';
-import { LOCK_MINUTES, MAX_FAILED } from './profiles.ts';
+import { claimTry, LOCK_MINUTES } from './pin-try.ts';
 import { ADMIN_HEADERS, BRAND, COLORS, GRADE_JP, PARENT_PIN_RE, editKidForm, esc, gradeSelect, invalidKid, kidEdit, kidParam, levelChips, levelFields, progressView, readKidFields, shell, type Place } from './admin.ts';
 
 const PATH = '/bo-me';
@@ -141,21 +141,13 @@ const patchHome = (room: Room, data: Partial<HomeRow>) =>
   sbJson(room.cfg, `kid_homes?home=eq.${room.home}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(data) });
 
 // Kiểm mã PIN bố mẹ, đếm số lần sai và khóa 15 phút (GGL-12). null là đúng.
-// Giữ chỗ lượt thử trước rồi mới kiểm mã: lệnh ghi chỉ trúng khi số đếm, hạn khóa và mã vẫn như lúc đọc, nên gửi nhiều mã
-// cùng lúc hay lệnh ghi đến muộn cũng không thử thêm được và không gỡ được khóa.
+// Giữ chỗ lượt thử trước rồi mới kiểm mã, xem pin-try.ts.
 async function checkPin(room: Room, pin: string, delay: Promise<void>, wrong: (status: number, msg: string) => Response) {
   const { row, cfg, home } = room;
-  if (row.locked_until && Date.parse(row.locked_until) > Date.now()) return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
-  const before = row.failed_attempts ?? 0;
-  const lock = before + 1 >= MAX_FAILED;
-  const same = `failed_attempts=eq.${before}&pin_hash=eq.${encodeURIComponent(String(row.pin_hash))}&locked_until=${row.locked_until ? `eq.${encodeURIComponent(row.locked_until)}` : 'is.null'}`;
-  const taken = await sbJson<unknown[]>(cfg, `kid_homes?home=eq.${home}&${same}&select=home`, {
-    method: 'PATCH',
-    headers: { Prefer: 'return=representation' },
-    // Khóa xong thì đếm lại từ đầu, để hết 15 phút không bị khóa ngay ở lần sai kế tiếp.
-    body: JSON.stringify({ failed_attempts: lock ? 0 : before + 1, locked_until: lock ? new Date(Date.now() + LOCK_MINUTES * 60000).toISOString() : null }),
-  });
-  if (!taken?.length) return wrong(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
+  // Khóa xong thì đếm lại từ 0, để hết 15 phút không bị khóa ngay ở lần sai kế tiếp.
+  const slot = await claimTry(cfg, `kid_homes?home=eq.${home}`, row, 'home', 0);
+  if (slot === 'locked') return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
+  if (slot === 'busy') return wrong(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
   if (PARENT_PIN_RE.test(pin) && (await verifyPin(pin, String(row.pin_hash)))) return null;
   await delay;
   return wrong(401, 'Mã PIN bố mẹ chưa đúng.');
