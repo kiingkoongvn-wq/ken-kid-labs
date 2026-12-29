@@ -101,7 +101,9 @@ export async function startArena({ log = () => {}, app = true } = {}) {
   const secret = randomBytes(32).toString('hex');
   const closers = [];
   // Xóa theo tên, kể cả khi bị ngắt giữa lúc Docker đang tạo. Chạy được trong sự kiện 'exit' vì không chờ gì.
+  let server;
   const wipe = () => {
+    server?.kill();
     spawnSync('docker', ['rm', '-f', '-v', `${name}-rest`, `${name}-db`], { stdio: 'ignore' });
     spawnSync('docker', ['network', 'rm', name], { stdio: 'ignore' });
   };
@@ -147,12 +149,13 @@ export async function startArena({ log = () => {}, app = true } = {}) {
       const port = await freePort();
       // next start hiểu địa chỉ của mình là localhost, và kiểm Origin so với nó (PRF-08).
       url = `http://localhost:${port}`;
-      const server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
+      server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-H', '127.0.0.1', '-p', String(port)], {
         cwd: ROOT, env: { ...clean, ...ARENA_ENV, SUPABASE_URL: api }, stdio: ['ignore', 'ignore', 'inherit'],
       });
-      closers.push(() => new Promise((r) => { if (server.exitCode !== null) r(); else { server.once('exit', r); server.kill(); } }));
+      const gone = () => server.exitCode !== null || server.signalCode !== null;
+      closers.push(() => new Promise((r) => { if (gone()) r(); else { server.once('exit', r); server.kill(); } }));
       await until('Kids Lab', () => {
-        if (server.exitCode !== null) throw new Error('Kids Lab tự tắt lúc đang mở.');
+        if (gone()) throw new Error('Kids Lab tự tắt lúc đang mở.');
         return fetch(url).then((r) => r.ok, () => false);
       });
     }
@@ -166,12 +169,15 @@ export async function startArena({ log = () => {}, app = true } = {}) {
 async function main() {
   // Bắt Ctrl+C trước khi mở: thoát lúc nào thì sự kiện 'exit' trong startArena cũng dọn.
   let arena;
+  let ending = false;
   const end = async () => {
+    if (ending) return;
+    ending = true;
     await arena?.stop();
     process.exit(arena ? 0 : 130);
   };
-  process.once('SIGINT', end);
-  process.once('SIGTERM', end);
+  process.on('SIGINT', end);
+  process.on('SIGTERM', end);
   arena = await startArena({ log: (m) => console.log(m) });
   // Agent phá thử đọc file này để biết địa chỉ và tài khoản.
   mkdirSync(join(ROOT, 'test-results'), { recursive: true });

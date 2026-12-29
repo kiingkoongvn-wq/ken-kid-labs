@@ -327,7 +327,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 
 - **Chuyện gì:** review thấy PR chuyển một file thành trang mới mà vẫn được ghi là "Việc nhỏ" (chưa lên trang thật).
 - **Nguyên nhân gốc:** luật chỉ xét trạng thái "thêm" của git; đổi tên và xóa là trạng thái khác. Test chỉ thử file mới.
-- **Chặn bằng:** KHD-03 thử cả đổi tên và xóa. Luật nào đọc diff thì thử đủ bốn trạng thái: thêm, sửa, xóa, đổi tên.
+- **Chặn bằng:** KHD-02 thử cả đổi tên và xóa. Luật nào đọc diff thì thử đủ bốn trạng thái: thêm, sửa, xóa, đổi tên.
 
 ## BH-43: Ghi "giống Supabase" mà chưa xem bản thật
 

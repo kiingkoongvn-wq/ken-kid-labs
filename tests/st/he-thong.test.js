@@ -9,8 +9,11 @@ import { arena, client, login, sql, ARENA_ENV, KIDS } from './client.js';
 const { ken, aya, bo } = KIDS;
 // Mọi API trong app/api, đọc từ thư mục để API mới tự được kiểm.
 const apiRoutes = () =>
-  readdirSync('app/api', { recursive: true }).filter((f) => f.endsWith('route.ts')).flatMap((f) =>
-    [...readFileSync(`app/api/${f}`, 'utf8').matchAll(/export const (GET|POST|PUT|PATCH|DELETE)\b/g)].map((m) => ({ method: m[1], path: `/api/${f.replace(/\/route\.ts$/, '').replace('[name]', 'ren').replace('[stage]', '1')}` })));
+  readdirSync('app/api', { recursive: true }).filter((f) => f.endsWith('route.ts')).flatMap((f) => {
+    const methods = [...readFileSync(`app/api/${f}`, 'utf8').matchAll(/export (?:const|(?:async )?function) (GET|POST|PUT|PATCH|DELETE)\b/g)];
+    if (!methods.length) throw new Error(`Không đọc được method của app/api/${f}`);
+    return methods.map((m) => ({ method: m[1], path: `/api/${f.replace(/\/route\.ts$/, '').replace('[name]', 'ren').replace('[stage]', '1')}` }));
+  });
 const attempt = (over = {}) => ({ game: 'science', skill: 'life', template: 'life.1', tier: 1, params: {}, answer: 'a', correct: true, time_ms: 900, ...over });
 const post = (body) => ({ method: 'POST', body });
 const many = (n, fn) => Promise.all(Array.from({ length: n }, (_, i) => fn(i)));
@@ -35,13 +38,20 @@ describe('sân tập', () => {
     expect(all()[0]).toHaveLength(before[0].length + 2);
     await second.stop();
     expect(all()).toEqual(before);
-    // Ctrl+C lúc đang mở dở.
-    const half = spawn(process.execPath, ['scripts/san-tap.mjs']);
-    await new Promise((ok) => half.stdout.on('data', (d) => /PostgREST/.test(d) && ok()));
-    expect(all()[0].length).toBeGreaterThan(before[0].length);
-    half.kill('SIGINT');
-    await new Promise((ok) => half.once('exit', ok));
-    expect(all()).toEqual(before);
+    // Bị ngắt lúc đang mở dở: ở bước cơ sở dữ liệu, rồi ở bước server.
+    const servers = () => execFileSync('ps', ['-eo', 'args'], { encoding: 'utf8' }).split('\n').filter((l) => /next(-server|\/dist\/bin\/next start)/.test(l)).length;
+    const running = servers();
+    expect(running).toBeGreaterThan(0);
+    for (const [step, signal] of [[/PostgREST/, 'SIGINT'], [/Kids Lab/, 'SIGTERM']]) {
+      const half = spawn(process.execPath, ['scripts/san-tap.mjs']);
+      await new Promise((ok) => half.stdout.on('data', (d) => step.test(d) && ok()));
+      expect(all()[0].length).toBeGreaterThan(before[0].length);
+      await new Promise((r) => setTimeout(r, 300)); // để server kịp được mở
+      half.kill(signal);
+      await new Promise((ok) => half.once('exit', ok));
+      expect(all()).toEqual(before);
+      await expect.poll(servers, { timeout: 5000 }).toBe(running);
+    }
   }, 60_000);
 });
 
