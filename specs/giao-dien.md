@@ -38,6 +38,7 @@ Mỗi game cần bố cục riêng cho điện thoại dọc, điện thoại ng
 | GDN-11 | Ở mọi cỡ đo, màn chọn và màn chơi của các game này không cuộn ngang; mọi nút và liên kết về sảnh cao rộng ít nhất 44 px; axe không có lỗi serious/critical. | e2e |
 | GDN-12 | Khi bé vừa có kết quả trên 1280 × 800, 390 × 844, 360 × 640 hay 844 × 390 thì trang tự cuộn vừa đủ: mở rương ở Code Quest thì nút Next, trả lời sai ở Quái Vật Tiếng Việt thì nút "Câu tiếp", giải xong Logic Lab thì khung chúc mừng nằm trong màn hình (Memory cũng vậy). Tầng có rương thì ưu tiên rương (STK-14). Khi Logic Lab đã xong thì khung manh mối thôi bám theo màn hình. | e2e |
 | GDN-13 | Lỗi đã gặp (BH-21): cỡ khung tính theo `dvh` thì phóng to thu nhỏ khi thanh địa chỉ điện thoại ẩn hiện. Khung cảnh, khung manh mối, cột trả lời và thẻ Memory chỉ dùng `svh`. | unit |
+| GDN-14 | Lỗi đã gặp (PHA-02): khởi động 百ます trên 360 × 640 thì nút "Next square" nằm dưới mép màn hình. Trên 360 × 640, 390 × 844 và 1366 × 650, ô đang làm, phép tính, bàn phím và nút Next cùng nằm trong màn hình, ở ô đầu, ô giữa và ô cuối; thiếu chỗ thì chỉ lưới cuộn, hàng số trên cùng của lưới vẫn thấy. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 

@@ -1,4 +1,4 @@
-// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..13).
+// Bố cục điện thoại và máy tính của mọi game (specs/giao-dien.md, GDN-01..14).
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from './fixtures.js';
 import { mockApi, KEN } from './api-mock.js';
@@ -266,4 +266,24 @@ for (const view of [PC, PHONE, SMALL, TURNED])
     await page.goto('/memory?theme=planets&tier=1&seed=7');
     await playAll(page);
     await onScreen(page, page.getByTestId('celebration'), 'khung chúc mừng Memory');
+  });
+
+for (const view of [SMALL, PHONE, LAPTOP])
+  test(`GDN-14: khởi động 百ます trên ${label(view)} thấy đủ ô đang làm, bàn phím và nút Next`, async ({ page }) => {
+    await page.setViewportSize(view);
+    await open(page, '/math?seed=5', { warmup: true });
+    const next = page.getByRole('button', { name: /^Next square/ });
+    const current = page.locator('td[aria-current="true"]');
+    for (const [from, to] of [[0, 0], [0, 45], [45, 99]]) {
+      for (let i = from; i < to; i++) await page.keyboard.press('Enter');
+      await expect(next).toHaveText(`Next square (${to + 1}/100)`);
+      await onScreen(page, next, 'nút Next square');
+      await onScreen(page, current, 'ô đang làm');
+      await onScreen(page, page.getByTestId('keypad'), 'bàn phím');
+      // Hàng số trên cùng của lưới không che ô đang làm.
+      const head = await page.locator('thead').boundingBox();
+      const cell = await current.boundingBox();
+      expect(head.y + head.height).toBeLessThanOrEqual(cell.y + 1);
+      await onScreen(page, page.locator('thead'), 'hàng số trên cùng');
+    }
   });

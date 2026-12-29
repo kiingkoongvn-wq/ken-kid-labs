@@ -39,6 +39,8 @@ giả vì bản build cũ hay thiếu Chromium, và mỗi PR có đủ mục ki�
 | PFL-12 | `.github/pull_request_template.md` có các mục: spec và mã tiêu chí, kết quả test, review bảo mật (ĐẠT/CHƯA ĐẠT), migration đã chạy trên Supabase trước merge, biến môi trường/Secret, ảnh xem trước, chủ dự án nói "merge". | unit |
 | PFL-13 | Skill `.claude/skills/phat-hanh-pr/SKILL.md` có frontmatter `name: phat-hanh-pr` và `description`; nêu `npm run preflight`, `npm run test:e2e:local`, `npm run ci:thoi-gian`, chạy migration trước merge, review bảo mật, chỉ merge khi chủ dự án nói rõ. `CLAUDE.md` dẫn tới skill và `docs/su-co-da-gap.md`. | unit |
 | PFL-14 | `docs/su-co-da-gap.md` liệt kê từng sự cố đã gặp kèm nguyên nhân gốc và công cụ/tiêu chí chặn nó (ít nhất: e2e chạm giới hạn CI, migration trước merge, cấu hình cố định, e2e cục bộ, sticker theo thiết bị). | unit |
+| PFL-17 | `npm run test:e2e:local` dừng và báo lỗi khi cổng 4321 đang có máy chủ (thường là của lượt trước), không chạy test trên bản build cũ. | unit |
+| PFL-18 | Khi có mô tả PR, mỗi agent bắt buộc phải có dòng `` `tên-agent`: ĐẠT ``; thiếu dòng, `CHƯA ĐẠT` hay `CHƯA CHẠY` thì là lỗi. `security-reviewer` được ghi `không cần: <lý do>` khi chỉ đổi chữ hay CSS. Bỏ qua chú thích HTML. PR do `dependabot[bot]` mở được miễn, người merge xem kết quả agent ở bình luận. | unit |
 
 ## Bảo mật và dữ liệu cá nhân
 
