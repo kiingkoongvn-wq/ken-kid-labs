@@ -20,12 +20,12 @@ const agent = (name) => read(`.claude/agents/${name}.md`);
 // Trả về danh sách vấn đề của một workflow (rỗng = ổn), dùng cho SCP-08.
 export function workflowProblems(text) {
   const problems = [];
-  const code = text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+  const code = text.split('\n').filter((l) => !l.trim().startsWith('#')).map((l) => l.replace(/\s+#.*$/, '')).join('\n');
   if (!/^permissions:\s*\n\s+contents: read\s*$/m.test(code)) problems.push('thiếu permissions: contents: read ở mức trên cùng');
-  // SCP-11: chỉ workflow CodeQL được xin security-events: write, và chỉ ở mức job (thụt vào từ 6 dấu cách).
+  // SCP-11: chỉ workflow CodeQL được xin security-events: write, đúng một lần, và chỉ ở mức job (thụt vào từ 6 dấu cách).
   const codeql = /uses:\s*github\/codeql-action\/analyze@/.test(code);
-  const checked = codeql ? code.replace(/^ {6,}security-events:\s*write\s*$/gm, '') : code;
-  if (/^\s*[\w-]+:\s*write\s*$/m.test(checked) || /write-all/.test(checked)) problems.push('xin quyền ghi');
+  const checked = codeql ? code.replace(/^ {6,}security-events:\s*write\s*$/m, '') : code;
+  if (/(^|[\s{,])[\w-]+:\s*["']?write["']?\s*([,}]|$)/m.test(checked) || /write-all/.test(checked)) problems.push('xin quyền ghi');
   if (code.includes('pull_request_target')) problems.push('dùng pull_request_target');
   for (const [, ref] of code.matchAll(/uses:\s*[\w.-]+\/[\w./-]+@(\S+)/g)) {
     if (!/^(v\d+(\.\d+){0,2}|[0-9a-f]{40})$/.test(ref)) problems.push(`action không ghim phiên bản: @${ref}`);
@@ -126,7 +126,16 @@ describe('CI bảo mật', () => {
     expect(workflowProblems(top + job)).not.toEqual([]);
     expect(workflowProblems(top + '  security-events: write\n' + codeql)).not.toEqual([]);
     expect(workflowProblems(top + job + '      contents: write\n' + codeql)).not.toEqual([]);
+    // Job khác trong cùng file CodeQL cũng không được xin thêm.
+    expect(workflowProblems(top + job + codeql + job)).not.toEqual([]);
   });
+
+  it.each(['contents: write # chú thích', 'contents: "write"', 'permissions: {contents: write}', 'permissions: { contents: read, issues: write }'])(
+    'SCP-08: bắt được quyền ghi viết kiểu khác: %s',
+    (line) => {
+      expect(workflowProblems(`permissions:\n  contents: read\njobs:\n  a:\n    ${line}\n`)).toContain('xin quyền ghi');
+    },
+  );
 
   it('SCP-11: CodeQL chạy trên PR, main và hằng tuần, quét TypeScript và workflow', () => {
     expect(exists('.github/workflows/codeql.yml')).toBe(true);

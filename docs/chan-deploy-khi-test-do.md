@@ -28,7 +28,9 @@ Repo đã công khai từ 23/12/2026 nên bật được miễn phí. Claude kh�
 3. Target branches: **Add target > Include default branch**.
 4. Giữ tick **Restrict deletions** và **Block force pushes**.
 5. Tick **Require a pull request before merging**, Required approvals để `0` (làm một mình thì không ai duyệt thay được).
-6. Tick **Require status checks to pass**, bấm **Add checks**, thêm `Build và test` và `Kiểm trước merge`.
+6. Tick **Require status checks to pass**, bấm **Add checks**, thêm `Build và test`, `Kiểm trước merge`,
+   `Lỗ hổng thư viện (npm audit)` và `Quét khóa lộ (gitleaks)`. Không cần tick "Require branches to be up to date": CI chạy
+   trên bản đã gộp thử với `main`, bắt cập nhật lại nhánh chỉ làm các PR của Dependabot phải chờ nhau.
 7. Bấm **Create**.
 
 Khi chưa bật: không push thẳng vào `main` và chỉ bấm Merge khi PR có dấu ✓ xanh. Lớp 1 vẫn chặn deploy khi unit test đỏ.
