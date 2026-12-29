@@ -314,3 +314,11 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
   sau" không có gì kiểm.
 - **Chặn bằng:** một hàm dùng chung `lib/server/pin-try.ts`; PRF-23 gửi 12 mã song song nhiều đợt; BHC-11 đỏ khi có chỗ khác tự đếm. Sửa lỗi xong
   thì tìm mọi chỗ viết cùng kiểu trước khi đóng việc.
+
+## BH-41: Làm luôn một việc nhiều PR khi chưa có kế hoạch được duyệt
+
+- **Chuyện gì:** chủ dự án nhắn làm theo các đề xuất, Claude bắt tay làm ngay phần test, bài học và agent phá thử. Chủ dự án phải hỏi vì sao
+  không xác nhận yêu cầu và kế hoạch trước, và việc phải dừng giữa chừng.
+- **Nguyên nhân gốc:** coi lời giao việc là đã duyệt, trong khi phần lớn việc chưa có kế hoạch nào. Quy trình trong repo chỉ bắt chờ ở bước merge.
+- **Chặn bằng:** KHD-05 (hook không cho sửa code khi nhánh chưa ghi kế hoạch) và KHD-01, KHD-02 (check "Kiểm trước merge" đỏ). Hai lớp này chỉ
+  chống quên; chủ dự án vẫn là người duyệt thật.

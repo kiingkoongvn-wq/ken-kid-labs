@@ -6,7 +6,8 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { changedFiles, preflight } from './preflight.mjs';
+import { changedFiles, planLine, preflight } from './preflight.mjs';
+import { readPlan } from './ke-hoach.mjs';
 
 const ID = /^\|\s*([A-Z]{2,5}-\d{2})\s*\|/;
 
@@ -21,9 +22,13 @@ export function newCriteria(diff) {
 // `git diff` bỏ qua file chưa `git add`: coi mọi dòng của file đó là dòng mới.
 export const asAdded = (text) => text.split('\n').map((l) => `+${l}`).join('\n');
 
-export function buildBody({ specs, criteria, reviews, migrations, groups }) {
+export function buildBody({ specs, criteria, reviews, migrations, groups, plan }) {
   const list = (a) => (a.length ? a.join(', ') : 'không');
-  return `## Thay đổi
+  return `## Kế hoạch
+
+- [ ] ${planLine(plan)}
+
+## Thay đổi
 
 - … (nói rõ nếu phạm vi khác yêu cầu ban đầu)
 
@@ -66,7 +71,7 @@ function main() {
   const untracked = git('ls-files', '--others', '--exclude-standard', '--', 'specs/').split('\n').filter(Boolean);
   const diff = [git('diff', git('merge-base', baseRef, 'HEAD').trim(), '--', 'specs/'), ...untracked.map((f) => asAdded(readFileSync(f, 'utf8')))].join('\n');
   const specs = changes.filter((c) => c.status !== 'D' && /^specs\/(?!README|_)/.test(c.path)).map((c) => `\`${c.path}\``);
-  process.stdout.write(buildBody({ specs, criteria: newCriteria(diff), reviews: r.reviews, migrations: r.newMigrations, groups: groupFiles(changes) }));
+  process.stdout.write(buildBody({ specs, criteria: newCriteria(diff), reviews: r.reviews, migrations: r.newMigrations, groups: groupFiles(changes), plan: readPlan(process.cwd()) }));
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) main();

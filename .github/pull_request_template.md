@@ -1,3 +1,10 @@
+## Kế hoạch
+
+Giữ một trong hai dòng và tick. Việc nhỏ là sửa chữ, CSS hay lỗi đã rõ kết quả đúng.
+
+- [ ] Kế hoạch đã duyệt: … (link)
+- [ ] Việc nhỏ: … (lý do)
+
 ## Thay đổi
 
 - …

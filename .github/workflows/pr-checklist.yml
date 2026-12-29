@@ -1,6 +1,7 @@
 # Kiểm trước merge (specs/preflight.md, PFL-11): chạy scripts/preflight.mjs trên mỗi PR, kể cả khi sửa mô tả PR.
 # - Migration mới phải có dòng "- [x] Đã chạy migration NNNN trên Supabase" (Cloudflare deploy ngay khi merge).
 # - Không sửa migration đã chạy; không đổi .env.example, wrangler.jsonc khi chưa được duyệt.
+# - Việc lớn phải có dòng "- [x] Kế hoạch đã duyệt: <link>"; việc nhỏ ghi "- [x] Việc nhỏ: <lý do>" (specs/ke-hoach.md).
 # Nhanh (không cài thư viện, chỉ Node có sẵn và git). Mô tả PR chỉ đi qua biến môi trường, không ghép vào lệnh shell.
 name: Kiểm trước merge
 
@@ -28,5 +29,6 @@ jobs:
       - name: Preflight (migration, cấu hình cố định, review bắt buộc)
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: node scripts/preflight.mjs --base "origin/$BASE_REF"
