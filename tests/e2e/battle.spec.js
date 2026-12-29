@@ -137,7 +137,7 @@ for (const level of [1, 2, 3])
     // Sửa 12/2026 (SAV-13): trận đấu và từng câu nay được gửi; không có chữ của câu hỏi hay tên bé.
     expect(writes.map((w) => w.split(' ').slice(0, 2).join(' ')).sort()).toEqual(['POST /api/attempts', 'POST /api/battles', 'POST /api/stickers']);
     expect(writes.join('\n')).not.toMatch(/question|choices|explanation|Ken/);
-    expect(writes.find((w) => w.startsWith('POST /api/stickers'))).toMatch(/ \{"add":"[A-Za-z]+-[123]"\}$/);
+    expect(writes.find((w) => w.startsWith('POST /api/stickers'))).toMatch(new RegExp(` \\{"id":"${KEN.id}","add":"[A-Za-z]+-[123]"\\}$`));
     const saved = await page.evaluate(() => Object.fromEntries(Object.entries(localStorage)));
     expect(JSON.parse(saved[`kl_battle_${KEN.id}`])).toEqual({ wins: 1, losses: 0, draws: 0, streak: 1, best: 1 });
     expect(Object.keys(saved).filter((k) => !/^kl_(queue|battles)_/.test(k)).sort()).toEqual([`kl_battle_${KEN.id}`, `kl_stickers_${KEN.id}`]);

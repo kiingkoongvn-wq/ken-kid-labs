@@ -224,6 +224,7 @@ test('SCI-18: 50:50 ẩn hoặc khóa lựa chọn sai (không bao giờ đáp �
   await help.click();
   const choices = choicesOf(page);
   const n = item.choices.length;
+  await expect(choiceByText(page, item.choices[item.answer])).toBeEnabled(); // lưới khóa 0,3 giây đầu (SLP-08)
   const left = [];
   for (let i = 0; i < n; i++) if (await usable(choices.nth(i))) left.push(i);
   expect(left.length, `còn lại sau 50:50 (${n} lựa chọn)`).toBe(2); // 4 lựa chọn loại 2, 3 lựa chọn loại 1: đều còn 2
@@ -236,6 +237,7 @@ test('SCI-18: 50:50 ẩn hoặc khóa lựa chọn sai (không bao giờ đáp �
   await expect(choicesOf(page).first()).toBeVisible();
   await expect(help).toBeDisabled();
   const c2 = choicesOf(page);
+  await expect(c2.first()).toBeEnabled();
   for (let i = 0; i < (await c2.count()); i++) expect(await usable(c2.nth(i)), `câu 2, lựa chọn ${i}`).toBe(true);
 });
 

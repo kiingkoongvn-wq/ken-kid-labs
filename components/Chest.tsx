@@ -8,7 +8,7 @@ import { CompanionArt } from './Companion.tsx';
 import CompanionName from './CompanionName.tsx';
 import { api } from './api.ts';
 import { play } from './sound.tsx';
-import { addSticker, loadStickers, rollSticker, saveStickers, type Sticker } from '@/lib/game/stickers.ts';
+import { addSticker, holdSticker, loadStickers, rollSticker, saveStickers, type Sticker } from '@/lib/game/stickers.ts';
 
 type Opened = { index: number; sticker: Sticker; isNew: boolean; count: number };
 
@@ -68,8 +68,19 @@ export default function Chest({ show, still = false, keyId, profileId, lang = 'e
     const before = loadStickers(window.localStorage, profileId);
     const r = addSticker(before, sticker.id);
     saveStickers(window.localStorage, profileId, r.collection);
-    void api.stickerAdd(sticker.id).catch(() => null);
     setOpened({ index, sticker, isNew: r.isNew, count: r.count });
+    void api
+      .stickerAdd(sticker.id, profileId)
+      .catch(() => null)
+      .then((res) => {
+        // Chưa tới được máy chủ, hay tab khác đã đổi sang bé khác: để dành, Sổ sticker cộng sau (SLP-05).
+        if (!res?.ok) return holdSticker(window.localStorage, profileId, sticker.id);
+        // Máy mới chưa biết bé đã có mấy cái: lấy số của máy chủ.
+        const n = Number((res.data?.stickers as Record<string, unknown> | undefined)?.[sticker.id]) || 0;
+        if (n <= r.count) return;
+        saveStickers(window.localStorage, profileId, { ...loadStickers(window.localStorage, profileId), [sticker.id]: n });
+        setOpened((o) => (o && o.sticker === sticker ? { ...o, isNew: false, count: n } : o));
+      });
     play(sticker.rarity === 'rare' ? 'rare' : 'chest');
   };
 

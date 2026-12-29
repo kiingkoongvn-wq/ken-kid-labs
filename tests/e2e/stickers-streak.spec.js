@@ -33,7 +33,7 @@ test('STK-13: Science Easy: đúng 5 câu liền thì câu thứ 5 có rương, 
   await expect(page.getByTestId('sticker-reveal')).toContainText('Mebu');
   await expect.poll(() => stored(page)).toEqual({ 'Mebu-1': 1 });
   // STK-17: mở rương thì gửi thêm lên máy chủ.
-  await expect.poll(() => state.stickerPosts).toEqual([{ add: 'Mebu-1' }]);
+  await expect.poll(() => state.stickerPosts).toEqual([{ id: KEN.id, add: 'Mebu-1' }]);
 });
 
 test('STK-14: trên điện thoại, rương nằm ngay trên nút Next và trọn trong màn hình', async ({ page }) => {
@@ -65,7 +65,7 @@ test('STK-17: Sổ sticker gộp sticker trên máy chủ với máy bé, gửi 
   await expect(slots.nth(11)).toContainText('Thundra');
   await expect(slots.nth(11)).toContainText('×2');
   await expect.poll(() => stored(page)).toEqual({ 'Aquo-1': 3, 'Fuwa-2': 1, 'Pip-3': 2 });
-  await expect.poll(() => state.stickerPosts).toEqual([{ merge: { 'Aquo-1': 3, 'Fuwa-2': 1 } }]);
+  await expect.poll(() => state.stickerPosts).toEqual([{ id: KEN.id, merge: { 'Aquo-1': 3, 'Fuwa-2': 1 } }]);
 });
 
 test('STK-17: máy mới chưa có gì vẫn thấy sticker đã lưu trên máy chủ', async ({ page }) => {

@@ -9,10 +9,12 @@ import { isSticker, MAX_COUNT, type Collection } from '../game/stickers.ts';
 
 const Id = z.string().refine((s) => isSticker(s));
 const Count = z.number().int().min(1).max(MAX_COUNT);
+// Bé mà trang nghĩ là đang chơi, chỉ để từ chối khi cookie đã là bé khác (SLP-01). Trang mở từ trước không gửi.
+const Who = z.string().optional();
 const Body = z.union([
-  z.object({ add: Id }).strict(),
+  z.object({ id: Who, add: Id }).strict(),
   z
-    .object({ merge: z.record(z.string(), Count).refine((m) => Object.keys(m).length <= 12 && Object.keys(m).every((k) => isSticker(k))) })
+    .object({ id: Who, merge: z.record(z.string(), Count).refine((m) => Object.keys(m).length <= 12 && Object.keys(m).every((k) => isSticker(k))) })
     .strict(),
 ]);
 
@@ -42,7 +44,7 @@ export async function handleStickersGet(request: Request, env: Env) {
   }
 }
 
-// POST /api/stickers { add: "<mã>" } | { merge: { "<mã>": số } }
+// POST /api/stickers { id?, add: "<mã>" } | { id?, merge: { "<mã>": số } }
 export async function handleStickersPost(request: Request, env: Env) {
   if (isCrossSite(request)) return fail(403, 'Không hợp lệ.');
   const profileId = await readKid(request, env);
@@ -51,6 +53,7 @@ export async function handleStickersPost(request: Request, env: Env) {
   if (!cfg) return fail(503, 'Kids Lab chưa được cấu hình xong.');
   const parsed = Body.safeParse(await readJsonObject(request));
   if (!parsed.success) return fail(400, 'Dữ liệu không hợp lệ.');
+  if (parsed.data.id !== undefined && parsed.data.id !== profileId) return fail(409, 'Đã đổi người chơi.');
 
   try {
     const current = await readAll(cfg, profileId);

@@ -57,11 +57,14 @@ export async function handleSavePut(request: Request, env: Env) {
   const body = await readBody(request);
   if (!body) return fail(400, 'Dữ liệu không hợp lệ.');
   if (body.id !== id) return conflict();
-  // Đồng hồ máy bé chạy nhanh: ngày tương lai sẽ thắng ngày chơi thật ở mọi máy khi gộp (SAV-05). Ghi là hôm qua: chuỗi ngày còn, và máy khác vẫn chơi được hôm nay.
+  // Đồng hồ máy bé chạy nhanh: ngày tương lai sẽ thắng ngày chơi thật ở mọi máy khi gộp (SAV-05). Ghi là hôm qua, và máy khác vẫn chơi được hôm nay.
   const daily = body.save.daily;
-  if (daily && daily.lastDate > tokyoToday()) daily.lastDate = addDays(tokyoToday(), -1);
+  const fast = !!daily && daily.lastDate > tokyoToday();
+  if (fast) daily.lastDate = addDays(tokyoToday(), -1);
   const rev = body.rev + 1;
   try {
+    // Trang mở từ trước còn dùng giờ của máy và đếm lại chuỗi từ 1: giữ bản đang lưu. Gộp thì mỗi ngày gửi lại sẽ cộng thêm một ngày (SLP-02).
+    if (fast && body.rev > 0) body.save.daily = (await readSave(cfg, id)).save?.daily ?? daily;
     if (body.rev === 0) {
       // Bản đầu tiên: máy khác đã tạo trước thì Supabase trả 409 vì trùng khóa chính.
       await sbJson(cfg, 'kid_progress', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify([{ profile_id: id, data: body.save, rev }]) });

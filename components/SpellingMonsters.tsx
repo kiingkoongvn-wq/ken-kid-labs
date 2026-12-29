@@ -694,6 +694,12 @@ function BattleScreen({
 }
 
 function WinScreen({ m, info, hero, onNext, onAgain }: { m: Monster; info: WinInfo; hero: { name: string; scarf: string }; onNext: () => void; onAgain: () => void }) {
+  // Cú bấm đúp "Câu tiếp" rơi vào nút ở đây thì bỏ qua, để bé kịp thấy phần thưởng (SLP-08).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setReady(true), 300);
+    return () => window.clearTimeout(id);
+  }, []);
   return (
     <main className="qvt relative min-h-dvh overflow-hidden bg-[#FFF3D6]">
       <div aria-hidden="true" className="qvt-burst absolute left-1/2 top-20 h-[700px] w-[700px] -translate-x-1/2 rounded-full" />
@@ -739,8 +745,8 @@ function WinScreen({ m, info, hero, onNext, onAgain }: { m: Monster; info: WinIn
               Đúng {info.correct}/{info.answered} câu · Combo dài nhất: {info.best}
             </p>
           </section>
-          <Btn onClick={onNext}>Đi tiếp</Btn>
-          <Btn kind="ghost" onClick={onAgain}>
+          <Btn disabled={!ready} onClick={onNext}>Đi tiếp</Btn>
+          <Btn kind="ghost" disabled={!ready} onClick={onAgain}>
             Chơi lại
           </Btn>
         </div>
@@ -838,12 +844,16 @@ export default function SpellingMonsters() {
   const shownAt = useRef(Date.now());
 
   // QVT-27: lưu ở máy rồi gửi lên máy chủ; máy chủ gộp và trả bản cuối (mạng lỗi thì giữ bản trên máy).
-  const save = useCallback((p: Progress) => {
-    setProgress(p);
+  // Tab khác (Daily cộng xu) có thể vừa ghi: gộp với bản trên máy trước (SLP-10).
+  const fresh = useCallback(() => (meRef.current ? mergeProgress(progressRef.current, loadProgress(storage(), meRef.current.id)) : progressRef.current), []);
+  const save = useCallback((next: Progress) => {
     const who = meRef.current;
+    const p = who ? mergeProgress(next, loadProgress(storage(), who.id)) : next;
+    progressRef.current = p;
+    setProgress(p);
     if (!who) return;
     saveProgress(storage(), who.id, p);
-    void api.spellingPut(p).catch(() => null);
+    void api.spellingPut(p, who.id).catch(() => null);
   }, []);
 
   const fight = useCallback((monster: string, seed = randomSeed()) => {
@@ -875,7 +885,7 @@ export default function SpellingMonsters() {
       progressRef.current = p;
       setProgress(p);
       saveProgress(storage(), profile.id, p);
-      if (r2?.ok && JSON.stringify(p) !== JSON.stringify(server)) void api.spellingPut(p).catch(() => null);
+      if (r2?.ok && JSON.stringify(p) !== JSON.stringify(server)) void api.spellingPut(p, profile.id).catch(() => null);
       if (isMonster(monster)) return fight(monster, seed);
       setView(p.hero ? 'map' : 'start');
     })();
@@ -894,10 +904,6 @@ export default function SpellingMonsters() {
     shownAt.current = Date.now();
     if (!battle) return;
     if (battle.status === 'won') {
-      const stars = starsFor(battle.heartsLost);
-      const { progress: p, reward } = recordWin(progressRef.current, battle.monster, stars, battle.missed.map((x) => x.id));
-      save(p);
-      setWin({ stars, coins: reward.coins, newCard: reward.newCard, potion: reward.potion, correct: battle.correct, answered: battle.answered, best: battle.bestStreak });
       setView('win');
       playSound('fanfare');
     } else if (battle.status === 'rest') {
@@ -915,6 +921,14 @@ export default function SpellingMonsters() {
     if (queue) {
       queue.add([toAttempt(battle, choice, r.outcome.correct, Date.now() - shownAt.current)]);
       if (r.battle.status !== 'play' || queue.size() >= FLUSH_EVERY) flush();
+    }
+    // Quái hết máu là ghi thắng ngay: bé rời trang lúc rương còn mở vẫn có sao và xu (SLP-07). Màn thắng hiện sau, ở next().
+    if (r.battle.status === 'won') {
+      const { heartsLost, monster, missed, correct, answered, bestStreak } = r.battle;
+      const stars = starsFor(heartsLost);
+      const { progress: p, reward } = recordWin(fresh(), monster, stars, missed.map((x) => x.id));
+      save(p);
+      setWin({ stars, coins: reward.coins, newCard: reward.newCard, potion: reward.potion, correct, answered, best: bestStreak });
     }
     const chest = r.outcome.correct && earnsChest('spelling', 1, r.battle.streak);
     const line = r.outcome.correct

@@ -84,6 +84,35 @@ export function mergeCollections(a: unknown, b: unknown): Collection {
   return out;
 }
 
+// SLP-05: sticker mở lúc mất mạng, chờ cộng vào số trên máy chủ. Máy mới đếm từ 0 nên chỉ lấy số lớn hơn thì mất lượt này.
+const waitKey = (profileId: string) => `kl_sticker_wait_${profileId}`;
+export function waitingStickers(storage: Store, profileId: string): Collection {
+  try {
+    return mergeCollections(JSON.parse(storage?.getItem(waitKey(profileId)) ?? '{}'), {});
+  } catch {
+    return {};
+  }
+}
+export function holdSticker(storage: Store, profileId: string, id: string): void {
+  try {
+    storage?.setItem(waitKey(profileId), JSON.stringify(addSticker(waitingStickers(storage, profileId), id).collection));
+  } catch {
+    // bộ nhớ bị chặn: bỏ qua
+  }
+}
+export function clearWaiting(storage: Store, profileId: string): void {
+  try {
+    storage?.setItem(waitKey(profileId), '{}');
+  } catch {
+    // bộ nhớ bị chặn: bỏ qua
+  }
+}
+export const plusWaiting = (server: Collection, waiting: Collection): Collection => {
+  const out = { ...server };
+  for (const [id, n] of Object.entries(waiting)) out[id] = Math.min(MAX_COUNT, (out[id] ?? 0) + n);
+  return out;
+};
+
 // Phần máy bé có nhiều hơn máy chủ: cần gửi lên (POST /api/stickers { merge }).
 export function aheadOf(local: Collection, server: Collection): Collection {
   return Object.fromEntries(Object.entries(local).filter(([id, n]) => n > (server[id] ?? 0)));

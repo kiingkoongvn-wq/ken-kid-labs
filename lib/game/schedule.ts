@@ -9,7 +9,14 @@ export function addDays(day: string, n: number): string {
   return new Date(t).toISOString().slice(0, 10);
 }
 
-export function tokyoToday(now: Date = new Date()): string {
+// Đồng hồ máy bé có thể sai: trang lấy giờ của máy chủ trong mỗi phản hồi (components/api.ts, SLP-02). Trên máy chủ thì lệch luôn là 0.
+let offset = 0;
+export function setServerTime(header: string | null): void {
+  const t = Date.parse(header ?? '');
+  if (!Number.isNaN(t)) offset = t - Date.now();
+}
+
+export function tokyoToday(now: Date = new Date(Date.now() + offset)): string {
   return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
 }
 

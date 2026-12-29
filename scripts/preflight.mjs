@@ -134,6 +134,15 @@ const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPa
 const KID_DATA = /^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/(api|saveSync)\.ts$)/;
 const CODE = /^(app|lib|components|worker|scripts)\//;
 
+// APT-06: agent phá thử nên chạy (skill pha-thu). Chỉ nhắc: agent này đánh vào sân tập, tốn thời gian, không phải review bắt buộc.
+export function attackHints(changes) {
+  const list = [];
+  if (touches(changes, /^(supabase\/|worker\/|app\/(api|admin|bo-me)\/|lib\/server\/)/)) list.push('pha-bao-mat');
+  if (changes.some((c) => c.status === 'A' && /^app\/(?!api|admin|bo-me).*page\.tsx$/.test(c.path))) list.push('pha-tro-choi');
+  if (touches(changes, /^(supabase\/|lib\/server\/(progress|save|stickers|spelling)\.ts$|components\/(api|saveSync)\.ts$)/)) list.push('pha-du-lieu');
+  return list;
+}
+
 // PFL-05: các bẫy đã gặp, chỉ cảnh báo.
 export function collectWarnings(changes) {
   const w = [];
@@ -193,6 +202,8 @@ export function preflight({ migrationFiles, changes, prBody, prAuthor }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
+  const attack = attackHints(changes);
+  if (attack.length) warnings.push(`Nên cho phá thử trên sân tập trước khi merge (skill pha-thu): ${attack.join(', ')}.`);
   const reviews = [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)];
   if (prBody !== undefined) errors.push(...checkPlan(changes, prBody, prAuthor));
   // Dependabot tự viết mô tả PR của nó; kết quả agent ghi ở bình luận.

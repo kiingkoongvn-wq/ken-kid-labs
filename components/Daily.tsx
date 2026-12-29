@@ -84,6 +84,14 @@ export default function Daily() {
     return () => window.removeEventListener('online', online);
   }, [queue, flush]);
 
+  // Mở lại máy sáng hôm sau: vẽ lại để thấy nút chơi bài hôm nay (SLP-04).
+  const [, redraw] = useState(0);
+  useEffect(() => {
+    const seen = () => redraw((n) => n + 1);
+    document.addEventListener('visibilitychange', seen);
+    return () => document.removeEventListener('visibilitychange', seen);
+  }, []);
+
   // Sau khi trả lời, nút Next/Finish nhận focus (DLY-14).
   useEffect(() => {
     if (fb) nextRef.current?.focus();
@@ -101,9 +109,17 @@ export default function Daily() {
     // Xong câu 5: gửi 5 kết quả một lần và lưu chuỗi ngày (DLY-15, DLY-18).
     const res = finishDaily(all);
     if (res && me) {
+      const latest = loadDaily(window.localStorage, me.id);
+      // Bản đang lưu đổi từ lúc bấm Start, và là của ngày này hay ngày sau.
+      const newer = !!latest && latest.lastDate > today && latest.lastDate !== record?.lastDate;
+      if (newer || !canPlay(latest, today)) {
+        // Tab khác đã xong bài này (hay bài của ngày sau, khi bài này mở từ hôm qua): không gửi, không cộng xu lần nữa (SLP-09).
+        setRecord(latest);
+        return setAnswers([]);
+      }
       queue?.add(toAttempts(deck, all));
       flush();
-      const s = streakAfter(record, today);
+      const s = streakAfter(latest, today);
       const rec: DailyRecord = { ...s, correct: res.correct, stars: res.stars };
       saveDaily(window.localStorage, me.id, rec);
       setRecord(rec);
@@ -140,10 +156,22 @@ export default function Daily() {
     shownAt.current = Date.now();
   };
 
-  const begin = () => {
-    setDeck(buildDaily(today));
-    setIndex(0);
+  const [starting, setStarting] = useState(false);
+  const begin = async () => {
+    if (starting) return;
+    setStarting(true);
+    // Đồng hồ máy có thể vừa tự chỉnh từ lúc mở trang: hỏi lại giờ máy chủ (SLP-02). Mạng chậm thì chơi luôn, không bắt bé chờ.
+    await Promise.race([api.me().catch(() => null), new Promise((done) => window.setTimeout(done, 1500))]);
+    setStarting(false);
+    // Trang có thể mở từ tối qua, hay tab khác vừa chơi xong: lấy lại ngày và kết quả lúc bấm Start (SLP-04, SLP-09).
+    const day = pickDate();
+    const rec = me ? loadDaily(window.localStorage, me.id) : record;
+    setToday(day);
+    setRecord(rec);
     setAnswers([]);
+    if (!canPlay(rec, day)) return setView('result');
+    setDeck(buildDaily(day));
+    setIndex(0);
     setFb(null);
     setTyped('');
     shownAt.current = Date.now();
@@ -151,7 +179,7 @@ export default function Daily() {
   };
 
   // Hiệu ứng động viên (BST-09..13): Daily không có câu khó, chỉ có comeback và chuỗi đúng.
-  const boost = useBoost(String(index), view === 'play' && fb ? fb.ok : null, isHard('daily', index));
+  const boost = useBoost(String(index), view === 'play' && fb ? fb.ok : null, isHard('daily', index), today);
 
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
@@ -172,17 +200,23 @@ export default function Daily() {
         </h1>
         <p className="text-lg text-lilac">5 questions</p>
         <p className="text-lilac">Math, science and a number pattern. Everyone gets the same questions today. One try per day!</p>
-        <button type="button" onClick={begin} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
+        <button type="button" onClick={begin} disabled={starting} className="h-14 rounded-full bg-sun text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Start
         </button>
       </Shell>
     );
   if (view === 'result' && record) {
+    const newDay = pickDate() !== today && canPlay(record, pickDate());
     return (
       <Shell>
         {/* Chỉ chúc mừng khi vừa chơi xong trong lượt này, không phải khi mở lại kết quả đã lưu. */}
         {answers.length === 5 && <Celebration game="daily" profileId={me?.id ?? ''} result={{ correct: record.correct, total: 5, stars: record.stars }} />}
-        <ResultCard record={record} />
+        {newDay && (
+          <button type="button" onClick={begin} disabled={starting} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+            {'A new day! Play today’s challenge'}
+          </button>
+        )}
+        <ResultCard record={record} past={newDay} />
         {answers.length === 5 && <Boss date={today} coins={dailyCoins(record.correct)} onAnswer={onBoss} />}
         <a href="/" className="inline-block self-start rounded-full bg-sun px-6 py-3 text-xl font-extrabold text-night shadow-[0_4px_0_#c99a00]">
           Back to lobby
@@ -256,9 +290,9 @@ export default function Daily() {
         )}
       </div>
       {/* Sửa 12/2026 (STK-13): đúng cả 5 câu liền thì có rương ngay trên nút Next. */}
-      <Chest show={!!fb?.ok && earnsChest('daily', 1, boost.streak)} keyId={`daily:${index}`} profileId={me?.id ?? ''} />
+      <Chest show={!!fb?.ok && answers.length > 0 && earnsChest('daily', 1, boost.streak)} keyId={`daily:${index}`} profileId={me?.id ?? ''} />
       {fb && (
-        <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button ref={nextRef} type="button" onClick={onNext} className="scroll-mb-4 h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           {index >= 4 ? 'Finish' : 'Next'}
         </button>
       )}
@@ -332,11 +366,12 @@ function Boss({ date, coins, onAnswer }: { date: string; coins: number; onAnswer
 }
 
 // Màn kết quả (DLY-15, DLY-16). Có cả ngay sau câu 5, cạnh nút Finish. Các dòng cách nhau bằng khoảng trắng cho trình đọc màn hình.
-function ResultCard({ record }: { record: DailyRecord }) {
+// past: đã sang ngày mới, đây là kết quả của bài trước (SLP-04).
+function ResultCard({ record, past }: { record: DailyRecord; past: boolean }) {
   return (
     <section data-testid="daily-result" className="flex flex-col gap-2 rounded-3xl bg-night-2 p-4">
       <h1 className="text-2xl font-extrabold">
-        Today&apos;s challenge is done! <span className="ja text-sun">よくできました！</span>
+        {past ? 'Your last challenge' : "Today's challenge is done!"} <span className="ja text-sun">よくできました！</span>
       </h1>
       <p className="text-xl font-bold">{record.correct} of 5 correct </p>
       <p className="text-xl font-bold">
@@ -349,7 +384,7 @@ function ResultCard({ record }: { record: DailyRecord }) {
       {record.stars === 0 && <p className="text-lg text-lilac">Good effort! Every day you practice, your brain gets stronger. </p>}
       <p className="text-lg font-bold">Streak: {plural(record.streak, 'day')} </p>
       <p className="text-lilac">Best: {plural(record.best, 'day')} </p>
-      <p className="mt-1 text-lg font-extrabold text-sun">Come back tomorrow</p>
+      {!past && <p className="mt-1 text-lg font-extrabold text-sun">Come back tomorrow</p>}
     </section>
   );
 }

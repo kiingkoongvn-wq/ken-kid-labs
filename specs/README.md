@@ -15,6 +15,8 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 
 | File | Tính năng | Mã tiêu chí |
 |---|---|---|
+| [agent-pha.md](agent-pha.md) | Ba agent phá thử trên sân tập, hook giữ chúng trong máy này | `APT-xx` |
+| [sua-loi-pha-thu.md](sua-loi-pha-thu.md) | Các lỗi agent phá thử tìm ra: ghi nhầm bé, mất chuỗi ngày, mất sticker, bấm đúp | `SLP-xx` |
 | [profiles.md](profiles.md) | Hồ sơ từng bé, mã gia đình, PIN, phiên, trang admin | `PRF-xx` |
 | [math-dojo.md](math-dojo.md) | Game toán 中1: sinh đề, chấm từng bước, chẩn đoán lỗi, khởi động 百ます | `MTH-xx` |
 | [memory-match.md](memory-match.md) | Memory Match: lật thẻ rèn trí nhớ, từ vựng khoa học tiếng Anh | `MEM-xx` |

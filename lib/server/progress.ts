@@ -45,7 +45,7 @@ export async function handleAttempts(request: Request, env: Env) {
 
   const { ids } = parsed.data;
   const rows = parsed.data.attempts.map((a, i) => ({
-    ...(ids ? { client_id: ids[i] } : {}),
+    ...(ids ? { client_id: ids[i] } : ({} as { client_id?: string })),
     profile_id: profileId,
     game: a.game,
     skill: a.skill,
@@ -79,10 +79,18 @@ export async function handleAttempts(request: Request, env: Env) {
       `kid_reviews?profile_id=eq.${profileId}&skill=in.${list}&select=skill,level,due_on`,
     );
     const today = tokyoToday();
+    // Gửi lại lô của hôm trước vì mất phản hồi: kết quả đã tính vào lịch ôn rồi, không tính lần nữa (SLP-06).
+    // Chưa có lịch ôn của dạng đó thì vẫn tính: lần trước có thể hỏng đúng ở bước ghi lịch.
+    const mathIds = mathRows.flatMap((r) => (r.client_id ? [r.client_id] : []));
+    const old = mathIds.length
+      ? await sbJson<{ client_id: string }[]>(cfg, `kid_attempts?profile_id=eq.${profileId}&client_id=in.(${mathIds.join(',')})&created_at=lt.${encodeURIComponent(`${today}T00:00:00+09:00`)}&select=client_id`)
+      : [];
+    const counted = new Set((Array.isArray(old) ? old : []).map((r) => r.client_id));
     const state = new Map<string, Review | null>(skills.map((s) => [s, null]));
     for (const r of current || []) state.set(r.skill, { level: r.level, due_on: r.due_on });
     for (const r of mathRows) {
       const prev = state.get(r.skill) ?? null;
+      if (prev && r.client_id && counted.has(r.client_id)) continue;
       // Đúng khi chưa tới ngày ôn thì giữ nguyên: làm nhiều bài trong một ngày không nhảy mức.
       if (r.correct && prev && prev.due_on > today) continue;
       state.set(r.skill, applyResult(prev, r.correct, today));
