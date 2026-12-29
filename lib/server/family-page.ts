@@ -145,10 +145,13 @@ const patchHome = (room: Room, data: Partial<HomeRow>) =>
 async function checkPin(room: Room, pin: string, delay: Promise<void>, wrong: (status: number, msg: string) => Response) {
   const { row, cfg, home } = room;
   // Khóa xong thì đếm lại từ 0, để hết 15 phút không bị khóa ngay ở lần sai kế tiếp.
-  const slot = await claimTry(cfg, `kid_homes?home=eq.${home}`, row, 'home', 0);
-  if (slot === 'locked') return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
-  if (slot === 'busy') return wrong(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
-  if (PARENT_PIN_RE.test(pin) && (await verifyPin(pin, String(row.pin_hash)))) return null;
+  const slot = await claimTry(cfg, `kid_homes?home=eq.${home}`, row, 0);
+  if (slot.state === 'locked') return wrong(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
+  if (slot.state !== 'ok') return wrong(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
+  if (PARENT_PIN_RE.test(pin) && (await verifyPin(pin, slot.pin_hash))) {
+    await slot.clear();
+    return null;
+  }
   await delay;
   return wrong(401, 'Mã PIN bố mẹ chưa đúng.');
 }
@@ -194,7 +197,6 @@ export async function handleFamilyPagePost(ctx: Ctx) {
     if (action === 'unlock') {
       const stop = await checkPin(room, f.get('pin') || '', delay, unlockPage);
       if (stop) return stop;
-      await patchHome(room, { failed_attempts: 0, locked_until: null });
       return go(PATH, [await parentCookie(room, row.pin_hash)]);
     }
 

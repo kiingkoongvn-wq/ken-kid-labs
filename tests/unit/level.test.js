@@ -33,7 +33,7 @@ const G_ENV = { ...FAKE_ENV, GOOGLE_CLIENT_ID: 'fake.apps.googleusercontent.com'
 async function family() {
   const pin_hash = await hashPin('246810');
   const home = { pin_hash, failed_attempts: 0, locked_until: null };
-  const db = (reply) => mockFetch((url, init) => (url.includes('kid_homes') ? jsonRes(init.method === 'PATCH' ? [{ home: 1 }] : [home]) : reply(url, init)));
+  const db = (reply) => mockFetch((url, init) => (url.includes('kid_homes') ? jsonRes(init.method === 'PATCH' ? [{ pin_hash }] : [home]) : reply(url, init)));
   db(() => jsonRes([]));
   const signed = `kl_home=${await signHome(G_ENV, 1, await homeTag(G_ENV.SESSION_SECRET, 1, 'me@gmail.com'))}`;
   const res = await handleFamilyPagePost({ request: post('/bo-me', { action: 'unlock', pin: '246810' }, signed), env: G_ENV });

@@ -77,7 +77,7 @@ export async function handleProfiles(request: Request, env: Env) {
   }
 }
 
-type LoginRow = { id: string; pin_hash: string; failed_attempts: number | null; locked_until: string | null };
+type LoginRow = { id: string; failed_attempts: number | null; locked_until: string | null };
 
 // POST /api/session/login { profileId, pin }
 export async function handleLogin(request: Request, env: Env, later?: Later) {
@@ -118,18 +118,18 @@ export async function handleLogin(request: Request, env: Env, later?: Later) {
     }
   }
   try {
-    const rows = await sbJson<LoginRow[]>(cfg, `${own}&select=id,pin_hash,failed_attempts,locked_until`);
+    const rows = await sbJson<LoginRow[]>(cfg, `${own}&select=id,failed_attempts,locked_until`);
     const row = rows?.[0];
     if (!row) {
       await delay;
       return fail(401, 'PIN chưa đúng.');
     }
     // PRF-23: giữ chỗ trước khi kiểm, để nhiều mã gửi cùng lúc cũng chỉ thử được MAX_FAILED lần.
-    const slot = await claimTry(cfg, own, row, 'id', MAX_FAILED);
-    if (slot === 'locked') return fail(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
-    if (slot === 'busy') return fail(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
-    if (await verifyPin(String(pin), row.pin_hash)) {
-      await sbJson(cfg, own, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ failed_attempts: 0, locked_until: null }) });
+    const slot = await claimTry(cfg, own, row, MAX_FAILED);
+    if (slot.state === 'locked') return fail(423, `Nhập sai nhiều lần. Chờ ${LOCK_MINUTES} phút rồi thử lại nhé.`);
+    if (slot.state !== 'ok') return fail(409, 'Có lượt nhập khác vừa gửi cùng lúc. Thử lại nhé.');
+    if (await verifyPin(String(pin), slot.pin_hash)) {
+      await slot.clear();
       return await enter();
     }
     await delay;

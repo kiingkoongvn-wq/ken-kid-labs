@@ -240,7 +240,7 @@ describe('xem nhật ký', () => {
     const pin_hash = await hashPin('123456');
     const g = mockFetch((u, i) => {
       if (u.includes('/kid_access')) return jsonRes([row()]);
-      if (u.includes('/kid_homes')) return i.method === 'PATCH' ? jsonRes([{ home: 1 }]) : jsonRes([{ pin_hash, failed_attempts: 0, locked_until: null }]);
+      if (u.includes('/kid_homes')) return i.method === 'PATCH' ? jsonRes([{ pin_hash }]) : jsonRes([{ pin_hash, failed_attempts: 0, locked_until: null }]);
       return jsonRes(u.includes('/kid_profiles') ? [PROFILE] : []);
     });
     const open = await handleFamilyPagePost({ request: new Request(`${ORIGIN}/bo-me`, { method: 'POST', headers: { Origin: ORIGIN, Cookie: home }, body: new URLSearchParams({ action: 'unlock', pin: '123456' }) }), env });
