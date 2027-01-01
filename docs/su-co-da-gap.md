@@ -334,3 +334,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** sân tập dùng Postgres 16 và chú thích là cùng bản với Supabase; bản thật là 17 (review thấy, chưa merge).
 - **Nguyên nhân gốc:** chép số phiên bản theo trí nhớ. Test nhận mọi số nên không bắt được.
 - **Chặn bằng:** HTH-03 khóa đúng bản 17 và ghi ngày đã xem. Câu nào nói "giống trang thật" thì ghi giá trị đã đọc được và đọc ở đâu.
+
+## BH-44: Suy ra K.O. bằng giới hạn giờ ngắn nhất, câu giờ dài hơn bị tính sai oan
+
+- **Chuyện gì:** để bỏ câu bé bị K.O. chưa kịp trả lời, code coi mọi câu trên 15 giây là hết giờ; câu 20–35 giây bị tính sai (review thấy, chưa merge).
+- **Nguyên nhân gốc:** kiểm đúng "mọi giới hạn đều từ 15 giây" rồi dùng luôn chiều ngược lại. Test chỉ thử hai bên mốc 15 giây.
+- **Chặn bằng:** SKL-11 thử K.O. ở giữa hai mốc giờ (16500 và 29999 ms). Luật suy từ một ngưỡng thì thử cả giá trị của loại có ngưỡng khác.
