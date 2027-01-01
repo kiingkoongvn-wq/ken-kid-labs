@@ -117,6 +117,9 @@ describe('SKL-11, SKL-12: câu Brain Battle và Quái Vật tính vào kỹ năn
 
   it('SKL-11: hết giờ tính sai, K.O. khi chưa kịp trả lời thì không tính', async () => {
     const out = await by([battle('math', false, { pick: '-1', time_ms: 15000 }), battle('math', false, { pick: '-1', time_ms: 14999 }), battle('math', false, { pick: '2', time_ms: 900 })]);
+    // K.O. sau giây 15 ở câu có giờ dài hơn (20, 30 giây) cũng không tính; hết đúng giờ thì tính.
+    const long = await by([16500, 29999, 20000, 35000].map((ms) => battle('science', false, { pick: '-1', time_ms: ms })));
+    expect(long.science).toMatchObject({ questions: 2, correct: 0 });
     expect(out.math).toMatchObject({ questions: 2, correct: 0 });
   });
 

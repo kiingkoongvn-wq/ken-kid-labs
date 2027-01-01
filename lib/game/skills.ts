@@ -30,14 +30,15 @@ const isSkill = (g: unknown): g is SkillGame => typeof g === 'string' && (SKILL_
 
 // SKL-11: môn của câu Brain Battle (cột template) ứng với kỹ năng nào.
 const BATTLE_AXES: Record<string, SkillGame> = { 'battle.math': 'math', 'battle.science': 'science', 'battle.english': 'english', 'battle.vietnamese': 'vietnamese' };
-// Mọi giới hạn giờ của trận đều từ 15 giây: chưa trả lời mà dùng ít hơn thế là bị K.O., không phải bé không làm được.
-const SHORTEST_LIMIT_MS = 15000;
+// Hết giờ thì time_ms đúng bằng giới hạn của câu, mà mọi giới hạn đều từ 15 giây và tròn 5 giây (battle.ts, stageBattle.ts).
+// Chưa trả lời ở một số khác là bị K.O. giữa chừng, không phải bé không làm được.
+const timedOut = (ms: unknown) => typeof ms === 'number' && ms >= 15000 && ms % 5000 === 0;
 
 // Kỹ năng mà một dòng kết quả được tính vào; null thì bỏ qua.
 function axisOf({ game, template, pick, time_ms: ms }: Record<string, unknown>): SkillGame | null {
   if (game === 'spelling') return 'vietnamese';
   if (game !== 'battle') return isSkill(game) ? game : null;
-  if (pick === '-1' && typeof ms === 'number' && ms < SHORTEST_LIMIT_MS) return null;
+  if (pick === '-1' && !timedOut(ms)) return null;
   return typeof template === 'string' && Object.hasOwn(BATTLE_AXES, template) ? BATTLE_AXES[template] : null;
 }
 

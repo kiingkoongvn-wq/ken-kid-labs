@@ -147,7 +147,7 @@ td{text-align:right}thead th:not(:first-child){text-align:right}.access td,.acce
 .col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.72rem;text-align:center;color:var(--soft)}
 .bar{width:100%;max-width:44px;background:var(--blue);border-radius:6px 6px 0 0}.col span{display:block}.col span:first-of-type{font-weight:700;color:var(--ink);margin-top:.2rem}
 .col:last-child .bar{background:#f59e0b}
-.radar{display:block;width:100%;max-width:400px;margin:0 auto}.radar text{font-size:14px;fill:#1b2333}
+.radar{display:block;width:100%;max-width:460px;margin:0 auto}.radar text{font-size:14px;fill:#1b2333}
 .games{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .games li{display:grid;grid-template-columns:9rem 1fr 4.5rem;gap:.75rem;align-items:center}
 .games b{font-weight:600}.games .n{text-align:right;font-weight:700}
@@ -323,7 +323,7 @@ function skillsBlock(k: Skills) {
   const weak = k.weakest ? `<p class="insight weak" data-testid="skills-weakest">Nên luyện thêm: ${esc(byGame[k.weakest].label)} (${byGame[k.weakest].accuracy}%)</p>` : '';
   const empty = k.enough === 0 ? `<p class="msg" data-testid="skills-empty">Chưa đủ dữ liệu để so sánh. Khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu mỗi kỹ năng trong 30 ngày, biểu đồ sẽ cho thấy bé mạnh ở đâu.</p>` : '';
   return `<section class="panel" data-testid="skills" aria-labelledby="skills-h"><h2 id="skills-h">Kỹ năng của bé (30 ngày gần nhất)</h2>
-<div class="skills-grid"><div><svg class="radar" data-testid="skills-radar" role="img" aria-label="${esc(aria)}" viewBox="-50 0 460 360">${rings}${spokes}<polygon data-testid="skills-shape" points="${shape}" fill="#1d4ed8" fill-opacity="0.18" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>${dots}${labels}</svg></div>
+<div class="skills-grid"><div><svg class="radar" data-testid="skills-radar" role="img" aria-label="${esc(aria)}" viewBox="-60 0 480 360">${rings}${spokes}<polygon data-testid="skills-shape" points="${shape}" fill="#1d4ed8" fill-opacity="0.18" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>${dots}${labels}</svg></div>
 <div>${strong}${weak}${empty}
 <div class="scroll"><table data-testid="skills-table"><caption>Số câu và tỉ lệ đúng theo kỹ năng, 30 ngày gần nhất</caption><thead><tr><th scope="col">Kỹ năng</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Tầng cao nhất</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
 <p class="note">Tỉ lệ đúng chỉ tính khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu ở kỹ năng đó. Tầng cao nhất là tầng có ít nhất 3 câu đúng, không tính câu trong Brain Battle và Quái Vật. Câu trong Brain Battle tính vào kỹ năng theo môn của câu.</p></section>`;
