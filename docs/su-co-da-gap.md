@@ -355,7 +355,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Cùng lượt đó:** khung động viên đẩy nút Next khỏi màn nhỏ ở Science, Math gõ phím và Daily, lặp lại BH-36: bản sửa trước chỉ sửa bài chọn đáp án của Math. Sửa một trò thì tìm mọi trò có cùng khung. Nay năm trò dùng chung `components/useKeepInView.ts`, test GDN-15 chạy cả năm.
 - **Chặn bằng:** GDN-14, PRF-24, và PHA-01..05 đi qua mọi trang trong `app/`, trang mới tự bị đòi thêm vào danh sách.
 
-## BH-45: Đổi cách đọc khóa thì mã rỗng lại vào được
+## BH-46: Đổi cách đọc khóa thì mã rỗng lại vào được
 
 - **Chuyện gì:** review thấy bản sửa mới bỏ khoảng trắng khi so mã gia đình nhưng đo độ dài trên giá trị gốc, nên Secret chỉ có dấu cách thì mã rỗng vào được (chưa merge). Check kết quả review cũng nhận "ĐẠT một phần".
 - **Nguyên nhân gốc:** sửa một nửa của một cặp kiểm và so; test chỉ thử giá trị tốt. Bộ kiểm chữ tự do chỉ thử vài câu sai dễ thấy.
