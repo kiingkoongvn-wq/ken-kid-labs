@@ -5,10 +5,11 @@ import { handleAdminGet, handleAdminPost, ADMIN_HEADERS } from '../../lib/server
 import { addDays } from '../../lib/game/schedule.ts';
 
 const skills = async () => import('../../lib/game/skills.ts');
+const SELECT = 'game,tier,correct,created_at,template,time_ms,pick:params->>pick';
 const NOW = new Date('2026-03-05T03:00:00Z'); // 12:00 ngày 2026-03-05 giờ Nhật
 const TODAY = '2026-03-05';
-const AXES = ['math', 'memory', 'science', 'logic', 'code', 'reading'];
-const LABELS = ['Toán', 'Trí nhớ', 'Khoa học', 'Suy luận', 'Lập trình', 'Đọc hiểu'];
+const AXES = ['math', 'memory', 'science', 'logic', 'code', 'reading', 'english', 'vietnamese'];
+const LABELS = ['Toán', 'Trí nhớ', 'Khoa học', 'Suy luận', 'Lập trình', 'Đọc hiểu', 'Tiếng Anh', 'Tiếng Việt'];
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
@@ -27,7 +28,7 @@ const many = (n, game, correct, over) => Array.from({ length: n }, () => r(game,
 const mix = (game, n, k, over) => [...many(k, game, true, over), ...many(n - k, game, false, over)];
 
 describe('SKL-01: computeSkills', () => {
-  it('SKL-01: 6 trục đúng thứ tự, nhãn tiếng Việt, đếm và tỉ lệ làm tròn, enough khi ≥ 5 câu', async () => {
+  it('SKL-01: 8 trục đúng thứ tự, nhãn tiếng Việt, đếm và tỉ lệ làm tròn, enough khi ≥ 5 câu', async () => {
     const { computeSkills, MIN_SKILL_QUESTIONS } = await skills();
     expect(MIN_SKILL_QUESTIONS).toBe(5);
     const out = computeSkills([...mix('math', 6, 4), ...mix('code', 5, 5), ...mix('reading', 4, 4)], NOW);
@@ -101,6 +102,31 @@ describe('SKL-02: mạnh nhất và yếu nhất', () => {
   });
 });
 
+describe('SKL-11, SKL-12: câu Brain Battle và Quái Vật tính vào kỹ năng', () => {
+  const battle = (subject, correct, over = {}) => r('battle', correct, { template: `battle.${subject}`, time_ms: 4000, pick: correct ? '0' : '1', ...over });
+  const by = async (rows) => Object.fromEntries((await skills()).computeSkills(rows, NOW).axes.map((a) => [a.game, a]));
+
+  it('SKL-11: mỗi câu tính theo môn của nó; môn lạ hay thiếu template thì bỏ qua', async () => {
+    const out = await by([battle('math', true), battle('science', false), battle('english', true), battle('vietnamese', true), battle('mix', true), battle('constructor', true), r('battle', true)]);
+    expect(out.math).toMatchObject({ questions: 1, correct: 1 });
+    expect(out.science).toMatchObject({ questions: 1, correct: 0 });
+    expect(out.english).toMatchObject({ questions: 1, correct: 1 });
+    expect(out.vietnamese).toMatchObject({ questions: 1, correct: 1 });
+    expect(Object.values(out).reduce((n, a) => n + a.questions, 0)).toBe(4);
+  });
+
+  it('SKL-11: hết giờ tính sai, K.O. khi chưa kịp trả lời thì không tính', async () => {
+    const out = await by([battle('math', false, { pick: '-1', time_ms: 15000 }), battle('math', false, { pick: '-1', time_ms: 14999 }), battle('math', false, { pick: '2', time_ms: 900 })]);
+    expect(out.math).toMatchObject({ questions: 2, correct: 0 });
+  });
+
+  it('SKL-12: Quái Vật vào Tiếng Việt; battle và spelling không tính vào Tầng cao nhất', async () => {
+    const out = await by([...many(3, 'spelling', true), ...many(3, 'math', true, { tier: 2 }), ...Array.from({ length: 3 }, () => battle('math', true, { tier: 3 }))]);
+    expect(out.vietnamese).toMatchObject({ questions: 3, correct: 3, topTier: 0 });
+    expect(out.math).toMatchObject({ questions: 6, correct: 6, topTier: 2 });
+  });
+});
+
 // ---------- trang admin ----------
 const adminForm = (fields) =>
   new Request(`${ORIGIN}/admin`, { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fields).toString() });
@@ -152,8 +178,8 @@ describe('SKL-03: truy vấn', () => {
     expect(res.status).toBe(200);
     const calls = f.mock.calls.filter(([u]) => new URL(u).pathname.endsWith('/kid_attempts'));
     expect(calls).toHaveLength(3); // Sửa 12/2026 (SAV-16): thêm một truy vấn cho dạng hay sai trong Brain Battle
-    expect(calls.filter(([u]) => new URL(u).searchParams.get('select') === 'game,tier,correct,created_at')).toHaveLength(1);
-    const sk = calls.map(([u]) => new URL(u)).find((u) => u.searchParams.get('select') === 'game,tier,correct,created_at');
+    expect(calls.filter(([u]) => new URL(u).searchParams.get('select') === SELECT)).toHaveLength(1);
+    const sk = calls.map(([u]) => new URL(u)).find((u) => u.searchParams.get('select') === SELECT);
     expect(sk, 'truy vấn kỹ năng').toBeTruthy();
     expect(sk.searchParams.getAll('profile_id')).toEqual([`eq.${KID_ID}`]);
     expect(sk.searchParams.get('order')).toBe('created_at.desc');
@@ -174,7 +200,7 @@ describe('SKL-03: truy vấn', () => {
 });
 
 describe('SKL-04..06: khối kỹ năng trên trang tiến bộ', () => {
-  it('SKL-04: radar SVG nguyên số, 6 nhãn, 4 vòng lưới, aria-label, bảng chữ', async () => {
+  it('SKL-04: radar SVG nguyên số, 8 nhãn, 4 vòng lưới, aria-label, bảng chữ', async () => {
     const { html } = await kidPage(SAMPLE);
     const box = elementOf(html, 'skills');
     expect(box, 'phải có khối skills').not.toBeNull();
@@ -189,10 +215,10 @@ describe('SKL-04..06: khối kỹ năng trên trang tiến bộ', () => {
     const poly = /<polygon\b[^>]*data-testid="skills-shape"[^>]*points="([^"]*)"/.exec(html) || /<polygon\b[^>]*points="([^"]*)"[^>]*data-testid="skills-shape"/.exec(html);
     expect(poly, 'đa giác điểm số').not.toBeNull();
     expect(poly[1]).toMatch(/^-?\d+,-?\d+( -?\d+,-?\d+)*$/);
-    // math(10), memory(6), code(5) đủ dữ liệu; reading(3) và hai kỹ năng 0 câu thì đỉnh nằm ở tâm.
+    // math(10), memory(6), code(5) đủ dữ liệu; reading(3) và bốn kỹ năng 0 câu thì đỉnh nằm ở tâm.
     const pts = poly[1].split(' ');
-    expect(pts).toHaveLength(6);
-    expect(pts.filter((p) => p === '180,180')).toHaveLength(3);
+    expect(pts).toHaveLength(8); // Sửa 1/2027: thêm Tiếng Anh, Tiếng Việt
+    expect(pts.filter((p) => p === '180,180')).toHaveLength(5);
     expect(pts[0]).not.toBe('180,180');
     expect(svg).toMatch(/chưa đủ dữ liệu/);
     const table = elementOf(html, 'skills-table');

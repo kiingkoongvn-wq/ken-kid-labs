@@ -295,7 +295,7 @@ const CX = 180;
 const CY = 180;
 const RADIUS = 110;
 const vertex = (i: number, pct: number, extra = 0) => {
-  const ang = (-90 + i * 60) * (Math.PI / 180);
+  const ang = (-90 + (i * 360) / SKILL_GAMES.length) * (Math.PI / 180);
   const r = (RADIUS * pct) / 100 + extra;
   return [Math.round(CX + r * Math.cos(ang)), Math.round(CY + r * Math.sin(ang))] as const;
 };
@@ -323,10 +323,10 @@ function skillsBlock(k: Skills) {
   const weak = k.weakest ? `<p class="insight weak" data-testid="skills-weakest">Nên luyện thêm: ${esc(byGame[k.weakest].label)} (${byGame[k.weakest].accuracy}%)</p>` : '';
   const empty = k.enough === 0 ? `<p class="msg" data-testid="skills-empty">Chưa đủ dữ liệu để so sánh. Khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu mỗi kỹ năng trong 30 ngày, biểu đồ sẽ cho thấy bé mạnh ở đâu.</p>` : '';
   return `<section class="panel" data-testid="skills" aria-labelledby="skills-h"><h2 id="skills-h">Kỹ năng của bé (30 ngày gần nhất)</h2>
-<div class="skills-grid"><div><svg class="radar" data-testid="skills-radar" role="img" aria-label="${esc(aria)}" viewBox="0 0 360 360">${rings}${spokes}<polygon data-testid="skills-shape" points="${shape}" fill="#1d4ed8" fill-opacity="0.18" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>${dots}${labels}</svg></div>
+<div class="skills-grid"><div><svg class="radar" data-testid="skills-radar" role="img" aria-label="${esc(aria)}" viewBox="-50 0 460 360">${rings}${spokes}<polygon data-testid="skills-shape" points="${shape}" fill="#1d4ed8" fill-opacity="0.18" stroke="#1d4ed8" stroke-width="3" stroke-linejoin="round"/>${dots}${labels}</svg></div>
 <div>${strong}${weak}${empty}
 <div class="scroll"><table data-testid="skills-table"><caption>Số câu và tỉ lệ đúng theo kỹ năng, 30 ngày gần nhất</caption><thead><tr><th scope="col">Kỹ năng</th><th scope="col">Số câu</th><th scope="col">Số đúng</th><th scope="col">Tỉ lệ đúng</th><th scope="col">Tầng cao nhất</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
-<p class="note">Tỉ lệ đúng chỉ tính khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu ở kỹ năng đó. Tầng cao nhất là tầng có ít nhất 3 câu đúng.</p></section>`;
+<p class="note">Tỉ lệ đúng chỉ tính khi bé làm ít nhất ${MIN_SKILL_QUESTIONS} câu ở kỹ năng đó. Tầng cao nhất là tầng có ít nhất 3 câu đúng, không tính câu trong Brain Battle và Quái Vật. Câu trong Brain Battle tính vào kỹ năng theo môn của câu.</p></section>`;
 }
 
 // 20 trận Brain Battle gần nhất và các dạng câu hay sai trong trận (SAV-16).

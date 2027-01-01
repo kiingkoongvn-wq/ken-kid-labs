@@ -1,8 +1,8 @@
-// SKL-01, SKL-02: điểm mạnh yếu theo 6 kỹ năng trong 30 ngày (hàm thuần, dùng cho biểu đồ đa giác ở /admin).
+// SKL-01, SKL-02: điểm mạnh yếu theo 8 kỹ năng trong 30 ngày (hàm thuần, dùng cho biểu đồ đa giác ở /admin).
 // Nhận các dòng kết quả đã lấy sẵn (chưa tin cậy); dòng hỏng bị bỏ qua. Không gọi mạng, không đụng DOM.
 import { addDays, tokyoToday } from './schedule.ts';
 
-export const SKILL_GAMES = ['math', 'memory', 'science', 'logic', 'code', 'reading'] as const;
+export const SKILL_GAMES = ['math', 'memory', 'science', 'logic', 'code', 'reading', 'english', 'vietnamese'] as const;
 export type SkillGame = (typeof SKILL_GAMES)[number];
 export const SKILL_LABELS: Record<SkillGame, string> = {
   math: 'Toán',
@@ -11,6 +11,8 @@ export const SKILL_LABELS: Record<SkillGame, string> = {
   logic: 'Suy luận',
   code: 'Lập trình',
   reading: 'Đọc hiểu',
+  english: 'Tiếng Anh',
+  vietnamese: 'Tiếng Việt',
 };
 export const SKILL_WINDOW_DAYS = 30;
 export const SKILL_ROW_LIMIT = 5000;
@@ -26,6 +28,19 @@ export const skillWindowStart = (now: Date): string =>
 
 const isSkill = (g: unknown): g is SkillGame => typeof g === 'string' && (SKILL_GAMES as readonly string[]).includes(g);
 
+// SKL-11: môn của câu Brain Battle (cột template) ứng với kỹ năng nào.
+const BATTLE_AXES: Record<string, SkillGame> = { 'battle.math': 'math', 'battle.science': 'science', 'battle.english': 'english', 'battle.vietnamese': 'vietnamese' };
+// Mọi giới hạn giờ của trận đều từ 15 giây: chưa trả lời mà dùng ít hơn thế là bị K.O., không phải bé không làm được.
+const SHORTEST_LIMIT_MS = 15000;
+
+// Kỹ năng mà một dòng kết quả được tính vào; null thì bỏ qua.
+function axisOf({ game, template, pick, time_ms: ms }: Record<string, unknown>): SkillGame | null {
+  if (game === 'spelling') return 'vietnamese';
+  if (game !== 'battle') return isSkill(game) ? game : null;
+  if (pick === '-1' && typeof ms === 'number' && ms < SHORTEST_LIMIT_MS) return null;
+  return typeof template === 'string' && Object.hasOwn(BATTLE_AXES, template) ? BATTLE_AXES[template] : null;
+}
+
 export function computeSkills(rows: unknown[], now: Date): Skills {
   const today = tokyoToday(now);
   const first = addDays(today, 1 - SKILL_WINDOW_DAYS);
@@ -33,18 +48,20 @@ export function computeSkills(rows: unknown[], now: Date): Skills {
 
   for (const r of Array.isArray(rows) ? rows : []) {
     if (!r || typeof r !== 'object') continue;
-    const { game, tier, correct, created_at: at } = r as Record<string, unknown>;
-    if (!isSkill(game) || typeof correct !== 'boolean' || typeof at !== 'string') continue;
+    const row = r as Record<string, unknown>;
+    const { game, tier, correct, created_at: at } = row;
+    const axis = axisOf(row);
+    if (!axis || typeof correct !== 'boolean' || typeof at !== 'string') continue;
     if (typeof tier !== 'number' || !Number.isInteger(tier) || tier < 1 || tier > 5) continue;
     const t = Date.parse(at);
     if (!Number.isFinite(t)) continue;
     const day = tokyoToday(new Date(t));
     if (day < first || day > today) continue; // ngoài cửa sổ (quá cũ hoặc ở tương lai); ngày dạng YYYY-MM-DD so được theo chữ
-    const a = acc[game];
+    const a = acc[axis];
     a.questions++;
     if (correct) {
       a.correct++;
-      a.tiers[tier]++;
+      if (game !== 'battle' && game !== 'spelling') a.tiers[tier]++; // SKL-12
     }
   }
 
