@@ -11,6 +11,10 @@ Tailwind) trên Cloudflare Workers qua OpenNext; dữ liệu ở một project S
 
 ## Quy trình
 
+**Bước 0, duyệt kế hoạch:** tính năng mới, đổi cách chơi, database, dữ liệu của bé, CI/harness hay việc cần từ 2 PR thì viết yêu
+cầu, phần không làm và kế hoạch, rồi **chờ chủ dự án trả lời "duyệt"** trước khi sửa code. "Làm đi" không phải là duyệt khi chủ dự án
+chưa thấy kế hoạch. Ghi lại bằng `npm run ke-hoach` (`specs/ke-hoach.md`); hook và check "Kiểm trước merge" kiểm.
+
 Spec → test đỏ → code → test xanh → review → review bảo mật → PR. Áp dụng cho tính năng mới, đổi hành vi và sửa lỗi.
 Sửa nhỏ không đổi hành vi (chính tả, CSS) bỏ được hai bước đầu.
 
@@ -59,6 +63,7 @@ npm run test:e2e:local      # Playwright, tự build lại và chọn Chromium; 
 npm run test:all            # build (kèm unit test) + toàn bộ e2e, trước khi mở PR
 npm run cf:build            # đúng lệnh Cloudflare chạy; sau đó npm run test:cf
 npm run preview             # bản Cloudflare trên máy, cần .dev.vars
+npm run ke-hoach            # ghi việc lớn đã duyệt hay việc nhỏ, trước khi sửa code
 npm run preflight           # migration, cấu hình bị khóa, agent phải chạy
 npm run anh -- /math        # chụp máy tính + điện thoại, đo cuộn ngang, cỡ nút, axe
 npm run pr:mo-ta            # bản nháp mô tả PR từ diff

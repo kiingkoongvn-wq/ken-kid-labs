@@ -74,6 +74,46 @@ export function checkFrozenConfig(changes, body) {
     .map((f) => `${f} bị đổi. ${FROZEN[f]}`);
 }
 
+// KHD-01..03: việc lớn phải có kế hoạch chủ dự án đã duyệt. Chỉ kiểm được là có ghi, không biết chắc đã duyệt thật.
+export const needsPlan = (path) => /^((app|lib|components|worker|scripts|supabase|content|\.github|\.claude)\/|\.mcp\.json$|CLAUDE\.md$)/.test(path);
+// Link tới trang trên claude.ai, hoặc một file có thật trong specs/ (không tính README và file mẫu).
+export function planLink(text) {
+  const t = String(text ?? '');
+  if (/[\r\n]/.test(t)) return false;
+  if (/(^|[^\w.-])claude\.ai\/[\w/-]{8,}/.test(t)) return true;
+  const spec = t.match(/(?:^|[^\w-])(specs\/(?!README|_)[\w-]+\.md)/)?.[1];
+  return Boolean(spec) && existsSync(fileURLToPath(new URL(`../${spec}`, import.meta.url)));
+}
+export const smallReason = (text) => !/[\r\n]/.test(String(text ?? '')) && String(text ?? '').replace(/[\s….*]+/g, ' ').trim().length >= 10;
+export const planLine = (plan) => (plan?.duyet ? `Kế hoạch đã duyệt: ${plan.duyet}` : plan?.viecNho ? `Việc nhỏ: ${plan.viecNho}` : 'Kế hoạch đã duyệt: … (link), hoặc "Việc nhỏ: … (lý do)"');
+
+// Dấu hiệu việc lớn đọc được từ diff. Sửa agent, skill có sẵn thì không tính: mỗi bài học đều có thể thêm một luật ở đó.
+export function bigReasons(changes) {
+  const dir = (p) => p.slice(0, p.lastIndexOf('/') + 1);
+  // Chuyển file sang thư mục khác cũng là thêm trang hay phần chơi mới.
+  const added = (re) => changes.some((c) => re.test(c.path) && (c.status === 'A' || (c.status === 'R' && dir(c.oldPath) !== dir(c.path))));
+  const removed = (re) => changes.some((c) => (c.status === 'D' && re.test(c.path)) || (c.status === 'R' && re.test(c.oldPath)));
+  const out = [];
+  if (touches(changes, /^supabase\//)) out.push('đổi database');
+  if (touches(changes, /^\.github\//)) out.push('đổi CI');
+  if (touches(changes, /^(\.claude\/(hooks\/|settings\.json$)|\.mcp\.json$)/) || added(/^\.claude\//) || removed(/^\.claude\//)) out.push('đổi harness');
+  if (added(/^app\//)) out.push('thêm trang hoặc API');
+  if (added(/^(lib\/game|content)\//)) out.push('thêm phần chơi');
+  return out;
+}
+
+export function checkPlan(changes, body, author) {
+  if (author === 'dependabot[bot]') return [];
+  if (!changes.some((c) => needsPlan(c.path) || (c.oldPath && needsPlan(c.oldPath)))) return [];
+  const lines = tickedLines(String(body ?? '').normalize('NFC').replace(/<!--[\s\S]*?(-->|$)/g, ''));
+  const after = (re) => lines.map((l) => l.match(re)?.[1].trim()).filter(Boolean);
+  if (after(/kế hoạch đã duyệt[*\s]*:(.*)/i).some(planLink)) return [];
+  const big = bigReasons(changes);
+  if (!after(/việc nhỏ[*\s]*:(.*)/i).some(smallReason))
+    return ['Mô tả PR thiếu dòng đã tick "- [x] Kế hoạch đã duyệt: <link>" (link trên claude.ai hoặc specs/….md có thật), hoặc "- [x] Việc nhỏ: <lý do>" khi chỉ sửa chữ, CSS hay lỗi đã rõ kết quả đúng (specs/ke-hoach.md).'];
+  return big.length ? [`PR ghi là việc nhỏ nhưng ${big.join(', ')}: cần dòng đã tick "- [x] Kế hoạch đã duyệt: <link>".`] : [];
+}
+
 const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPath && re.test(c.oldPath)));
 const CODE = /^(app|lib|components|worker|scripts)\//;
 
@@ -129,7 +169,7 @@ export function parseNameStatus(text) {
     });
 }
 
-export function preflight({ migrationFiles, changes, prBody }) {
+export function preflight({ migrationFiles, changes, prBody, prAuthor }) {
   const mig = checkMigrationChanges(changes);
   const errors = [...checkMigrationNames(migrationFiles), ...mig.errors, ...checkFrozenConfig(changes, prBody)];
   const warnings = collectWarnings(changes);
@@ -137,6 +177,7 @@ export function preflight({ migrationFiles, changes, prBody }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
+  if (prBody !== undefined) errors.push(...checkPlan(changes, prBody, prAuthor));
   return { errors, warnings, reviews: [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
 }
 
@@ -162,7 +203,7 @@ function main(argv) {
   const migrationFiles = existsSync(MIG_DIR) ? readdirSync(MIG_DIR) : [];
   const j = argv.indexOf('--pr-body-file');
   const prBody = j >= 0 ? readFileSync(argv[j + 1], 'utf8') : process.env.PR_BODY;
-  const r = preflight({ migrationFiles, changes, prBody });
+  const r = preflight({ migrationFiles, changes, prBody, prAuthor: process.env.PR_AUTHOR });
 
   console.log(`Preflight so với ${baseRef}: ${changes.length} file đổi.`);
   console.log(`Agent review bắt buộc: ${r.reviews.length ? r.reviews.join(', ') : 'không (chỉ chữ/tài liệu; CI bảo mật vẫn phải xanh)'}`);

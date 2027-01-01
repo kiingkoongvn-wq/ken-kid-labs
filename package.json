@@ -14,6 +14,7 @@
     "test:all": "npm run build && npm run test:e2e:local",
     "test:e2e:local": "node scripts/e2e-cuc-bo.mjs",
     "preflight": "node scripts/preflight.mjs",
+    "ke-hoach": "node scripts/ke-hoach.mjs",
     "anh": "node scripts/chup-man-hinh.mjs",
     "pr:mo-ta": "node scripts/pr-mo-ta.mjs",
     "pr:dang-mo": "node scripts/pr-dang-mo.mjs",

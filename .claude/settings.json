@@ -9,6 +9,12 @@
       {
         "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/nhac-bai-hoc.mjs\" prompt", "timeout": 10 }]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/ke-hoach.mjs\"", "timeout": 10 }]
+      }
     ]
   }
 }

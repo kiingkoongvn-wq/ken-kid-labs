@@ -63,7 +63,7 @@ describe('migration', () => {
     expect(checkPrBody('- [x] Đã chạy migration 0009 trên Supabase', ['0009', '0010'])).toHaveLength(1);
     // chỉ nhắc số thôi chưa đủ: phải là dòng migration trên Supabase
     expect(checkPrBody('- [x] ảnh 0009', ['0009'])).toHaveLength(1);
-    const r = preflight({ migrationFiles: ['0001_a.sql', '0002_b.sql'], changes: [A('supabase/migrations/0002_b.sql')], prBody: '- [ ] migration 0002 Supabase' });
+    const r = preflight({ migrationFiles: ['0001_a.sql', '0002_b.sql'], changes: [A('supabase/migrations/0002_b.sql')], prBody: '- [x] Kế hoạch đã duyệt: specs/ke-hoach.md\n- [ ] migration 0002 Supabase' });
     expect(r.errors).toHaveLength(1);
   });
 });

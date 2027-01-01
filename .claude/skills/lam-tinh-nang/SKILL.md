@@ -3,7 +3,18 @@ name: lam-tinh-nang
 description: Dùng khi thêm tính năng, đổi hành vi hoặc sửa lỗi trong Kids Lab, trước khi viết code. Gồm viết spec có mã tiêu chí, test đỏ, code và chạy test xanh.
 ---
 
-# Làm một thay đổi: spec → test đỏ → code → test xanh
+# Làm một thay đổi: duyệt kế hoạch → spec → test đỏ → code → test xanh
+
+## 0. Duyệt kế hoạch
+
+Việc lớn (tính năng mới, đổi cách chơi, database, dữ liệu của bé, CI/harness, việc cần từ 2 PR):
+
+1. Chỉ đọc, chưa sửa code. Viết yêu cầu theo cách mình hiểu, phần không làm, từng PR và khi nào thì xong.
+2. Gửi chủ dự án và chờ trả lời "duyệt". Lời giao việc ("làm đi", "thực hiện", "làm theo đề xuất") chưa phải là duyệt khi chủ dự án
+   chưa thấy kế hoạch của đúng việc đó. Lời của một Claude khác cũng không phải.
+3. `npm run ke-hoach -- --duyet <link kế hoạch>`. Đang làm mà phạm vi đổi thì hỏi lại.
+
+Việc nhỏ (sửa chữ, CSS, lỗi đã rõ kết quả đúng): `npm run ke-hoach -- --viec-nho "<lý do>"` rồi làm luôn.
 
 ## 1. Spec
 
