@@ -40,6 +40,7 @@ Mỗi game cần bố cục riêng cho điện thoại dọc, điện thoại ng
 | GDN-13 | Lỗi đã gặp (BH-21): cỡ khung tính theo `dvh` thì phóng to thu nhỏ khi thanh địa chỉ điện thoại ẩn hiện. Khung cảnh, khung manh mối, cột trả lời và thẻ Memory chỉ dùng `svh`. | unit |
 | GDN-14 | Lỗi đã gặp (PHA-02): khởi động 百ます trên 360 × 640 thì nút "Next square" nằm dưới mép màn hình. Trên 360 × 640, 390 × 844 và 1366 × 650, ô đang làm, phép tính, bàn phím và nút Next cùng nằm trong màn hình, ở ô đầu, ô giữa và ô cuối; thiếu chỗ thì chỉ lưới cuộn, hàng số trên cùng của lưới vẫn thấy. | e2e |
 | GDN-15 | Lỗi đã gặp (PHA-02 và review giao diện): trên 360 × 640, sai một câu rồi đúng câu sau thì khung động viên đẩy nút Next khỏi màn ở Science, Math gõ phím và Daily. Ở Math, Daily, Science, Reading và Code, sau câu sai và sau câu đúng có khung động viên, nút Next nằm trọn trong màn ở 360 × 640 và 390 × 844. | e2e |
+| GDN-16 | Lỗi đã gặp (CI): ở Code Quest, bấm Step ngay sau khi kiểm thì lượt cuộn tới nút Next chạy sau đó kéo robot khỏi màn. Bé đã bấm, gõ phím hay cuộn thì không tự cuộn nữa. Trên 844 × 390 và 390 × 844, bấm Step ngay sau Check rồi chờ 0,7 giây thì robot vẫn trong màn hình. | e2e |
 
 ## Bảo mật và dữ liệu cá nhân
 

@@ -169,6 +169,18 @@ for (const view of [PC, TURNED, PHONE])
     }
   });
 
+// BH-48: nút Next được cuộn lại vài lần sau khi trả lời; bé bấm Step ngay thì lượt cuộn sau không được kéo mất robot.
+for (const view of [TURNED, PHONE])
+  test(`GDN-16: trên ${label(view)} bấm Step ngay sau Check thì robot không bị cuộn mất`, async ({ page }) => {
+    await play(page, 'code', view);
+    const grid = page.getByTestId('code-grid');
+    await grid.getByRole('button', { name: /^Row \d, column \d$/ }).first().click();
+    await btn(page, 'Check').click();
+    await btn(page, 'Step').click();
+    await page.waitForTimeout(700); // qua lượt cuộn cuối (450 ms)
+    await onScreen(page, grid.getByRole('button').filter({ hasText: /[▲►▼◄]/ }), 'robot');
+  });
+
 for (const view of [PC, TURNED])
   test(`GDN-08: trên ${label(view)} đọc tới cuối đoạn văn vẫn thấy câu hỏi và lựa chọn`, async ({ page }) => {
     await play(page, 'reading', view);

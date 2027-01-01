@@ -366,3 +366,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** nút vào phòng đấu 2 người với tên dài vừa khít trên máy viết code, trên CI thì trang cuộn ngang 6 px (CI bắt được, chưa merge).
 - **Nguyên nhân gốc:** chữ người dùng đặt không được phép xuống dòng giữa từ, chỉ vừa nhờ bề rộng của phông.
 - **Chặn bằng:** PHA-06 ép phông rộng hơn rồi đo. Chỗ hiện tên do người dùng đặt thì cho xuống dòng hoặc cắt bớt, không trông vào phông.
+
+## BH-48: Cuộn hẹn giờ chạy sau khi bé đã bấm tiếp, kéo mất robot
+
+- **Chuyện gì:** nút Next được cuộn vào màn sau 150 và 450 ms; bấm Step ngay thì lượt cuộn sau kéo robot khỏi màn (CI đỏ lúc được lúc không, chưa merge).
+- **Nguyên nhân gốc:** việc hẹn giờ thay đổi màn hình mà không hủy khi người dùng đã làm việc khác. Test cũ tình cờ nhanh hay chậm nên không ổn định.
+- **Chặn bằng:** GDN-16 bấm ngay rồi chờ qua mốc hẹn giờ. Việc gì tự cuộn hay tự chuyển tiêu điểm theo giờ thì hủy khi có thao tác.
