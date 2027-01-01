@@ -18,6 +18,7 @@ Bộ test này bấm ngẫu nhiên như một em bé, ở mọi trang, và sau m
 | PHA-03 | Luôn còn ít nhất một nút hay liên kết để bấm, bé không bị kẹt | e2e |
 | PHA-04 | Biệt danh, tên nhân vật và tên anh hùng dài nhất được phép, toàn chữ W không khoảng trắng, không làm trang nào cuộn ngang ở 360 × 640 và máy tính | e2e |
 | PHA-05 | Mọi `page.tsx` trong `app/` đều có trong danh sách trang của bộ test này; thêm trang mà quên thì đỏ | unit |
+| PHA-06 | Lỗi đã gặp (CI, phông rộng hơn máy viết code): ở phòng chờ đấu 2 người, tên dài nhất phải xuống dòng và trang không cuộn ngang ở 360 × 640 kể cả khi phông chữ rộng hơn. | e2e |
 
 ## Ngoài phạm vi
 

@@ -115,6 +115,17 @@ test('PHA-04: tên dài nhất không làm trang nào cuộn ngang', async ({ pa
   expect((await look(page)).wide).toBeLessThanOrEqual(0);
 });
 
+// BH-47: phông chữ mỗi máy rộng hẹp khác nhau. Tên dài phải tự xuống dòng, không trông vào phông vừa khít.
+test('PHA-06: tên phòng và bảng xếp hạng đấu 2 người vẫn nằm trong màn khi phông rộng hơn', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await mockApi(page, { loggedIn: true, me: { ...KEN, name: LONG } });
+  await page.route('**/api/duel**', (r) => r.fulfill({ json: { rooms: [{ id: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', name: LONG, subject: 'vietnamese', fighter: 'ren' }], board: [{ name: LONG, wins: 999, me: true }], wins: 999 } }));
+  await page.goto('/battle/duel', { waitUntil: 'networkidle' });
+  await expect(page.getByRole('button', { name: /^Join W/ })).toBeVisible();
+  await page.addStyleTag({ content: '*{font-family:DejaVu Sans,Verdana,sans-serif !important;letter-spacing:1px !important}' });
+  await expect.poll(async () => (await look(page)).wide).toBeLessThanOrEqual(0);
+});
+
 test('PRF-24: PIN 6 chữ số không làm trang cuộn ngang ở 360 px', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await mockApi(page, { loggedIn: true });

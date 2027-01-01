@@ -360,3 +360,9 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** review thấy bản sửa mới bỏ khoảng trắng khi so mã gia đình nhưng đo độ dài trên giá trị gốc, nên Secret chỉ có dấu cách thì mã rỗng vào được (chưa merge). Check kết quả review cũng nhận "ĐẠT một phần".
 - **Nguyên nhân gốc:** sửa một nửa của một cặp kiểm và so; test chỉ thử giá trị tốt. Bộ kiểm chữ tự do chỉ thử vài câu sai dễ thấy.
 - **Chặn bằng:** API-09 thử mã rỗng và quá ngắn, PFL-18 thử các câu nửa vời và xuống dòng kiểu Windows của web GitHub. Làm sạch dữ liệu thì làm trước mọi bước kiểm, rồi chỉ dùng giá trị đã sạch.
+
+## BH-47: Đo bố cục đúng một bộ phông, máy khác chữ rộng hơn là cuộn ngang
+
+- **Chuyện gì:** nút vào phòng đấu 2 người với tên dài vừa khít trên máy viết code, trên CI thì trang cuộn ngang 6 px (CI bắt được, chưa merge).
+- **Nguyên nhân gốc:** chữ người dùng đặt không được phép xuống dòng giữa từ, chỉ vừa nhờ bề rộng của phông.
+- **Chặn bằng:** PHA-06 ép phông rộng hơn rồi đo. Chỗ hiện tên do người dùng đặt thì cho xuống dòng hoặc cắt bớt, không trông vào phông.
