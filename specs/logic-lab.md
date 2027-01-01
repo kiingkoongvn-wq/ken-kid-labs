@@ -103,14 +103,14 @@ tính, 4 người × 2 thuộc tính.
 - Tiến độ ở khóa `kl_logic_<profileId>` (LGL-14); hàng đợi kết quả dùng khóa `kl_queue_<profileId>` có sẵn.
 - Nút: "Tier 1", "Tier 2", "Tier 3", "Check", "Hint", "Show answer", "Next puzzle", "Choose tier". Khối `data-testid`:
   `logic-clues`, `logic-grid`, `logic-result` (chứa "Solved ✓" và "<S> stars" hoặc "Here is the answer.").
-- API của `lib/game/logiclab.ts` (hợp đồng chi tiết chốt trong chú thích đầu `tests/unit/logiclab-game.test.js`): `NAMES`, `POOLS`,
+- API của `lib/game/logiclab.ts` (hợp đồng chi tiết chốt trong chú thích đầu `tests/it/logiclab-game.test.js`): `NAMES`, `POOLS`,
   `generatePuzzle`, `solve` (trả mảng mọi lời giải, mỗi lời giải có dạng của `solution`), `start`, `pick`, `check`,
   `hint`, `giveUp`, `status` (`playing` | `solved` | `gaveup`), `starsFor`, `loadProgress`, `saveProgress`, `afterPuzzle`, `toAttempt`.
   Manh mối có `kind` (`direct` | `negative` | `cross`), `text`, và các trường có cấu trúc trỏ tới người/loại/giá trị theo chỉ số.
 - Để test e2e xác định được đáp án đúng trên giao diện, test tự gọi `generatePuzzle(tier, seed)` với cùng seed trong Node.
 - Rủi ro cho người cài: bộ sinh phải chứng minh duy nhất bằng `solve` trước khi trả về và thử lại bằng seed dẫn xuất
   (xác định) nếu không đủ trong số manh mối cho phép; tầng 4 người × 2 loại là 576 cách gán, đủ nhẹ để duyệt hết.
-- Quyết định của test-writer (giai đoạn 3b), chi tiết trong chú thích đầu `tests/unit/logiclab-game.test.js`:
+- Quyết định của test-writer (giai đoạn 3b), chi tiết trong chú thích đầu `tests/it/logiclab-game.test.js`:
   - Manh mối có trường theo chỉ số: `direct` và `negative` có `{ p, c, v }` (người `p`, loại `c`, giá trị `v` theo
     `categories[c].values`); `cross` có `{ c1, v1, c2, v2, neg }` ("người có giá trị `v1` ở loại `c1` có (hoặc không có, nếu
     `neg`) giá trị `v2` ở loại `c2`", `c1` khác `c2`).

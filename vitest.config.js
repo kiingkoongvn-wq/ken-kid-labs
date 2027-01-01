@@ -10,7 +10,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['tests/unit/**/*.test.{js,ts}'],
+    include: ['tests/unit/**/*.test.{js,ts}', 'tests/it/**/*.test.{js,ts}'], // UT rồi IT (HTH-01)
     environment: 'node',
     restoreMocks: true,
   },

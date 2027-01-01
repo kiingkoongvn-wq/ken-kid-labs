@@ -116,14 +116,14 @@ vòng lặp 繰り返し (6×6, có tường), điều kiện 条件分岐 (7×7
 - Nút: "Tier 1 · Basic", "Tier 2 · Loop", "Tier 3 · Condition", "Check", "Step", "Next", "Finish", "Choose tier", "Play again".
   Khối `data-testid`: `code-program`, `code-grid`, `code-trace`, `code-result`.
 - Hướng hiển thị: `N` là "north" ▲, `E` "east" ►, `S` "south" ▼, `W` "west" ◄.
-- API của `lib/game/codequest.ts` (hợp đồng chi tiết chốt trong chú thích đầu `tests/unit/codequest-game.test.js`):
+- API của `lib/game/codequest.ts` (hợp đồng chi tiết chốt trong chú thích đầu `tests/it/codequest-game.test.js`):
   `generateProgram`, `run`, `renderProgram`, `sessionSeeds`, `start`, `question`, `answer`, `next`, `isDone`, `finish`,
   `loadProgress`, `saveProgress`, `afterSession`, `toAttempt`. `run(program, start, grid)` nhận chương trình là mảng nút
   (CQ-02), trả `path` là mảng `{ x, y, dir }`.
 - Để test e2e biết ô đúng, test tự gọi `generateProgram` và `run` với cùng `base` và `sessionSeeds` trong Node.
 - Rủi ro cho người cài: bộ sinh cần vòng thử lại xác định (seed dẫn xuất) cho tới khi chương trình đạt CQ-01..CQ-04
   (ô cuối khác ô xuất phát, đủ `repeat`/`if` theo tầng); lưới 7×7 mà nút phải ≥ 44 px đòi hỏi bố cục chặt trên 360 px.
-- Quyết định của test-writer (giai đoạn 3b), chi tiết trong chú thích đầu `tests/unit/codequest-game.test.js`:
+- Quyết định của test-writer (giai đoạn 3b), chi tiết trong chú thích đầu `tests/it/codequest-game.test.js`:
   - `path[k]` (k ≥ 1) có thêm trường `op` (`move` | `left` | `right`) là lệnh vừa chạy, để màn "Trace" (CQ-21) hiện dòng lệnh.
   - `run` đếm mỗi lệnh `move`/`left`/`right` đã chạy (kể cả `move` bị chặn) là một bước; `repeat`/`if` không tính. `capped` là
     true chỉ khi sau 500 bước vẫn còn lệnh phải chạy (chương trình dài đúng 500 bước thì `capped` false).

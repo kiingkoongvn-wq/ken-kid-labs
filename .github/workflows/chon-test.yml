@@ -1,0 +1,94 @@
+# Test hệ thống mỗi đêm, và nút chạy tay chọn loại test (specs/test-he-thong.md, HTH-13, HTH-14).
+# Chạy tay: tab Actions > "Chọn loại test" > Run workflow, tick ô cần chạy.
+# Tên job ở đây không được trùng check bắt buộc của main ("Build và test"...): chạy tay không thay được CI.
+# Không dùng secret: cơ sở dữ liệu dựng tạm trên máy của GitHub, hồ sơ giả, xong là bỏ.
+name: Chọn loại test
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # 3:00 sáng giờ Nhật
+  workflow_dispatch:
+    inputs:
+      ut:
+        description: UT, logic và nội dung (dưới 1 phút)
+        type: boolean
+        default: true
+      it:
+        description: IT, server với fetch giả lập (dưới 1 phút)
+        type: boolean
+        default: true
+      st:
+        description: ST, server và cơ sở dữ liệu thật dựng tạm
+        type: boolean
+        default: false
+      e2e:
+        description: E2E, bấm trên trình duyệt (lâu nhất)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ut:
+    name: Chạy riêng UT
+    if: inputs.ut
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:ut
+
+  it:
+    name: Chạy riêng IT
+    if: inputs.it
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:it
+
+  st:
+    name: Test hệ thống (ST)
+    if: github.event_name == 'schedule' || inputs.st
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx next build
+      - run: npm run test:st
+
+  e2e:
+    name: Chạy riêng E2E (phần ${{ matrix.shard }}/4)
+    if: inputs.e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx next build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/4

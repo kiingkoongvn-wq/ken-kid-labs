@@ -9,6 +9,10 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "vitest run",
+    "test:ut": "vitest run tests/unit",
+    "test:it": "vitest run tests/it",
+    "test:st": "vitest run --config vitest.st.config.js",
+    "san-tap": "node scripts/san-tap.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:all": "npm run build && npm run test:e2e:local",
@@ -46,5 +50,10 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }

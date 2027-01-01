@@ -322,3 +322,15 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** coi lời giao việc là đã duyệt, trong khi phần lớn việc chưa có kế hoạch nào. Quy trình trong repo chỉ bắt chờ ở bước merge.
 - **Chặn bằng:** KHD-05 (hook không cho sửa code khi nhánh chưa ghi kế hoạch) và KHD-01, KHD-02 (check "Kiểm trước merge" đỏ). Hai lớp này chỉ
   chống quên; chủ dự án vẫn là người duyệt thật.
+
+## BH-42: Luật nhận ra việc lớn chỉ đếm file mới, đổi tên file thì lọt
+
+- **Chuyện gì:** review thấy PR chuyển một file thành trang mới mà vẫn được ghi là "Việc nhỏ" (chưa lên trang thật).
+- **Nguyên nhân gốc:** luật chỉ xét trạng thái "thêm" của git; đổi tên và xóa là trạng thái khác. Test chỉ thử file mới.
+- **Chặn bằng:** KHD-02 thử cả đổi tên và xóa. Luật nào đọc diff thì thử đủ bốn trạng thái: thêm, sửa, xóa, đổi tên.
+
+## BH-43: Ghi "giống Supabase" mà chưa xem bản thật
+
+- **Chuyện gì:** sân tập dùng Postgres 16 và chú thích là cùng bản với Supabase; bản thật là 17 (review thấy, chưa merge).
+- **Nguyên nhân gốc:** chép số phiên bản theo trí nhớ. Test nhận mọi số nên không bắt được.
+- **Chặn bằng:** HTH-03 khóa đúng bản 17 và ghi ngày đã xem. Câu nào nói "giống trang thật" thì ghi giá trị đã đọc được và đọc ở đâu.

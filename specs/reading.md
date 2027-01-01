@@ -131,7 +131,7 @@ Tên hàm là hợp đồng cho test (đầy đủ ở phần "Quy ước cho te
 - `/reading?topic=<topic>&level=<1-2>&seed=<số nguyên dương>[&passage=<id>]` (RDG-17, RDG-18), giống `/science?...`.
 - `content/reading.json` có cấu trúc ở đầu phần "Tiêu chí chấp nhận"; `answer` là chỉ số trong `choices` gốc.
 - Tiến độ lưu ở khóa `kl_reading_<profileId>` (RDG-13); hàng đợi kết quả dùng khóa `kl_queue_<profileId>` có sẵn.
-- API của `lib/game/reading.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/unit/reading-game.test.js`): `TOPICS`, `isTopic`,
+- API của `lib/game/reading.ts` (hợp đồng đầy đủ ở chú thích đầu `tests/it/reading-game.test.js`): `TOPICS`, `isTopic`,
   `passagesOf(topic, level)`, `pickPassage(topic, level, seed, readIds)` trả `{ passage, p }`, `buildSession(passage, seed)`,
   `start`, `current`, `feedback`, `answer`, `next`, `isDone`, `finish`, `loadProgress`, `saveProgress`, `afterSession`
   (cập nhật `topics` và `read`), `toAttempts` (trả mảng 4 kết quả).
