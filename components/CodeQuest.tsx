@@ -9,6 +9,7 @@ import { enter, pushSave } from './saveSync.ts';
 import CodeHome from './robot/CodeHome.tsx';
 import StagePlay from './robot/StagePlay.tsx';
 import { cleanRobot, keepBest, loadRobot, saveRobot, stageById, wear, type RobotSave, type Stage } from '@/lib/game/robot.ts';
+import { useKeepInView } from './useKeepInView.ts';
 import Shell, { Split, Left, Right, Below } from './GameShell.tsx';
 import HelpCompanion from './HelpCompanion.tsx';
 import { useHelps } from './useHelps.ts';
@@ -132,6 +133,7 @@ export default function CodeQuest() {
   useEffect(() => {
     if (answered) nextRef.current?.focus();
   }, [answered, play?.state.pos]);
+  useKeepInView(nextRef, answered ? `${play?.state.pos}` : null);
 
   const onCheck = () => {
     if (!play || !picked) return;

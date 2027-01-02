@@ -3,6 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { createServer } from 'node:net';
 import {
   checkMigrationNames,
   checkMigrationChanges,
@@ -12,10 +13,9 @@ import {
   requiredReviews,
   contentReviews,
   parseNameStatus,
-  preflight,
-} from '../../scripts/preflight.mjs';
+  preflight, checkReviews } from '../../scripts/preflight.mjs';
 import { analyzeJobs, parseTimeouts } from '../../scripts/ci-thoi-gian.mjs';
-import { pickChromium, isStale, playwrightArgs } from '../../scripts/e2e-cuc-bo.mjs';
+import { E2E_PORT, portFree, pickChromium, isStale, playwrightArgs } from '../../scripts/e2e-cuc-bo.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, ROOT), 'utf8');
@@ -63,7 +63,7 @@ describe('migration', () => {
     expect(checkPrBody('- [x] Đã chạy migration 0009 trên Supabase', ['0009', '0010'])).toHaveLength(1);
     // chỉ nhắc số thôi chưa đủ: phải là dòng migration trên Supabase
     expect(checkPrBody('- [x] ảnh 0009', ['0009'])).toHaveLength(1);
-    const r = preflight({ migrationFiles: ['0001_a.sql', '0002_b.sql'], changes: [A('supabase/migrations/0002_b.sql')], prBody: '- [x] Kế hoạch đã duyệt: specs/ke-hoach.md\n- [ ] migration 0002 Supabase' });
+    const r = preflight({ migrationFiles: ['0001_a.sql', '0002_b.sql'], changes: [A('supabase/migrations/0002_b.sql')], prBody: ['reviewer', 'security-reviewer', 'secrets-and-config-auditor'].map((a) => `- \`${a}\`: ĐẠT`).join('\n') + '\n- [x] Kế hoạch đã duyệt: specs/ke-hoach.md\n- [ ] migration 0002 Supabase' });
     expect(r.errors).toHaveLength(1);
   });
 });
@@ -120,6 +120,50 @@ describe('review bắt buộc', () => {
     for (const f of ['.gitleaks.toml', '.gitignore', '.npmrc', 'open-next.config.ts', 'vitest.config.js', 'tsconfig.json', 'CLAUDE.md', 'docs/checklist-bao-mat.md', '.mcp.json']) expect(requiredReviews([M(f)]), f).toEqual(['secrets-and-config-auditor']);
     for (const f of ['worker/index.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'components/api.ts']) expect(requiredReviews([M(f)]), f).toEqual(['security-reviewer', 'secrets-and-config-auditor']);
     expect(read('scripts/preflight.mjs')).toContain('core.quotePath=false');
+  });
+});
+
+describe('kết quả review trong mô tả PR', () => {
+  it('PFL-18: mỗi agent bắt buộc phải có dòng ĐẠT', () => {
+    const need = ['reviewer', 'security-reviewer'];
+    const ok = '- `reviewer`: ĐẠT\n- `security-reviewer`: ĐẠT (lần đầu CHƯA ĐẠT, đã sửa)';
+    expect(checkReviews(ok, need)).toEqual([]);
+    expect(checkReviews(ok.normalize('NFD'), need)).toEqual([]);
+    expect(checkReviews('- **`reviewer`**: **ĐẠT**\n* `security-reviewer` (diff nhỏ): ✅ ĐẠT.\n\nXem ghi chú của `reviewer` ở dưới.', need)).toEqual([]);
+    expect(checkReviews('- `security-reviewer`: ĐẠT', need).join()).toMatch(/`reviewer`/);
+    for (const bad of ['CHƯA ĐẠT', 'CHƯA CHẠY', 'ĐẠT / CHƯA ĐẠT', 'chưa ĐẠT', 'ĐẠT hay CHƯA ĐẠT', 'ĐẠT | CHƯA ĐẠT', 'ĐẠT một phần, còn 2 lỗi', 'ĐẠT, nhưng CHƯA ĐẠT phần 2', '', 'xong', 'không cần: chỉ đổi chữ trên trang'])
+      expect(checkReviews(`- \`reviewer\`: ${bad}\n- \`security-reviewer\`: ĐẠT`, need), bad).toHaveLength(1);
+    expect(checkReviews(`<!-- ${ok} -->`, need)).toHaveLength(2);
+    expect(checkReviews('- `reviewer` chưa chạy: ĐẠT', ['reviewer'])).toHaveLength(1);
+    // Sửa mô tả trên web GitHub thì xuống dòng là \r\n
+    expect(checkReviews('Kết quả\r\n- `reviewer`: ĐẠT\r\n- `ui-reviewer`: ĐẠT (2 ảnh)\r\n', ['reviewer', 'ui-reviewer'])).toEqual([]);
+    for (const line of ['- `reviewer`: CHƯA ĐẠT\r', '1. `reviewer`: CHƯA ĐẠT', '+ `reviewer`: CHƯA ĐẠT', '- [ ] `reviewer`: CHƯA ĐẠT', '`reviewer`: CHƯA ĐẠT', '- `reviewer` (chưa chạy): ĐẠT', '- `reviewer` lần 1: CHƯA ĐẠT'])
+      expect(checkReviews(`${line}\n- \`reviewer\`: ĐẠT`, ['reviewer']), line).toHaveLength(1);
+    // Hai dòng cho một agent: dòng nào chưa đạt cũng chặn.
+    expect(checkReviews(`${ok}\n- \`reviewer\`: CHƯA ĐẠT`, need)).toHaveLength(1);
+    expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi CSS của nút', ['security-reviewer'])).toEqual([]);
+    for (const f of ['lib/server/pin.ts', 'supabase/x.sql', 'worker/app.ts', 'app/api/me/route.ts', 'app/admin/route.ts', 'app/bo-me/route.ts', 'components/saveSync.ts', 'scripts/preflight.mjs', 'lib/security-headers.ts'])
+      expect(checkReviews('- `security-reviewer`: không cần: chỉ đổi chữ trên trang', ['security-reviewer'], [M(f)]), f).toHaveLength(1);
+    expect(checkReviews('- `security-reviewer`: không cần', ['security-reviewer'])).toHaveLength(1);
+  });
+
+  it('PFL-18: preflight chỉ kiểm khi có mô tả PR, miễn cho Dependabot', () => {
+    const run = (over) => preflight({ migrationFiles: [], changes: [M('package.json')], ...over }).errors;
+    expect(run({})).toEqual([]);
+    expect(run({ prBody: '' })).toHaveLength(1);
+    expect(run({ prBody: '', prAuthor: 'dependabot[bot]' })).toEqual([]);
+  });
+});
+
+describe('e2e trên máy', () => {
+  it('PFL-17: biết cổng đang bận, và dừng khi cổng của e2e bận', async () => {
+    const s = createServer();
+    const port = await new Promise((r) => s.listen(0, '127.0.0.1', () => r(s.address().port)));
+    expect(await portFree(port)).toBe(false);
+    await new Promise((r) => s.close(r));
+    expect(await portFree(port)).toBe(true);
+    expect(read('playwright.config.js')).toContain(`const PORT = ${E2E_PORT};`);
+    expect(read('scripts/e2e-cuc-bo.mjs')).toMatch(/if \(!\(await portFree\(E2E_PORT\)\)\) \{[\s\S]{0,300}return 1;[\s\S]*buildIfStale\(env\)/);
   });
 });
 

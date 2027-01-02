@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import { useKeepInView } from './useKeepInView.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
 import YourLevel, { MINE } from './YourLevel.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
@@ -132,6 +133,7 @@ export default function Reading() {
   useEffect(() => {
     if (answered) nextRef.current?.focus();
   }, [answered, play?.state.pos]);
+  useKeepInView(nextRef, answered ? `${play?.state.pos}` : null);
 
   const speak = (text: string) => {
     if (muted) return;

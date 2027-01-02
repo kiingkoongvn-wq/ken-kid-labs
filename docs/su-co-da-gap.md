@@ -51,6 +51,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Gặp lại 12/2026:** build lại khi server của lần chạy trước (cổng 4321) còn mở thì trang gọi file cũ đã mất và đỏ hàng loạt. Tắt server đó trước khi chạy lại.
 - **Chặn bằng:** `npm run test:e2e:local` tự chọn Chromium, tự build lại khi bản build cũ hơn code, luôn `--trace off`
   (PFL-10).
+- **Thêm 12/2026:** lệnh đó tự dừng khi cổng 4321 còn máy chủ của lượt trước (PFL-17).
 
 ## BH-05: Sticker lưu theo thiết bị
 
@@ -81,6 +82,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Nguyên nhân gốc:** các bước chỉ nằm trong `CLAUDE.md` dạng chữ, không có danh sách tick hay lệnh nào kiểm.
 - **Chặn bằng:** mẫu PR `.github/pull_request_template.md` (PFL-12), preflight in agent review bắt buộc (PFL-06), skill
   `phat-hanh-pr` (PFL-13).
+- **Thêm 12/2026:** check "Kiểm trước merge" đỏ khi mô tả PR thiếu dòng ĐẠT của agent bắt buộc (PFL-18).
 
 ## BH-09: Làm đúng liên tục mà không nhận sticker
 
@@ -236,12 +238,14 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** `/bo-me` được thêm vào test trên bản build Cloudflare nhưng worker thử không có biến Google nên trả 404, CI sẽ đỏ (review thấy trước khi mở PR).
 - **Nguyên nhân gốc:** sửa danh sách trong test mà không chạy `npm run cf:build` và `npm run test:cf` trên máy.
 - **Chặn bằng:** `tests/cf/rate-limit.test.js` có đủ biến giả và kiểm cả lượt GET quay về từ Google (GGL-15). Đổi file trong `tests/cf/` thì chạy bộ đó trước khi mở PR.
+- **Thêm 12/2026:** mọi API phải khai báo ở `tests/helpers/api.js`; khai báo `login` mà worker không đếm thì đỏ (API-01, API-02).
 
 ## BH-30: Mở cho người lạ mà chưa giới hạn lượng ghi
 
 - **Chuyện gì:** bản đầu mở đăng nhập cho mọi Gmail để người lạ ghi kết quả không giới hạn, đủ làm đầy cơ sở dữ liệu (review thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các đường ghi trước giờ dựa vào việc chỉ người trong nhà vào được; đổi ai được vào mà không xem lại những chỗ dựa vào điều đó.
 - **Chặn bằng:** GGL-29 đếm và chặn ngay trong cơ sở dữ liệu, GGL-25 và GGL-30 lo chỗ trống và xóa dữ liệu. Nới quyền vào thì soát lại mọi đường ghi và mọi trần số lượng.
+- **Thêm 12/2026:** API ghi dữ liệu phải khai báo trần lượng ghi và test gửi cùng lúc (API-03).
 
 ## BH-31: Nút đi tiếp bị đẩy khỏi màn hình khi nội dung phía trên dài ra
 
@@ -256,12 +260,14 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** bật đăng nhập Google xong, người dùng gặp "Lỗi 401: invalid_client" trên trang thật.
 - **Nguyên nhân gốc:** Secret giữ nguyên dấu xuống dòng khi dán; code đưa thẳng vào URL. Sau khi cài chỉ kiểm trang chuyển hướng (303), không đọc giá trị `client_id` trong đó.
 - **Chặn bằng:** GGL-31 bỏ ký tự thừa. Cài Secret xong thì đọc lại giá trị công khai nó sinh ra, không chỉ nhìn mã trạng thái.
+- **Thêm 12/2026:** mọi biến đọc qua `lib/server/env.ts`, đọc thẳng `env.X` là đỏ (API-09).
 
 ## BH-33: Tên tự đặt dài làm tràn màn hình điện thoại
 
 - **Chuyện gì:** tên nhân vật 20 ký tự liền làm rương sticker và khung "joins you!" tràn ngang ở 360 px (soát giao diện thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** các khung đó trước giờ chỉ chứa tên ngắn cố định trong code; đổi sang chữ do người dùng nhập mà chỉ thử tên ngắn.
 - **Chặn bằng:** ICO-17 thử tên 20 chữ W ở 360 px. Chỗ nào chuyển từ chữ cố định sang chữ tự nhập thì thử chữ dài nhất, không khoảng trắng.
+- **Thêm 12/2026:** PHA-04 mở mọi trang với tên dài nhất.
 
 ## BH-34: Câu trả lời sát giờ bị mất ở đấu 2 người
 
@@ -280,6 +286,7 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** toán tiểu học trả lời đúng mà có khung động viên thì nút Next tụt khỏi màn hình điện thoại (soát giao diện thấy, chưa lên trang thật).
 - **Nguyên nhân gốc:** lặp lại BH-31. Trang chỉ cuộn một lần lúc bé trả lời, còn khung động viên do component cha chèn vào sau một nhịp; test chỉ đo sau câu sai.
 - **Chặn bằng:** LVL-07 đo nút Next sau câu sai, "Comeback!" và chuỗi 3 ở 360×640 và 390×844. Màn chơi mới thì đo cả hai nhánh đúng và sai, có đủ khung động viên.
+- **Thêm 12/2026:** PHA-02 bấm ngẫu nhiên ở mọi trang và đo nút đi tiếp sau từng lần bấm.
 
 ## BH-37: Chỉ soi màn hình lúc đứng yên và lúc còn trống
 
@@ -340,3 +347,28 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** để bỏ câu bé bị K.O. chưa kịp trả lời, code coi mọi câu trên 15 giây là hết giờ; câu 20–35 giây bị tính sai (review thấy, chưa merge).
 - **Nguyên nhân gốc:** kiểm đúng "mọi giới hạn đều từ 15 giây" rồi dùng luôn chiều ngược lại. Test chỉ thử hai bên mốc 15 giây.
 - **Chặn bằng:** SKL-11 thử K.O. ở giữa hai mốc giờ (16500 và 29999 ms). Luật suy từ một ngưỡng thì thử cả giá trị của loại có ngưỡng khác.
+
+## BH-45: Hai màn không trò nào đo tới: khởi động 百ます và PIN 6 số
+
+- **Chuyện gì:** trên điện thoại 360 × 640, nút "Next square" của phần khởi động nằm dưới mép màn hình, và nhập PIN 6 số thì trang cuộn ngang (đang có trên trang thật, bộ bấm loạn tìm ra).
+- **Nguyên nhân gốc:** test bố cục liệt kê tay từng màn. Phần khởi động chỉ đo có chia cột hay không; PIN chỉ thử 4 số.
+- **Cùng lượt đó:** khung động viên đẩy nút Next khỏi màn nhỏ ở Science, Math gõ phím và Daily, lặp lại BH-36: bản sửa trước chỉ sửa bài chọn đáp án của Math. Sửa một trò thì tìm mọi trò có cùng khung. Nay năm trò dùng chung `components/useKeepInView.ts`, test GDN-15 chạy cả năm.
+- **Chặn bằng:** GDN-14, PRF-24, và PHA-01..05 đi qua mọi trang trong `app/`, trang mới tự bị đòi thêm vào danh sách.
+
+## BH-46: Đổi cách đọc khóa thì mã rỗng lại vào được
+
+- **Chuyện gì:** review thấy bản sửa mới bỏ khoảng trắng khi so mã gia đình nhưng đo độ dài trên giá trị gốc, nên Secret chỉ có dấu cách thì mã rỗng vào được (chưa merge). Check kết quả review cũng nhận "ĐẠT một phần".
+- **Nguyên nhân gốc:** sửa một nửa của một cặp kiểm và so; test chỉ thử giá trị tốt. Bộ kiểm chữ tự do chỉ thử vài câu sai dễ thấy.
+- **Chặn bằng:** API-09 thử mã rỗng và quá ngắn, PFL-18 thử các câu nửa vời và xuống dòng kiểu Windows của web GitHub. Làm sạch dữ liệu thì làm trước mọi bước kiểm, rồi chỉ dùng giá trị đã sạch.
+
+## BH-47: Đo bố cục đúng một bộ phông, máy khác chữ rộng hơn là cuộn ngang
+
+- **Chuyện gì:** nút vào phòng đấu 2 người với tên dài vừa khít trên máy viết code, trên CI thì trang cuộn ngang 6 px (CI bắt được, chưa merge).
+- **Nguyên nhân gốc:** chữ người dùng đặt không được phép xuống dòng giữa từ, chỉ vừa nhờ bề rộng của phông.
+- **Chặn bằng:** PHA-06 ép phông rộng hơn rồi đo. Chỗ hiện tên do người dùng đặt thì cho xuống dòng hoặc cắt bớt, không trông vào phông.
+
+## BH-48: Cuộn hẹn giờ chạy sau khi bé đã bấm tiếp, kéo mất robot
+
+- **Chuyện gì:** nút Next được cuộn vào màn sau 150 và 450 ms; bấm Step ngay thì lượt cuộn sau kéo robot khỏi màn (CI đỏ lúc được lúc không, chưa merge).
+- **Nguyên nhân gốc:** việc hẹn giờ thay đổi màn hình mà không hủy khi người dùng đã làm việc khác. Test cũ tình cờ nhanh hay chậm nên không ổn định.
+- **Chặn bằng:** GDN-16 bấm ngay rồi chờ qua mốc hẹn giờ. Việc gì tự cuộn hay tự chuyển tiêu điểm theo giờ thì hủy khi có thao tác.

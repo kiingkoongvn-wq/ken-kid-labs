@@ -7,6 +7,7 @@
 //   npm run test:e2e:local -- tests/e2e/sqrt.spec.js     một file (tham số chuyển thẳng cho Playwright)
 import { spawnSync } from 'node:child_process';
 import { existsSync, statSync, lstatSync, readdirSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,7 +48,15 @@ export function buildIfStale(env) {
   return run('npx', ['next', 'build'], env);
 }
 
-function main(argv) {
+// Cổng của playwright.config.js. Máy chủ của lượt trước còn mở thì Playwright dùng lại nó và cả trăm test đỏ giả (PFL-17).
+export const E2E_PORT = 4321;
+export const portFree = (port) =>
+  new Promise((resolve) => {
+    const s = createServer().once('error', () => resolve(false));
+    s.listen(port, '127.0.0.1', () => s.close(() => resolve(true)));
+  });
+
+async function main(argv) {
   const env = { ...process.env };
   const chromium = pickChromium(env, existsSync);
   if (chromium) {
@@ -56,9 +65,13 @@ function main(argv) {
   } else {
     console.log('Không thấy Chromium có sẵn: lần đầu chạy `npx playwright install chromium` hoặc đặt PW_CHROMIUM_PATH.');
   }
+  if (!(await portFree(E2E_PORT))) {
+    console.error(`Lỗi: cổng ${E2E_PORT} đang có máy chủ chạy, thường là của lượt test trước. Tắt nó rồi chạy lại, nếu không test sẽ kiểm bản build cũ.`);
+    return 1;
+  }
   const code = buildIfStale(env);
   if (code) return code;
   return run('npx', playwrightArgs(argv), env);
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exitCode = await main(process.argv.slice(2));

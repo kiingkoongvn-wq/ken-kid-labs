@@ -57,6 +57,8 @@ Quy trình của repo là **SDD + TDD** (xem `CLAUDE.md`):
 | [preflight.md](preflight.md) | Kiểm trước khi mở PR/merge: migration, cấu hình cố định, review bắt buộc, e2e tách phần, e2e cục bộ | `PFL-xx` |
 | [ke-hoach.md](ke-hoach.md) | Duyệt yêu cầu và kế hoạch trước khi làm việc lớn: lệnh, hook, check trên CI | `KHD-xx` |
 | [test-he-thong.md](test-he-thong.md) | Bốn mức test UT/IT/ST/E2E, sân tập có cơ sở dữ liệu thật, workflow chạy đêm và chọn test | `HTH-xx` |
+| [pha-thu.md](pha-thu.md) | Bấm ngẫu nhiên và chữ dài nhất ở mọi trang | `PHA-xx` |
+| [api.md](api.md) | Sổ khai báo API: ai được gọi, giới hạn, gửi cùng lúc; cách đọc khóa | `API-xx` |
 | [bai-hoc.md](bai-hoc.md) | Rút kinh nghiệm sau mỗi lỗi: bài học, agent, skill, hook | `BHC-xx` |
 | [cong-cu.md](cong-cu.md) | Công cụ cho việc lặp lại (chụp ảnh, mô tả PR, PR đang mở), CLAUDE.md và bộ agent/skill gọn | `TOL-xx` |
 | [agents.md](agents.md) | Agent đúng với Kids Lab, content-checker, ui-reviewer, codegraph | `AGT-xx` |

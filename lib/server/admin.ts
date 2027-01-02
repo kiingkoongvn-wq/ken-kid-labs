@@ -11,6 +11,7 @@ import { STAT_GAMES, type Stats } from '../game/stats.ts';
 import { NAMES, STAGE_NAMES, stageName, type Name, type Stage } from '../game/companions.ts';
 import { sanitizeIcon } from './icon-image.ts';
 import { listMeta, listNames, parseSlot } from './icons.ts';
+import { rawSecret, secretText } from './env.ts';
 import { MAX_LABEL, cleanLabel, displayName } from '../game/companion-icons.ts';
 import { loadSkills } from './skills.ts';
 import { REGIONS, currentStage, stageInfo, totalStars, STAGES, type SavedMap } from '../game/adventure.ts';
@@ -50,11 +51,11 @@ export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
 const adminPassword = (env: Env) => {
-  const p = String(env.ADMIN_PASSWORD || '');
+  const p = secretText(env, 'ADMIN_PASSWORD');
   return p.length >= MIN_ADMIN_PASSWORD ? p : null;
 };
 // Khóa ký phiên admin gồm cả ADMIN_PASSWORD: đổi mật khẩu thì mọi phiên admin cũ hết hiệu lực.
-const signingKey = (env: Env, password: string) => `admin\n${password}\n${env.SESSION_SECRET || ''}`;
+const signingKey = (env: Env, password: string) => `admin\n${password}\n${rawSecret(env, 'SESSION_SECRET')}`;
 
 async function signAdmin(env: Env, password: string) {
   const exp = Math.floor(Date.now() / 1000) + ADMIN_MAX_AGE;
@@ -555,7 +556,7 @@ export async function handleAdminPost({ request, env }: Ctx) {
   const action = form.get('action');
 
   if (action === 'login') {
-    if (!(await safeEqual(form.get('password') || '', password))) {
+    if (!(await safeEqual(secretText({ password: form.get('password') ?? '' }, 'password'), password))) {
       await delay;
       return loginPage('Sai mật khẩu.');
     }

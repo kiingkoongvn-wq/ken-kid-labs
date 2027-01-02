@@ -114,7 +114,24 @@ export function checkPlan(changes, body, author) {
   return big.length ? [`PR ghi là việc nhỏ nhưng ${big.join(', ')}: cần dòng đã tick "- [x] Kế hoạch đã duyệt: <link>".`] : [];
 }
 
+// PFL-18: kết quả của từng agent bắt buộc nằm trong mô tả PR, dạng "`tên-agent`: ĐẠT".
+// Dòng nào bắt đầu bằng tên agent (sau gạch đầu dòng, số thứ tự hay ô tick) và có dấu hai chấm là một kết quả; mọi kết quả phải ĐẠT.
+// Chữ ĐẠT đứng một mình hoặc kèm ghi chú trong ngoặc. GitHub trên web lưu xuống dòng kiểu \r\n.
+export function checkReviews(body, required, changes = []) {
+  const lines = String(body ?? '').normalize('NFC').replace(/<!--[\s\S]*?(-->|$)/g, '').replaceAll('**', '').split(/\r?\n/);
+  const passed = (agent, said) =>
+    /^(✅\s*)?ĐẠT[.\s]*(\([^()]*\)[.\s]*)?$/iu.test(said) ||
+    (agent === 'security-reviewer' && !touches(changes, KID_DATA) && !touches(changes, /^(scripts\/|lib\/security-headers\.ts$)/) && smallReason(said.match(/^không cần\s*:(.*)/iu)?.[1]));
+  return required.flatMap((agent) => {
+    const said = lines.map((l) => l.match(new RegExp(`^\\s*(?:(?:[-*+]|\\d+[.)])\\s+)?(?:\\[[ xX]\\]\\s*)?\`?${agent}\`?(?![\\w-])([^:]*:.*)$`, 'u'))?.[1]).filter((x) => x !== undefined);
+    if (said.length && said.every((x) => /^\s*(\((?![^)]*(chưa|không))[^()]*\))?\s*:/iu.test(x) && passed(agent, x.slice(x.indexOf(':') + 1).trim()))) return [];
+    return [`Mô tả PR thiếu kết quả của \`${agent}\`: chạy agent rồi ghi "- \`${agent}\`: ĐẠT", ghi chú thì để trong ngoặc. CHƯA ĐẠT thì sửa và cho soát lại.`];
+  });
+}
+
 const touches = (changes, re) => changes.some((c) => re.test(c.path) || (c.oldPath && re.test(c.oldPath)));
+// Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
+const KID_DATA = /^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/(api|saveSync)\.ts$)/;
 const CODE = /^(app|lib|components|worker|scripts)\//;
 
 // PFL-05: các bẫy đã gặp, chỉ cảnh báo.
@@ -136,8 +153,7 @@ export function requiredReviews(changes) {
     if (CODE.test(p)) set.add('security-reviewer');
     if (/^(supabase\/|\.github\/|\.claude\/|wrangler\.jsonc$|\.env\.example$|[\w.-]+\.config\.\w+$|tsconfig\.json$|scripts\/preflight\.mjs$|\.mcp\.json$|\.gitleaks\.toml$|\.gitignore$|\.npmrc$|CLAUDE\.md$|docs\/checklist-bao-mat\.md$)/.test(p)) set.add('secrets-and-config-auditor');
     if (/^package(-lock)?\.json$/.test(p)) set.add('dependency-auditor');
-    // Dữ liệu của trẻ: nơi lưu, nơi nhận (route, IP ở worker) và nơi gửi.
-    if (/^(supabase\/|lib\/server\/|worker\/|app\/(api|admin|bo-me)\/|components\/api\.ts$)/.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
+    if (KID_DATA.test(p)) set.add('security-reviewer').add('secrets-and-config-auditor');
   }
   // File mới ở gốc repo (cấu hình mới)
   if (changes.some((c) => c.status === 'A' && !c.path.includes('/') && !/^package(-lock)?\.json$/.test(c.path) && !/\.md$/.test(c.path))) set.add('secrets-and-config-auditor');
@@ -177,8 +193,11 @@ export function preflight({ migrationFiles, changes, prBody, prAuthor }) {
     warnings.unshift(`Migration mới ${mig.newMigrations.join(', ')}: phải chạy trên Supabase TRƯỚC khi merge, vì Cloudflare deploy ngay khi merge. Chỉ chạy khi chủ dự án đồng ý.`);
     if (prBody !== undefined) errors.push(...checkPrBody(prBody, mig.newMigrations));
   }
+  const reviews = [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)];
   if (prBody !== undefined) errors.push(...checkPlan(changes, prBody, prAuthor));
-  return { errors, warnings, reviews: [...behaviourReview(changes), ...requiredReviews(changes), ...contentReviews(changes)], newMigrations: mig.newMigrations };
+  // Dependabot tự viết mô tả PR của nó; kết quả agent ghi ở bình luận.
+  if (prBody !== undefined && prAuthor !== 'dependabot[bot]') errors.push(...checkReviews(prBody, reviews, changes));
+  return { errors, warnings, reviews, newMigrations: mig.newMigrations };
 }
 
 // ---------- dòng lệnh ----------

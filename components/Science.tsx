@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { enter } from './saveSync.ts';
+import { useKeepInView } from './useKeepInView.ts';
 import Shell, { Split, Left, Right } from './GameShell.tsx';
 import YourLevel, { MINE } from './YourLevel.tsx';
 import ScienceChoices from './ScienceChoices.tsx';
@@ -203,6 +204,8 @@ export default function Science() {
   const boostFb = play && view === 'play' ? feedback(play.state) : null;
   const boost = useBoost(`${round}:${play?.state.pos ?? -1}`, boostFb ? boostFb.ok : null, play ? isHard('science', play.tier) : false);
 
+  useKeepInView(nextRef, boostFb ? `${round}:${play?.state.pos}` : null);
+
   if (view === 'loading') return <Shell><p className="text-lilac">Loading…</p></Shell>;
   if (view === 'signin')
     return (
@@ -346,7 +349,7 @@ export default function Science() {
       {/* Sửa 12/2026 (STK-13, STK-14): rương nằm ngay trên nút Next; có cả khi chuỗi đúng đạt 5, 10, … ở mọi tầng. */}
       <Chest show={!!fb?.ok && earnsChest('science', play.tier, boost.streak)} keyId={`${round}:${play.state.pos}`} profileId={me?.id ?? ''} />
       {fb && (
-        <button ref={nextRef} type="button" onClick={onNext} className="h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
+        <button ref={nextRef} type="button" onClick={onNext} className="scroll-mb-4 h-14 rounded-full bg-mint text-xl font-extrabold text-night shadow-[0_4px_0_#1f9e7a]">
           Next
         </button>
       )}

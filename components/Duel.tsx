@@ -199,7 +199,7 @@ export default function Duel() {
         <section aria-labelledby="duel-open" className="flex flex-col gap-2 rounded-2xl border-2 border-night-3 bg-night-2 p-3">
           <h2 id="duel-open" className="text-xl font-extrabold">Waiting room <span className="ja text-sun">待合室</span></h2>
           {lobby?.rooms.map((r) => (
-            <button key={r.id} type="button" onClick={() => go({ action: 'join', room: r.id, level, fighter })} className="min-h-14 rounded-xl bg-mint px-3 text-lg font-extrabold text-night">
+            <button key={r.id} type="button" onClick={() => go({ action: 'join', room: r.id, level, fighter })} className="min-h-14 rounded-xl bg-mint px-3 py-1 text-lg font-extrabold text-night [overflow-wrap:anywhere]">
               Join {r.name} · {SUBJECTS.find(([id]) => id === r.subject)?.[1]}
             </button>
           ))}

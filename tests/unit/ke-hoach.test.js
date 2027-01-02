@@ -28,7 +28,7 @@ describe('check "Kiểm trước merge"', () => {
     for (const body of [DUYET, DUYET.normalize('NFD'), '* [X] kế hoạch đã duyệt: [kế hoạch](https://claude.ai/code/project/chan_01?thread=x)', '- [x] Kế hoạch đã duyệt: specs/ke-hoach.md', '- [x] **Kế hoạch đã duyệt**: `specs/ke-hoach.md`', `- [x] Kế hoạch đã duyệt : "${LINK}"`, '- [x] Kế hoạch đã duyệt: ./specs/ke-hoach.md', '- [x] **Việc nhỏ:** sửa chữ ở trang bố mẹ', NHO])
       expect(checkPlan([M('lib/a.ts')], body), body).toEqual([]);
     expect(checkPlan([M('README.md'), A('specs/x.md'), M('tests/unit/x.test.js'), M('docs/a.md')], '')).toEqual([]);
-    expect(preflight({ migrationFiles: [], changes: [M('lib/a.ts')], prBody: '' }).errors).toHaveLength(1);
+    expect(preflight({ migrationFiles: [], changes: [M('lib/a.ts')], prBody: '' }).errors.filter((e) => !e.includes('kết quả của'))).toHaveLength(1);
     // Chạy trên máy chưa có mô tả PR thì chưa kiểm.
     expect(preflight({ migrationFiles: [], changes: [M('lib/a.ts')] }).errors).toEqual([]);
   });

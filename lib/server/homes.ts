@@ -1,6 +1,7 @@
 // Danh sách nhà được đăng nhập bằng Google (GGL-01, GGL-02) và việc đối chiếu email mà không lưu email (GGL-07, GGL-18).
 import 'server-only';
 import { hmac } from './crypto.ts';
+import { secretText } from './env.ts';
 import { sbJson, supabaseConfig, UpstreamError, type Env, type SupabaseConfig } from './supabase.ts';
 
 export const FAMILY_HOME = 1; // nhà của mã gia đình (GGL-09)
@@ -11,7 +12,7 @@ export const MAX_AUTO = 500; // trần số nhà tự tạo (GGL-25)
 export const parseHome = (v: unknown): number | null => (/^[1-9]\d{0,4}$/.test(String(v ?? '')) && Number(v) <= 32767 ? Number(v) : null);
 
 // Mở cho mọi Gmail, trừ khi đặt Secret GOOGLE_OPEN=0.
-export const openSignup = (env: Env) => !['0', 'false', 'off', 'no'].includes(String(env.GOOGLE_OPEN ?? '').trim().toLowerCase());
+export const openSignup = (env: Env) => !['0', 'false', 'off', 'no'].includes(secretText(env, 'GOOGLE_OPEN').toLowerCase());
 
 // Gmail coi a.b@gmail.com và ab@gmail.com là một hộp thư.
 export function normalEmail(email: string) {
@@ -26,8 +27,7 @@ const EMAIL_RE = /^[^\s@,;:]+@[^\s@,;:]+\.[^\s@,;:]+$/;
 export function parseHomes(env: Env): Map<string, number> {
   const out = new Map<string, number>();
   const clash = new Set<string>();
-  // Bỏ ký tự ẩn hay dính khi dán từ trình duyệt.
-  const text = String(env.GOOGLE_HOMES || '').replace(/[\u200b-\u200d\ufeff]/g, '');
+  const text = secretText(env, 'GOOGLE_HOMES');
   for (const line of text.split(/[\r\n;]+/)) {
     const at = line.indexOf(':');
     const home = at < 0 ? null : parseHome(line.slice(0, at).trim());
@@ -44,8 +44,8 @@ export function parseHomes(env: Env): Map<string, number> {
 }
 
 // Mã dán từ trang của Google hay dính xuống dòng, khoảng trắng hoặc ký tự ẩn (GGL-31).
-const pasted = (v: unknown) => String(v ?? '').replace(/[\s\u200b-\u200d\ufeff]+/g, '');
-export const googleKeys = (env: Env) => ({ id: pasted(env.GOOGLE_CLIENT_ID), secret: pasted(env.GOOGLE_CLIENT_SECRET) });
+const pasted = (env: Env, name: string) => secretText(env, name).replace(/\s+/g, '');
+export const googleKeys = (env: Env) => ({ id: pasted(env, 'GOOGLE_CLIENT_ID'), secret: pasted(env, 'GOOGLE_CLIENT_SECRET') });
 
 export const googleReady = (env: Env) => Boolean(googleKeys(env).id && googleKeys(env).secret && (openSignup(env) || parseHomes(env).size));
 
