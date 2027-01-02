@@ -35,6 +35,8 @@ Sửa nhỏ không đổi hành vi (chính tả, CSS) bỏ được hai bước 
 Ghi kết quả ĐẠT/CHƯA ĐẠT vào mô tả PR. Vấn đề "chặn merge" thì sửa theo đúng quy trình rồi cho agent đó soát lại phần đã sửa.
 Tiêu chí bảo mật: `docs/checklist-bao-mat.md`.
 
+- **Phá thử:** chủ dự án yêu cầu, hay PR đụng đăng nhập, dữ liệu của bé hoặc thêm trò chơi thì dùng skill `pha-thu`: ba agent phá bản chạy
+  trên sân tập với hồ sơ giả, không bao giờ phá trang thật.
 - **Mở, theo dõi, merge PR:** skill `.claude/skills/phat-hanh-pr/SKILL.md`. Migration chạy trên Supabase **trước** khi
   merge. Chỉ merge khi mọi check xanh, review ĐẠT và chủ dự án nói rõ "merge".
 - **Sau mỗi lỗi** (chủ dự án báo sai, CI đỏ, review CHƯA ĐẠT, lỗi trên trang thật): sửa xong thì rút kinh nghiệm bằng skill

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { api, type Profile } from './api.ts';
 import { CompanionArt } from './Companion.tsx';
 import CompanionName from './CompanionName.tsx';
-import { CATALOG, aheadOf, loadStickers, mergeCollections, saveStickers, type Collection } from '@/lib/game/stickers.ts';
+import { CATALOG, aheadOf, clearWaiting, loadStickers, mergeCollections, plusWaiting, saveStickers, waitingStickers, type Collection } from '@/lib/game/stickers.ts';
 
 type View = 'loading' | 'signin' | 'ready';
 
@@ -27,11 +27,12 @@ export default function StickerBook() {
       const s = await api.stickers().catch(() => null);
       if (!live || !s?.ok || !s.data) return;
       const server = mergeCollections(s.data.stickers, {});
-      const merged = mergeCollections(local, server);
+      const merged = mergeCollections(local, plusWaiting(server, waitingStickers(window.localStorage, id)));
       saveStickers(window.localStorage, id, merged);
+      clearWaiting(window.localStorage, id); // đã nằm trong bản trên máy
       setHave(merged);
-      const ahead = aheadOf(local, server);
-      if (Object.keys(ahead).length > 0) void api.stickerMerge(ahead).catch(() => null);
+      const ahead = aheadOf(merged, server);
+      if (Object.keys(ahead).length > 0) void api.stickerMerge(ahead, id).catch(() => null);
     })();
     return () => {
       live = false;

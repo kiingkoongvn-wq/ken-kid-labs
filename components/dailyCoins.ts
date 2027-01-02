@@ -23,5 +23,5 @@ async function settle(profileId: string): Promise<void> {
   if (!r.ok) return;
   const local = loadProgress(window.localStorage, profileId);
   const base = r.data?.progress ? mergeProgress(cleanProgress(r.data.progress), local) : local;
-  await api.spellingPut(collectCoins(window.localStorage, profileId, base));
+  await api.spellingPut(collectCoins(window.localStorage, profileId, base), profileId);
 }

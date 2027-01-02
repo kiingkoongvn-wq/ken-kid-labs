@@ -35,6 +35,7 @@ Thumbs.db
 
 # kết quả test
 test-results/
+.san-tap/
 playwright-report/
 coverage/
 

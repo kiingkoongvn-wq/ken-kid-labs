@@ -117,12 +117,12 @@ describe('PR đang mở', () => {
 });
 
 describe('CLAUDE.md, agent và skill', () => {
-  it('TOL-08: CLAUDE.md gọn; agent chỉ để review', () => {
+  it('TOL-08: CLAUDE.md gọn; agent chỉ để review hoặc phá thử', () => {
     const c = read('CLAUDE.md');
     expect(c.split('\n').length).toBeLessThanOrEqual(120);
     expect(Buffer.byteLength(c)).toBeLessThanOrEqual(9000);
     for (const f of AGENTS) {
-      expect(f).toMatch(/(reviewer|auditor|checker)\.md$/);
+      expect(f).toMatch(/^(.*(reviewer|auditor|checker)|pha-(bao-mat|tro-choi|du-lieu))\.md$/);
       expect(read(`.claude/agents/${f}`).match(/^tools: (.+)$/m)[1], f).not.toMatch(f === 'dependency-auditor.md' ? /Write|NotebookEdit/ : /Write|Edit/);
     }
   });

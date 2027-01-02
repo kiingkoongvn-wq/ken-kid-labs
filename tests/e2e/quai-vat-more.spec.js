@@ -118,7 +118,7 @@ test('QVT-23: đúng 5 câu liền thì có rương tiếng Việt, không tự 
   await expect(page.getByTestId('sticker-reveal')).toContainText('Thường');
   await expect(page.getByTestId('sticker-reveal')).toContainText('Sticker mới!');
   await expect.poll(() => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? 'null'), `kl_stickers_${KEN.id}`)).toEqual({ 'Mebu-1': 1 });
-  await expect.poll(() => state.stickerPosts).toEqual([{ add: 'Mebu-1' }]);
+  await expect.poll(() => state.stickerPosts).toEqual([{ id: KEN.id, add: 'Mebu-1' }]);
   await page.getByRole('button', { name: 'Câu tiếp' }).click();
   await expect(page.getByTestId('qvt-question')).not.toHaveAttribute('data-qid', id5);
   await expect(page.getByTestId('chest')).toHaveCount(0);

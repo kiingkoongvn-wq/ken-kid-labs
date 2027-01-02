@@ -341,7 +341,7 @@ export default function CodeQuest() {
         </button>
       ) : (
         // key: nút mới chứ không phải nút Check đổi chữ, nên khi nhận focus thì trình duyệt cuộn tới nó.
-        <button key="next" ref={nextRef} type="button" onClick={onNext} className={`${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
+        <button key="next" ref={nextRef} type="button" onClick={onNext} className={`scroll-mb-4 ${btn} bg-sun text-night shadow-[0_4px_0_#c99a00]`}>
           {isDone(play.state) ? 'Finish' : 'Next'}
         </button>
       )}

@@ -166,7 +166,15 @@ export async function startArena({ log = () => {}, app = true } = {}) {
   }
 }
 
+// Mỗi agent phá thử một file, để ba sân mở cùng lúc không đè địa chỉ của nhau (APT-05). Không để trong test-results/: Playwright xóa thư mục đó mỗi lần chạy.
+export function arenaFile(name) {
+  if (name === undefined) return '.san-tap/san-tap.json';
+  if (!/^[a-z][a-z-]{0,30}$/.test(name)) throw new Error('Tên sân tập chỉ gồm chữ thường và gạch nối.');
+  return `.san-tap/${name}.json`;
+}
+
 async function main() {
+  const file = arenaFile(process.argv[2]);
   // Bắt Ctrl+C trước khi mở: thoát lúc nào thì sự kiện 'exit' trong startArena cũng dọn.
   let arena;
   let ending = false;
@@ -180,9 +188,9 @@ async function main() {
   process.on('SIGTERM', end);
   arena = await startArena({ log: (m) => console.log(m) });
   // Agent phá thử đọc file này để biết địa chỉ và tài khoản.
-  mkdirSync(join(ROOT, 'test-results'), { recursive: true });
-  writeFileSync(join(ROOT, 'test-results/san-tap.json'), JSON.stringify({ url: arena.url, api: arena.api, db: `kl-san-tap-${process.pid}-db`, familyCode: ARENA_ENV.FAMILY_CODE, adminPassword: ARENA_ENV.ADMIN_PASSWORD, kids: KIDS }, null, 2));
-  console.log(`Sân tập: ${arena.url}\nTài khoản giả và địa chỉ: test-results/san-tap.json\nCtrl+C để dọn.`);
+  mkdirSync(join(ROOT, '.san-tap'), { recursive: true });
+  writeFileSync(join(ROOT, file), JSON.stringify({ url: arena.url, api: arena.api, db: `kl-san-tap-${process.pid}-db`, familyCode: ARENA_ENV.FAMILY_CODE, adminPassword: ARENA_ENV.ADMIN_PASSWORD, kids: KIDS }, null, 2));
+  console.log(`Sân tập: ${arena.url}\nTài khoản giả và địa chỉ: ${file}\nCtrl+C để dọn.`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1])

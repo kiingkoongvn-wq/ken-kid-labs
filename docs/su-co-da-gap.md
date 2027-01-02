@@ -372,3 +372,14 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chuyện gì:** nút Next được cuộn vào màn sau 150 và 450 ms; bấm Step ngay thì lượt cuộn sau kéo robot khỏi màn (CI đỏ lúc được lúc không, chưa merge).
 - **Nguyên nhân gốc:** việc hẹn giờ thay đổi màn hình mà không hủy khi người dùng đã làm việc khác. Test cũ tình cờ nhanh hay chậm nên không ổn định.
 - **Chặn bằng:** GDN-16 bấm ngay rồi chờ qua mốc hẹn giờ. Việc gì tự cuộn hay tự chuyển tiêu điểm theo giờ thì hủy khi có thao tác.
+
+## BH-49: Mỗi lần chỉ vá đúng chỗ hỏng, còn chỗ giống nó thì bỏ quên
+
+- **Chuyện gì:** lượt phá thử đầu tiên tìm ra 10 lỗi trên bản mà mọi test đều xanh. Nặng nhất: hai tab, tab kia đổi sang bé khác, thì sticker
+  và tiến độ Quái Vật của bé này ghi sang bé kia.
+- **Nguyên nhân gốc:** bản vá cũ chỉ sửa một chỗ. SAV-12 chặn ghi nhầm bé ở hai API, còn hai API khác không ai soát. BTL-17 chặn bấm đúp ở
+  Brain Battle, các trò khác thì không. Test cũng chỉ thử một tab, một máy, đồng hồ đúng và luôn có mạng.
+- **Chặn bằng:** SLP-01..10 (`specs/sua-loi-pha-thu.md`), ba agent phá thử và skill `pha-thu`. Khi vá: tìm mọi chỗ cùng kiểu trước khi coi là xong,
+  và thử ít nhất hai tab, mất mạng, qua nửa đêm **và cả ngày hôm sau** với phần có lưu dữ liệu. Bản vá SLP-02 đầu tiên chỉ giữ chuỗi trong ngày,
+  hôm sau vẫn mất. Đổi một thành phần dùng chung (như lưới đáp án) hay một trường gửi lên máy chủ thì chạy test e2e của mọi trò dùng nó, không chỉ test mới.
+- **Cập nhật:** đổi nút Start của Daily sang chờ máy chủ mà không chạy e2e của file khác cũng bấm Start (`am-thanh`), CI đỏ. Đổi cách một nút phản hồi thì tìm mọi test bấm nút đó (`grep` trong `tests/e2e/`) và chạy hết.

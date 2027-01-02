@@ -294,7 +294,7 @@ function ProblemView({
       answer: answer.slice(0, 40),
       correct: res.correct,
       error_code: res.error,
-      time_ms: Math.min(3600000, Date.now() - started.current),
+      time_ms: Math.min(3600000, Math.max(0, Date.now() - started.current)),
       hint_used: helps.used > hintsBefore.current,
     });
     hintsBefore.current = helps.used;

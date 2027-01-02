@@ -227,7 +227,7 @@ export function toAttempts(b: Battle) {
       correct,
       error_code: null,
       step: null,
-      time_ms: b.times[i],
+      time_ms: Math.min(3_600_000, Math.max(0, Math.round(b.times[i] ?? 0))),
       hint_used: false,
     };
   });

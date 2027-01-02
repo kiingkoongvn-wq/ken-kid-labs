@@ -7,12 +7,20 @@ import CompanionName from './CompanionName.tsx';
 import { play } from './sound.tsx';
 import { stageFor, type Name, type Stage } from '@/lib/game/companions.ts';
 
+// session: đổi khi bé bắt đầu bài khác mà không rời trang (Daily sang ngày mới), chuỗi đếm lại từ 0.
 // key: mã duy nhất của câu vừa trả lời (đổi khi sang câu mới); ok: null khi chưa trả lời.
-export function useBoost(key: string, ok: boolean | null, hard: boolean) {
+export function useBoost(key: string, ok: boolean | null, hard: boolean, session = '') {
   const state = useRef(initialBoost());
   const seen = useRef<string | null>(null);
+  const run = useRef(session);
   const [view, setView] = useState<{ boost: Boost | null; streak: number; stage: Stage }>({ boost: null, streak: 0, stage: 1 });
   useEffect(() => {
+    if (run.current !== session) {
+      run.current = session;
+      state.current = initialBoost();
+      seen.current = null;
+      setView({ boost: null, streak: 0, stage: 1 });
+    }
     if (ok === null) {
       setView((v) => (v.boost ? { ...v, boost: null } : v));
       return;
@@ -23,7 +31,7 @@ export function useBoost(key: string, ok: boolean | null, hard: boolean) {
     state.current = r.state;
     play(!ok ? 'wrong' : r.boost?.evolved ? 'levelup' : r.boost ? 'streak' : 'correct');
     setView({ boost: r.boost, streak: r.state.streak, stage: stageFor(r.state.best) });
-  }, [key, ok, hard]);
+  }, [key, ok, hard, session]);
   return view;
 }
 

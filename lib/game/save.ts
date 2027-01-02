@@ -15,7 +15,7 @@ import { cleanMap, loadMap, saveMap, type SavedMap } from './adventure.ts';
 import { SLOTS } from './gear.ts';
 import { cleanRobot, loadRobot, saveRobot, type RobotSave } from './robot.ts';
 import { cleanCases, keepBest, loadCases, saveCases, type CaseSave } from './cases.ts';
-import { addDays } from './schedule.ts';
+import { addDays, tokyoToday } from './schedule.ts';
 
 export type Counts = { wins: number; losses: number; draws: number };
 export type MathMark = { tier: number | null; history: Mark[] };
@@ -117,7 +117,7 @@ function pick<T>(server: T, local: T, base: T, prefer: (server: T, local: T) => 
 }
 
 // SAV-05: mỗi bản ghi là một đoạn ngày liền nhau; hai đoạn chạm hay chồng nhau thì nối thành một chuỗi.
-function mergeDaily(a: DailyRecord | null, b: DailyRecord | null): DailyRecord | null {
+export function mergeDaily(a: DailyRecord | null, b: DailyRecord | null): DailyRecord | null {
   if (!a || !b) return a ?? b;
   const [old, recent] = a.lastDate < b.lastDate ? [a, b] : [b, a];
   const best = Math.max(a.best, b.best);
@@ -254,6 +254,8 @@ export function readLocal(storage: Storage, id: string): LocalSave {
     cases: loadCases(storage, id),
     warmup: loadWarmup(storage, id),
   });
+  // Bản Daily ghi lúc đồng hồ máy còn chạy nhanh: để nguyên thì vài ngày sau nó thắng chuỗi thật (SLP-02).
+  if (save.daily && save.daily.lastDate > tokyoToday()) save.daily = null;
   return { save, base: meta.base, meta };
 }
 
