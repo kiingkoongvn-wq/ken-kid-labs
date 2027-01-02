@@ -183,6 +183,7 @@ test('SND-08: Math, Daily, Reading và câu thưởng Code Quest trả lời xon
   const judged = async () => (await heard(page)).filter((n) => ['correct', 'wrong', 'streak', 'levelup'].includes(n)).length;
   await open(page, '/daily');
   await btn(page, 'Start').click();
+  await expect(btn(page, 'Submit')).toBeVisible(); // SLP-02: Start hỏi giờ máy chủ rồi mới hiện câu
   await page.keyboard.press('1');
   await btn(page, 'Submit').click();
   await expect.poll(judged).toBe(1);

@@ -382,3 +382,4 @@ Quy ước (kiểm bằng `tests/unit/bai-hoc.test.js`, spec `specs/bai-hoc.md`)
 - **Chặn bằng:** SLP-01..10 (`specs/sua-loi-pha-thu.md`), ba agent phá thử và skill `pha-thu`. Khi vá: tìm mọi chỗ cùng kiểu trước khi coi là xong,
   và thử ít nhất hai tab, mất mạng, qua nửa đêm **và cả ngày hôm sau** với phần có lưu dữ liệu. Bản vá SLP-02 đầu tiên chỉ giữ chuỗi trong ngày,
   hôm sau vẫn mất. Đổi một thành phần dùng chung (như lưới đáp án) hay một trường gửi lên máy chủ thì chạy test e2e của mọi trò dùng nó, không chỉ test mới.
+- **Cập nhật:** đổi nút Start của Daily sang chờ máy chủ mà không chạy e2e của file khác cũng bấm Start (`am-thanh`), CI đỏ. Đổi cách một nút phản hồi thì tìm mọi test bấm nút đó (`grep` trong `tests/e2e/`) và chạy hết.
